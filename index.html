@@ -1875,6 +1875,43 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  if(typeof layout==='function')layout();
 })();
 </script>
+<!-- LIBSHEET: المكتبة بتطلع من تحت (Bottom sheet) وكروت أكبر بشبكة (خيار ج، المرحلة 2). بتنسحب لفوق/لتحت من المقبض، وبتتسكّر بـ ✕ -->
+<style>
+#side.open[data-p="lib"]{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;height:var(--lsh,46dvh);max-height:none!important;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0003;padding:0 10px calc(8px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
+#lshd{display:none;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0 4px;margin:0 -10px 2px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+#side.open[data-p="lib"] #lshd{display:block}
+#lshd .gb{width:42px;height:5px;border-radius:3px;background:#c9ced6;margin:0 auto 4px}
+#lshd .tt{display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-weight:700;font-size:15px}
+#lshd button{border:0;background:#eef0f3;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:30px;padding:0;cursor:pointer}
+#side[data-p="lib"] #tray{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(98px,1fr))!important;gap:8px;overflow:visible!important;margin-top:8px;padding-bottom:6px}
+#side[data-p="lib"] .chip{flex:none!important;font-size:11.5px;padding:8px 4px 6px;border-radius:12px;border-style:solid;border-color:var(--line);touch-action:pan-y}
+#side[data-p="lib"] .chip.armed{border-color:var(--acc)}
+#side[data-p="lib"] .chip img{height:58px;margin-bottom:5px}
+#side[data-p="lib"] .chip img.of{height:72px}#side[data-p="lib"] .chip img.rl{height:62px}
+#side[data-p="lib"] .chip small,#side[data-p="lib"] .chip bdi{font-size:10px!important}
+#side[data-p="lib"] .shelfh{grid-column:1/-1;justify-content:flex-start;border-bottom:1px solid var(--line);padding:4px 2px;font-size:12px}
+body.lsheet #frame{padding-bottom:var(--lsh,46dvh);box-sizing:border-box}
+body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-index:45}
+</style>
+<script>
+(function(){
+ const sd=$('#side'),pl=$('#p-lib');if(!sd||!pl)return;
+ const hd=document.createElement('div');hd.id='lshd';hd.innerHTML='<div class="gb"></div><div class="tt"><span>☰ المكتبة</span><button type="button" id="lshx" aria-label="سكّر المكتبة">✕</button></div>';
+ sd.insertBefore(hd,sd.firstChild);
+ const K='petra-libsheet',root=document.documentElement;
+ const setH=px=>{const h=Math.round(Math.max(innerHeight*0.22,Math.min(innerHeight*0.88,px)));root.style.setProperty('--lsh',h+'px');return h};
+ let saved=0;try{saved=+localStorage.getItem(K)||0}catch(e){}
+ if(saved)setH(saved);
+ const sync=()=>{const on=sd.classList.contains('open')&&sd.dataset.p==='lib';document.body.classList.toggle('lsheet',on)};
+ new MutationObserver(sync).observe(sd,{attributes:true,attributeFilter:['class','data-p']});sync();
+ $('#lshx').addEventListener('click',e=>{e.stopPropagation();if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib')});
+ let dg=null;
+ hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();dg={y0:e.clientY,h0:sd.getBoundingClientRect().height};hd.setPointerCapture(e.pointerId)});
+ hd.addEventListener('pointermove',e=>{if(!dg)return;const h=setH(dg.h0-(e.clientY-dg.y0));dg.h=h});
+ const end=()=>{if(!dg)return;if(dg.h){if(dg.h<=innerHeight*0.23&&dg.h0-dg.h>40){openPane('lib');setH(dg.h0)}else try{localStorage.setItem(K,String(dg.h))}catch(e){}}dg=null};
+ hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+})();
+</script>
 <!-- NOTE: «💬 ملاحظة»: بتكتب ملاحظة، بتأشّر على محل بالتابلو، والتطبيق بيعمل صورة + نص + بيانات القطع وبيفتح المشاركة (Share) أو بينسخ -->
 <style>
 #nts{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1C1D21;color:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0005;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;font-size:14px}
