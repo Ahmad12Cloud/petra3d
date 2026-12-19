@@ -853,7 +853,7 @@ function addChip(t){
 const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
-function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(isU),ss=[];let none=false;
+function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(t=>isU(t)||(DEF[t]&&DEF[t].moved)),ss=[];let none=false;
  let saved=[];try{saved=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]')}catch(e){}
  saved.forEach(n=>{if(!ss.includes(n))ss.push(n)});U.forEach(t=>{if(CAT0.some(c=>c[1].includes(t)))return;const s=DEF[t].section||'';if(s){if(!ss.includes(s))ss.push(s)}else none=true});
  CATS=[...CAT0,...ss.map(n=>[n,'S:'+n,1]),...(none?[['بلا قسم','S:',1]]:[]),['الكل',null]];
@@ -862,7 +862,7 @@ function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(isU),ss=[];let n
 function showCatKey(k){const j=CATS.findIndex(c=>c[1]===k);if(j>=0)showCat(j)}
 function showCat(i){
  curCat=i;const ts=CATS[i][1];
- document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hid',typeof ts==='string'?!(isU(c.dataset.t)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):!!ts&&!ts.includes(c.dataset.t)));
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hid',typeof ts==='string'?!((isU(c.dataset.t)||DEF[c.dataset.t].moved)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):!!ts&&!ts.includes(c.dataset.t)));
  $('#catbtn').textContent='⋯ '+CATS[i][0];
  tray.querySelectorAll('.shelfh').forEach(h=>h.remove());
  if(typeof ts==='string'){const vis=[...tray.querySelectorAll('.chip:not(.hid)')],vo=v=>{const m=/^(\d+)P/.exec(v||'');return m?+m[1]:99},am=t=>{const m=/\bC(\d+)\b/.exec(DEF[t].label||'');return m?+m[1]:0};
@@ -1970,11 +1970,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});
  window.addEventListener('pointerup',cancel);window.addEventListener('pointercancel',cancel);
  tray.addEventListener('contextmenu',e=>{if(e.target.closest('.chip'))e.preventDefault()});
- function openMenu(c,t){cur=t;c.classList.add('armed');menu.innerHTML=`<div class="h">${es(nm(t))}${DEF[t].label&&DEF[t].label!==DEF[t].sub?` <bdi dir="ltr" style="font-weight:400;color:#b9bec6;font-size:12px">${es(DEF[t].label)}</bdi>`:''}</div><button class="d" data-a="del">🗑 احذف من المكتبة</button><button data-a="no">إلغاء</button>`;
+ function openMenu(c,t){cur=t;c.classList.add('armed');menu.innerHTML=`<div class="h">${es(nm(t))}${DEF[t].label&&DEF[t].label!==DEF[t].sub?` <bdi dir="ltr" style="font-weight:400;color:#b9bec6;font-size:12px">${es(DEF[t].label)}</bdi>`:''}</div><button data-a="mv">📁 انقل لقسم…</button><button class="d" data-a="del">🗑 احذف من المكتبة</button><button data-a="no">إلغاء</button>`;
   menu.style.display='block';const r=c.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
   menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';menu.style.top=(r.bottom+6+mh<innerHeight?r.bottom+6:Math.max(8,r.top-mh-6))+'px'}
  function closeMenu(){menu.style.display='none';document.querySelectorAll('.chip.armed').forEach(x=>x.classList.remove('armed'));cur=null}
- menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=cur;closeMenu();if(b.dataset.a==='del')del(t)});
+ menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=cur;if(window.__mv&&__mv.menu(b,t,menu))return;closeMenu();if(b.dataset.a==='del')del(t)});
  document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))closeMenu()},true);
  // قسم «🗑 السلة»
  const box=document.createElement('div');box.id='ltrash';tray.after(box);
@@ -1989,6 +1989,53 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(on){pl.classList.add('picked');cl.classList.add('open');upTrash()}},true);
  purge();addBtn();apply();
  window.__lib={del,restore,TR:()=>TR};
+})();
+</script>
+<!-- LIBMOVE: «📁 انقل لقسم…» بقائمة الضغطة الطويلة: بتنقل أي قطعة (أصلية أو مرفوعة) لأي قسم أو لقسم جديد. بينحفظ بـ localStorage ‏petra-secmove على هالجهاز -->
+<style>
+#lbm.mvo{max-height:calc(100vh - 16px);overflow:auto}
+#lbm .mvl{margin:2px 6px 4px;border-inline-start:2px solid #5aa2ff}
+#lbm .mvl button{padding:8px 10px}
+#lbm .mvl button.cur{color:#5aa2ff}
+#lbm .mvn{display:flex;gap:6px;padding:6px}
+#lbm .mvn input{flex:1;width:0;min-width:0;border-radius:8px;border:1px solid #555;background:#2a3139;color:#fff;padding:7px;font:inherit}
+#lbm .mvn button{width:auto;background:#0b63c5;padding:7px 12px}
+</style>
+<script>
+(function(){
+ const MK='petra-secmove',esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const ld=()=>{try{return JSON.parse(localStorage.getItem(MK)||'{}')||{}}catch(e){return {}}};
+ let M=ld();
+ /* بيطبّق النقل: بيشيل القطعة من أقسامها الأصلية وبيحطها بالقسم الجديد */
+ function applyMoves(){Object.keys(M).forEach(t=>{const d=DEF[t];if(!d)return;const o=M[t];
+  CAT0.forEach(c=>{const i=c[1].indexOf(t);if(i>=0)c[1].splice(i,1)});
+  const c0=CAT0.find(c=>c[0]===o);
+  if(c0){c0[1].push(t);d.moved=0;if(isU(t))d.section=''}else{d.section=o;d.moved=1}})}
+ const cur=t=>{const c=CAT0.find(c=>c[1].includes(t));return c?c[0]:(DEF[t].section||'')};
+ function secList(){let sv=[];try{sv=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]')}catch(e){}
+  const a=CAT0.map(c=>c[0]);[...sv,...Object.keys(DEF).filter(t=>isU(t)||DEF[t].moved).map(t=>DEF[t].section||'')].forEach(n=>{if(n&&!a.includes(n))a.push(n)});return a}
+ function move(t,o){o=String(o||'').trim();if(!DEF[t]||!o)return;M[t]=o;try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}
+  if(!CAT0.some(c=>c[0]===o)){try{const a=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]');if(!a.includes(o)){a.push(o);localStorage.setItem('petra-parts-sections',JSON.stringify(a))}}catch(e){}}
+  buildCats();toast(`«${DEF[t].sub||t}» انتقل لقسم «${o}».`)}
+ /* القسم اللي ما فيه ولا قطعة بيختفي من الشريط (إلا القسم المفتوح هلّق) */
+ const match=(c,ts)=>typeof ts==='string'?((isU(c.dataset.t)||DEF[c.dataset.t].moved)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):(!ts||ts.includes(c.dataset.t));
+ const _bc=buildCats;buildCats=function(){applyMoves();const r=_bc.apply(this,arguments);
+  document.querySelectorAll('#catlist button[data-i]').forEach(b=>{const i=+b.dataset.i,c=CATS[i];if(!c||c[1]===null||i===curCat){b.style.display='';return}
+   const n=[...tray.querySelectorAll('.chip')].filter(x=>DEF[x.dataset.t]&&!x.classList.contains('tdel')&&match(x,c[1])).length;b.style.display=n?'':'none'});return r};
+ /* القائمة: «📁 انقل لقسم…» بتفتح لستة الأقسام جوّا نفس القائمة */
+ /* القائمة لما تطول ما تطلع برّا الشاشة */
+ const fit=mn=>{mn.classList.add('mvo');const r=mn.getBoundingClientRect();if(r.bottom>innerHeight-8)mn.style.top=Math.max(8,innerHeight-8-r.height)+'px';if(r.right>innerWidth-8||r.left<8)mn.style.left=Math.max(8,Math.min(r.left,innerWidth-8-r.width))+'px'};
+ function menu(b,t,mn){const a=b.dataset;
+  if(a.a==='mv'){const now=cur(t);let box=mn.querySelector('.mvl');if(box){box.remove();mn.querySelector('.mvn').remove();return true}
+   box=document.createElement('div');box.className='mvl';box.innerHTML=secList().map(n=>`<button data-mv="${esc(n)}" class="${n===now?'cur':''}">${n===now?'✔ ':''}${esc(n)}</button>`).join('')+'<button data-a="mvnew">＋ قسم جديد…</button>';
+   b.after(box);fit(mn);return true}
+  if(a.a==='mvnew'){if(mn.querySelector('.mvn'))return true;const f=document.createElement('div');f.className='mvn';f.innerHTML='<input placeholder="اسم القسم الجديد" maxlength="40"><button data-a="mvok">انقل</button>';b.after(f);fit(mn);f.querySelector('input').focus();
+   f.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.querySelector('button').click()}});return true}
+  if(a.a==='mvok'){const v=mn.querySelector('.mvn input').value.trim();if(!v){toast('اكتب اسم القسم.');return true}mn.style.display='none';document.querySelectorAll('.chip.armed').forEach(x=>x.classList.remove('armed'));move(t,v);return true}
+  if(a.mv!==undefined){mn.style.display='none';document.querySelectorAll('.chip.armed').forEach(x=>x.classList.remove('armed'));if(a.mv!==cur(t))move(t,a.mv);return true}
+  return false}
+ window.__mv={move,menu,secList,applyMoves,M:()=>M};
+ buildCats();
 })();
 </script>
 <!-- NOTE: «💬 ملاحظة»: بتكتب ملاحظة، بتأشّر على محل بالتابلو، والتطبيق بيعمل صورة + نص + بيانات القطع وبيفتح المشاركة (Share) أو بينسخ -->
