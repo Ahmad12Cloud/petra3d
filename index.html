@@ -1862,6 +1862,74 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  if(typeof layout==='function')layout();
 })();
 </script>
+<!-- NOTE: «💬 ملاحظة»: بتكتب ملاحظة، بتأشّر على محل بالتابلو، والتطبيق بيعمل صورة + نص + بيانات القطع وبيفتح المشاركة (Share) أو بينسخ -->
+<style>
+#nts{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1C1D21;color:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0005;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;font-size:14px}
+#nts textarea{width:100%;box-sizing:border-box;min-height:70px;border-radius:10px;border:1px solid #3a3c43;background:#2a2c32;color:#fff;padding:8px;font:inherit;font-size:14px;resize:vertical}
+#nts .r{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#nts button{flex:1 1 auto;border-radius:10px;border:1px solid #3a3c43;background:#2a2c32;color:#fff;padding:8px 10px;font:inherit;font-size:13px;white-space:nowrap}
+#nts button.p{background:#D6A01A;border-color:#D6A01A;color:#1C1D21;font-weight:700}
+#nts .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
+#nts .h span{color:#D6A01A}#nts .m{font-size:12px;color:#b9bec6;margin-top:4px}
+#ntbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:61;background:#1C1D21;color:#fff;border-radius:20px;padding:6px 8px 6px 14px;font-size:13px;display:none;gap:8px;align-items:center;box-shadow:0 4px 14px #0004}
+#ntbar button{border-radius:14px;border:0;background:#3a3c43;color:#fff;padding:4px 10px;font:inherit;font-size:12px}
+</style>
+<div id="ntbar">📍 اكبس على المحل بالتابلو <button id="ntbx">إلغاء</button></div>
+<div id="nts"><div class="h"><span>💬 ملاحظة لـ Claude</span><button id="ntx" style="flex:0 0 auto;padding:2px 10px">✕</button></div>
+<textarea id="ntt" placeholder="اكتب شو بدك يتعدّل… (مثلاً: هالكشكبل بدو ينزل لتحت)"></textarea>
+<div class="m" id="ntm">ما أشّرت على محل.</div>
+<div class="r"><button id="ntpin">📍 أشّر على المحل</button><button id="ntcp">📋 نسخ النص</button><button id="ntsh" class="p">📤 شارك</button></div></div>
+<script>
+(function(){
+ const top=$('#top');if(!top)return;
+ const b=document.createElement('button');b.id='notebtn';b.type='button';b.textContent='💬 ملاحظة';top.appendChild(b);
+ setTimeout(()=>{const r1=$('#tbr1');let pf='';try{pf=localStorage.getItem('petra-toolbar')||''}catch(e){}if(r1&&!pf.includes('notebtn')){b.dataset.tbk='#notebtn';r1.appendChild(b)}},0);
+ const S=$('#nts'),T=$('#ntt'),M=$('#ntm'),BAR=$('#ntbar');let pin=null,picking=false;
+ const R1=n=>Math.round(n*10)/10;
+ const nameOf=i=>{const d=DEF[i.type]||{};return (d.sub||i.type)+(d.label&&d.label!==d.sub?' '+d.label:'')};
+ const hit=p=>items.filter(i=>p.x>=i.x&&p.x<=i.x+i.w&&p.y>=i.y&&p.y<=i.y+i.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
+ function mark(){svg.querySelectorAll('.ntpin').forEach(e=>e.remove());if(!pin||S.style.display!=='block')return;
+  svg.insertAdjacentHTML('beforeend',`<g class="ntpin" style="pointer-events:none"><circle cx="${pin.x}" cy="${pin.y}" r="9" fill="none" stroke="#D6A01A" stroke-width="2.5"/><circle cx="${pin.x}" cy="${pin.y}" r="2.2" fill="#D6A01A"/></g>`)}
+ const _r=render;render=function(){const x=_r.apply(this,arguments);mark();return x};
+ function open(){S.style.display='block';mark();setTimeout(()=>T.focus(),50)}
+ function close(){S.style.display='none';BAR.style.display='none';picking=false;pin=null;T.value='';M.textContent='ما أشّرت على محل.';mark()}
+ b.onclick=open;$('#ntx').onclick=close;
+ $('#ntpin').onclick=()=>{picking=true;S.style.display='none';BAR.style.display='flex'};
+ $('#ntbx').onclick=()=>{picking=false;BAR.style.display='none';open()};
+ window.addEventListener('pointerdown',e=>{if(!picking||!svg.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();
+  const p=pt(e);pin={x:R1(p.x),y:R1(p.y)};const it=hit(pin);pin.it=it?it.id:null;picking=false;BAR.style.display='none';
+  const es=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));M.innerHTML=`📍 المحل: <bdi dir="ltr">${pin.x} × ${pin.y} mm</bdi>`+(it?` · على: ${es(nameOf(it))}`:'');open()},true);
+ function text(){
+  const L=['ملاحظة من Petra Electric 3D','—',T.value.trim()||'(بلا نص)'];
+  if(pin){const it=pin.it!=null?byId(pin.it):null;L.push('',`المحل: x=${pin.x} y=${pin.y} mm`+(it?` (على: ${nameOf(it)} #${it.id})`:''))}
+  L.push('',`اللوح: ${typeof PW!=='undefined'?PW:549}×${typeof PH!=='undefined'?PH:770} mm · القطع: ${items.length} · الأسلاك: ${wires.length}`);
+  items.slice().sort((a,b)=>a.y-b.y||a.x-b.x).forEach(i=>L.push(`#${i.id} ${nameOf(i)}: x=${R1(i.x)} y=${R1(i.y)} w=${R1(i.w)} h=${R1(i.h)}`+(i.rail!=null?` سكة#${i.rail}`:'')));
+  L.push('',`الشاشة: ${innerWidth}×${innerHeight} · ${new Date().toLocaleString('en-GB')}`,location.href.split('?')[0]);
+  return L.join('\n')}
+ const cache={};
+ async function dataURL(u){if(!u||u.startsWith('data:'))return u;if(cache[u])return cache[u];
+  try{const r=await fetch(u);const bl=await r.blob();cache[u]=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(bl)})}catch(e){cache[u]=u}return cache[u]}
+ async function png(){
+  mark();const cl=svg.cloneNode(true);const cs=getComputedStyle(document.documentElement);
+  for(const im of cl.querySelectorAll('image')){const h=im.getAttribute('href')||im.getAttribute('xlink:href');const d=await dataURL(h);im.setAttribute('href',d);im.removeAttribute('xlink:href')}
+  const W=1100,H=Math.round(W*810/589);cl.setAttribute('width',W);cl.setAttribute('height',H);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  cl.setAttribute('style','font-family:system-ui,sans-serif;background:#fff');
+  const s=new XMLSerializer().serializeToString(cl).replace(/var\(--([a-z0-9-]+)\)/gi,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
+  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+  return await new Promise(ok=>c.toBlob(ok,'image/png'))}
+ async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+ $('#ntcp').onclick=async()=>{toast((await copy(text()))?'انتسخ النص. الزقه بالمحادثة مع Claude.':'ما زبط النسخ بهالمتصفح.')};
+ $('#ntsh').onclick=async()=>{const t=text();let bl=null;try{bl=await png()}catch(e){}
+  const f=bl?new File([bl],'petra-note.png',{type:'image/png'}):null;
+  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t,title:'ملاحظة Petra 3D'});toast('انبعتت الملاحظة.');return}
+   if(navigator.share){await copy(t);await navigator.share({text:t,title:'ملاحظة Petra 3D'});toast('انبعت النص (والنص منسوخ كمان).');return}}catch(e){if(e&&e.name==='AbortError')return}
+  // ما في مشاركة: نزّل الصورة وانسخ النص
+  if(bl){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='petra-note.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  toast((await copy(t))?'المشاركة مش متاحة هون: نزلت الصورة وانتسخ النص.':'المشاركة مش متاحة هون: نزلت الصورة.')};
+ window.__note={text,png};
+})();
+</script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
 <div id="pwaup" role="status" style="display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;align-items:center;gap:10px;background:#1C1D21;color:#fff;border:1px solid #D6A01A;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #0006;font-size:14px;white-space:nowrap">في تحديث جديد للتطبيق<button id="pwaupb" style="background:#D6A01A;color:#1C1D21;border:0;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px">اكبس لتحديث</button></div>
 <script>
