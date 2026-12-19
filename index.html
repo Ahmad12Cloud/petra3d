@@ -1727,6 +1727,73 @@ $('#catok').onclick=addCatNew;$('#catno').onclick=closeCatNew;
 $('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCatNew()}else if(e.key==='Escape')closeCatNew()});
 $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib'){$('#catlist').classList.add('open');$('#p-lib').classList.remove('picked')}else closeCatNew()},0));
 </script>
+<!-- LIBX: المكتبة (خيار ج، المرحلة 1): بحث 🔍، فلتر تاني (الأقطاب/الماركة)، و«استعملتها مؤخراً» -->
+<style>
+#lsq{width:100%;box-sizing:border-box;padding:6px 10px;font-size:13px;border:1px solid var(--line);border-radius:10px;margin:2px 0 4px;background:var(--card)}
+#lsub,#lrec{display:none;gap:5px;overflow-x:auto;white-space:nowrap;margin-top:4px;padding-bottom:2px}
+#lsub.on,#lrec.on{display:flex}
+#lsub button{flex:0 0 auto;font-size:11.5px;padding:3px 10px;border-radius:14px}
+#lsub button.on{background:#FFF6DF;border-color:#D6A01A;color:#7a5a00;font-weight:700}
+#lrec .lh{flex:0 0 auto;align-self:center;font-size:11px;color:var(--mut)}
+#lrec button{flex:0 0 auto;min-width:46px;height:42px;padding:2px 6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1.1;border-radius:8px}
+#lrec button img{max-height:36px;max-width:40px;pointer-events:none}
+#lrec button.armed{background:var(--acc);border-color:var(--acc)}
+#lres{display:none;font-size:11px;color:var(--mut);margin-top:3px}#lres.on{display:block}
+.chip.hid2{display:none!important}.shelfh.hid2{display:none!important}
+</style>
+<script>
+(function(){
+ const pl=$('#p-lib'),cl=$('#catlist');if(!pl||!cl)return;
+ const q=document.createElement('input');q.id='lsq';q.type='search';q.placeholder='🔍 ابحث عن قطعة… (مثلاً قاطع، C16، 2P)';q.autocomplete='off';
+ const sub=document.createElement('div');sub.id='lsub';
+ const res=document.createElement('div');res.id='lres';
+ const rec=document.createElement('div');rec.id='lrec';
+ cl.before(q);cl.after(sub);sub.after(res);res.after(rec);
+ const nz=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'');
+ const esc2=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+ const catOf=t=>{const c=CAT0.find(c=>c[1].includes(t));return c?c[0]:''};
+ const poles=t=>{const d=DEF[t]||{},m=/^([1-4])P\b/.exec(d.variant||'')||/\b([1-4])P\b/.exec(d.label||'');return m?m[1]+'P':''};
+ const brand=t=>{const d=DEF[t]||{};if(!isU(t)&&t!=='relay')return '';const m=/^([A-Z]{3,})\s/.exec(d.label||'');return m?m[1]:''};
+ const chips=()=>[...tray.querySelectorAll('.chip')];
+ let F={p:'',b:''};
+ function shelves(){tray.querySelectorAll('.shelfh').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&!n.classList.contains('shelfh')){if(n.classList.contains('chip')&&!n.classList.contains('hid')&&!n.classList.contains('hid2'))any=true;n=n.nextElementSibling}h.classList.toggle('hid2',!any)})}
+ function applyF(){chips().forEach(c=>{const t=c.dataset.t;c.classList.toggle('hid2',(F.p&&poles(t)!==F.p)||(F.b&&brand(t)!==F.b))});shelves();
+  sub.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.k==='p'&&b.dataset.v===F.p)||(b.dataset.k==='b'&&b.dataset.v===F.b)||(b.dataset.k==='all'&&!F.p&&!F.b)))}
+ function buildSub(){F={p:'',b:''};const vis=chips().filter(c=>!c.classList.contains('hid')).map(c=>c.dataset.t);
+  const ps=[...new Set(vis.map(poles).filter(Boolean))].sort(),bs=[...new Set(vis.map(brand).filter(Boolean))].sort();
+  let h='';if(ps.length>1)h+=ps.map(p=>`<button data-k="p" data-v="${p}">${p}</button>`).join('');if(bs.length>1)h+=bs.map(b=>`<button data-k="b" data-v="${esc2(b)}">${esc2(b)}</button>`).join('');
+  sub.innerHTML=h?`<button data-k="all" class="on">الكل</button>`+h:'';sub.classList.toggle('on',!!h&&pl.classList.contains('picked'));applyF()}
+ sub.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='all')F={p:'',b:''};else F[k]=F[k]===b.dataset.v?'':b.dataset.v;applyF()};
+ // الأقسام: بعد كل اختيار قسم، ابني الفلتر التاني وفضّي البحث
+ let searching=false;
+ const _sc=showCat;showCat=function(i){if(q.value){q.value='';searching=false;res.classList.remove('on')}const r=_sc.apply(this,arguments);chips().forEach(c=>c.classList.remove('hid2'));buildSub();upRec();return r};
+ function doSearch(){const s=nz(q.value.trim());
+  if(!s){searching=false;res.classList.remove('on');showCat(curCat);if(!pl.dataset.wasPicked)pl.classList.remove('picked');return}
+  if(!searching){pl.dataset.wasPicked=pl.classList.contains('picked')?'1':''}searching=true;
+  const ws=s.split(/\s+/);let n=0;tray.querySelectorAll('.shelfh').forEach(h=>h.remove());
+  chips().forEach(c=>{const t=c.dataset.t,d=DEF[t]||{},hay=nz([d.sub,d.label,d.dim,d.section,d.variant,catOf(t),t].join(' '));const ok=ws.every(w=>hay.includes(w));c.classList.toggle('hid',!ok);c.classList.remove('hid2');if(ok)n++});
+  cl.querySelectorAll('button').forEach(b=>b.classList.remove('on'));pl.classList.add('picked');sub.classList.remove('on');
+  res.textContent=n?`نتائج البحث: ${n}`:'ما لقيت قطعة بهالاسم.';res.classList.add('on');upRec()}
+ q.addEventListener('input',doSearch);
+ q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';doSearch()}});
+ // «استعملتها مؤخراً»
+ const RK='petra-recent';let R=[];try{R=JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){}
+ function push(t){if(!DEF[t])return;R=[t,...R.filter(x=>x!==t)].slice(0,8);try{localStorage.setItem(RK,JSON.stringify(R))}catch(e){}upRec()}
+ function upRec(){const list=R.filter(t=>DEF[t]&&tray.querySelector(`.chip[data-t="${CSS.escape(t)}"]`));const show=list.length&&!pl.classList.contains('picked')&&!q.value.trim();
+  rec.classList.toggle('on',!!show);if(!show)return;
+  rec.innerHTML='<span class="lh">🕘 استعملتها مؤخراً</span>'+list.map(t=>{const d=DEF[t];return `<button data-t="${esc2(t)}" title="${esc2(d.sub+' '+d.label)}">${d.img?`<img src="${esc2(d.img)}" alt="">`:esc2(d.sub)}</button>`}).join('')}
+ let inAuto=0;
+ const _aa=autoAdd;autoAdd=function(t){inAuto++;const n=nid;try{return _aa.apply(this,arguments)}finally{inAuto--;if(nid>n)push(t)}};
+ const _ad=addItem;addItem=function(t){const n=nid,r=_ad.apply(this,arguments);if(!inAuto&&nid>n)push(t);return r};
+ let lr={t:null,at:0};
+ rec.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t,now=Date.now();
+  if(lr.t===t&&now-lr.at<600){lr={t:null,at:0};rec.querySelectorAll('button').forEach(x=>x.classList.remove('armed'));autoAdd(t)}
+  else{lr={t,at:now};rec.querySelectorAll('button').forEach(x=>x.classList.toggle('armed',x===b));toast('اضغط مرتين لإضافة القطعة: '+DEF[t].sub);setTimeout(()=>{if(lr.t===t&&Date.now()-lr.at>=580)rec.querySelectorAll('button').forEach(x=>x.classList.remove('armed'))},620)}});
+ // لما تنفتح المكتبة أو ينشال اختيار القسم: حدّث
+ new MutationObserver(()=>{sub.classList.toggle('on',!!sub.innerHTML&&pl.classList.contains('picked')&&!q.value.trim());upRec()}).observe(pl,{attributes:true,attributeFilter:['class']});
+ buildSub();upRec();
+})();
+</script>
 <!-- TOOLBAR: الشريط فوق بسطرين بيتسحبوا يمين/شمال، وضغطة ثانيتين على أي زر: لفوق/لتحت/قدّم/أخّر/غيّر الاسم (خيار ج، المرحلة 1) -->
 <style>
 #top{display:block!important;overflow:visible!important;padding:4px 6px!important;white-space:nowrap}
