@@ -679,7 +679,13 @@ function dimsSvg(ref){
  const G=gapsOf(ref);if(!G)return '';
  const g1=G.a1-G.a0,g2=G.b1-G.b0,col=Math.abs(g1-g2)<0.5&&g1>0.5?DCOK:DC;
  if(G.v){const x=ref.x+Math.min(ref.w*0.5,ref.w-30);return dline(true,x,G.a0,G.a1,R(g1),col)+dline(true,x,G.b0,G.b1,R(g2),col)}
- const y=ref.y-5;return dline(false,y,G.a0,G.a1,R(g1),col)+dline(false,y,G.b0,G.b1,R(g2),col);
+ const y=ref.y-5;let g=dline(false,y,G.a0,G.a1,R(g1),col)+dline(false,y,G.b0,G.b1,R(g2),col);
+ // القطعة عالسكة: كمان المسافة لفوق ولتحت لحد الكشكبل الأفقي (لأقرب كشكبل فوقها وتحتها)
+ const dk=items.filter(i=>i.type==='duct'&&i.x<ref.x+ref.w&&i.x+i.w>ref.x);
+ const up=dk.filter(i=>i.y+i.h<=ref.y+0.01).sort((p,q)=>(q.y+q.h)-(p.y+p.h))[0],dn=dk.filter(i=>i.y>=ref.y+ref.h-0.01).sort((p,q)=>p.y-q.y)[0];
+ const u=up?ref.y-up.y-up.h:null,d=dn?dn.y-ref.y-ref.h:null,vc=u!=null&&d!=null&&Math.abs(u-d)<0.5&&u>0.5?DCOK:DC,vx=ref.x+ref.w/2;
+ if(up)g+=dline(true,vx,up.y+up.h,ref.y,R(u),vc);if(dn)g+=dline(true,vx,ref.y+ref.h,dn.y,R(d),vc);
+ return g;
 }
 // مغناطيس السنتر: إذا الفرق بين الجهتين أقل من 3 mm، القطعة بتلزق بالنص
 (function(){const _sn=snap;snap=function(it,cx,cy){const r=_sn.apply(this,arguments);if(!r)return r;
