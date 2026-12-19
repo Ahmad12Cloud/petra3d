@@ -219,7 +219,8 @@ const DEF={
  mcb:{w:72,h:81,label:'GYM9H 4P',sub:'قاطع 4P (MCB)',dim:'72×81',img:'mcb4.png'}
 };
 DEF.contactor.img='contactor_front.png';
-DEF.aux.img='of_nc.png';DEF.auxno.img='of_no.png';DEF.auxmix.img='of_mix.png';
+/* صور O+F الجديدة من المهندس أحمد (19-12-2026): أمامية، أطرافها 11-12/21-22، 13-14/23-24، 11-12/23-24 */
+DEF.aux.img='of2_nc.jpg';DEF.auxno.img='of2_no.jpg';DEF.auxmix.img='of2_mix.jpg';
 const AUXP={NC:['ofw_nc.png',20.25],NO:['ofw_no.png',20.25],MIX:['ofw_mix.png',23.93]};
 DEF.src={w:70,h:44,label:'مصدر',sub:'مصدر كهرباء',dim:'70×44'};
 DEF.src1={w:70,h:44,label:'230V ~ L+N',sub:'مصدر 1P',dim:'230V'};
@@ -1894,7 +1895,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 #side[data-p="lib"] .chip{flex:none!important;font-size:11.5px;padding:8px 4px 6px;border-radius:12px;border-style:solid;border-color:var(--line);touch-action:pan-y}
 #side[data-p="lib"] .chip.armed{border-color:var(--acc)}
 #side[data-p="lib"] .chip img{height:58px;margin-bottom:5px}
-#side[data-p="lib"] .chip img.of{height:72px}#side[data-p="lib"] .chip img.rl{height:62px}
+#side[data-p="lib"] .chip img.of{height:96px;mix-blend-mode:normal}#side[data-p="lib"] .chip img.rl{height:62px}
 #side[data-p="lib"] .chip small,#side[data-p="lib"] .chip bdi{font-size:10px!important}
 #side[data-p="lib"] .shelfh{grid-column:1/-1;justify-content:flex-start;border-bottom:1px solid var(--line);padding:4px 2px;font-size:12px}
 body.lsheet #frame{padding-bottom:var(--lsh,46dvh);box-sizing:border-box}
