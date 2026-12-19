@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محاكاة لوحة التوزيع - نموذج 1 (لوح التركيب)</title>
+<meta name="claude:search" content="Interactive electrical panel layout prototype in Arabic. A person drags a wiring duct, a DIN rail, a GEYA contactor and an auxiliary contact module onto a mounting plate drawn to scale in millimetres, and the parts snap onto the rail. It warns about overlaps, zooms, and saves projects by name. Similar to an electrical cabinet layout simulator.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d232b;--mut:#5d6773;--line:#d5dae0;--acc:#0b63c5;--bad:#c62828;--warn:#b26a00;--ok:#1b7a3d;--plate:#e9ecef}
+@media (prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1d232a;--ink:#e8ecf0;--mut:#9aa5b1;--line:#333c46;--acc:#5aa2ff;--bad:#ff6b6b;--warn:#ffb454;--ok:#59d08a;--plate:#2a3139}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#frame{--ink:#1d232b;--mut:#5d6773;--plate:#f6f7f9;--acc:#0b63c5;--bad:#c62828;--warn:#b26a00;direction:ltr;overflow:auto;border:2px solid #d5dae0;border-radius:8px;background:#e9ecf0;overscroll-behavior:contain;position:relative}
+#cv{-webkit-touch-callout:none;display:block;margin:0 auto;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv [data-id]{touch-action:none}
+.chip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:5px 2px;border:1px dashed var(--acc);border-radius:10px;background:var(--card);flex:0 0 76px;min-width:0;text-align:center;font-size:11px;line-height:1.35}
+.chip.armed{background:var(--acc);color:#fff}.chip.armed small,.chip.armed bdi{color:#fff!important}
+#libcard{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px #0003}
+#tray{flex-wrap:nowrap;gap:5px;overflow-x:scroll;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--acc) var(--line)}
+#tray::-webkit-scrollbar{height:10px}#tray::-webkit-scrollbar-track{background:var(--line);border-radius:6px}#tray::-webkit-scrollbar-thumb{background:var(--acc);border-radius:6px}
+.chip img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;height:34px;display:block;margin:0 auto 3px}
+#nudge{direction:ltr}#nudge button{direction:ltr;padding:6px 8px;min-width:44px}
+.rc{padding:4px 8px;font-size:12px;direction:ltr}.rc.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tcard{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;display:none}
+#tout{font-size:20px;font-weight:700;direction:ltr;display:inline-block}
+.chip small{display:block;color:var(--mut);direction:ltr}
+#ghost{position:fixed;z-index:9;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--acc);color:#fff;font-size:13px;display:none;direction:ltr}
+#msg{min-height:22px;color:var(--warn);font-size:13px}
+ul{margin:4px 0;padding-inline-start:20px}
+li.bad{color:var(--bad)} li.warn{color:var(--warn)} li.ok{color:var(--ok)}
+.note{font-size:13px;color:var(--mut)}
+
+html,body{height:100%}
+body{padding:0!important;max-width:none!important;margin:0!important;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#top{display:flex;gap:5px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--card);overflow-x:auto;white-space:nowrap;flex:0 0 auto}
+#top .ttl{font-size:14px}#top .sp{flex:1}#top button{padding:5px 9px;font-size:13px}
+#mtog .pwi{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;vertical-align:-2px;margin-inline-end:4px}
+#mtog.on{background:#2e9d57;color:#fff;border-color:#2e9d57}
+.tb.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#work{flex:1;display:flex;min-height:0}
+#side{display:none;flex:0 0 min(150px,32vw);overflow-y:auto;background:var(--card);border-inline-end:1px solid var(--line);padding:5px;font-size:12px}
+#side .note{font-size:11px;line-height:1.4}
+#side .chip{font-size:10px;padding:3px 1px}
+#side .chip img{height:26px}
+#side .chip small,#side .chip bdi{font-size:9px!important}
+#side #tray{gap:4px;grid-template-columns:1fr!important}
+#catbtn{width:100%;margin-top:6px;text-align:start;font-size:12px;padding:6px 8px}
+#catlist{display:none;margin-top:4px;flex-direction:column;gap:3px}#catlist.open{display:flex}
+#catlist button{text-align:start;font-size:12px;padding:6px 8px}#catlist button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip.hid{display:none!important}
+#side.open{display:block}
+.pane{display:none}.pane.on{display:block}
+#frame{touch-action:none;flex:1;min-width:0;height:auto!important;border-radius:0!important;border-width:0!important}
+#tray{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;overflow:visible}
+.chip{flex:none!important}
+#msg{position:sticky;bottom:6px;left:6px;width:fit-content;max-width:90%;background:#fff;border:1px solid #d5dae0;border-radius:8px;padding:2px 8px;color:#b26a00;font-size:13px;direction:rtl;z-index:3}
+#msg:empty{display:none}
+#pal button{width:30px;height:30px;padding:0;border-radius:50%;color:#fff;font-weight:700;border:2px solid transparent}#pal button.on{border-color:var(--acc);box-shadow:0 0 0 2px #fff inset}
+#wm.on{background:#e65100;color:#fff;border-color:#e65100}
+#nudge{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px}#nudge>b,#nudge>.note,#nudge>#railfull{grid-column:1/-1}#nudge button{min-width:0!important;padding:6px 2px!important}
+#libcard{box-shadow:none!important}
+.chip img.of,#side .chip img.of{height:92px;mix-blend-mode:multiply}
+.chip img.rl,#side .chip img.rl{height:70px}
+#work{flex-direction:column}
+#side{flex:0 0 auto!important;width:100%;max-height:30dvh;border-inline-end:0;border-bottom:1px solid var(--line);padding:4px}
+#side #tray{display:flex!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px;margin-top:4px;padding-bottom:4px}
+#side .chip{flex:0 0 62px!important;font-size:9px}
+#side .chip img{height:24px}
+#side .chip img.of{height:40px}
+#side .chip img.rl{height:36px}
+#p-lib .note{white-space:nowrap;overflow-x:auto;font-size:10px}
+#top #catbtn{width:auto;margin:0;white-space:nowrap;font-size:13px;padding:5px 9px;flex:0 0 auto}
+#catlist.open{flex-direction:row;overflow-x:auto}
+#dpal{display:none;flex:0 0 auto;gap:4px;padding:5px 6px;overflow-x:auto;white-space:nowrap;background:var(--card);border-bottom:1px solid var(--line);direction:ltr}
+#dpal.show{display:flex}
+#dpal button{flex:0 0 auto;width:28px;height:28px;padding:0;font-size:10px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+#dpal button.on{box-shadow:0 0 0 3px var(--acc)}
+#catlist button{white-space:nowrap;flex:0 0 auto}#catlist button.ucat{border-style:dashed;border-color:var(--acc)}
+</style>
+
+<div id="top">
+  <b class="ttl">محاكاة لوحة التوزيع</b>
+  <button class="tb" data-pane="lib">☰ المكتبة</button>
+  <button id="catbtn"></button>
+  <button class="tb" data-pane="set">⚙ ضبط</button>
+  <button class="tb" data-pane="wire">🔌 أسلاك</button>
+  <button id="wm">〰 توصيل</button>
+  <button id="mtog"><svg class="pwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>القاطع</button>
+  <button id="demo">▶ تجربة جاهزة</button><button id="upbtn">⬆ تحميل منتجات</button><button id="dtog">✏ ارسم</button><button id="der">🧽 محاة</button><button id="dclr">مسح الرسم</button>
+  <button class="tb" data-pane="proj">💾 مشروع</button>
+  <button class="tb" data-pane="chk">✓ فحص</button>
+  <span class="sp"></span><button id="undo" aria-label="رجوع">↶ رجوع</button><button id="redo" aria-label="إعادة">↷ إعادة</button>
+  <button id="zin">＋</button><button id="zout">－</button><button id="ztog" class="tb on" style="direction:rtl">🔍 زووم: شغال</button><button id="fit">ملاءمة</button>
+  <button id="del">حذف</button><button id="clr">مسح الكل</button>
+</div>
+<div id="work">
+  <aside id="side">
+    <div class="pane" id="p-lib"><b>المكتبة</b> <button id="libx" aria-label="إغلاق" style="float:inline-end;background:#c62828;color:#fff;border-color:#c62828;padding:2px 10px;font-weight:700">✕</button><div class="note">الـ O+F يركب لحاله على يسار أقرب كونتاكتور على يمينه. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال.</div><div id="catlist"></div><div id="tray"></div></div>
+    <div class="pane" id="p-set"><b>ضبط</b>
+      <div class="row" id="nudge" style="margin-top:6px"><b>تحريك بدقة:</b>
+    <button data-d="0,-10">↑10</button><button data-d="0,-1">↑1</button><button data-d="0,1">↓1</button><button data-d="0,10">↓10</button>
+    <button data-d="-10,0">←10</button><button data-d="-1,0">←1</button><button data-d="1,0">→1</button><button data-d="10,0">→10</button>
+    <button id="railfull" style="direction:rtl">↔ مدّ السكة بين الكشكبلين</button><span class="note">(mm) السكة والكشكبل الأفقي: أعلى/أسفل. القطع: يمين/يسار على السكة. السكة محددة: اسحب المقبضين الأزرقين على طرفيها لتحدد طولها.</span>
+  </div>
+  
+      <div id="scard" style="display:none">
+    <b>فولت المصدر</b>
+    <div id="sph" style="margin:6px 0"></div>
+    <div class="row"><button data-sp="n">طبيعي 230</button><button data-sp="lo">فولت واطي</button><button data-sp="hi">فولت عالي</button><button data-sp="cut">قطع فاز</button></div>
+    <div class="note">لتجربة حماية الفولتاج: غيّر فولت فاز وشوف الحماية كيف بتقطع وبترجع توصل.</div>
+  </div>
+      <div id="tcard">
+    <b>ضبط التايمر <bdi dir="ltr">GRT8-A2</bdi></b>
+    <div class="note">الزمن = المدى (الزر الأول) × النسبة (الزر الثاني). مثال من دليل GEYA: <bdi dir="ltr">10m × 80% = 8m</bdi>.</div>
+    <div class="row" id="rngs" style="margin:6px 0"></div>
+    <div class="row"><span>النسبة</span><input id="pct" type="range" min="10" max="100" step="0.5" style="flex:1;min-width:120px;padding:0"><bdi dir="ltr" id="pctv"></bdi></div>
+    <div style="margin:6px 0">الزمن الناتج: <span id="tout"></span></div>
+    <div class="row">
+      <span>بدي</span><input id="tval" type="number" min="0" step="any" value="12" style="width:80px;direction:ltr">
+      <select id="tunit"><option value="1">ثانية</option><option value="60">دقيقة</option><option value="3600">ساعة</option></select>
+      <button id="tauto" class="pri">اضبط الزرين تلقائي</button>
+    </div>
+    <div class="note">بتقدر كمان تلف الزرين الأحمرين على التايمر بإصبعك (كبّر أول).</div>
+  </div>
+
+    </div>
+    <div class="pane" id="p-wire"><b>الأسلاك</b>
+      <div class="note">اضغط «〰 توصيل» فوق، بعدين اضغط طرف ثم طرف تاني. اضغط على السلك لتحديده وتغيير لونه أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div>
+      <div id="pal" class="row" style="margin:6px 0"></div>
+      <div class="row"><span>رقم السلك</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
+      <div class="row" style="margin-top:6px"><span>حجم الأرقام</span><input id="wsz" type="range" min="25" max="400" step="5" value="100" style="flex:1;min-width:80px;padding:0"><bdi dir="ltr" id="wszv">100%</bdi></div>
+      <div class="row" style="margin-top:6px"><button id="wdel">حذف السلك المحدد</button><button id="wclr">مسح كل الأسلاك</button></div>
+    </div>
+    <div class="pane" id="p-proj"><b>المشروع</b>
+      <div class="row" style="margin-top:6px">
+        <input id="pname" placeholder="اسم المشروع" style="flex:1;min-width:100px">
+        <button id="save" class="pri">حفظ باسم</button>
+        <select id="plist"><option value="">فتح مشروع…</option></select>
+      </div>
+      <div class="note">الشغل بينحفظ لحاله تلقائياً بهالمتصفح، وبيرجع مفتوح مثل ما تركته. الحفظ باسم لعمل نسخ مسماة. (داخل هذا المتصفح فقط.)</div>
+    </div>
+    <div class="pane" id="p-chk"><b>الفحص</b>
+  <ul id="checks"></ul>
+      <div class="card note">
+  <b>قياسات مؤكدة (كتالوج GEYA/Rittal/ABB):</b> كونتاكتور <bdi dir="ltr">GYHC-6340</bdi>: <bdi dir="ltr">54×85</bdi>، عمق 68. <bdi dir="ltr">O+F</bdi>: <bdi dir="ltr">9×81</bdi>، عمق 68. (الـ O+F: ملحق GEYA الرسمي، W9 × D68 × H81 mm، كتالوج GEYA GYHC صفحة 8، وهو بيدل على حالة الكونتاكتور «فتح/إغلاق») لوح الخزنة <bdi dir="ltr">549×770</bdi> (<bdi dir="ltr">Rittal AE 600×800×250</bdi>). كشكبل <bdi dir="ltr">25×40</bdi>. سكة <bdi dir="ltr">TS35</bdi> بعرض 35 mm.<br>
+  <b>التايمر <bdi dir="ltr">GRT8-A2</bdi>:</b> <bdi dir="ltr">90×18×64</bdi> (دليل GEYA). <b>القاطع <bdi dir="ltr">GYM9H</bdi> 4P:</b> الارتفاع 81 mm تقريباً من إعلان بائع GEYA، والعرض 72 mm (4×18) تقريبي. كتالوج GYM9 ما فيه أبعاد.<br>
+  <b>الكونتاكتور:</b> صورة أمامية مستقيمة لـ GYHC-63 (أرسلها المهندس أحمد)، وأطرافه A1/A2 و1 إلى 8 مؤكدة من رسم كتالوج GEYA GYHC صفحة 5 وتأكيدك.<br>
+  <b>أطراف التوصيل:</b> الكونتاكتور A1/A2 و1-8: كتالوج GEYA GYHC ص5 + صورتك. القاطع GYM9H 4P: 1 3 5 7 فوق و2 4 6 8 تحت، مطبوعة على صورة القاطع نفسها. الأطراف 1-2 و3-4 و5-6 و7-8 أقطاب كل واحد (مغلقة عند ON). المصدر واللمبة: قطع افتراضية للتجربة (مش من GEYA). برغي O+F مقابل كل رقم تقديري. التوصيل بخطوط مستقيمة بزوايا قائمة وما بيتجنب القطع بعد.<br>
+  <b>أنواع O+F:</b> GEYA بتبيعه بثلاث تركيبات: 2NO و2NC و1NO+1NC (إعلان متجر GEYA الرسمي على eBay، مش الكتالوج). الترقيم: رقم الآحاد 1-2 = NC و3-4 = NO، والعشرات = رقم التسلسل (دليل Siemens وABB). عليه: 2NC = 11-12 و21-22، و2NO = 13-14 و23-24. المتوفر بالمكتبة: 2NC و2NO و1NO+1NC. نوع 1NO+1NC: أطرافه 11-12 (NC) و23-24 (NO) حسب صورة GEYA الرسمية للمنتج (الرمز المطبوع على القطعة). تنبيه: صورة إعلان GEYA المكتوب عليها «2NO» مطبوع عليها 11-12 و21-22 مع رمزين NC، فالاسم بالإعلان مش متسق مع الرمز، واعتمدت الرمز والترقيم.<br>
+  <b>صورة O+F:</b> 2NC و2NO: صور GEYA الرسمية من موقع geya.net (OF-11-21 وOF-13-23، دقة منخفضة). 1NO+1NC: صورة متجر GEYA الرسمي على eBay. على اللوح: مستطيل 9×81 mm بالضبط (الواجهة الأمامية حسب رسم كتالوج GEYA ص8) مع اسم النوع وأرقام الأطراف فقط. الصور بالمكتبة بزاوية 3/4 للتعرّف على الشكل مش للقياس، وما انقصّت ولا انرسمت. ما لقيت من GEYA ملف CAD أو صورة أمامية، فبراغي الأطراف مش مرسومة لأن مكانها ما بيتحدد من المصادر.<br>
+  <b>غير مؤكد:</b> أي جهة (يمين/يسار) يركب عليها <bdi dir="ltr">O+F</bdi> بالكتالوج، لذلك النموذج يسمح بالجهتين. موقع اللوح داخل الخزنة ما رسمته. الكشكبلات العمودية على الجانبين، والسكة بتتمدد بينهم وتترك 25 mm من كل جهة. مسافة 25 mm بين القطع والكشكبل قاعدة تصميم عامة (25 إلى 50 mm) مش من GEYA.
+</div>
+
+    </div>
+  </aside>
+  <div id="dpal"></div>
+  <div id="frame"><svg id="cv" viewBox="-20 -20 589 810" xmlns="http://www.w3.org/2000/svg"></svg><div id="msg"></div></div>
+</div>
+<div id="ghost"></div>
+
+<script>
+const PW=549,PH=770;
+const DEF={
+ duct:{w:500,h:25,label:'Duct 25×40',sub:'كشكبل أفقي',dim:'25×40'},
+ vduct:{w:25,h:750,label:'Duct 25×40',sub:'كشكبل عمودي',dim:'25×40'},
+ rail:{w:500,h:35,label:'DIN TS35',sub:'سكة',dim:'TS35'},
+ contactor:{w:54,h:85,label:'GYHC-6340',sub:'كونتاكتور',dim:'54×85'},
+ aux:{w:9,h:81,label:'O+F · OF-11/21',sub:'ملحق 2NC',dim:'9×81'},
+ auxno:{w:9,h:81,label:'O+F · OF-13/23',sub:'ملحق 2NO',dim:'9×81'},
+ auxmix:{w:9,h:81,label:'O+F · 1NO1NC',sub:'ملحق 1NO+1NC',dim:'9×81'},
+ timer:{w:18,h:90,label:'GRT8-A2',sub:'تايمر',dim:'18×90',img:'timer.png'},
+ mcb:{w:72,h:81,label:'GYM9H 4P',sub:'قاطع 4P (MCB)',dim:'72×81',img:'mcb4.png'}
+};
+DEF.contactor.img='contactor_front.png';
+DEF.aux.img='of_nc.png';DEF.auxno.img='of_no.png';DEF.auxmix.img='of_mix.png';
+const AUXP={NC:['ofw_nc.png',20.25],NO:['ofw_no.png',20.25],MIX:['ofw_mix.png',23.93]};
+DEF.src={w:70,h:44,label:'مصدر',sub:'مصدر كهرباء',dim:'70×44'};
+DEF.src1={w:70,h:44,label:'230V ~ L+N',sub:'مصدر 1P',dim:'230V'};
+DEF.src3={w:110,h:44,label:'400V ~ 3P+N',sub:'مصدر 3P',dim:'400V'};
+DEF.lamp={w:30,h:30,label:'لمبة إشارة',sub:'لمبة إشارة',dim:'Ø22'};
+DEF.relay={w:29,h:71,label:'GEYA GR5-Y4CLGT',sub:'ريلي 14 بن + سوكت',dim:'≈29×71 تقديري',img:'relay_front.png'};
+const RLT={'3':[11.1,6.9,1],'2':[17.9,6.9,1],'1':[24.7,6.9,1],'8':[3.9,14,1],'7':[10.9,14,1],'6':[17.9,14,1],'5':[24.9,14,1],'12':[4.3,53.7,0],'11':[11.1,53.7,0],'10':[17.9,53.7,0],'9':[24.7,53.7,0],'4':[4.3,61.8,0],'13':[11.5,61.8,0],'14':[17.9,61.8,0]};
+const RNG=[['1s',1],['10s',10],['1m',60],['10m',600],['1h',3600],['10h',36000],['1d',86400],['10d',864000],['ON',0],['OFF',0]];
+const TIMG={W:152,H:690,k1:{x:58,y:326,r:24,base:201,a0:149.5,st:27},k2:{x:79,y:389,r:24,base:20,a0:156.8}};
+const k1ang=i=>TIMG.k1.a0+TIMG.k1.st*i, k2ang=p=>TIMG.k2.a0+(p-10)*2.5;
+function fmt(sec){
+ const r=n=>String(Math.round(n*100)/100);
+ if(sec<60)return r(sec)+' s';if(sec<3600)return r(sec/60)+' min';if(sec<86400)return r(sec/3600)+' h';return r(sec/86400)+' d';
+}
+function tdelay(it){const g=RNG[it.rng??1];if(g[1]===0)return g[0];return fmt(g[1]*(it.pct??100)/100)}
+const $=s=>document.querySelector(s);
+const svg=$('#cv');
+let confirmDel=null,delFor=null,items=[],nid=1,sel=null,drag=null,preview=null;
+let wires=[],wid=1,selW=null,pend=null,wireMode=false,curColor='#d32f2f',wSize=100,SIM=null;
+
+let Z=1;
+function layout(){
+ const fr=$('#frame');
+ const fw=fr.clientWidth,fh=fr.clientHeight||innerHeight*0.6;
+ const w=Math.min(fw-4,820)*Z;
+ svg.style.width=w+'px';svg.style.height=(w*810/589)+'px';
+}
+let zoomOn=true;
+function zoom(f){
+ if(!zoomOn){toast('الزووم مقفل. اضغط «🔍 زووم» لتفعله.');return}
+ const fr=$('#frame'),s=byId(sel);
+ let fx=(fr.scrollLeft+fr.clientWidth/2)/fr.scrollWidth,fy=(fr.scrollTop+fr.clientHeight/2)/fr.scrollHeight;
+ if(s){fx=(s.x+s.w/2+20)/589;fy=(s.y+s.h/2+20)/810}
+ Z=Math.max(1,Math.min(6,Z*f));layout();
+ fr.scrollLeft=fx*fr.scrollWidth-fr.clientWidth/2;fr.scrollTop=fy*fr.scrollHeight-fr.clientHeight/2;
+}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
+const byId=id=>items.find(i=>i.id===id);
+const isU=t=>typeof t==='string'&&t.startsWith('u_');
+const onRail=t=>t==='timer'||t==='mcb'||t==='relay'||(isU(t)&&DEF[t]&&DEF[t].rail!==false);
+const ROLE={contactor:'K',mcb4:'MCB',cmod:'K',cind:'K',of:'OF',relay:'R',timer:'T',vprot:'VP',mcb:'MCB'};
+const role=t=>t==='contactor'?'K':t==='aux'?'OF':t==='mcb'?'MCB':t==='relay'?'R':(isU(t)&&DEF[t]?ROLE[DEF[t].kind]||'':'');
+const isK=i=>role(i.type)==='K',isAux=i=>role(i.type)==='OF',isSw=i=>role(i.type)==='MCB'||role(i.type)==='VP';
+// أزواج التماسات من أسماء الأطراف: x1-x2 = NC، x3-x4 = NO، x1-x4 (بلا x3) = NO مشترك مع x1
+function pairsByName(ks){const S=new Set(ks),r=[];ks.forEach(a=>{if(!/^\d\d$/.test(a))return;const d=a[0],u=a[1];if(u==='1'){if(S.has(d+'2'))r.push([a,d+'2','NC']);if(S.has(d+'4')&&!S.has(d+'3'))r.push([a,d+'4','NO'])}if(u==='3'&&S.has(d+'4'))r.push([a,d+'4','NO'])});return r}
+// حماية فولتاج: الإعدادات (المدى من كتالوج GEYA GPS8-03؛ قيم البداية مش قيم المصنع)
+const VPS=[['U>','ov',230,300,1,1],['U<','uv',140,210,1,2],['Tu','tu',0.1,10,0.1],['I>','oc',1,63,1],['Tc','tc',2,600,0],['Asy','asy',20,99,1],['Tp','tp',2,600,0],['Tr','tr',2,900,0]];
+const VPDEF={ov:270,uv:180,tu:1,oc:63,tc:10,asy:50,tp:5,tr:30};
+const vpPs=it=>Object.assign({},VPDEF,it.ps||{});
+let vpMenu=null;
+const srcV=(sx,k)=>sx.vl&&sx.vl[k]!=null?+sx.vl[k]:230;
+const uKeys=it=>((DEF[it.type]||{}).terms||[]).map(t=>t.k);
+function ensureDefs(){items.forEach(i=>{if(!DEF[i.type]&&isU(i.type))DEF[i.type]={w:i.w,h:i.h,label:'قطعة مرفوعة',sub:'مش محمّلة بهالمتصفح',dim:i.w+'×'+i.h,rail:!!i.rail,terms:[],missing:true}})}
+const railCY=r=>r.y+r.h/2;
+function toast(t){$('#msg').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#msg').textContent='',3500)}
+
+function bounds(){let l=10,r=PW-10;items.filter(i=>i.type==='vduct').forEach(d=>{if(d.x+d.w/2<PW/2)l=Math.max(l,d.x+d.w);else r=Math.min(r,d.x)});return{l,r}}
+function fitRails(){const b=bounds();items.forEach(i=>{if(i.type==='rail'){if(i.auto===false){i.x=Math.max(i.x,b.l);const rr=Math.min(i.x+i.w,b.r);i.w=Math.max(60,rr-i.x)}else{i.x=b.l+25;i.w=Math.max(60,b.r-b.l-50)}}else if(i.type==='duct'){i.x=b.l;i.w=Math.max(60,b.r-b.l)}})}
+function auxOf(c){return items.filter(i=>isAux(i)&&i.attach===c.id)}
+function sideAux(c,s){return auxOf(c).filter(a=>a.side===s)}
+function groupIds(it){return isK(it)?[it.id,...auxOf(it).map(a=>a.id)]:[it.id]}
+function nearestRail(cy){
+ let best=null,bd=1e9;
+ items.filter(i=>i.type==='rail').forEach(r=>{const d=Math.abs(cy-railCY(r));if(d<bd){bd=d;best=r}});
+ return bd<=60?best:null;
+}
+function resolve(rail,desired,width,exclude){
+ const lo=rail.x,hi=rail.x+rail.w-width;
+ const iv=items.filter(i=>i.rail===rail.id&&!exclude.includes(i.id)).map(i=>[i.x,i.x+i.w]);
+ const ok=c=>c>=lo-0.01&&c<=hi+0.01&&iv.every(([a,b])=>!(c<b-0.01&&c+width>a+0.01));
+ const d=Math.max(lo,Math.min(hi,Math.round(desired)));
+ const cands=[d];iv.forEach(([a,b])=>{cands.push(b,a-width)});
+ const good=cands.filter(ok).sort((p,q)=>Math.abs(p-d)-Math.abs(q-d));
+ return good.length?good[0]:null;
+}
+function snap(it,cx,cy){
+ if(it.type==='vduct'){
+  const x=cx<PW/2?10:PW-10-it.w;
+  if(items.some(i=>i.type==='vduct'&&i.id!==it.id&&Math.abs(i.x-x)<1))return null;
+  return{x,y:10};
+ }
+ if(it.type==='duct'||it.type==='rail'){
+  const b=bounds(),gap=it.type==='rail'?25:0;
+  const y=Math.max(0,Math.min(PH-it.h,Math.round(cy-it.h/2)));
+  if(it.type==='rail'&&it.auto===false)return{x:it.x,y,w:it.w};
+  return{x:b.l+gap,y,w:Math.max(60,b.r-b.l-2*gap)};
+ }
+ if(it.type==='src'||it.type==='lamp'||(isU(it.type)&&!onRail(it.type)))return{x:Math.max(0,Math.min(PW-it.w,Math.round(cx-it.w/2))),y:Math.max(0,Math.min(PH-it.h,Math.round(cy-it.h/2)))};
+ const r=nearestRail(cy);if(!r)return null;
+ if(onRail(it.type)&&!isK(it)&&!isAux(it)){const x=resolve(r,cx-it.w/2,it.w,[it.id]);return x===null?null:{x,y:railCY(r)-it.h/2,rail:r.id}}
+ if(isK(it)){
+  const sw=s=>sideAux(it,s).reduce((a,z)=>a+z.w,0),L=sw('L'),R=sw('R');
+  const left=resolve(r,cx-it.w/2-L,it.w+L+R,groupIds(it));
+  if(left===null)return null;
+  return{x:left+L,y:railCY(r)-it.h/2,rail:r.id};
+ }
+ if(isAux(it)){
+  const W=it.w,cs=items.filter(c=>isK(c)&&c.rail===r.id),mid=c=>c.x+c.w/2,y=railCY(r)-it.h/2;
+  const others=items.filter(i=>i.rail===r.id&&i.id!==it.id);
+  if(cs.length){
+   // القاعدة: الـ O+F يركب على الجهة اليسرى من أقرب كونتاكتور على يمينه
+   const right=cs.filter(c=>mid(c)>cx).sort((p,q)=>mid(p)-mid(q))[0];
+   if(right){
+    const nL=auxOf(right).filter(z=>z.id!==it.id&&z.side==='L').reduce((a,z)=>a+z.w,0);
+    const gl=right.x-nL,x=gl-W;
+    const lnb=Math.max(r.x,...others.filter(i=>i.x+i.w<=gl+0.01).map(i=>i.x+i.w));
+    const d=Math.max(0,lnb-x);
+    const mr=Math.max(...others.filter(i=>i.x>=gl-0.01).map(i=>i.x+i.w));
+    if(mr+d<=r.x+r.w+0.01)return{x:x+d,y,rail:r.id,attach:right.id,side:'L',shift:d>0?{from:gl,d}:null};
+   }
+   // ما في كونتاكتور على يمينه (أو ما في مكان): الجهة اليمنى من آخر كونتاكتور على يساره
+   const left=cs.filter(c=>mid(c)<=cx).sort((p,q)=>mid(q)-mid(p))[0]||cs[cs.length-1];
+   const nR=auxOf(left).filter(z=>z.id!==it.id&&z.side==='R').reduce((a,z)=>a+z.w,0),x=left.x+left.w+nR;
+   if(resolve(r,x,W,[it.id])===x)return{x,y,rail:r.id,attach:left.id,side:'R',shift:null};
+   return null;
+  }
+  const x=resolve(r,cx-W/2,W,[it.id]);
+  return x===null?null:{x,y,rail:r.id,attach:null,side:null};
+ }
+}
+function relayout(c){
+ ['L','R'].forEach(s=>{
+  let o=0;sideAux(c,s).forEach(a=>{a.x=s==='R'?c.x+c.w+o:c.x-o-a.w;o+=a.w;a.y=c.y+(c.h-a.h)/2;a.rail=c.rail});
+ });
+}
+function commit(it,res){
+ const dx=res.x-it.x,dy=res.y-it.y;
+ if(res.shift){items.forEach(i=>{if(i.rail===res.rail&&i.id!==it.id&&i.x>=res.shift.from-0.01)i.x+=res.shift.d});items.filter(c=>isK(c)&&c.rail===res.rail).forEach(relayout)}
+ if(it.type==='rail'){
+  items.filter(i=>i.rail===it.id).forEach(i=>{i.y+=dy});
+ }
+ it.x=res.x;it.y=res.y;if(res.w!==undefined)it.w=res.w;
+ if(isAux(it)){it.rail=res.rail;it.attach=res.attach;it.side=res.side}
+ if(isK(it)){it.rail=res.rail;relayout(it)}
+ if(onRail(it.type))it.rail=res.rail;
+ if(it.type==='vduct')fitRails();
+}
+function addItem(type,cx,cy){
+ const d=DEF[type],av={auxno:'NO',auxmix:'MIX'}[type],ph={src1:1,src3:3}[type];if(av)type='aux';if(ph)type='src';
+ const it={v:type==='aux'?(av||'NC'):undefined,ph:ph,on:(type==='mcb'||role(type)==='MCB'||role(type)==='VP')?false:undefined,id:nid++,type,x:0,y:0,w:d.w,h:d.h,rail:null,attach:null,side:null};
+ if(type==='timer'){it.rng=1;it.pct=100}
+ const r=snap(it,cx,cy);
+ if(!r){toast(DEF[type].img||type==='aux'?'حطها قريب من سكة. ضيف سكة أول.':(type==='vduct'?'هالجهة فيها كشكبل.':'ما انحطت.'));nid--;return}
+ items.push(it);commit(it,r);
+ if(isAux(it)&&!it.attach)toast('O+F انحطت لحالها على السكة (بدون كونتاكتور).');
+ sel=it.id;render();
+}
+function removeItem(id){
+ const it=byId(id);if(!it)return;
+ let kill=[id];
+ if(it.type==='rail')kill=kill.concat(items.filter(i=>i.rail===id).map(i=>i.id));
+ if(isK(it))items.filter(a=>a.attach===id).forEach(a=>{a.attach=null;a.side=null});
+ items=items.filter(i=>!kill.includes(i.id));
+ wires=wires.filter(w=>!kill.some(k=>w.a.startsWith(k+':')||w.b.startsWith(k+':')));
+ if(it.type==='vduct')fitRails();
+ if(kill.includes(sel))sel=null;
+}
+function auxPairs(i){if(isU(i.type))return pairsByName(uKeys(i));return i.v==='NO'?[['13','14','NO'],['23','24','NO']]:i.v==='MIX'?[['11','12','NC'],['23','24','NO']]:[['11','12','NC'],['21','22','NC']]}
+function terms(it){
+ const X=it.x,Y=it.y;let r=[];
+ if(it.type==='contactor'){
+  const tx=[13.2,24.8,36.1,47.3],bx=[13.7,25,36.3,47.4];
+  r=[{k:'A1',x:4.8,y:14.1,up:1},{k:'A2',x:4.8,y:67.8,up:0}];
+  ['1','3','5','7'].forEach((k,i)=>r.push({k,x:tx[i],y:9.6,up:1}));
+  ['2','4','6','8'].forEach((k,i)=>r.push({k,x:bx[i],y:72.5,up:0}));
+  return r.map(t=>({k:t.k,x:X+t.x*it.w/54,y:Y+t.y*it.h/85,up:t.up}));
+ }
+ if(it.type==='mcb'){
+  const tx=[9.1,27.1,44.8,62.4],bx=[9.2,27.0,44.7,62.6];
+  ['1','3','5','7'].forEach((k,i)=>r.push({k,x:tx[i],y:7.9,up:1}));
+  ['2','4','6','8'].forEach((k,i)=>r.push({k,x:bx[i],y:72.8,up:0}));
+  return r.map(t=>({k:t.k,x:X+t.x*it.w/72,y:Y+t.y*it.h/81,up:t.up}));
+ }
+ if(it.type==='aux'){
+  const pr=auxPairs(it);
+  return [{k:pr[0][0],x:4.5,y:6.5,up:1},{k:pr[1][0],x:4.5,y:14.5,up:1},{k:pr[0][1],x:4.5,y:66.5,up:0},{k:pr[1][1],x:4.5,y:74.5,up:0}].map(t=>({k:t.k,x:X+t.x,y:Y+t.y,up:t.up}));
+ }
+ if(it.type==='src'){
+  const ks=it.ph===3?['L1','L2','L3','N']:['L','N'],fx=it.ph===3?[.14,.38,.62,.86]:[.27,.73];
+  return ks.map((k,i)=>({k,x:X+it.w*fx[i],y:Y+it.h-7,up:0}));
+ }
+ if(it.type==='lamp')return [{k:'X1',x:X+9,y:Y+26,up:0},{k:'X2',x:X+21,y:Y+26,up:0}];
+ if(isU(it.type)){const d=DEF[it.type];return (d&&d.terms||[]).map(t=>({k:t.k,x:X+t.x*it.w/d.w,y:Y+t.y*it.h/d.h,up:t.y<d.h/2?1:0}))}
+ if(it.type==='relay')return Object.keys(RLT).map(k=>({k,x:X+RLT[k][0]*it.w/29,y:Y+RLT[k][1]*it.h/71,up:RLT[k][2]}));
+ return [];
+}
+function termPos(id){const i=id.indexOf(':'),it=byId(+id.slice(0,i));if(!it)return null;return terms(it).find(t=>t.k===id.slice(i+1))||null}
+const isLine=k=>k[0]==='L';
+function volt(a,b){
+ const la=[...a].filter(isLine),lb=[...b].filter(isLine);
+ if((la.length&&b.has('N'))||(lb.length&&a.has('N')))return 230;
+ if(la.length&&lb.length&&la.some(x=>!lb.includes(x)))return 400;
+ return 0;
+}
+function simulate(){
+ const T=new Map(),ids=[];
+ items.forEach(it=>terms(it).forEach(t=>{const id=it.id+':'+t.k;T.set(id,ids.length);ids.push(id)}));
+ const en={};items.forEach(i=>{const ro=role(i.type);if(ro==='K'||ro==='R'||ro==='VP')en[i.id]=false});
+ let res=null,osc=false;
+ for(let n=0;n<12;n++){
+  const par=ids.map((_,i)=>i);
+  const find=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  const uni=(a,b)=>{a=T.get(a);b=T.get(b);if(a===undefined||b===undefined)return;par[find(a)]=find(b)};
+  wires.forEach(w=>uni(w.a,w.b));
+  const poles=[['1','2'],['3','4'],['5','6'],['7','8']];
+  items.forEach(i=>{
+   if((i.type==='mcb'&&i.on)||(i.type==='contactor'&&en[i.id]))poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));
+   if(i.type==='relay'){const e=!!en[i.id];[1,2,3,4].forEach(k=>uni(i.id+':'+k,i.id+':'+(e?k+4:k+8)))}
+   if(isU(i.type)){const ro=role(i.type),ks=uKeys(i),e=!!en[i.id];
+    if(ro==='K'){if(e)poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
+    if(ro==='MCB'&&i.on){poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));ks.forEach(k=>{if(ks.includes(k+"'"))uni(i.id+':'+k,i.id+':'+k+"'")})}
+    if(ro==='VP'&&i.on&&e)ks.forEach(k=>{if(ks.includes(k+"'"))uni(i.id+':'+k,i.id+':'+k+"'")});
+    if(ro==='R'){if(ks.includes('9')&&ks.includes('13'))[1,2,3,4].forEach(k=>uni(i.id+':'+k,i.id+':'+(e?k+4:k+8)));else pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
+   }
+   if(isAux(i)){const c=byId(i.attach),e=c?!!en[c.id]:false;auxPairs(i).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
+  });
+  const tag=new Map();
+  items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{if(isLine(t.k)&&srcV(sx,t.k)<=0)return;const r=find(T.get(sx.id+':'+t.k));if(!tag.has(r))tag.set(r,new Set());tag.get(r).add(t.k)}));
+  const tagsOf=id=>{const x=T.get(id);return x===undefined?new Set():(tag.get(find(x))||new Set())};
+  let ch=false;
+  items.filter(i=>i.type==='contactor').forEach(c=>{const e=volt(tagsOf(c.id+':A1'),tagsOf(c.id+':A2'))>0;if(e!==en[c.id]){en[c.id]=e;ch=true}});
+  items.filter(i=>i.type==='relay').forEach(c=>{const e=volt(tagsOf(c.id+':13'),tagsOf(c.id+':14'))>0;if(e!==en[c.id]){en[c.id]=e;ch=true}});
+  items.filter(i=>isU(i.type)).forEach(c=>{const ro=role(c.type),ks=uKeys(c);let e;
+   if(ro==='K'||ro==='R'){const [a,b]=ks.includes('A1')?['A1','A2']:['13','14'];e=volt(tagsOf(c.id+':'+a),tagsOf(c.id+':'+b))>0}
+   else if(ro==='VP')e=!!(c.on&&c.vclosed);
+   else return;
+   if(e!==en[c.id]){en[c.id]=e;ch=true}});
+  res={tagsOf,en,tag,find,T};
+  if(!ch){osc=false;break}osc=true;
+ }
+ const short=[];res.tag.forEach(set=>{if(set.size>1)short.push([...set].join(' ↔ '))});
+ res.short=short;res.osc=osc;
+ res.coilV={};items.filter(i=>i.type==='contactor'||(isU(i.type)&&isK(i))).forEach(c=>res.coilV[c.id]=volt(res.tagsOf(c.id+':A1'),res.tagsOf(c.id+':A2')));
+ res.rcoilV={};items.filter(i=>i.type==='relay').forEach(c=>res.rcoilV[c.id]=volt(res.tagsOf(c.id+':13'),res.tagsOf(c.id+':14')));
+ res.vpIn={};const VM={};items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{if(isLine(t.k)){const v=srcV(sx,t.k);VM[t.k]=VM[t.k]===undefined?v:Math.min(VM[t.k],v)}}));
+ items.filter(i=>role(i.type)==='VP').forEach(c=>{const ks=uKeys(c),Ls=ks.filter(k=>k!=='N'&&ks.includes(k+"'")),N=ks.includes('N')?res.tagsOf(c.id+':N'):null;
+  res.vpIn[c.id]=Ls.map(k=>{const t=[...res.tagsOf(c.id+':'+k)].filter(isLine);if(!t.length||(N&&!N.has('N')))return 0;return Math.max(...t.map(x=>VM[x]||0))})});
+ res.lit={};items.filter(i=>i.type==='lamp').forEach(l=>res.lit[l.id]=volt(res.tagsOf(l.id+':X1'),res.tagsOf(l.id+':X2'))>0);
+ return res;
+}
+let LANES={},WB='';
+function computeLanes(){
+ LANES={};const GAP=4,placed=[],tc={},ti={};
+ wires.forEach(w=>{[w.a,w.b].forEach(t=>{tc[t]=(tc[t]||0)+1})});
+ wires.forEach(w=>{
+  const a=termPos(w.a),b=termPos(w.b);if(!a||!b)return;
+  const off=20,ya=a.up?a.y-off:a.y+off,yb=b.up?b.y-off:b.y+off;
+  const same=a.up===b.up,base=same?(a.up?Math.min(ya,yb):Math.max(ya,yb)):(a.y+b.y)/2;
+  const lo=Math.min(a.x,b.x),hi=Math.max(a.x,b.x);
+  let k=0;
+  while(placed.some(p=>p.k===k&&Math.abs(p.base-base)<GAP*6&&p.lo<hi+2&&p.hi>lo-2))k++;
+  placed.push({k,base,lo,hi});
+  const d=[w.a,w.b].map(t=>{const i=ti[t]=(ti[t]||0)+1;return (i-1-(tc[t]-1)/2)*GAP});
+  LANES[w.id]={my:same?base+(a.up?-1:1)*k*GAP:base+k*GAP,da:d[0],db:d[1]};
+ });
+}
+function wirePts(w){
+ const a=termPos(w.a),b=termPos(w.b),L=LANES[w.id];if(!a||!b||!L)return null;
+ const my=L.my,ya=a.up?a.y-20:a.y+20,yb=b.up?b.y-20:b.y+20;
+ return{pts:[[a.x,a.y],[a.x,ya],[a.x+L.da,ya],[a.x+L.da,my],[b.x+L.db,my],[b.x+L.db,yb],[b.x,yb],[b.x,b.y]],my,a,b};
+}
+function wiresSvg(){
+ let g='',gf='';computeLanes();
+ wires.forEach(w=>{
+  const q=wirePts(w);if(!q)return;
+  const pts=q.pts.map(p=>p.join(',')).join(' ');
+  if(selW===w.id)g+=`<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="5.2" stroke-linejoin="round" opacity="0.35" pointer-events="none"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  gf+=`<polyline points="${q.pts.slice(0,3).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><polyline points="${q.pts.slice(-3).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
+  if(selW===w.id){const bx=(q.a.x+q.b.x)/2,by=q.my+9;gf+=`<g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g>`}
+  if(w.num!==''&&w.num!=null){
+   const fs=3.2*wSize/100;let lx=(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
+   if(Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
+   gf+=`<text x="${lx}" y="${ly}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.45}px" pointer-events="none">${String(w.num).replace(/</g,'&lt;')}</text>`;
+  }
+ });
+ WB=g;g=gf;
+ items.forEach(it=>terms(it).forEach(t=>{
+  const id=it.id+':'+t.k,tg=SIM?SIM.tagsOf(id):new Set(),hasW=wires.some(w=>w.a===id||w.b===id);
+  const live=tg.size?([...tg].some(isLine)&&tg.has('N')?'#111':[...tg].some(isLine)?'#d32f2f':'#1565c0'):null;
+  if(it.type==='src'){const col=t.k==='N'?'#1565c0':'#d32f2f';g+=`<circle cx="${t.x}" cy="${t.y}" r="2.3" fill="#fff" stroke="${col}" stroke-width="1.1" pointer-events="none"/><text x="${t.x}" y="${t.y+8}" font-size="4.6" text-anchor="middle" fill="${col}" font-weight="700" pointer-events="none">${t.k}</text>`}
+  const coilOn=it.type==='contactor'&&(t.k==='A1'||t.k==='A2')&&SIM&&SIM.en[it.id];
+  if(coilOn)g+=`<circle cx="${t.x}" cy="${t.y}" r="3.2" fill="#ff1111" stroke="#fff" stroke-width="0.7" pointer-events="none"/>`;
+  else if(live&&(hasW||it.type!=='src'))g+=`<circle cx="${t.x}" cy="${t.y}" r="1.5" fill="${live}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
+  if(wireMode){
+   const pd=pend===id;
+   g+=`<circle cx="${t.x}" cy="${t.y}" r="${pd?4.2:2.8}" fill="${pd?'#ffb300':'#fff'}" fill-opacity="${pd?0.9:0.55}" stroke="${pd?'#e65100':'var(--acc)'}" stroke-width="0.9" pointer-events="none"/>`;
+   if(it.type!=='src')g+=`<text x="${t.x}" y="${it.type==='relay'&&['5','6','7','8'].includes(t.k)?t.y+7.5:it.type==='relay'&&['9','10','11','12'].includes(t.k)?t.y-4.5:(t.up?t.y-4.5:t.y+8)}" font-size="4.4" text-anchor="middle" fill="#0b3d91" font-weight="700" style="paint-order:stroke;stroke:#fff;stroke-width:1.6px" pointer-events="none">${t.k}</text>`;
+   g+=`<circle data-term="${id}" cx="${t.x}" cy="${t.y}" r="4" fill="transparent" style="cursor:crosshair"/>`;
+  }
+ }));
+ return g;
+}
+function overlaps(a,b){return a.x<b.x+b.w-0.01&&a.x+a.w>b.x+0.01&&a.y<b.y+b.h-0.01&&a.y+a.h>b.y+0.01}
+function analyze(){
+ const bad=new Set(),out=[];
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+  const a=items[i],b=items[j];
+  if((a.type==='rail'&&b.rail===a.id)||(b.type==='rail'&&a.rail===b.id))continue;
+  if(overlaps(a,b)){bad.add(a.id);bad.add(b.id);out.push(['bad',`تصادم: ${DEF[a.type].label} مع ${DEF[b.type].label}`])}
+ }
+ items.forEach(a=>{
+  if(a.x<-0.01||a.y<-0.01||a.x+a.w>PW+0.01||a.y+a.h>PH+0.01){bad.add(a.id);out.push(['bad',`${DEF[a.type].label} طالعة برا اللوح`])}
+  if(a.type==='aux'&&!a.attach)out.push(['warn','O+F بدون كونتاكتور (ما بتشتغل لحالها)']);
+ });
+ items.filter(a=>a.rail).forEach(a=>{const r=byId(a.rail);if(r&&(a.x<r.x-0.01||a.x+a.w>r.x+r.w+0.01)){bad.add(a.id);out.push(['bad',`${DEF[a.type].label} خارج السكة`])}});
+ const near=new Set();
+ items.filter(a=>!['duct','vduct','rail'].includes(a.type)).forEach(a=>items.filter(d=>d.type==='duct'||d.type==='vduct').forEach(d=>{
+  if(overlaps(a,d))return;
+  const dx=Math.max(0,a.x-(d.x+d.w),d.x-(a.x+a.w)),dy=Math.max(0,a.y-(d.y+d.h),d.y-(a.y+a.h));
+  if(Math.hypot(dx,dy)<25)near.add(a.id);
+ }));
+ if(near.size)out.push(['warn',`${near.size} قطعة أقرب من 25 mm للكشكبل. القاعدة العامة بالتصميم 25 إلى 50 mm (مش من GEYA).`]);
+ const nC=items.filter(i=>i.type==='contactor').length;
+ if(items.some(i=>i.type==='mcb'))out.push(['warn','القاطع: صورة GYM9H 4P (C16، 10kA) من GEYA. العرض 72 mm (4 × 18) تقريبي والارتفاع 81 mm من إعلان بائع GEYA، مش من كتالوج GEYA.']);
+ if(items.some(i=>i.type==='relay'))out.push(['warn','الريلي GR5-Y4CLGT: صورة أمامية مستقيمة (صورة المتجر). الأرقام 1-3 و5-8 و9-12 مقروءة بالتكبير من السوكت. الرقم 4 و13 و14 (الصف الأخير) غير مقروءة: موضعها بالاستنتاج وترتيب 13/14 تقديري. الأبعاد ≈29×71 mm تقديرية (من عرض غطاء الريلي 21 mm حسب كتالوج GEYA HH54P، ومتوافقة مع سوكت Omron 73×29.5)، مش رسم GEYA. ترقيم الأطراف (COM 1-4، NO 5-8، NC 9-12، ملف 13-14) من مخطط Omron MY4 اللي أرسله المهندس أحمد. الملف مُعتمد 230V AC حسب طلبه، لكن الصورة مطبوع عليها «…2VDC» وLED أخضر (ملف DC): يلزم تأكيد جهد ملف قطعتك الحقيقية. LED المطفي مرسوم بالبرنامج مش مصوّر.']);
+ if(items.some(i=>i.type==='timer'))out.push(['warn','التايمر: 90×18×64 mm من دليل GEYA. الصورة مشدودة عمودياً حوالي 10% لتطابق الارتفاع 90.']);
+ if(!out.length)out.push(['ok',items.length?'ما في تصادم ولا طلوع عن اللوح.':'اللوح فاضي.']);
+ if(nC&&items.some(i=>i.type==='aux'&&i.attach))out.push(['warn','جهة تركيب O+F غير مؤكدة من كتالوج GEYA.']);
+ return{bad,out};
+}
+function drawItem(it,bad,ghost){
+ const op=ghost?0.45:1,stroke=bad.has(it.id)?'var(--bad)':'#00000055',sw=bad.has(it.id)?2.4:0.8;
+ let g=`<g data-id="${it.id}" opacity="${op}">`;
+ if(it.type==='duct'){
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#b9c0c8" stroke="${stroke}" stroke-width="${sw}"/>`;
+  for(let x=it.x+8;x<it.x+it.w-8;x+=10)g+=`<line x1="${x}" y1="${it.y+4}" x2="${x}" y2="${it.y+it.h-4}" stroke="#7d8791" stroke-width="2.5"/>`;
+  g+=`<text x="${it.x+it.w/2}" y="${it.y+it.h/2+3}" font-size="9" text-anchor="middle" fill="#2b3138" style="paint-order:stroke;stroke:#b9c0c8;stroke-width:3px">Duct 25×40</text>`;
+ }else if(it.type==='vduct'){
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#b9c0c8" stroke="${stroke}" stroke-width="${sw}"/>`;
+  for(let y=it.y+8;y<it.y+it.h-8;y+=10)g+=`<line x1="${it.x+4}" y1="${y}" x2="${it.x+it.w-4}" y2="${y}" stroke="#7d8791" stroke-width="2.5"/>`;
+  g+=`<text transform="translate(${it.x+it.w/2+3},${it.y+it.h/2}) rotate(-90)" font-size="9" text-anchor="middle" fill="#2b3138" style="paint-order:stroke;stroke:#b9c0c8;stroke-width:3px">Duct 25×40</text>`;
+ }else if(it.type==='rail'){
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#d9dde2" stroke="${stroke}" stroke-width="${sw}"/>`;
+  g+=`<rect x="${it.x}" y="${it.y+12.5}" width="${it.w}" height="10" fill="#8f98a2"/>`;
+  g+=`<text x="${it.x+it.w/2}" y="${it.y+it.h+9}" font-size="8" text-anchor="middle" fill="var(--mut)">DIN rail TS35</text>`;
+ }else if(it.type==='contactor'){
+  g+=`<image href="contactor_front.png" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+ }else if(it.type==='mcb'){
+  const hp=it.hp===undefined?(it.on?1:0):it.hp,sx=it.w/683,sy=it.h/785,d=92*hp,im=`href="mcb4.png" x="0" y="0" width="683" height="785" preserveAspectRatio="none"`;
+  g+=`<g transform="translate(${it.x},${it.y}) scale(${sx},${sy})"><defs><clipPath id="mb${it.id}"><rect x="0" y="516" width="683" height="84"/></clipPath><clipPath id="mg${it.id}"><rect x="0" y="${516-d}" width="683" height="84"/></clipPath><clipPath id="mi${it.id}"><ellipse cx="77" cy="304" rx="23" ry="10"/><ellipse cx="245.5" cy="304" rx="23" ry="10"/><ellipse cx="415" cy="304" rx="23" ry="10"/><ellipse cx="585" cy="304" rx="23" ry="10"/></clipPath><filter id="hr${it.id}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="240"/></filter></defs><image ${im}/>`;
+  if(hp>0.001){g+=`<g clip-path="url(#mb${it.id})"><image ${im} transform="translate(0,84)"/></g><g clip-path="url(#mg${it.id})"><image ${im} transform="translate(0,${-d})"/></g>`}
+  if(it.on)g+=`<g clip-path="url(#mi${it.id})"><image ${im} filter="url(#hr${it.id})"/></g>`;
+  g+=`</g><rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+ }else if(it.type==='timer'){
+  const T=TIMG,sx=it.w/T.W,sy=it.h/T.H,i1=it.rng??1,p2=it.pct??100;
+  g+=`<g transform="translate(${it.x},${it.y}) scale(${sx},${sy})"><image href="timer.png" x="0" y="0" width="${T.W}" height="${T.H}" preserveAspectRatio="none"/>`;
+  if(i1<8||true){
+   g+=`<g data-knob="1" transform="translate(${T.k1.x},${T.k1.y}) rotate(${k1ang(i1)-T.k1.base})"><image href="knob1.png" x="${-T.k1.r}" y="${-T.k1.r}" width="${2*T.k1.r}" height="${2*T.k1.r}"/></g>`;
+   g+=`<g data-knob="2" transform="translate(${T.k2.x},${T.k2.y}) rotate(${k2ang(p2)-T.k2.base})"><image href="knob2.png" x="${-T.k2.r}" y="${-T.k2.r}" width="${2*T.k2.r}" height="${2*T.k2.r}"/></g>`;
+  }
+  g+=`</g><rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}" pointer-events="none"/>`;
+  g+=`<text x="${it.x+it.w/2}" y="${it.y+it.h+6}" font-size="5" text-anchor="middle" fill="var(--ink)" style="paint-order:stroke;stroke:var(--plate);stroke-width:2px" pointer-events="none">${tdelay(it)}</text>`;
+ }else if(it.type==='aux'){
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#eceff1"/>`;
+  g+=`<text transform="translate(${it.x+3.6},${it.y+it.h/2}) rotate(-90)" font-size="3.4" text-anchor="middle" fill="#3a424b" font-weight="700" pointer-events="none">O+F ${it.v==='NO'?'2NO':it.v==='MIX'?'1NO1NC':'2NC'}</text><text transform="translate(${it.x+7},${it.y+it.h/2}) rotate(-90)" font-size="2.5" text-anchor="middle" fill="#5d6773" pointer-events="none">${auxPairs(it).map(p=>p[0]+'-'+p[1]).join('  ·  ')}</text>`;
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+ }
+ if(it.type==='relay'){
+  g+=`<image href="relay_front.png" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
+  const lx=it.x+10*it.w/29,ly=it.y+38.2*it.h/71,on=SIM&&SIM.en[it.id]&&!ghost;
+  if(on){g+=`<circle cx="${lx}" cy="${ly}" r="6" fill="#3ddc84" opacity="0.45" pointer-events="none"/><circle cx="${lx}" cy="${ly}" r="3.1" fill="#22c55e" stroke="#bbf7d0" stroke-width="0.6" pointer-events="none"/>`}
+  else{g+=`<circle cx="${lx}" cy="${ly}" r="3.6" fill="#d5dbd8" stroke="#9aa5a0" stroke-width="0.5" pointer-events="none"/>`}
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+ }
+ if(isU(it.type)){
+  const d=DEF[it.type];
+  if(d&&d.src)g+=`<image href="${d.src}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
+  else g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#fff" stroke="#999" stroke-dasharray="2 1.5"/><text x="${it.x+it.w/2}" y="${it.y+it.h/2}" font-size="4" text-anchor="middle" fill="#5d6773">صورة مش محمّلة</text>`;
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+ }
+ if(it.type==='src'){
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="3" fill="#fff" stroke="${stroke}" stroke-width="${sw}"/>`;
+  g+=`<text x="${it.x+it.w/2}" y="${it.y+10}" font-size="6" font-weight="700" text-anchor="middle" fill="#222">${it.ph===3?'مصدر 3P · 400V ~':'مصدر 1P · 230V ~'}</text>`;
+  g+=`<text x="${it.x+it.w/2}" y="${it.y+18}" font-size="4.5" text-anchor="middle" fill="#5d6773">50 Hz</text>`;
+  {const ks=it.ph===3?['L1','L2','L3']:['L'];g+=`<text x="${it.x+it.w/2}" y="${it.y+26}" font-size="4.3" text-anchor="middle" direction="ltr">${ks.map(k=>{const v=srcV(it,k);return `<tspan fill="${v===230?'#5d6773':'#c62828'}" font-weight="${v===230?400:700}">${k} ${v}V</tspan>`}).join('  ')}</text>`}
+ }
+ if(it.type==='lamp'){
+  const lit=SIM&&SIM.lit[it.id];
+  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="3" fill="#fff" stroke="${stroke}" stroke-width="${sw}"/>`;
+  if(lit)g+=`<circle cx="${it.x+15}" cy="${it.y+12}" r="14" fill="#ffd54f" opacity="0.45"/>`;
+  g+=`<circle cx="${it.x+15}" cy="${it.y+12}" r="9" fill="${lit?'#ffe14d':'#d9dde2'}" stroke="#555" stroke-width="1"/>`;
+  g+=`<text x="${it.x+15}" y="${it.y+14}" font-size="5" text-anchor="middle" fill="#444" font-weight="700">H</text>`;
+ }
+ if(it.type==='mcb'&&!ghost){
+  
+  const on=!!it.on;
+  g+=`<rect data-toggle="${it.id}" x="${it.x+it.w*0.06}" y="${it.y+it.h*0.5}" width="${it.w*0.88}" height="${it.h*0.3}" fill="transparent" style="cursor:pointer"/>`;
+  
+
+ }
+ if(isU(it.type)&&!ghost){const ro=role(it.type),bx=(t,c)=>`<rect x="${it.x+it.w/2-Math.min(11,it.w/2-0.5)}" y="${it.y+it.h*0.45}" width="${Math.min(22,it.w-1)}" height="7" rx="3" fill="${c}" pointer-events="none"/><text x="${it.x+it.w/2}" y="${it.y+it.h*0.45+5}" font-size="${it.w<20?3.2:4.4}" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">${t}</text>`;
+  const dU=DEF[it.type],ui=dU&&dU.ui&&VPUI[dU.ui];
+  if(ro==='VP'&&ui)g+=vpDraw(it,ui);
+  if(ro==='MCB'||(ro==='VP'&&!ui))g+=`<rect data-toggle="${it.id}" x="${it.x}" y="${it.y+it.h*0.3}" width="${it.w}" height="${it.h*0.4}" fill="transparent" style="cursor:pointer"/>`;
+  if(ro==='K'||ro==='R'){const o=!!(SIM&&SIM.en[it.id]);g+=bx(o?'ON':'OFF',o?'#2e9d57':'#8a8f96')}
+  if(ro==='MCB')g+=bx(it.on?'ON':'OFF',it.on?'#2e9d57':'#8a8f96');
+  if(ro==='VP'&&!ui){const o=!!(SIM&&SIM.en[it.id]);g+=bx(!it.on?'OFF':o?'ON':'NO V',!it.on?'#8a8f96':o?'#2e9d57':'#c62828')}
+ }
+ if(it.type==='contactor'&&!ghost){const _on=!!(SIM&&SIM.en[it.id]);
+  g+=`<rect x="${it.x+it.w/2-11}" y="${it.y+it.h*0.43}" width="22" height="7" rx="3" fill="${_on?'#2e9d57':'#8a8f96'}" pointer-events="none"/><text x="${it.x+it.w/2}" y="${it.y+it.h*0.43+5}" font-size="4.4" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">${_on?'COIL ON':'OFF'}</text>`;
+ }
+ return g+'</g>';
+}
+const DC='#c2185b';
+function dline(v,c,a,b,t){
+ // v: vertical line at x=c from a to b ; else horizontal at y=c from a to b
+ const h=(Math.abs(b-a));if(h<0.01)return '';
+ let g='';
+ if(v){g+=`<line x1="${c}" y1="${a}" x2="${c}" y2="${b}" stroke="${DC}" stroke-width="0.9"/><line x1="${c-3}" y1="${a}" x2="${c+3}" y2="${a}" stroke="${DC}" stroke-width="0.9"/><line x1="${c-3}" y1="${b}" x2="${c+3}" y2="${b}" stroke="${DC}" stroke-width="0.9"/>`;
+  g+=`<text x="${c+5}" y="${(a+b)/2+3}" font-size="9" font-weight="700" fill="${DC}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${t} mm</text>`}
+ else{g+=`<line x1="${a}" y1="${c}" x2="${b}" y2="${c}" stroke="${DC}" stroke-width="0.9"/><line x1="${a}" y1="${c-3}" x2="${a}" y2="${c+3}" stroke="${DC}" stroke-width="0.9"/><line x1="${b}" y1="${c-3}" x2="${b}" y2="${c+3}" stroke="${DC}" stroke-width="0.9"/>`;
+  g+=`<text x="${(a+b)/2}" y="${c-4}" font-size="9" font-weight="700" text-anchor="middle" fill="${DC}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${t}</text>`}
+ return g;
+}
+function dimsSvg(ref){
+ const R=n=>Math.round(n*10)/10;let g='';
+ if(ref.type==='vduct')return '';
+ if(ref.type==='rail'||ref.type==='duct'){
+  const o=items.filter(i=>i.id!==ref.id&&(i.type==='rail'||i.type==='duct'));
+  const up=o.filter(i=>i.y+i.h<=ref.y+0.01).sort((p,q)=>(q.y+q.h)-(p.y+p.h))[0];
+  const dn=o.filter(i=>i.y>=ref.y+ref.h-0.01).sort((p,q)=>p.y-q.y)[0];
+  const x=ref.x+Math.min(ref.w*0.5,ref.w-30);
+  const y0=up?up.y+up.h:0;
+  g+=dline(true,x,y0,ref.y,R(ref.y-y0)+(up?'':' (من أعلى اللوح)'));
+  const y2=ref.y+ref.h,y3=dn?dn.y:PH;
+  g+=dline(true,x,y2,y3,R(y3-y2)+(dn?'':' (لأسفل اللوح)'));
+  if(ref.type==='rail'){const b=bounds(),yy=ref.y+ref.h/2;g+=dline(false,yy-6,b.l,ref.x,R(ref.x-b.l)+' من الكشكبل');g+=dline(false,yy-6,ref.x+ref.w,b.r,R(b.r-ref.x-ref.w)+' للكشكبل');}
+  return g;
+ }
+ const r=ref.rail!=null?byId(ref.rail):null;if(!r)return '';
+ const sib=items.filter(i=>i.id!==ref.id&&i.rail===r.id&&!(i.attach===ref.id||ref.attach===i.id)&&(ref.type!=='contactor'||i.attach!==ref.id));
+ const left=sib.filter(i=>i.x+i.w<=ref.x+0.01).sort((p,q)=>(q.x+q.w)-(p.x+p.w))[0];
+ const right=sib.filter(i=>i.x>=ref.x+ref.w-0.01).sort((p,q)=>p.x-q.x)[0];
+ const y=ref.y-8;
+ g+=dline(false,y,left?left.x+left.w:r.x,ref.x,R(ref.x-(left?left.x+left.w:r.x))+(left?'':' (من بداية السكة)'));
+ g+=dline(false,y,ref.x+ref.w,right?right.x:r.x+r.w,R((right?right.x:r.x+r.w)-ref.x-ref.w)+(right?'':' (لنهاية السكة)'));
+ return g;
+}
+function render(){
+ ensureDefs();
+ const {bad,out}=analyze();
+ SIM=simulate();
+ let s=`<rect id="bg" x="-200" y="-200" width="1000" height="1200" fill="transparent"/>`;
+ s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="var(--plate)" stroke="var(--ink)" stroke-width="1.2"/>`;
+ s+=`<text x="${PW/2}" y="${PH+14}" font-size="9" text-anchor="middle" fill="var(--mut)">Mounting plate 549 × 770 mm</text>`;
+ for(let v=0;v<=PW;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${v}" y1="${-Lh}" x2="${v}" y2="0" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${v}" y="${-Lh-2}" font-size="5.5" text-anchor="middle" fill="#5d6773">${v}</text>`}
+ for(let v=0;v<=PH;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${-Lh}" y1="${v}" x2="0" y2="${v}" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${-Lh-1.5}" y="${v+2}" font-size="5.5" text-anchor="end" fill="#5d6773">${v}</text>`}
+ s+=`<text x="-19" y="-12" font-size="5" fill="#5d6773">mm</text>`;
+ const wf=wiresSvg();s+=WB;
+ ['vduct','duct','rail','src','lamp','contactor','aux','timer','mcb','relay'].forEach(t=>items.filter(i=>i.type===t).forEach(i=>{s+=drawItem(i,bad,false)}));
+ items.filter(i=>isU(i.type)).forEach(i=>{s+=drawItem(i,bad,false)});
+ s+=wf;
+ if(preview)s+=drawItem(preview.it?Object.assign({},preview.it,preview.res,{id:-1}):{},new Set(),true);
+ const si=byId(sel);
+ if(false&&si)s+=`<text x="${si.x+si.w/2}" y="${si.y-4}" font-size="8" text-anchor="middle" fill="var(--acc)" style="paint-order:stroke;stroke:var(--plate);stroke-width:3px">${si.w}×${si.h} mm</text>`;
+ {
+  const sr=byId(sel);
+  if(sr&&sr.type==='rail'){[['L',sr.x],['R',sr.x+sr.w]].forEach(([k,x])=>{s+=`<g data-handle="${k}" style="cursor:ew-resize"><rect x="${x-10}" y="${sr.y-6}" width="20" height="${sr.h+12}" fill="transparent"/><rect x="${x-3}" y="${sr.y-3}" width="6" height="${sr.h+6}" rx="2" fill="var(--acc)"/><rect x="${x-0.6}" y="${sr.y+8}" width="1.2" height="${sr.h-16}" fill="#fff"/></g>`})}
+  if(sr&&(sr.type==='rail'||sr.type==='duct')&&!preview){[[-1,-1],[1,1]].forEach(([d,k])=>{const cx=sr.x+sr.w/2+k*15,cy=sr.y+sr.h/2,t=d<0?`${cx-4.5},${cy+3} ${cx+4.5},${cy+3} ${cx},${cy-4}`:`${cx-4.5},${cy-3} ${cx+4.5},${cy-3} ${cx},${cy+4}`;s+=`<g data-arrow="${d}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="8" fill="var(--acc)" stroke="#fff" stroke-width="1"/><polygon points="${t}" fill="#fff"/></g>`})}
+  if(sr&&!preview&&delFor===sr.id){const inD=sr.type==='rail'||sr.type==='duct'||sr.type==='vduct',dx=inD?(sr.type==='vduct'?sr.x+sr.w/2:sr.x+sr.w/2+45):Math.min(PW-8,sr.x+sr.w+2),dy=inD?sr.y+sr.h/2:Math.max(8,sr.y-2);if(confirmDel===sr.id){s+=`<g data-del="1" style="cursor:pointer"><rect x="${dx-32}" y="${dy-8}" width="36" height="16" rx="4" fill="#c62828" stroke="#fff" stroke-width="1"/><text x="${dx-14}" y="${dy+3.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">حذف</text></g><g data-delx="1" style="cursor:pointer"><circle cx="${dx+14}" cy="${dy}" r="8" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${dx+11},${dy-3} L${dx+17},${dy+3} M${dx+17},${dy-3} L${dx+11},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}else s+=`<g data-del="1" style="cursor:pointer"><circle cx="${dx}" cy="${dy}" r="8" fill="#c62828" stroke="#fff" stroke-width="1"/><path d="M${dx-3},${dy-3} L${dx+3},${dy+3} M${dx+3},${dy-3} L${dx-3},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}
+  const ref=preview?Object.assign({},preview.it,preview.res):byId(sel);
+  if(ref)s+=dimsSvg(ref);
+ }
+ if(!items.length)s+=`<text x="${PW/2}" y="${PH/2}" font-size="16" text-anchor="middle" fill="var(--mut)">اضغط «كشكبل عمودي» مرتين ثم «سكة» من المكتبة تحت</text>`;
+ svg.innerHTML=s;syncTimer();
+  if(SIM){
+  if(SIM.short.length){out.unshift(['bad','⚠ ماس كهربائي (short circuit): '+SIM.short.join(' | ')+'. لا تعتمد هذا التوصيل.']);}
+  items.filter(i=>i.type==='contactor').forEach((c,n)=>{if(wires.length){const v=SIM.coilV[c.id];out.push([v?'ok':'warn',`كونتاكتور ${n+1}: ${SIM.en[c.id]?'الملف مشغّل، الأقطاب مغلقة':'الملف مفصول، الأقطاب مفتوحة'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
+  items.filter(i=>i.type==='relay').forEach((c,n)=>{if(wires.length){const v=SIM.rcoilV[c.id];out.push([v?'ok':'warn',`ريلي ${n+1}: ${SIM.en[c.id]?'الملف 13-14 مشغّل، LED أخضر مضيء، COM (1-4) على NO (5-8)':'الملف 13-14 مفصول، LED مطفي، COM (1-4) على NC (9-12)'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
+  items.filter(i=>i.type==='mcb').forEach((m,n)=>out.push([m.on?'ok':'warn',`قاطع ${n+1}: ${m.on?'ON':'OFF'}`]));
+  items.filter(i=>i.type==='lamp').forEach((l,n)=>{if(wires.length)out.push([SIM.lit[l.id]?'ok':'warn',`لمبة ${n+1}: ${SIM.lit[l.id]?'مضيئة':'مطفية'}`])});
+  if(SIM.osc)out.push(['warn','الدائرة بتتذبذب (الكونتاكتور بيفصل ويوصل). راجع التوصيل.']);
+  if(items.some(i=>i.type==='aux')&&wires.length)out.push(['warn','أطراف O+F: أرقامها (11-12 إلخ) من الكتالوج والصورة، لكن أي برغي بيقابل أي رقم تقديري (الصور ما بتحدده).']);
+ }
+ if(SIM&&SIM.short.length)svg.insertAdjacentHTML('beforeend',`<text x="${PW/2}" y="${PH-4}" font-size="14" font-weight="700" text-anchor="middle" fill="#c62828" style="paint-order:stroke;stroke:#fff;stroke-width:4px" pointer-events="none">⚠ ماس كهربائي</text>`);
+ $('#checks').innerHTML=out.map(([k,t])=>`<li class="${k}">${t}</li>`).join('');
+}
+
+function animMcb(m){const from=m.hp===undefined?(m.on?0:1):m.hp,to=m.on?1:0,t0=performance.now(),D=280;m.hp=from;const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;m.hp=from+(to-from)*e;if(k>=1)m.hp=undefined;render();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function lastOf(type){const a=items.filter(i=>i.type===type);return a[a.length-1]}
+function targetRail(){
+ const s=byId(sel);
+ if(s&&s.type==='rail')return s;
+ if(s&&s.rail)return byId(s.rail);
+ return lastOf('rail');
+}
+const VPUI={gps8:{W:1693,H:2000,seg:[[300,695,660,880],[750,695,1110,880],[1200,695,1560,880],[300,895,660,1105],[750,895,1110,1105],[1200,895,1560,1105]],led:{ov:[175,725],uv:[175,848],oc:[175,968],rl:[175,1093]},btn:{pw:[750,1305],m:[1000,1305],up:[1235,1305],dn:[1470,1305]},br:85}};
+function vpFmt(it,i){const [c,k,,,st]=VPS[i],v=vpPs(it)[k];if(v===null)return'OFF';return st===0.1?(+v).toFixed(1):String(Math.round(v))}
+function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80),now=performance.now(),ps=vpPs(it);
+ const cd=(t0,d)=>Math.max(0,Math.ceil((d*1000-(now-t0))/1000));
+ if(!pw)return{top:['','',''],bot:['','',''],led:{}};
+ const led={rl:!!(it.on&&it.vclosed)},f=st.f||st.ff;if(f==='>U'||f==='Asy')led.ov=1;if(f==='<U'||f==='Asy')led.uv=1;
+ if(vpMenu&&vpMenu.id===it.id)return{top:[VPS[vpMenu.i][0],vpFmt(it,vpMenu.i),'SEt'],bot:['','',''],led};
+ if(!it.on)return{top:['','OFF',''],bot:['','',''],led:{}};
+ const top=[0,1,2].map(i=>V[i]===undefined?'':String(Math.round(V[i])));let c3='0.0';
+ if(st.s==='tp')c3='t'+cd(st.t0,ps.tp);else if(st.s==='flt')c3=st.t0?'r'+cd(st.t0,ps.tr):'---';
+ return{top,bot:['0.0','0.0',c3],led};}
+function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(it),tx=[...v.top,...v.bot];let g='';
+ u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.78,w/Math.max(3,t.length)*1.55);
+  g+=`<rect x="${X(r[0])}" y="${Y(r[1])}" width="${w}" height="${h}" rx="0.4" fill="#2a0b0b" pointer-events="none"/>`;
+  if(t)g+=`<text x="${X(r[0])+w/2}" y="${Y(r[1])+h/2+fs*0.36}" font-size="${fs}" font-family="Courier New,monospace" font-weight="700" text-anchor="middle" fill="#ff3b30" direction="ltr" pointer-events="none">${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`});
+ Object.keys(u.led).forEach(k=>{const [x0,y0]=u.led[k];if(k==='rl'&&!v.led[k])g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="${X(48)-X(0)}" fill="#5a2a22" pointer-events="none"/>`;if(v.led[k]){const [x,y]=u.led[k];g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${X(48)-X(0)}" fill="${k==='rl'?'#ffb300':'#ff2a1a'}" opacity="0.95" pointer-events="none"/>`}});
+ const r=X(u.br)-X(0);Object.keys(u.btn).forEach(b=>{const [x,y]=u.btn[b];g+=`<circle data-vpb="${it.id}:${b}" cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="transparent" style="cursor:pointer"/>`});
+ return g}
+function vpBtn(it,b){if(!it)return;sel=it.id;selW=null;
+ if(b==='pw'){it.on=!it.on;vpMenu=null}
+ else if(b==='m'){if(!vpMenu||vpMenu.id!==it.id)vpMenu={id:it.id,i:0};else if(++vpMenu.i>=VPS.length){vpMenu=null;toast('انحفظت الإعدادات.')}}
+ else if(vpMenu&&vpMenu.id===it.id){const [,k,lo,hi,st,off]=VPS[vpMenu.i],ps=vpPs(it);let v=ps[k];const up=b==='up';
+  if(v===null){v=off===1?(up?lo:null):(up?null:hi)}
+  else{const s=st||(v<10?1:v<60?5:10);v=Math.round((v+(up?s:-s))*10)/10;
+   if(v>hi)v=off===2?null:hi;if(v<lo)v=off===1?null:lo}
+  it.ps=Object.assign(it.ps||{},{[k]:v})}
+ render()}
+function vpTick(){const now=performance.now();let ch=false;
+ items.forEach(it=>{if(role(it.type)!=='VP')return;const ps=vpPs(it),V=(SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80);
+  let st=it.vst&&it.vst.s?it.vst:{s:'off'};if(st.t0>now)st.t0=now;if(st.ft>now)st.ft=now;const was=!!it.vclosed,key0=JSON.stringify(st);let cl=was;
+  if(!pw||!it.on){st={s:'off'};cl=false}
+  else{const f=ps.ov!==null&&V.some(v=>v>ps.ov)?'>U':ps.uv!==null&&V.some(v=>v<ps.uv)?'<U':(V.length>1&&Math.max(...V)-Math.min(...V)>ps.asy)?'Asy':null,dl=(f==='Asy'?10:ps.tu)*1000;
+   if(st.s==='off'){st={s:'tp',t0:now};cl=false}
+   else if(st.s==='tp'){if(now-st.t0>=ps.tp*1000){if(f){st={s:'flt',f};cl=false}else{st={s:'run'};cl=true}}}
+   else if(st.s==='run'){if(f){if(st.ff!==f){st.ff=f;st.ft=now}if(now-st.ft>=dl){st={s:'flt',f};cl=false}}else{delete st.ff;delete st.ft}}
+   else if(st.s==='flt'){if(f){st.f=f;delete st.t0}else{if(!st.t0)st.t0=now;if(now-st.t0>=ps.tr*1000){st={s:'run'};cl=true}}}}
+  it.vst=st;it.vclosed=cl;const k=JSON.stringify(vpView(it));if(cl!==was||k!==it._vk){it._vk=k;ch=true}});
+ if(ch)render()}
+setInterval(vpTick,250);
+function autoAdd(type){
+ const d=DEF[type];
+ if(type==='src1'||type==='src3'||type==='lamp'||(isU(type)&&!onRail(type))){
+  for(let y=PH-d.h-10;y>=10;y-=10)for(let x=40;x<=PW-d.w-40;x+=10){
+   const R={x:x-6,y:y-6,w:d.w+12,h:d.h+12};
+   if(!items.some(i=>overlaps(R,i))){addItem(type,x+d.w/2,y+d.h/2);return}
+  }
+  toast('ما في مكان فاضي على اللوح.');return;
+ }
+ if(type==='vduct'){
+  const hasL=items.some(i=>i.type==='vduct'&&i.x<PW/2),hasR=items.some(i=>i.type==='vduct'&&i.x>=PW/2);
+  if(!hasL)addItem('vduct',20,PH/2);else if(!hasR)addItem('vduct',PW-20,PH/2);else toast('الجهتين فيهم كشكبل.');
+  return;
+ }
+ if(type==='duct'||type==='rail'){
+  const hs=items.filter(i=>i.type!=='vduct');
+  const zones=hs.map(i=>i.type==='rail'?{y:i.y-50,h:i.h+100}:{y:i.y,h:i.h});
+  for(let y=type==='rail'?90:10;y<=PH-d.h-10;y+=5){
+   const ok=zones.every(z=>!(y<z.y+z.h&&y+d.h>z.y));
+   const mine=type==='rail'?{y:y-50,h:d.h+100}:{y:y,h:d.h};
+   const ok2=hs.every(i=>!(mine.y<i.y+i.h&&mine.y+mine.h>i.y));
+   if(ok&&ok2){addItem(type,PW/2,y+d.h/2);return}
+  }
+  toast('ما في مكان فاضي على اللوح.');return;
+ }
+ const r=targetRail();
+ if(!r){toast('ضيف سكة أول، وبعدين الكونتاكتور.');return}
+ if(type==='contactor'){addItem('contactor',r.x+27,railCY(r));return}
+ if(onRail(type)&&role(type)!=='OF'){
+  const on=items.filter(i=>i.rail===r.id);const right=on.length?Math.max(...on.map(i=>i.x+i.w)):r.x;
+  addItem(type,right+d.w/2+4,railCY(r));return;
+ }
+ const sc=byId(sel);
+ let cl=items.filter(i=>isK(i)&&i.rail===r.id);
+ let c=sc&&isK(sc)?sc:(cl.filter(k=>!auxOf(k).length).pop()||cl.pop());
+ if(c){addItem(type,c.x-d.w/2,railCY(r));return}
+ const on=items.filter(i=>i.rail===r.id);addItem(type,(on.length?Math.max(...on.map(i=>i.x+i.w)):r.x)+d.w/2+4,railCY(r));
+}
+/* tray */
+const tray=$('#tray');
+function addChip(t){
+ const d=DEF[t],c=document.createElement('div');c.className='chip';c.dataset.t=t;if(isU(t))c.classList.add('uchip');
+ c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
+}
+['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','mcb','relay','src1','src3','lamp'].forEach(addChip);
+const CAT0=[['الأكسسوارات الكهربائية',['vduct','duct','rail']],['القواطع والكونتاكتور',['mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+let CATS=[],curCat=0;
+function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
+function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(isU),ss=[];let none=false;
+ let saved=[];try{saved=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]')}catch(e){}
+ saved.forEach(n=>{if(!ss.includes(n))ss.push(n)});U.forEach(t=>{const s=DEF[t].section||'';if(s){if(!ss.includes(s))ss.push(s)}else none=true});
+ CATS=[...CAT0,...ss.map(n=>[n,'S:'+n,1]),...(none?[['بلا قسم','S:',1]]:[]),['الكل',null]];
+ $('#catlist').innerHTML=CATS.map((c,i)=>`<button data-i="${i}"${c[2]?' class="ucat"':''}>${String(c[0]).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))}</button>`).join('');
+ const j=CATS.findIndex(c=>(typeof c[1]==='string'?c[1]:c[0])===k);showCat(j<0?0:j);}
+function showCatKey(k){const j=CATS.findIndex(c=>c[1]===k);if(j>=0)showCat(j)}
+function showCat(i){
+ curCat=i;const ts=CATS[i][1];
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hid',typeof ts==='string'?!(isU(c.dataset.t)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):!!ts&&!ts.includes(c.dataset.t)));
+ $('#catbtn').textContent='⋯ '+CATS[i][0];
+ $('#catlist').classList.remove('open');
+ document.querySelectorAll('#catlist button').forEach((b,k)=>b.classList.toggle('on',k===i));
+}
+$('#libx').onclick=()=>{$('#catlist').classList.remove('open');const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib')};
+$('#catlist').onclick=e=>{const b=e.target.closest('button');if(b)showCat(+b.dataset.i)};
+$('#catbtn').onclick=()=>{const sd=$('#side');if(!(sd.classList.contains('open')&&sd.dataset.p==='lib')){openPane('lib');$('#catlist').classList.add('open')}else $('#catlist').classList.toggle('open')};
+buildCats();
+const ghost=$('#ghost');let tdrag=null,lastTap={t:null,at:0};
+tray.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('.chip');if(!c)return;e.preventDefault();
+ tdrag={type:c.dataset.t,x0:e.clientX,y0:e.clientY,moved:false};if(e.pointerType!=='touch'){ghost.textContent=DEF[tdrag.type].label;ghost.style.display='block';moveGhost(e)}
+});
+function moveGhost(e){ghost.style.left=(e.clientX+8)+'px';ghost.style.top=(e.clientY-30)+'px'}
+/* svg drag */
+let mh=null,kd=null,pan=null,pinch=null,pinchLock=false,hd=null;const ptrs=new Map();
+function pinchGeom(){const a=[...ptrs.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2}}
+function startPinch(){
+ if(!zoomOn)return;
+ drag=null;preview=null;pan=null;kd=null;tdrag=null;pinchLock=true;
+ const g=pinchGeom(),fr=$('#frame'),r=fr.getBoundingClientRect();
+ pinch={d0:g.d,Z0:Z,fx:(fr.scrollLeft+g.mx-r.left)/fr.scrollWidth,fy:(fr.scrollTop+g.my-r.top)/fr.scrollHeight};render();
+}
+function doPinch(){
+ const g=pinchGeom(),fr=$('#frame'),r=fr.getBoundingClientRect();
+ Z=Math.max(1,Math.min(6,pinch.Z0*g.d/pinch.d0));layout();
+ fr.scrollLeft=pinch.fx*fr.scrollWidth-(g.mx-r.left);fr.scrollTop=pinch.fy*fr.scrollHeight-(g.my-r.top);
+}
+$('#frame').addEventListener('pointerdown',e=>{
+ const wd=e.target.closest('[data-wdel]');
+ if(wd){e.stopImmediatePropagation();e.preventDefault();wires=wires.filter(w=>w.id!==+wd.dataset.wdel);selW=null;syncWire();render();return}
+ const wh=e.target.closest('[data-wire]');
+ if(wh&&(drawMode||eraseMode)&&!(drawMode&&nearTerm(pt(e)))){e.stopImmediatePropagation();e.preventDefault();selW=+wh.dataset.wire;sel=null;syncWire();render()}
+},true);
+$('#frame').addEventListener('pointerdown',e=>{
+ if(drawMode||eraseMode)return;
+ if(e.pointerType==='touch'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){e.preventDefault();startPinch();return}if(ptrs.size>2||pinchLock)return}
+ const tm=e.target.closest('[data-term]');
+ if(tm&&wireMode){e.preventDefault();wireTap(tm.dataset.term);return}
+ const vb=e.target.closest('[data-vpb]');if(vb){e.preventDefault();const q=vb.dataset.vpb.split(':');vpBtn(byId(+q[0]),q[1]);return}
+ const tg=e.target.closest('[data-toggle]');
+ if(tg){e.preventDefault();const bi=byId(+tg.dataset.toggle);if(bi){mh={it:bi,y0:e.clientY,moved:false};sel=bi.id;selW=null;delFor=null;render()}return}
+ const wg=e.target.closest('[data-wire]');
+ if(wg){e.preventDefault();selW=+wg.dataset.wire;sel=null;syncWire();render();return}
+   if(e.target.closest('[data-delx]')){e.preventDefault();confirmDel=null;delFor=null;render();return}
+   if(e.target.closest('[data-del]')){e.preventDefault();if(sel){if(confirmDel===sel){removeItem(sel);confirmDel=null;delFor=null}else confirmDel=sel;render()}return}
+  const ar=e.target.closest('[data-arrow]');
+ if(ar){e.preventDefault();const it=byId(sel);if(it){const ny=Math.max(0,Math.min(PH-it.h,it.y+(+ar.dataset.arrow)*10));commit(it,{x:it.x,y:ny,w:it.w});render()}return}
+ const hh=e.target.closest('[data-handle]');
+ if(hh){const it=byId(sel);if(it&&it.type==='rail'){hd={it,side:hh.dataset.handle};e.preventDefault();return}}
+ const kn=e.target.closest('[data-knob]');
+ if(kn){const gi=kn.closest('[data-id]');const it=byId(+gi.dataset.id);sel=it.id;kd={it,k:+kn.dataset.knob};e.preventDefault();knobTo(e);render();return}
+ const g=e.target.closest('[data-id]');const p=pt(e);
+ if(g){
+  const it=byId(+g.dataset.id);sel=it.id;delFor=null;confirmDel=null;
+  drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
+ }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
+});
+function knobTo(e){
+ const it=kd.it,T=TIMG,p=pt(e),k=kd.k===1?T.k1:T.k2;
+ const px=(p.x-it.x)/(it.w/T.W)-k.x,py=(p.y-it.y)/(it.h/T.H)-k.y;
+ const ang=(Math.atan2(py,px)*180/Math.PI+360)%360;
+ if(kd.k===1){let d=(ang-T.k1.a0+360)%360;if(d>243)d=d>301?0:243;it.rng=Math.max(0,Math.min(9,Math.round(d/27)))}
+ else{let d=(ang-T.k2.a0+360)%360;if(d>225)d=d>292.5?0:225;it.pct=Math.round((10+d/2.5)*2)/2}
+}
+window.addEventListener('pointermove',e=>{
+ if(ptrs.has(e.pointerId)){const q=ptrs.get(e.pointerId);q.x=e.clientX;q.y=e.clientY}
+ if(pinch){doPinch();return}
+ if(drawMode||eraseMode)return;
+ if(pinch){doPinch();return}
+ if(pinchLock)return;
+ if(mh){const dy=e.clientY-mh.y0;if(Math.abs(dy)>8){mh.moved=true;const on=dy<0;if(mh.it.on!==on){mh.it.on=on;animMcb(mh.it);render()}}return}
+ if(hd){
+  const p=pt(e),it=hd.it,b=bounds();
+  if(hd.side==='L'){const nx=Math.max(b.l,Math.min(it.x+it.w-60,Math.round(p.x)));it.w+=it.x-nx;it.x=nx}
+  else{const rr=Math.max(it.x+60,Math.min(b.r,Math.round(p.x)));it.w=rr-it.x}
+  it.auto=false;render();return;
+ }
+ if(pan){
+  const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;
+  if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>6)pan.moved=true;
+  const fr=$('#frame'),sl=fr.scrollLeft,st=fr.scrollTop;
+  fr.scrollLeft-=dx;fr.scrollTop-=dy;
+  const rest=dy-(st-fr.scrollTop);if(Math.abs(rest)>0.5)window.scrollBy(0,-rest);
+  return;
+ }
+ if(kd){knobTo(e);render();return}
+ if(tdrag){
+  if(e.pointerType==='touch'){const dx=e.clientX-(tdrag.lx??tdrag.x0);tdrag.lx=e.clientX;if(Math.abs(e.clientY-tdrag.y0)>8||Math.abs(e.clientX-tdrag.x0)>8)tdrag.moved=true;tray.scrollLeft-=dx;ghost.style.display='none';return}
+  moveGhost(e);return}
+ if(drag){
+  if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);const p=pt(e),it=drag.it;drag.mv=true;
+  const cx=p.x-drag.dx+it.w/2,cy=p.y-drag.dy+it.h/2;
+  const r=snap(it,cx,cy);
+  if(r&&(it.type==='rail'||it.type==='duct')){commit(it,r);preview=null;render();return}
+  preview=r?{it,res:r}:null;render();
+ }
+});
+function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0)pinchLock=false}
+window.addEventListener('pointercancel',e=>{endPtr(e);mh=null;hd=null;pan=null;kd=null;if(tdrag){tdrag=null;ghost.style.display='none'}if(drag){drag=null;preview=null;render()}});
+window.addEventListener('pointerup',e=>{
+ clearTimeout(window.holdT);if(pinchLock){endPtr(e);return}
+ endPtr(e);
+ if(mh){if(!mh.moved){mh.it.on=!mh.it.on;animMcb(mh.it);render()}mh=null;return}
+ if(hd){hd=null;return}
+ if(pan){const mv=pan.moved;pan=null;if(!mv){sel=null;render()}return}
+ if(kd){kd=null;return}
+ if(tdrag){
+  ghost.style.display='none';
+  const r=svg.getBoundingClientRect();
+  if(tdrag.moved){tdrag=null;return}
+  if(Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)<10){
+   const ty=tdrag.type;tdrag=null;
+   if(e.pointerType==='touch'){
+    const now=Date.now();
+    if(lastTap.t===ty&&now-lastTap.at<500){lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(c=>c.classList.remove('armed'));autoAdd(ty)}
+    else{lastTap={t:ty,at:now};document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('armed',c.dataset.t===ty));toast('اضغط مرتين لإضافة القطعة.');setTimeout(()=>{if(lastTap.t===ty&&Date.now()-lastTap.at>=480)document.querySelectorAll('.chip').forEach(c=>c.classList.remove('armed'))},520)}
+   }else autoAdd(ty);
+   return;
+  }
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const p=pt(e);addItem(tdrag.type,p.x,p.y)}
+  tdrag=null;return;
+ }
+ if(drag){
+  const it=drag.it;
+  if(preview){
+   const wasAux=isAux(it);
+   commit(it,preview.res);
+   if(wasAux&&!it.attach)toast('O+F بدون كونتاكتور.');
+  }else if(!drag.mv){}else if(it.type!=='duct'&&it.type!=='rail'){toast('ما قدرت أحطها هون (ما في مكان فاضي على السكة).')}
+  drag=null;preview=null;render();
+ }
+});
+svg.addEventListener('touchstart',e=>{if(e.target.closest('[data-id],[data-arrow],[data-del],[data-handle],[data-term],[data-wire],[data-toggle],[data-vpb]'))e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#cv,.chip'))e.preventDefault()});
+window.addEventListener('touchmove',e=>{if(drag||tdrag||kd||hd)e.preventDefault()},{passive:false});
+window.addEventListener('resize',layout);
+/* buttons */
+$('#ztog').onclick=()=>{zoomOn=!zoomOn;const b=$('#ztog');b.textContent=zoomOn?'🔍 زووم: شغال':'🔍 زووم: مقفل';b.classList.toggle('on',zoomOn);toast(zoomOn?'الزووم شغال (＋ － وبإصبعين).':'الزووم مقفل.')};
+$('#zin').onclick=()=>zoom(1.25);
+$('#zout').onclick=()=>zoom(0.8);
+$('#fit').onclick=()=>{Z=1;layout();const fr=$('#frame');fr.scrollLeft=0;fr.scrollTop=0};
+$('#del').onclick=()=>{if(selW){wires=wires.filter(w=>w.id!==selW);selW=null;syncWire();render()}else if(sel){removeItem(sel);render()}else toast('اختار قطعة أو سلك أول.')};
+$('#clr').onclick=()=>{items=[];wires=[];selW=null;pend=null;sel=null;render()};
+/* save */
+const KEY='petra-panel-sim-v1';
+function store(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return null}}
+function refreshList(){
+ const s=store()||{};const l=$('#plist');
+ l.innerHTML='<option value="">فتح مشروع…</option>'+Object.keys(s).map(n=>`<option>${n.replace(/</g,'&lt;')}</option>`).join('');
+}
+$('#save').onclick=()=>{
+ const n=$('#pname').value.trim();if(!n){toast('اكتب اسم المشروع.');return}
+ try{const s=store()||{};s[n]={items,wires,wid,wSize};localStorage.setItem(KEY,JSON.stringify(s));toast('انحفظ: '+n);refreshList()}
+ catch(e){toast('الحفظ مش متاح بهذا المتصفح.')}
+};
+$('#plist').onchange=e=>{
+ const n=e.target.value;if(!n)return;
+ const s=store();if(!s||!s[n])return;
+ const v=s[n];items=Array.isArray(v)?v:(v.items||[]);wires=Array.isArray(v)?[]:(v.wires||[]);wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(v.wSize){wSize=v.wSize;$('#wsz').value=wSize;$('#wszv').textContent=wSize+'%'}
+ nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;selW=null;pend=null;$('#pname').value=n;render();
+};
+$('#railfull').onclick=()=>{
+ let r=byId(sel);if(!r||r.type!=='rail')r=lastOf('rail');
+ if(!r){toast('ضيف سكة أول.');return}
+ const b=bounds();r.x=b.l;r.w=b.r-b.l;r.auto=false;sel=r.id;render();toast('السكة ممدودة من الكشكبل للكشكبل.');
+};
+/* nudge */
+$('#nudge').onclick=e=>{
+ const b=e.target.closest('button[data-d]');if(!b)return;
+ const it=byId(sel);if(!it){toast('اختار قطعة أول.');return}
+ const [dx,dy]=b.dataset.d.split(',').map(Number);
+ if(it.type==='rail'||it.type==='duct'){
+  if(!dy){toast('السكة والكشكبل بيتحركوا أعلى/أسفل.');return}
+  const ny=Math.max(0,Math.min(PH-it.h,it.y+dy));commit(it,{x:it.x,y:ny,w:it.w});render();return;
+ }
+ if(it.type==='vduct'){toast('الكشكبل العمودي ثابت على الجانب.');return}
+ if(!dx){toast('القطع بتتحرك يمين/يسار على السكة.');return}
+ const r=snap(it,it.x+it.w/2+dx,it.y+it.h/2);
+ if(r){commit(it,r);render()}else toast('ما في مكان فاضي بهالاتجاه.');
+};
+/* timer settings */
+$('#rngs').innerHTML=RNG.map((g,i)=>`<button class="rc" data-i="${i}">${g[0]}</button>`).join('');
+function selSrc(){const s=byId(sel);return s&&s.type==='src'?s:null}
+function syncSrc(){const s=selSrc(),c=$('#scard');if(!c)return;c.style.display=s?'block':'none';if(!s)return;const ks=s.ph===3?['L1','L2','L3']:['L'];
+ const h=ks.map(k=>`<div class="row" style="margin:3px 0"><b style="width:28px">${k}</b><button data-sv="${k}:-5">−</button><bdi dir="ltr" style="min-width:56px;text-align:center;font-weight:700;color:${srcV(s,k)===230?'inherit':'#c62828'}">${srcV(s,k)} V</bdi><button data-sv="${k}:5">+</button></div>`).join('');if($('#sph').innerHTML!==h)$('#sph').innerHTML=h}
+$('#sph').onclick=e=>{const b=e.target.closest('[data-sv]'),s=selSrc();if(!b||!s)return;const [k,d]=b.dataset.sv.split(':');s.vl=Object.assign(s.vl||{},{[k]:Math.max(0,Math.min(400,srcV(s,k)+ +d))});render()};
+document.querySelectorAll('#scard [data-sp]').forEach(b=>b.onclick=()=>{const s=selSrc();if(!s)return;const ks=s.ph===3?['L1','L2','L3']:['L'],last=ks[ks.length-1],m=b.dataset.sp;
+ s.vl={};ks.forEach(k=>s.vl[k]=230);if(m==='lo')s.vl[last]=180;if(m==='hi')s.vl[last]=260;if(m==='cut')s.vl[last]=0;render()});
+function selTimer(){const s=byId(sel);return s&&s.type==='timer'?s:null}
+function syncTimer(){
+ const t=selTimer(),c=$('#tcard');c.style.display=t?'block':'none';if(!t)return;
+ document.querySelectorAll('#rngs .rc').forEach(b=>b.classList.toggle('on',+b.dataset.i===(t.rng??1)));
+ $('#pct').value=t.pct??100;$('#pctv').textContent=(t.pct??100)+'%';$('#tout').textContent=tdelay(t);
+ $('#pct').disabled=(t.rng??1)>=8;
+}
+$('#rngs').onclick=e=>{const b=e.target.closest('.rc'),t=selTimer();if(!b||!t)return;t.rng=+b.dataset.i;render()};
+$('#pct').oninput=e=>{const t=selTimer();if(!t)return;t.pct=+e.target.value;render()};
+$('#tauto').onclick=()=>{
+ const t=selTimer();if(!t)return;
+ const sec=parseFloat($('#tval').value)*parseFloat($('#tunit').value);
+ if(!(sec>=0.1&&sec<=864000)){toast('الزمن لازم يكون بين 0.1 ثانية و10 أيام.');return}
+ for(let i=0;i<8;i++){const R=RNG[i][1];if(sec<=R*1.000001&&sec>=R*0.1*0.999999){t.rng=i;t.pct=Math.round(sec/R*10000)/100;render();toast(`المدى ${RNG[i][0]} × ${t.pct}% = ${tdelay(t)}`);return}}
+};
+/* panes */
+function openPane(n){
+ const sd=$('#side'),cur=sd.classList.contains('open')&&sd.dataset.p;
+ if(n&&cur===n){sd.classList.remove('open');sd.dataset.p=''}
+ else if(n){sd.classList.add('open');sd.dataset.p=n}
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+sd.dataset.p));
+ document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',sd.classList.contains('open')&&b.dataset.pane===sd.dataset.p));
+ layout();
+}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>openPane(b.dataset.pane));
+/* autosave */
+const AKEY='petra-panel-sim-auto';let at=null;
+function autosave(){clearTimeout(at);at=setTimeout(()=>{try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,items,wires,wSize}))}catch(e){}},300)}
+window.addEventListener('pagehide',()=>{try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,items,wires,wSize}))}catch(e){}});
+try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&Array.isArray(a.items)){items=a.items;wires=Array.isArray(a.wires)?a.wires:[];wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(a.wSize)wSize=a.wSize;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;$('#pname').value=a.name||''}}catch(e){}
+$('#pname').addEventListener('input',autosave);
+let lastTSel=null;
+const _sync=syncTimer;
+syncTimer=function(){_sync();syncSrc();const t=selTimer()||selSrc();if(t&&lastTSel!==t.id){lastTSel=t.id;if(!$('#side').classList.contains('open'))openPane('set');else if($('#side').dataset.p!=='set')toast('للضبط اضغط «ضبط» فوق.')}if(!t)lastTSel=null};
+const _render=render;const PWI='<svg class="pwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
+function mcbTarget(){const s=byId(sel);if(s&&isSw(s))return s;const m=items.filter(isSw);return m.length===1?m[0]:null}
+render=function(){_render();autosave();items.forEach(i=>{if(i.type!=='mcb')return;const t=i.on?1:0;if(i.hp===undefined)i.hp=t;if(Math.abs(i.hp-t)>0.01)setTimeout(()=>{i.hp+=Math.sign(t-i.hp)*Math.min(0.25,Math.abs(t-i.hp));render()},16);else i.hp=t});const m=mcbTarget(),b=$('#mtog');if(b){const qn=m?items.filter(isSw).indexOf(m)+1:0,many=items.filter(isSw).length>1;b.innerHTML=PWI+(m?(many?'Q'+qn+': ':'القاطع: ')+(m.on?'ON':'OFF'):(many?'اختار قاطع':'القاطع'));b.classList.toggle('on',!!(m&&m.on))}};
+$('#mtog').onclick=()=>{const m=mcbTarget();if(!m){toast(items.some(isSw)?'اختار القاطع أول.':'ضيف قاطع أول.');return}m.on=!m.on;sel=m.id;selW=null;delFor=null;render()};
+/* wires UI */
+const PAL=[['#222222','أسود'],['#7b4a21','بني'],['#d32f2f','أحمر'],['#ef6c00','برتقالي'],['#f2c500','أصفر'],['#2e9d57','أخضر'],['#1565c0','أزرق'],['#6a1b9a','بنفسجي'],['#8a8f96','رمادي']];
+$('#pal').innerHTML=PAL.map((c,i)=>`<button data-c="${c[0]}" title="${c[1]}" style="background:${c[0]}">${i+1}</button>`).join('');
+function syncWire(){
+ document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.c===curColor));
+ const w=wires.find(x=>x.id===selW);if(w){$('#wnum').value=w.num;document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.c===w.color))}else $('#wnum').value='';
+ $('#wsz').value=wSize;$('#wszv').textContent=wSize+'%';
+}
+$('#pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;curColor=b.dataset.c;const w=wires.find(x=>x.id===selW);if(w)w.color=curColor;syncWire();render()};
+$('#wnum').oninput=e=>{const w=wires.find(x=>x.id===selW);if(w){w.num=e.target.value;render()}};
+$('#wsz').oninput=e=>{wSize=+e.target.value;$('#wszv').textContent=wSize+'%';render()};
+$('#wdel').onclick=()=>{if(!selW){toast('اضغط على سلك أول (بوضع التوصيل).');return}wires=wires.filter(w=>w.id!==selW);selW=null;syncWire();render()};
+let wcArm=false;function wcReset(){wcArm=false;const b=$('#wclr');b.textContent='مسح كل الأسلاك';b.style.cssText='';const x=$('#wclrno');if(x)x.remove()}
+$('#wclr').onclick=()=>{if(!wires.length){toast('ما في أسلاك.');return}if(!wcArm){wcArm=true;const b=$('#wclr');const n=wires.length;b.textContent='تأكيد مسح '+(n===1?'سلك واحد':n===2?'سلكين':n<=10?n+' أسلاك':n+' سلك');b.style.cssText='background:#c62828;color:#fff;border-color:#c62828';b.insertAdjacentHTML('afterend','<button id="wclrno">لا</button>');$('#wclrno').onclick=wcReset;return}wcReset();wires=[];selW=null;pend=null;render();toast('انمسحت كل الأسلاك.')};
+$('#wm').onclick=()=>{wireMode=!wireMode;pend=null;$('#wm').classList.toggle('on',wireMode);toast(wireMode?'وضع التوصيل: اضغط طرف ثم طرف.':'خرجت من وضع التوصيل.');render()};
+function wireTap(id){
+ if(!pend){pend=id;render();return}
+ if(pend===id){pend=null;render();return}
+ if(wires.some(w=>(w.a===pend&&w.b===id)||(w.a===id&&w.b===pend))){pend=null;toast('هالسلك موجود.');render();return}
+ const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));
+ const w={id:wid++,a:pend,b:id,color:curColor,num:String((nums.length?Math.max(...nums):0)+1)};
+ wires.push(w);pend=null;selW=w.id;sel=null;syncWire();render();
+}
+syncWire();
+let marks=[],drawMode=false,curM=null;
+function drawMarks(){const o=svg.querySelector('#mk');if(o)o.remove();if(!marks.length)return;svg.insertAdjacentHTML('beforeend','<g id="mk" pointer-events="none">'+marks.map(m=>`<polyline points="${m.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="${m.c||'#ff1744'}" stroke-width="${m.w||1.6}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+'</g>')}
+const _r2=render;render=function(){_r2();drawMarks()};
+$('#frame').addEventListener('pointerdown',e=>{if(!drawMode&&!eraseMode)return;if(e.pointerType==='touch'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size>=2){e.stopImmediatePropagation();e.preventDefault();if(curM){const k=marks.indexOf(curM);if(k>=0)marks.splice(k,1);curM=null;drawMarks()}erasing=false;if(!pinch)startPinch();return}}if(!drawMode)return;e.stopImmediatePropagation();e.preventDefault();curM=[pt(e)];curM.c=curColor;curM.w=window.DSW||1.6;marks.push(curM);drawMarks()},true);
+window.addEventListener('pointermove',e=>{if(pinch)return;if(drawMode&&curM){curM.push(pt(e));drawMarks()}});
+function nearTerm(p){let b=null,bd=9;items.forEach(it=>terms(it).forEach(t=>{const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;b=it.id+':'+t.k}}));return b}
+window.addEventListener('pointerup',()=>{
+ const m=curM;curM=null;if(!drawMode||!m)return;
+ const k=marks.indexOf(m);if(m.length<2){if(k>=0)marks.splice(k,1);drawMarks();return}
+ const a=nearTerm(m[0]),b=nearTerm(m[m.length-1]);
+ if(a&&b&&a!==b){
+  if(k>=0)marks.splice(k,1);
+  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:m.c||curColor,num:String((nums.length?Math.max(...nums):0)+1)})}
+  render();return;
+ }
+ const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
+ const res=[s[0]];let c=s[0];
+ s.slice(1).forEach(q=>{const dx=q.x-c.x,dy=q.y-c.y;const n=Math.abs(dx)>=Math.abs(dy)?{x:q.x,y:c.y}:{x:c.x,y:q.y};if(n.x===c.x&&n.y===c.y)return;const l=res[res.length-1],pl=res[res.length-2];if(pl&&((pl.x===l.x&&l.x===n.x)||(pl.y===l.y&&l.y===n.y)))res[res.length-1]=n;else res.push(n);c=n});
+ m.splice(0,m.length,...res);drawMarks();
+});
+$('#dtog').onclick=()=>{drawMode=!drawMode;$('#dtog').classList.toggle('on',drawMode);$('#dtog').style.cssText=drawMode?'background:#ff1744;color:#fff;border-color:#ff1744':'';toast(drawMode?'وضع الرسم: ارسم بإصبعك على مكان التعديل.':'خرجت من وضع الرسم.')};
+$('#dclr').onclick=()=>{marks=[];drawMarks()};
+window.DSW=1.6;
+(function(){const cs=[];for(let h=0;h<360;h+=10)cs.push('hsl('+h+',90%,45%)');for(let h=0;h<360;h+=60)cs.push('hsl('+h+',100%,75%)');['#000000','#444444','#888888','#ffffff','#7b4a21','#00e5ff'].forEach(c=>cs.push(c));const d=$('#dpal');d.innerHTML='<span id="dcur" style="flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px;border:1px solid var(--line);color:var(--ink)">اللون: -</span>'+cs.map((c,i)=>`<button data-c="${c}" data-n="${i+1}" style="background:${c}" aria-label="لون ${i+1}">${i+1}</button>`).join('');d.onclick=e=>{const b=e.target.closest('button');if(!b)return;curColor=b.dataset.c;$('#dcur').textContent='اللون: '+b.dataset.n;$('#dcur').style.background=b.dataset.c;$('#dcur').style.color=/^hsl\(\d+,100%/.test(b.dataset.c)||b.dataset.c==='#ffffff'||b.dataset.c==='#00e5ff'?'#000':'#fff';d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));syncWire();layout()};})();
+$('#dpal').insertAdjacentHTML('afterbegin','<span style="flex:0 0 auto;align-self:center;display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink)"><span>السماكة</span><input id="dsw" type="range" min="0.5" max="8" step="0.5" value="1.6" style="width:90px;padding:0"><bdi id="dswv">1.6</bdi></span>');
+$('#dsw').oninput=e=>{window.DSW=+e.target.value;$('#dswv').textContent=e.target.value};
+$('#dtog').addEventListener('click',()=>{$('#dpal').classList.toggle('show',drawMode);layout()});
+let eraseMode=false,erasing=false;
+function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function eraseAt(e){const p=pt(e),n=marks.length;marks=marks.filter(m=>!m.some((a,i)=>segD(p,a,m[i+1]||a)<6));if(marks.length!==n)drawMarks()}
+$('#frame').addEventListener('pointerdown',e=>{if(!eraseMode)return;e.stopImmediatePropagation();e.preventDefault();erasing=true;eraseAt(e)},true);
+window.addEventListener('pointermove',e=>{if(pinch)return;if(eraseMode&&erasing)eraseAt(e)});
+window.addEventListener('pointerup',()=>{erasing=false});
+$('#der').onclick=()=>{eraseMode=!eraseMode;if(eraseMode&&drawMode)$('#dtog').click();$('#der').style.cssText=eraseMode?'background:#6a1b9a;color:#fff;border-color:#6a1b9a':'';toast(eraseMode?'المحاة: المس أو اسحب على الخط الأحمر لتمسحه.':'خرجت من المحاة.')};
+$('#dtog').addEventListener('click',()=>{if(drawMode&&eraseMode){eraseMode=false;$('#der').style.cssText=''}});
+const UST=[],RST=[];let ucur=null,ulast=0,urest=false;
+const ser=()=>JSON.stringify({i:items.map(({hp,...r})=>r),w:wires});
+function ubtn(){$('#undo').disabled=!UST.length;$('#redo').disabled=!RST.length;$('#undo').style.opacity=UST.length?1:.4;$('#redo').style.opacity=RST.length?1:.4}
+function uload(s){const o=JSON.parse(s);items=o.i;wires=o.w;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;sel=null;selW=null;pend=null;delFor=null;confirmDel=null;urest=true;render();urest=false}
+const _r3=render;render=function(){_r3();const s=ser();if(ucur===null)ucur=s;if(s!==ucur){if(!urest){const n=Date.now();if(n-ulast>500){UST.push(ucur);if(UST.length>100)UST.shift()}ulast=n;RST.length=0}ucur=s}ubtn()};
+$('#undo').onclick=()=>{if(!UST.length)return;RST.push(ucur);const s=UST.pop();ucur=s;uload(s)};
+$('#redo').onclick=()=>{if(!RST.length)return;UST.push(ucur);const s=RST.pop();ucur=s;uload(s)};
+(function(){const off=k=>{if(k!=='w'&&wireMode)$('#wm').click();if(k!=='d'&&drawMode)$('#dtog').click();if(k!=='e'&&eraseMode)$('#der').click()};$('#wm').addEventListener('click',()=>{if(wireMode)off('w')});$('#dtog').addEventListener('click',()=>{if(drawMode)off('d')});$('#der').addEventListener('click',()=>{if(eraseMode)off('e')})})();
+$('#demo').onclick=()=>{
+ items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;
+ autoAdd('vduct');autoAdd('vduct');autoAdd('rail');autoAdd('mcb');autoAdd('contactor');autoAdd('src1');autoAdd('lamp');
+ const g=t=>items.find(i=>i.type===t);
+ const m=g('mcb'),c=g('contactor'),s=g('src'),l=g('lamp');
+ if(!m||!c||!s||!l){toast('ما انحطت كل القطع للتجربة.');render();return}
+ const R='#d32f2f',B='#1565c0',N='#7b4a21';
+ [[s.id+':L',m.id+':1',R],[s.id+':N',m.id+':3',B],[m.id+':2',c.id+':A1',R],[m.id+':4',c.id+':A2',B],[m.id+':2',c.id+':1',R],[c.id+':2',l.id+':X1',N],[l.id+':X2',m.id+':4',B]].forEach((x,i)=>wires.push({id:wid++,a:x[0],b:x[1],color:x[2],num:String(i+1)}));
+ m.on=false;sel=m.id;render();
+ toast('تجربة: مصدر → قاطع → ملف الكونتاكتور + اللمبة. اضغط زر «القاطع» فوق لتشغّل.');
+};
+layout();refreshList();render();
+</script>
+<style>
+#upbtn{background:var(--acc);color:#fff;border-color:var(--acc)}
+#upm{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 8px}
+#upm.on{display:flex}
+#upm .box{position:relative;width:min(760px,100%);background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 10px 40px #0005;padding:14px 16px}
+#upm h2{margin:0 0 2px;font-size:19px}#upm .x{position:absolute;left:12px;top:10px;font-size:18px;padding:2px 10px}
+#upm .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+#upm .step{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+#upm .step h3{margin:0 0 8px;font-size:14px}
+#upm .n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;font-size:13px;line-height:22px;margin-inline-end:6px}
+#upm .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+@media (max-width:600px){#upm .g{grid-template-columns:1fr 1fr}#upm .row2{flex-direction:column}}
+#upm .k{background:#0b63c50f;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}#upm .k b{display:block;font-size:15px;color:var(--ink);direction:ltr;text-align:right}
+#upm .row2{display:flex;gap:14px;align-items:flex-start}
+#upm .pv{flex:0 0 170px;text-align:center}
+#upm .frm{position:relative;margin:0 auto;border:2px dashed var(--acc);background:#fff;width:150px;height:236px}
+#upm .frm img{width:100%;height:100%;display:block}#upm .frm img[hidden]{display:none}
+#upm .frm .lb{position:absolute;bottom:-20px;left:0;right:0;font-size:11px;color:var(--acc);direction:ltr}
+#upm .res{flex:1;min-width:0}#upm table{width:100%;border-collapse:collapse;font-size:13px}#upm td{padding:4px 6px;border-bottom:1px solid var(--line)}#upm td:last-child{text-align:left;font-weight:600}
+#upm .drop{border:2px dashed var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--mut);font-size:13px;cursor:pointer}
+#upm .drop.over{border-color:var(--acc);background:#0b63c510}
+#upm .st{margin-top:8px;padding:8px 10px;border-radius:8px;font-weight:600;font-size:14px}
+#upm .st.ok{background:#e7f5ec;color:#1b7a3d}#upm .st.warn{background:#fff4e0;color:#b26a00}#upm .st.bad{background:#fdecea;color:#c62828}
+#upm .fit{margin-top:6px;font-size:13px;display:none;gap:6px;align-items:center;flex-wrap:wrap}
+#upm .fit button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#upm .tw{position:relative;display:inline-block;border:1px solid var(--line);background:#fff;cursor:crosshair;touch-action:manipulation}
+#upm .tw img{display:block;user-select:none;-webkit-user-drag:none}
+#upm .tm{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#ff1744;border:2px solid #fff;box-shadow:0 0 0 1px #ff1744;pointer-events:none}
+#upm .tm span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#0b3d91;background:#fff;padding:0 3px;border-radius:4px;white-space:nowrap;direction:ltr}
+#upm .tl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#upm .tl button{padding:2px 8px;font-size:12px;direction:ltr}
+#upm .btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+#upm .mine{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+#upm .mine div{display:flex;gap:8px;align-items:center;font-size:13px;border-bottom:1px solid var(--line);padding:3px 0}
+#upm .mine img{height:34px;width:auto;background:#fff}
+#upm .mine .sp{flex:1}
+#upm .note{font-size:12px;color:var(--mut)}
+#upm bdi{white-space:nowrap}
+#upm .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}#upm .f2 label:not(:has(input)){font-size:12px;color:var(--mut);display:block;font-weight:400}#upm .f2 select,#upm .f2 input:not([type=checkbox]){width:100%}#upm .f2 .row input{width:90px}#upm .wide{grid-column:1/-1}
+@media (max-width:600px){#upm .f2{grid-template-columns:minmax(0,1fr)}}
+#upm .lnk{border:0;background:none;color:var(--acc);padding:4px 0;font-size:13px}
+#upm .req{background:#eef5ff;border:1px solid #c9ddf7;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;color:#1d232b}#upm .req ul{margin:4px 0 0;padding-inline-start:18px}
+#upm .dw{margin-top:6px;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}#upm .dw.w{background:#fff4e0;color:#b26a00}#upm .dw.c{background:#e7f5ec;color:#1b7a3d;font-weight:400}#upm .dw.c button{margin-inline-start:6px}
+</style>
+<div id="upm" role="dialog" aria-modal="true" aria-labelledby="upt"><div class="box">
+<button class="x" id="upx" aria-label="إغلاق">✕</button>
+<h2 id="upt">⬆ تحميل منتج</h2><p class="sub">ارفع صورة أمامية مستقيمة للقطعة. التطبيق بيظبطها على قياسها الحقيقي بالمليمتر وبيضيفها على المكتبة.</p>
+
+<div class="step"><h3><span class="n">1</span>القطعة</h3>
+<div class="f2">
+<div><label for="upk">نوع القطعة</label><select id="upk"></select>
+<div id="upvarw" style="margin-top:6px;display:none"><label for="upvar">النوع الفرعي</label><select id="upvar"></select></div></div>
+<div><label for="upsec">القسم بالمكتبة</label><select id="upsec"></select>
+<div id="upsecn" style="display:none;margin-top:6px" class="row"><input id="upsecv" placeholder="اسم القسم (مثلاً حمايات)" style="flex:1"><button id="upsecok">زيد</button></div>
+<button id="upsecb" class="lnk">＋ قسم جديد…</button></div>
+<div><label for="upmodel">الموديل</label><input id="upmodel" dir="ltr" placeholder="مثلاً GPS8-03 63A"></div>
+<div><label for="upds">رابط الداتاشيت الرسمي</label><input id="upds" dir="ltr" type="url" placeholder="https://…"></div>
+<div><label for="upname">الاسم بالعربي</label><input id="upname"></div>
+<div><label for="upen">الاسم بالإنجليزي</label><input id="upen" dir="ltr"></div>
+<div class="wide"><label>القياس (عرض × طول)</label><div class="row"><input id="upw" type="number" min="5" max="549" step="0.1" style="width:90px;direction:ltr" aria-label="العرض mm"><span>×</span><input id="uph" type="number" min="5" max="770" step="0.1" style="width:90px;direction:ltr" aria-label="الطول mm"><span>mm</span>
+<label style="font-size:13px;color:var(--ink)"><input type="checkbox" id="uprail" checked style="width:auto"> بتركب على سكة DIN</label></div>
+<div id="updimw"></div></div>
+</div></div>
+
+<div class="step"><h3><span class="n">2</span>الصورة</h3>
+<div class="req" id="upreq"></div>
+<div class="row2">
+<div class="pv"><div class="frm" id="upfr"><img id="upprev" alt="" hidden><div class="lb" id="uplb"></div></div></div>
+<div class="res"><div class="drop" id="updrop" tabindex="0">📷 اسحب الصورة لهون أو اضغط لتختار (PNG / JPG)<input id="upfile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<table id="uptab"></table>
+<div class="fit" id="upfit"><span>النسبة مختلفة. كيف بدك تركّبها؟</span><button data-m="crop">قصّ على حدود القطعة</button><button data-m="pad">زيد هوامش بيضا</button><button data-m="stretch">مطّ (بيشوّه الشكل)</button></div>
+<div id="upst"></div>
+</div></div></div>
+
+<div class="step"><h3><span class="n">3</span>الأطراف (للتوصيل)</h3>
+<div class="note" style="font-size:13px;color:var(--ink)">اضغط على كل برغي بالصورة وأعطيه رقمه (A1، 1، 2…). بدون أطراف، القطعة بتنحط عاللوح بس ما بتتوصّل عليها أسلاك.</div>
+<div class="row" style="margin:6px 0"><span>اسم الطرف الجاي</span><input id="uptk" style="width:80px;direction:ltr"><button id="uptclr">مسح كل الأطراف</button></div>
+<div id="uptw"><span class="note">ارفع الصورة أول.</span></div>
+<div class="tl" id="uptl"></div>
+</div>
+
+<div class="btns"><button class="pri" id="upadd">➕ ضيف على المكتبة</button><button id="upcancel">إلغاء</button></div>
+
+<div class="step" style="margin-top:10px"><h3>منتجاتي المحفوظة</h3>
+<div class="note">الصور محفوظة جوّا هالمتصفح على هالجهاز، وبتضل لما تسكّر المتصفح. ما بتطلع على جهاز تاني. لتنقلها للتلفون: «تصدير» هون، وعالتلفون «استيراد».</div>
+<div class="mine" id="upmine"></div>
+<div class="btns"><button id="upexp">⬇ تصدير المكتبة</button><button id="upimp">⬆ استيراد</button><input id="upimpf" type="file" accept="application/json,.json" hidden></div>
+</div>
+</div></div>
+<script>
+(function(){
+const PK=[
+ {g:'كونتاكتور',id:'cmod',ar:'كونتاكتور مودولار',en:'Modular Contactor',seq:['A1','A2','1','3','5','7','2','4','6','8'],conf:{re:/GYHC-?63/i,w:54,h:85,src:'كتالوج GEYA GYHC'}},
+ {g:'كونتاكتور',id:'cind',ar:'كونتاكتور صناعي',en:'Industrial Contactor',seq:['A1','A2','1','3','5','2','4','6']},
+ {g:'ملحقات',id:'of',ar:'ملحق O+F',en:'Auxiliary Contact O+F',vars:{'2NO':['13','23','14','24'],'2NC':['11','21','12','22'],'1NO+1NC':['11','23','12','24']},conf:{re:/GEYA|GYHC/i,w:9,h:81,src:'كتالوج GEYA GYHC ص8'}},
+ {g:'تحكّم',id:'relay',ar:'ريلي',en:'Relay',seq:['13','14','1','2','3','4','5','6','7','8','9','10','11','12']},
+ {g:'تحكّم',id:'timer',ar:'تايمر',en:'Timer Relay',seq:['A1','A2','15','16','18','25','26','28'],conf:{re:/GRT8/i,w:18,h:90,src:'دليل GEYA'}},
+ {g:'حماية',id:'vprot',ar:'حماية فولتاج',en:'Voltage Protector',seq:[]},
+ {g:'حماية',id:'mcb',ar:'قاطع',en:'Circuit Breaker (MCB)',vars:{'1P':['1','2'],'2P':['1','3','2','4'],'3P':['1','3','5','2','4','6'],'4P':['1','3','5','7','2','4','6','8'],'1P+N':[]},
+  nar:{'1P':'قاطع كهربائي مفرد','2P':'قاطع كهربائي ثنائي','3P':'قاطع كهربائي ثلاثي','4P':'قاطع كهربائي رباعي','1P+N':'قاطع كهربائي 1P+N'}},
+ {g:'غيرها',id:'other',ar:'قطعة',en:'Component',lab:'غيرها (صورة بس، بلا تصرّف كهربائي)',seq:[],rail:false}
+];
+const U=$('#upm');let P=null,ST={file:null,img:null,mode:'stretch',out:null,ppm:0,terms:[],seqi:0};
+$('#upk').innerHTML=[...new Set(PK.map(k=>k.g))].map(g=>`<optgroup label="${g}">${PK.map((k,i)=>k.g===g?`<option value="${i}">${k.lab||k.ar+(k.vars?' — '+Object.keys(k.vars).join(' / '):'')}</option>`:'').join('')}</optgroup>`).join('');
+const SKEY='petra-parts-sections';function secs(){let a=[];try{a=JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){}return [...new Set([...a,...[...mem.values()].map(p=>p.section).filter(Boolean)])]}
+function addSec(n){try{const a=JSON.parse(localStorage.getItem(SKEY)||'[]');if(!a.includes(n)){a.push(n);localStorage.setItem(SKEY,JSON.stringify(a))}}catch(e){}}
+function secSel(v){$('#upsec').innerHTML='<option value="">بلا قسم</option>'+secs().map(n=>`<option>${esc(n)}</option>`).join('');$('#upsec').value=v||''}
+let dirty={ar:false,en:false};$('#upname').oninput=()=>dirty.ar=true;$('#upen').oninput=()=>dirty.en=true;
+function vr(){return P&&P.vars?$('#upvar').value:''}
+function autoNames(){const m=$('#upmodel').value.trim(),v=vr();const ar=(P.nar&&P.nar[v])||(P.ar+(v?' '+v:'')),en=P.en+(v?' '+v:'');if(!dirty.ar)$('#upname').value=ar+(m?' – '+m:'');if(!dirty.en)$('#upen').value=en+(m?' – '+m:'')}
+const R2=n=>Math.round(n*1000)/1000,esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dims(){return{w:+$('#upw').value||0,h:+$('#uph').value||0,rail:$('#uprail').checked}}
+function kind(){
+ P=PK[+$('#upk').value];const vw=$('#upvarw');vw.style.display=P.vars?'block':'none';
+ if(P.vars)$('#upvar').innerHTML=Object.keys(P.vars).map(v=>`<option>${v}</option>`).join('');
+ $('#uprail').checked=P.rail!==false;autoNames();ST.terms=[];ST.seqi=0;info();process();
+}
+$('#upvar').onchange=()=>{autoNames();ST.terms=[];info();drawTerms()};
+$('#upmodel').oninput=()=>{autoNames();info()};
+$('#upsecb').onclick=()=>{$('#upsecn').style.display='flex';$('#upsecv').focus()};
+$('#upsecok').onclick=()=>{const n=$('#upsecv').value.trim();if(!n){toast('اكتب اسم القسم.');return}addSec(n);secSel(n);$('#upsecv').value='';$('#upsecn').style.display='none';buildCats()};
+function info(){
+ const d=dims(),ok=d.w>0&&d.h>0,m=$('#upmodel').value.trim(),cf=P.conf&&P.conf.re.test(m)?P.conf:null;
+ $('#updimw').innerHTML=(cf&&!(d.w===cf.w&&d.h===cf.h)?`<div class="dw c">قياس مؤكد: <bdi dir="ltr">${cf.w} × ${cf.h} mm</bdi> (${cf.src})<button id="upcf">استعمل <bdi dir="ltr">${cf.w} × ${cf.h} mm</bdi></button></div>`:'')+(ok?'':`<div class="dw w">⚠ القياس مش مؤكد لهالموديل: اكتبه من الداتاشيت الرسمي.</div>`);
+ const cb=$('#upcf');if(cb)cb.onclick=()=>{$('#upw').value=cf.w;$('#uph').value=cf.h;ST.terms=[];info();process()};
+ $('#upreq').innerHTML=`<b>المطلوب بالصورة:</b><ul><li>PNG (أو JPG)، صورة <b>أمامية مستقيمة</b> مش مايلة.</li><li>خلفية بيضا، والقطعة مقصوصة على حدودها بلا هوامش.</li><li>الدقة: 10 px لكل mm${ok?` ← لهالقطعة <bdi dir="ltr">${Math.round(d.w*10)} × ${Math.round(d.h*10)} px</bdi>. الأقل <bdi dir="ltr">${Math.round(d.w*5)} × ${Math.round(d.h*5)} px</bdi>`:' (مثلاً قطعة عرضها 72 mm ← عرض الصورة 720 px). الأقل 5 px لكل mm'}.</li><li>النسبة (العرض ÷ الطول) لازم تطابق قياس القطعة${ok?`: <bdi dir="ltr">${R2(d.w/d.h)}</bdi>`:''}.</li></ul>`;
+ const fw=150,fh=236,s=ok?Math.min(fw/d.w,fh/d.h):1,fr=$('#upfr');
+ fr.style.width=(ok?d.w*s:fw)+'px';fr.style.height=(ok?d.h*s:fh)+'px';$('#uplb').textContent=ok?`${d.w} × ${d.h} mm`:'';
+ nextName();
+}
+function nextName(){const q=P?(P.vars?P.vars[vr()]||[]:P.seq||[]):[];const used=new Set(ST.terms.map(t=>t.k));let n=q.find(x=>!used.has(x));if(n===undefined){const m=ST.terms.length+1;n=String(m)}$('#uptk').value=n}
+function pick(f){
+ if(!f)return;if(!/^image\//.test(f.type)){toast('هيدا مش ملف صورة.');return}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{ST.file=f;ST.img=im;ST.terms=[];ST.mode=null;process()};im.onerror=()=>toast('ما قدرت افتح الصورة.');im.src=r.result};r.readAsDataURL(f);
+}
+function kb(n){return n>1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB'}
+function process(){
+ const d=dims(),im=ST.img,tab=$('#uptab'),st=$('#upst'),fit=$('#upfit');
+ if(!im||!(d.w>0&&d.h>0)){tab.innerHTML='';st.innerHTML='';fit.style.display='none';$('#upprev').hidden=true;drawTerms();return}
+ const iw=im.naturalWidth,ih=im.naturalHeight,R=d.w/d.h,r=iw/ih,diff=Math.abs(r/R-1);
+ if(ST.mode===null)ST.mode=diff<=0.05?'stretch':'crop';
+ fit.style.display=diff>0.05?'flex':'none';
+ fit.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
+ let sx=0,sy=0,sw=iw,sh=ih,ppm;
+ if(ST.mode==='crop'){if(r>R){sw=ih*R;sx=(iw-sw)/2}else{sh=iw/R;sy=(ih-sh)/2}ppm=Math.min(iw/d.w,ih/d.h)}
+ else if(ST.mode==='pad')ppm=Math.max(iw/d.w,ih/d.h);
+ else ppm=Math.min(iw/d.w,ih/d.h);
+ const real=ppm,op=Math.min(ppm,12);
+ const cw=Math.max(1,Math.round(d.w*op)),ch=Math.max(1,Math.round(d.h*op)),c=document.createElement('canvas');c.width=cw;c.height=ch;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cw,ch);x.imageSmoothingQuality='high';
+ if(ST.mode==='pad'){const k=Math.min(cw/iw,ch/ih),dw=iw*k,dh=ih*k;x.drawImage(im,(cw-dw)/2,(ch-dh)/2,dw,dh)}
+ else x.drawImage(im,sx,sy,sw,sh,0,0,cw,ch);
+ let out=c.toDataURL('image/png');if(out.length>1.6e6)out=c.toDataURL('image/jpeg',0.92);
+ ST.out=out;ST.ppm=real;$('#upprev').src=out;$('#upprev').hidden=false;
+ const how=ST.mode==='crop'?'قصّ الزيادة من النص':ST.mode==='pad'?'هوامش بيضا حوالين الصورة':(diff<0.001?'بلا تمطيط':`تمطيط ${(diff*100).toFixed(1)}% ${r>R?'بالطول':'بالعرض'}`);
+ tab.innerHTML=`<tr><td>الملف</td><td dir="ltr">${esc(ST.file.name)}</td></tr><tr><td>قياس الصورة</td><td dir="ltr">${iw} × ${ih} px</td></tr><tr><td>حجم الملف</td><td dir="ltr">${kb(ST.file.size)}</td></tr><tr><td>نسبة الصورة</td><td><bdi dir="ltr">${R2(r)}</bdi> · فرق ${(diff*100).toFixed(1)}% عن المطلوب</td></tr><tr><td>الدقة على القياس الحقيقي</td><td dir="ltr">≈ ${Math.round(real*10)/10} px / mm</td></tr><tr><td>طريقة التركيب</td><td>حواف القطعة على حدود <bdi dir="ltr">${d.w} × ${d.h} mm</bdi> · ${how}</td></tr><tr><td>الحجم بعد الحفظ</td><td dir="ltr">${cw} × ${ch} px · ${kb(out.length*0.75)}</td></tr>`;
+ const M=[],mn={crop:'قصّ على حدود القطعة',pad:'هوامش بيضا',stretch:'مطّ'}[ST.mode];
+ if(real<5)M.push(['bad',`✕ الصورة صغيرة: لازم ${Math.round(d.w*5)} × ${Math.round(d.h*5)} px عالأقل. بتنضاف بس بتطلع مغبّشة.`]);
+ if(diff>0.05)M.push(['warn',`⚠ نسبة الصورة بتفرق ${(diff*100).toFixed(1)}% عن القطعة. انركّبت بـ «${mn}» (فيك تغيّر فوق). تأكد إنها صورة أمامية مستقيمة للقطعة نفسها.`]);
+ if(!M.length)M.push(real<9.5?['warn','✓ مقبولة، بس أقل من الدقة المنصوح فيها (10 px / mm).']:['ok','✓ الصورة مناسبة']);
+ st.innerHTML=M.map(([c,m])=>`<div class="st ${c}">${m}</div>`).join('');
+ drawTerms();
+}
+function drawTerms(){
+ const w=$('#uptw'),d=dims();
+ if(!ST.out){w.innerHTML='<span class="note">ارفع الصورة أول.</span>';$('#uptl').innerHTML='';return}
+ const maxW=Math.min(320,U.querySelector('.box').clientWidth-60),s=Math.min(maxW/d.w,360/d.h);
+ w.innerHTML=`<div class="tw" id="uptwi" style="width:${d.w*s}px;height:${d.h*s}px"><img src="${ST.out}" width="${d.w*s}" height="${d.h*s}" alt="" draggable="false">${ST.terms.map(t=>`<div class="tm" style="left:${t.x*s}px;top:${t.y*s}px"><span>${esc(t.k)}</span></div>`).join('')}</div>`;
+ $('#uptwi').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),k=$('#uptk').value.trim();if(!k){toast('اكتب اسم الطرف أول.');return}
+  if(ST.terms.some(t=>t.k===k)){toast('الطرف '+k+' موجود. امسحه من تحت أو غيّر الاسم.');return}
+  ST.terms.push({k,x:Math.round((e.clientX-r.left)/s*10)/10,y:Math.round((e.clientY-r.top)/s*10)/10});nextName();drawTerms()};
+ $('#uptl').innerHTML=ST.terms.map((t,i)=>`<button data-i="${i}" title="مسح">${esc(t.k)} ✕</button>`).join('');
+}
+$('#uptl').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.terms.splice(+b.dataset.i,1);nextName();drawTerms()};
+$('#uptclr').onclick=()=>{ST.terms=[];nextName();drawTerms()};
+$('#upfit').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;ST.mode=b.dataset.m;ST.terms=[];nextName();process()};
+$('#upk').onchange=kind;['#upw','#uph'].forEach(q=>$(q).oninput=()=>{ST.terms=[];info();process()});
+const dr=$('#updrop');dr.onclick=()=>$('#upfile').click();dr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#upfile').click()};
+$('#upfile').onchange=e=>{pick(e.target.files[0]);e.target.value=''};
+dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');
+dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');pick(e.dataTransfer.files[0])};
+/* storage: IndexedDB */
+let db=null;const mem=new Map();
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('petra-parts',1);r.onupgradeneeded=()=>r.result.createObjectStore('parts',{keyPath:'id'});r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+function tx(mode,f){return new Promise(res=>{if(!db){res(null);return}try{const t=db.transaction('parts',mode),s=t.objectStore('parts'),q=f(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
+function reg(p){
+ const nw=!DEF[p.id]||DEF[p.id].missing;
+ DEF[p.id]={w:p.w,h:p.h,label:p.model||'',sub:String(p.name||'').split(' – ')[0],dim:`${p.w}×${p.h}`,img:p.src,src:p.src,rail:p.rail,terms:p.terms,section:p.section||'',kind:p.kind||'',variant:p.variant||'',ui:p.ui||''};
+ const old=document.querySelector(`.chip[data-t="${p.id}"]`);if(old)old.remove();addChip(p.id);if(!p.builtin)mem.set(p.id,p);
+ buildCats();
+}
+let delP=null;
+function mine(){
+ const l=[...mem.values()];
+ $('#upmine').innerHTML=l.length?l.map(p=>{const n=items.filter(i=>i.type===p.id).length,ask=delP===p.id;return `<div><img src="${p.src}" alt=""><span><b>${esc(p.name)}</b>${p.nameEn?` <bdi dir="ltr" style="color:var(--mut);white-space:normal">${esc(p.nameEn)}</bdi>`:''} · <bdi dir="ltr">${p.w}×${p.h} mm</bdi> · ${p.terms.length} طرف${p.section?' · '+esc(p.section):''}${p.ds?` · <a href="${esc(p.ds)}" target="_blank" rel="noopener">داتاشيت</a>`:''}${ask&&n?`<br><span style="color:#c62828">مستعملة عاللوح ${n} مرة، ورح تنشال من اللوح مع أسلاكها.</span>`:''}</span><span class="sp"></span>${ask?`<button data-del="${p.id}" style="background:#c62828;color:#fff;border-color:#c62828">تأكيد الحذف</button><button data-no="1">لا</button>`:`<button data-del="${p.id}">🗑 حذف</button>`}</div>`}).join(''):'<span class="note">لسّا ما في.</span>';
+}
+$('#upmine').onclick=async e=>{if(e.target.closest('[data-no]')){delP=null;mine();return}const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+ if(delP!==id){delP=id;mine();return}delP=null;
+ items.filter(i=>i.type===id).forEach(i=>removeItem(i.id));mem.delete(id);delete DEF[id];const c=document.querySelector(`.chip[data-t="${id}"]`);if(c)c.remove();
+ await tx('readwrite',s=>s.delete(id));mine();render();toast('انحذفت.')};
+$('#upadd').onclick=async()=>{
+ const d=dims();if(!(d.w>0&&d.h>0)){toast('اكتب العرض والطول بالمليمتر.');return}
+ if(!ST.out){toast('ارفع صورة أول.');return}
+ autoNames();const name=$('#upname').value.trim()||P.ar,model=$('#upmodel').value.trim(),dsv=$('#upds').value.trim();
+ const p={id:'u_'+Date.now().toString(36),name,nameEn:$('#upen').value.trim(),model,ds:/^https:\/\//.test(dsv)?dsv:'',section:$('#upsec').value,variant:vr(),w:d.w,h:d.h,rail:d.rail,terms:ST.terms.slice(),src:ST.out,ppm:Math.round(ST.ppm*10)/10,kind:P.id,added:new Date().toISOString()};
+ const ok=await tx('readwrite',s=>s.put(p));reg(p);mine();
+ toast(db&&ok!==null?'انضافت على المكتبة'+(p.section?' (قسم «'+p.section+'»)':'')+'.':'انضافت، بس الحفظ مش متاح بهالمتصفح: بتروح لما تسكّره.');
+ closeUp();showCatKey('S:'+p.section);if(!($('#side').classList.contains('open')&&$('#side').dataset.p==='lib'))openPane('lib');
+};
+$('#upexp').onclick=async()=>{const l=[...mem.values()];if(!l.length){toast('ما في منتجات لتصديرها.');return}
+ const b=new Blob([JSON.stringify({format:'petra-parts',v:1,parts:l})],{type:'application/json'});
+ let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(x){}
+ if(dl){try{await dl.save({filename:'petra-parts.json',data:b});toast('انحفظ ملف المكتبة petra-parts.json.')}catch(x){const c=x&&x.code;toast(c==='declined'?'انلغى الحفظ.':c==='host_unavailable'?'هالتطبيق ما بيقدر يحفظ ملفات. افتح الرابط من المتصفح أو الكمبيوتر.':c==='rate_limited'?'في طلب حفظ مفتوح. استنى شوي وجرّب مرة تانية.':'ما قدرت احفظ الملف هون.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='petra-parts.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#upimp').onclick=()=>$('#upimpf').click();
+$('#upimpf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{let o;try{o=JSON.parse(r.result)}catch(x){toast('الملف مش مفهوم.');return}
+ if(!o||o.format!=='petra-parts'||!Array.isArray(o.parts)){toast('هيدا مش ملف مكتبة Petra.');return}
+ let n=0;for(const p of o.parts){if(!p||!isU(p.id)||!(p.w>0&&p.h>0)||typeof p.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(p.src))continue;p.terms=Array.isArray(p.terms)?p.terms.filter(t=>t&&typeof t.k==='string'&&isFinite(t.x)&&isFinite(t.y)):[];p.name=String(p.name||'');p.model=String(p.model||'');p.nameEn=String(p.nameEn||'');p.section=String(p.section||'');p.ds=/^https:\/\//.test(String(p.ds||''))?String(p.ds):'';if(p.section)addSec(p.section);p.rail=p.rail!==false;await tx('readwrite',s=>s.put(p));reg(p);n++}
+ mine();render();toast(`انستورد ${n} منتج.`)};r.readAsText(f)};
+function openUp(){P=null;ST={file:null,img:null,mode:null,out:null,ppm:0,terms:[],seqi:0};dirty={ar:false,en:false};['#upmodel','#upds','#upw','#uph'].forEach(q=>$(q).value='');secSel(curKey().startsWith('S:')?curKey().slice(2):'');$('#upk').value='0';kind();mine();U.classList.add('on');$('#upx').focus()}
+function closeUp(){U.classList.remove('on');delP=null}
+$('#upbtn').onclick=openUp;$('#upx').onclick=closeUp;$('#upcancel').onclick=closeUp;
+U.addEventListener('pointerdown',e=>{if(e.target===U)closeUp()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.classList.contains('on'))closeUp()});
+// قطع جاهزة مع التطبيق (القياس من الداتاشيت؛ شوف PROGRESS.md)
+const BUILTIN=[{"name":"ملحق O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","nameEn":"Auxiliary Contact O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","model":"GEYA GYHC-63 O+F 1NO1NC","section":"ملحقات GEYA","variant":"1NO+1NC","kind":"of","w":9,"h":81,"rail":true,"terms":[{"k":"11","x":4.5,"y":14},{"k":"23","x":4.5,"y":3.2},{"k":"12","x":4.5,"y":68.7},{"k":"24","x":4.5,"y":78.1}],"id":"u_geya_of11","src":"p_of_1no1nc.jpg","builtin":1},{"name":"حماية فولتاج – GEYA GPS8-03 63A","nameEn":"Voltage Protector – GEYA GPS8-03 63A","model":"GEYA GPS8-03 63A","ui":"gps8","section":"حمايات","variant":"","kind":"vprot","w":72,"h":82,"rail":true,"terms":[{"k":"N","x":8.9,"y":11.7},{"k":"L1","x":26.7,"y":11.7},{"k":"L2","x":44.2,"y":11.7},{"k":"L3","x":62,"y":11.7},{"k":"N'","x":8.9,"y":74.8},{"k":"L1'","x":26.7,"y":74.8},{"k":"L2'","x":44.2,"y":74.8},{"k":"L3'","x":62,"y":74.8}],"id":"u_geya_gps803","src":"p_gps8-03.jpg","builtin":1}];
+BUILTIN.forEach(reg);
+items.forEach(i=>{delete i.vst;i.vclosed=false});
+idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
+})();
+</script>
+
+</body>
+</html>

@@ -1,2 +1,2 @@
-# petra3d
-Petra Power 3D Electric - published app
+# Petra Power 3D Electric
+نسخة منشورة من التطبيق.
