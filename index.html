@@ -849,12 +849,12 @@ function addChip(t){
  c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
 ['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','mcb','relay','src1','src3','lamp'].forEach(addChip);
-const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
 function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(isU),ss=[];let none=false;
  let saved=[];try{saved=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]')}catch(e){}
- saved.forEach(n=>{if(!ss.includes(n))ss.push(n)});U.forEach(t=>{const s=DEF[t].section||'';if(s){if(!ss.includes(s))ss.push(s)}else none=true});
+ saved.forEach(n=>{if(!ss.includes(n))ss.push(n)});U.forEach(t=>{if(CAT0.some(c=>c[1].includes(t)))return;const s=DEF[t].section||'';if(s){if(!ss.includes(s))ss.push(s)}else none=true});
  CATS=[...CAT0,...ss.map(n=>[n,'S:'+n,1]),...(none?[['بلا قسم','S:',1]]:[]),['الكل',null]];
  $('#catlist').innerHTML=CATS.map((c,i)=>`<button data-i="${i}"${c[2]?' class="ucat"':''}>${String(c[0]).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))}</button>`).join('')+'<button id="catadd" type="button">＋ قسم جديد</button>';
  const j=CATS.findIndex(c=>(typeof c[1]==='string'?c[1]:c[0])===k);showCat(j<0?0:j);}
@@ -1715,10 +1715,10 @@ const BUILTIN=[{"name":"ملحق O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","nameE
 BUILTIN.forEach(reg);
 /* FAMILY: شباك الإشارة (win) مقاس من mcb.png نفسها: الشباك الأسود px ‏57–111 × 342–355 من 193×868 = 5.26/31.99/5.07/1.31 mm. */
 /* FAMILY: عيلة قواطع (موديل واحد + أمبيرات). القياس 17.8×81.2 والأطراف من كتالوج GEYA 2019 ص12؛ الأمبيرات مؤكدة من المهندس أحمد (19-12-2026) */
-const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد – MCB 1P',nameEn:'Miniature Circuit Breaker 1P – GEYA GYM9 1P',model:'GEYA GYM9 1P',section:'قواطع GYM9',variant:'1P',kind:'mcb',w:17.8,h:81.2,rail:true,terms:[{k:'1',x:8.5,y:8.5},{k:'2',x:8.8,y:73.3}],src:'mcb.png',builtin:1,hdl:{...CATL[0].hdl,win:[5.26,31.99,5.07,1.31]}},
+const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد – MCB 1P',nameEn:'Miniature Circuit Breaker 1P – GEYA GYM9 1P',model:'GEYA GYM9 1P',section:'',variant:'1P',kind:'mcb',w:17.8,h:81.2,rail:true,terms:[{k:'1',x:8.5,y:8.5},{k:'2',x:8.8,y:73.3}],src:'mcb.png',builtin:1,hdl:{...CATL[0].hdl,win:[5.26,31.99,5.07,1.31]}},
  ar:'قاطع كهربائي مفرد',en:'Miniature Circuit Breaker',code:'MCB 1P',model:'GEYA GYM9 1P',curve:'C',amps:[6,10,16,20,25,32,40,50,63],def:16,
  print:{img:[193,868],patch:[123,262,46,20],fill:'rgb(232,231,229)',x:163,y:279.4,fs:18.2,col:'#555'}}];
-FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim='C6–C63';DEF[f.part.id].label='GYM9 1P · 6kA';const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();addChip(f.part.id)});window.__FAMS=FAMS;
+FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim='C6–C63';DEF[f.part.id].label='GYM9 1P · 6kA';const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
 items.forEach(i=>{delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
 })();
@@ -2152,6 +2152,35 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  FAMS.forEach(f=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),P=f.print;c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const k=c.width/P.img[0];x.fillStyle=P.fill;x.fillRect(P.patch[0]*k,P.patch[1]*k,P.patch[2]*k,P.patch[3]*k);
   try{const u=c.toDataURL('image/png');DEF[f.part.id].img=u;document.querySelectorAll(`.chip[data-t="${f.part.id}"] img,#lrec [data-t="${f.part.id}"] img`).forEach(i=>i.src=u)}catch(e){}};im.src=f.part.src});
  render();
+})();
+</script>
+<!-- PDF: «📄 PDF» تصدير اللوح عن طريق طباعة المتصفح (حفظ كـ PDF): الصور والنص (C16، C32…) بيضلوا Vector، والعربي مكتوب صح -->
+<style>
+#prt{display:none}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ :root{--bg:#fff;--card:#fff;--ink:#1d232b;--mut:#5d6773;--line:#d5dae0;--acc:#0b63c5;--bad:#c62828;--warn:#b26a00;--ok:#1b7a3d;--plate:#e9ecef}
+ html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
+ body>*:not(#prt){display:none!important}
+ #prt{display:block!important}
+ #prt svg{display:block;width:100%;height:auto;max-height:277mm;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+}
+</style>
+<div id="prt" aria-hidden="true"></div>
+<script>
+(function(){
+ const top0=document.getElementById('top'),P=document.getElementById('prt');if(!top0||!P)return;
+ const b=document.createElement('button');b.id='pdfbtn';b.type='button';b.textContent='📄 PDF';b.title='تصدير اللوح PDF (الطباعة ← حفظ كـ PDF)';top0.appendChild(b);
+ let keep=null;
+ /* نسخة نضيفة من اللوح: بلا تحديد ولا خطوط قياس ولا إطار التعديل */
+ function build(){keep={sel,selW};sel=null;selW=null;if(window.__fam&&__fam.pclose)__fam.pclose();render();
+  const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox','-20 -20 589 810');c.setAttribute('preserveAspectRatio','xMidYMin meet');
+  c.querySelectorAll('[data-toggle]').forEach(e=>e.remove());P.innerHTML='';P.appendChild(c)}
+ function done(){if(keep){sel=keep.sel;selW=keep.selW;keep=null;render()}}
+ window.addEventListener('beforeprint',()=>{if(!keep)build()});
+ window.addEventListener('afterprint',done);
+ b.addEventListener('click',()=>{build();setTimeout(()=>{window.print()},50)});
+ window.__pdf={build,done};
 })();
 </script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
