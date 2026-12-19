@@ -850,7 +850,7 @@ function addChip(t){
  c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
 ['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','mcb','relay','src1','src3','lamp'].forEach(addChip);
-const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','u_fam_gym9_2p','mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
 function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(t=>isU(t)||(DEF[t]&&DEF[t].moved)),ss=[];let none=false;
@@ -862,7 +862,7 @@ function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(t=>isU(t)||(DEF[
 function showCatKey(k){const j=CATS.findIndex(c=>c[1]===k);if(j>=0)showCat(j)}
 function showCat(i){
  curCat=i;const ts=CATS[i][1];
- document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hid',typeof ts==='string'?!((isU(c.dataset.t)||DEF[c.dataset.t].moved)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):!!ts&&!ts.includes(c.dataset.t)));
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hid',typeof ts==='string'?!((isU(c.dataset.t)||DEF[c.dataset.t].moved)&&(DEF[c.dataset.t].section||'')===ts.slice(2)&&!(ts==='S:'&&CAT0.some(q=>q[1].includes(c.dataset.t)))):!!ts&&!ts.includes(c.dataset.t)));
  $('#catbtn').textContent='⋯ '+CATS[i][0];
  tray.querySelectorAll('.shelfh').forEach(h=>h.remove());
  if(typeof ts==='string'){const vis=[...tray.querySelectorAll('.chip:not(.hid)')],vo=v=>{const m=/^(\d+)P/.exec(v||'');return m?+m[1]:99},am=t=>{const m=/\bC(\d+)\b/.exec(DEF[t].label||'');return m?+m[1]:0};
