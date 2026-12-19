@@ -1773,7 +1773,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  function shelves(){tray.querySelectorAll('.shelfh').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&!n.classList.contains('shelfh')){if(n.classList.contains('chip')&&!n.classList.contains('hid')&&!n.classList.contains('hid2'))any=true;n=n.nextElementSibling}h.classList.toggle('hid2',!any)})}
  function applyF(){chips().forEach(c=>{const t=c.dataset.t;c.classList.toggle('hid2',(F.p&&poles(t)!==F.p)||(F.b&&brand(t)!==F.b))});shelves();
   sub.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.k==='p'&&b.dataset.v===F.p)||(b.dataset.k==='b'&&b.dataset.v===F.b)||(b.dataset.k==='all'&&!F.p&&!F.b)))}
- function buildSub(){F={p:'',b:''};const vis=chips().filter(c=>!c.classList.contains('hid')).map(c=>c.dataset.t);
+ function buildSub(){F={p:'',b:''};const vis=chips().filter(c=>!c.classList.contains('hid')&&!c.classList.contains('tdel')).map(c=>c.dataset.t);
   const ps=[...new Set(vis.map(poles).filter(Boolean))].sort(),bs=[...new Set(vis.map(brand).filter(Boolean))].sort();
   let h='';if(ps.length>1)h+=ps.map(p=>`<button data-k="p" data-v="${p}">${p}</button>`).join('');if(bs.length>1)h+=bs.map(b=>`<button data-k="b" data-v="${esc2(b)}">${esc2(b)}</button>`).join('');
   sub.innerHTML=h?`<button data-k="all" class="on">الكل</button>`+h:'';sub.classList.toggle('on',!!h&&pl.classList.contains('picked'));applyF()}
@@ -1785,7 +1785,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
   if(!s){searching=false;res.classList.remove('on');showCat(curCat);if(!pl.dataset.wasPicked)pl.classList.remove('picked');return}
   if(!searching){pl.dataset.wasPicked=pl.classList.contains('picked')?'1':''}searching=true;
   const ws=s.split(/\s+/);let n=0;tray.querySelectorAll('.shelfh').forEach(h=>h.remove());
-  chips().forEach(c=>{const t=c.dataset.t,d=DEF[t]||{},hay=nz([d.sub,d.label,d.dim,d.section,d.variant,catOf(t),t].join(' '));const ok=ws.every(w=>hay.includes(w));c.classList.toggle('hid',!ok);c.classList.remove('hid2');if(ok)n++});
+  chips().forEach(c=>{const t=c.dataset.t,d=DEF[t]||{},hay=nz([d.sub,d.label,d.dim,d.section,d.variant,catOf(t),t].join(' '));const ok=!c.classList.contains('tdel')&&ws.every(w=>hay.includes(w));c.classList.toggle('hid',!ok);c.classList.remove('hid2');if(ok)n++});
   cl.querySelectorAll('button').forEach(b=>b.classList.remove('on'));pl.classList.add('picked');sub.classList.remove('on');
   res.textContent=n?`نتائج البحث: ${n}`:'ما لقيت قطعة بهالاسم.';res.classList.add('on');upRec()}
  q.addEventListener('input',doSearch);
@@ -1793,7 +1793,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  // «استعملتها مؤخراً»
  const RK='petra-recent';let R=[];try{R=JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){}
  function push(t){if(!DEF[t])return;R=[t,...R.filter(x=>x!==t)].slice(0,8);try{localStorage.setItem(RK,JSON.stringify(R))}catch(e){}upRec()}
- function upRec(){const list=R.filter(t=>DEF[t]&&tray.querySelector(`.chip[data-t="${CSS.escape(t)}"]`));const show=list.length&&!pl.classList.contains('picked')&&!q.value.trim();
+ function upRec(){const list=R.filter(t=>DEF[t]&&tray.querySelector(`.chip[data-t="${CSS.escape(t)}"]:not(.tdel)`));const show=list.length&&!pl.classList.contains('picked')&&!q.value.trim();
   rec.classList.toggle('on',!!show);if(!show)return;
   rec.innerHTML='<span class="lh">🕘 استعملتها مؤخراً</span>'+list.map(t=>{const d=DEF[t];return `<button data-t="${esc2(t)}" title="${esc2(d.sub+' '+d.label)}">${d.img?`<img src="${esc2(d.img)}" alt="">`:esc2(d.sub)}</button>`}).join('')}
  let inAuto=0;
@@ -1882,7 +1882,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 #side.open[data-p="lib"] #lshd{display:block}
 #lshd .gb{width:42px;height:5px;border-radius:3px;background:#c9ced6;margin:0 auto 4px}
 #lshd .tt{display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-weight:700;font-size:15px}
-#lshd button{border:0;background:#eef0f3;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:30px;padding:0;cursor:pointer}
+#lshd button{border:0;background:#eef0f3;color:#1C1D21;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:30px;padding:0;cursor:pointer}
 #side[data-p="lib"] #tray{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(98px,1fr))!important;gap:8px;overflow:visible!important;margin-top:8px;padding-bottom:6px}
 #side[data-p="lib"] .chip{flex:none!important;font-size:11.5px;padding:8px 4px 6px;border-radius:12px;border-style:solid;border-color:var(--line);touch-action:pan-y}
 #side[data-p="lib"] .chip.armed{border-color:var(--acc)}
@@ -1910,6 +1910,77 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  hd.addEventListener('pointermove',e=>{if(!dg)return;const h=setH(dg.h0-(e.clientY-dg.y0));dg.h=h});
  const end=()=>{if(!dg)return;if(dg.h){if(dg.h<=innerHeight*0.23&&dg.h0-dg.h>40){openPane('lib');setH(dg.h0)}else try{localStorage.setItem(K,String(dg.h))}catch(e){}}dg=null};
  hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+})();
+</script>
+<!-- LIBDEL: حذف أي قطعة من المكتبة (ضغطة ثانيتين على الكرت ← «🗑 احذف»)، سلة مهملات 30 يوم مع «↺ رجّع»، و«↶ رجوع» بيرجّع آخر حذف. + الوضع الليلي: صور الكروت على خلفية بيضا -->
+<style>
+.chip.tdel{display:none!important}
+#lbm{position:fixed;z-index:70;display:none;min-width:200px;background:#1C1D21;color:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 26px #0006;font-size:14px}
+#lbm .h{color:#D6A01A;font-weight:700;padding:8px 10px}
+#lbm button{display:block;width:100%;text-align:start;border:0;background:none;color:#fff;font:inherit;padding:10px;border-radius:9px;cursor:pointer}
+#lbm button.d{background:#3a2020;color:#ff9b9b;font-weight:700}
+#catlist #cattrash{border-style:dashed;border-color:#D6A01A;color:#8a5a00}
+#catlist #cattrash.on{background:#1C1D21;color:#fff;border-style:solid}
+#ltrash{display:none;margin-top:6px}#p-lib.trashv #ltrash{display:block}
+#p-lib.trashv #tray,#p-lib.trashv #lsub,#p-lib.trashv #lrec,#p-lib.trashv #lres{display:none!important}
+#ltrash .tr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:13px}
+#ltrash .tr img{height:44px;max-width:56px;object-fit:contain;background:#fff;border-radius:6px}
+#ltrash .tr .n{flex:1;min-width:0}#ltrash .tr small{display:block;color:var(--mut);font-size:11.5px}
+#ltrash .tr button{flex:0 0 auto;font-size:12.5px;border:1px solid #2e7d32;color:#2e7d32;background:transparent;border-radius:9px;padding:5px 10px}
+#ltrash .em{color:var(--mut);font-size:13px;padding:10px 2px}
+@media (prefers-color-scheme:dark){.chip img,#lrec button img{background:#fff;border-radius:6px;padding:2px;mix-blend-mode:normal!important}}
+</style>
+<div id="lbm"></div>
+<script>
+(function(){
+ const pl=$('#p-lib'),cl=$('#catlist'),menu=$('#lbm');if(!pl||!cl||!menu)return;
+ const TK='petra-trash',GK='petra-libgone',DAY=864e5,KEEP=30;
+ const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ let TR=ld(TK),GONE=ld(GK);
+ const es=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const nm=t=>{const d=DEF[t]||{};return d.sub||t},hidden=t=>GONE.includes(t)||TR.some(x=>x.t===t);
+ function apply(){tray.querySelectorAll('.chip').forEach(c=>c.classList.toggle('tdel',hidden(c.dataset.t)));const b=$('#cattrash');if(b)b.textContent=`🗑 السلة (${TR.length})`}
+ new MutationObserver(apply).observe(tray,{childList:true});
+ // تفريغ تلقائي بعد 30 يوم (القطعة المرفوعة بتنمسح من المتصفح، إلا إذا مستعملة عالتابلو)
+ function purge(){const now=Date.now();let ch=false;TR=TR.filter(x=>{if(now-x.at<KEEP*DAY)return true;
+   if(isU(x.t)){if(items.some(i=>i.type===x.t))return true;try{tx('readwrite',s=>s.delete(x.t));mem.delete(x.t);const c=document.querySelector(`.chip[data-t="${CSS.escape(x.t)}"]`);if(c)c.remove()}catch(e){}}
+   else if(!GONE.includes(x.t)){GONE.push(x.t)}ch=true;return false});if(ch){sv(TK,TR);sv(GK,GONE)}}
+ // «↶ رجوع»: إذا آخر شي عملتو حذف من المكتبة (والتابلو ما تغيّر بعدو) بيرجّعو
+ const LST=[];
+ const canU=()=>LST.length&&LST[LST.length-1].u===ucur;
+ const _ub=ubtn;ubtn=function(){_ub.apply(this,arguments);if(canU()){const u=$('#undo');u.disabled=false;u.style.opacity=1}};
+ $('#undo').addEventListener('click',e=>{if(!canU())return;e.stopImmediatePropagation();const a=LST.pop();restore(a.t,true);ubtn()},true);
+ function del(t){if(!DEF[t]||hidden(t))return;TR.unshift({t,at:Date.now(),n:nm(t),img:DEF[t].img||''});sv(TK,TR);LST.push({t,u:ucur});apply();upTrash();ubtn();
+  try{const R=JSON.parse(localStorage.getItem('petra-recent')||'[]').filter(x=>x!==t);localStorage.setItem('petra-recent',JSON.stringify(R))}catch(e){}
+  toast(`انحذف «${nm(t)}» وراح عالسلة. «↶ رجوع» بيرجّعو.`)}
+ function restore(t,viaUndo){TR=TR.filter(x=>x.t!==t);sv(TK,TR);for(let i=LST.length-1;i>=0;i--)if(LST[i].t===t)LST.splice(i,1);apply();upTrash();ubtn();toast(`رجعت «${nm(t)}» عالمكتبة.`)}
+ // ضغطة ثانيتين على الكرت
+ let lp=null,cur=null;
+ tray.addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;clearTimeout(lp&&lp.t);
+  lp={x:e.clientX,y:e.clientY,c,t:setTimeout(()=>{if(!lp)return;const t=c.dataset.t;lp=null;tdrag=null;lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(x=>x.classList.remove('armed'));ghost.style.display='none';if(navigator.vibrate)navigator.vibrate(30);openMenu(c,t)},2000)}});
+ const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ window.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});
+ window.addEventListener('pointerup',cancel);window.addEventListener('pointercancel',cancel);
+ tray.addEventListener('contextmenu',e=>{if(e.target.closest('.chip'))e.preventDefault()});
+ function openMenu(c,t){cur=t;c.classList.add('armed');menu.innerHTML=`<div class="h">${es(nm(t))}${DEF[t].label&&DEF[t].label!==DEF[t].sub?` <bdi dir="ltr" style="font-weight:400;color:#b9bec6;font-size:12px">${es(DEF[t].label)}</bdi>`:''}</div><button class="d" data-a="del">🗑 احذف من المكتبة</button><button data-a="no">إلغاء</button>`;
+  menu.style.display='block';const r=c.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+  menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';menu.style.top=(r.bottom+6+mh<innerHeight?r.bottom+6:Math.max(8,r.top-mh-6))+'px'}
+ function closeMenu(){menu.style.display='none';document.querySelectorAll('.chip.armed').forEach(x=>x.classList.remove('armed'));cur=null}
+ menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=cur;closeMenu();if(b.dataset.a==='del')del(t)});
+ document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))closeMenu()},true);
+ // قسم «🗑 السلة»
+ const box=document.createElement('div');box.id='ltrash';tray.after(box);
+ function upTrash(){if(!pl.classList.contains('trashv'))return;const now=Date.now();
+  box.innerHTML=TR.length?TR.map(x=>{const left=Math.max(1,KEEP-Math.floor((now-x.at)/DAY)),img=(DEF[x.t]&&DEF[x.t].img)||x.img;return `<div class="tr">${img?`<img src="${es(img)}" alt="">`:''}<div class="n">${es(x.n||nm(x.t))}<small>ضلّلها ${left} يوم</small></div><button type="button" data-r="${es(x.t)}">↺ رجّع</button></div>`}).join('')+'<div class="em">القطع اللي بالسلة بتنمسح لحالها بعد 30 يوم. اللي عالتابلو ما بيتأثر.</div>':'<div class="em">السلة فاضية.</div>'}
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)restore(b.dataset.r)});
+ function addBtn(){if($('#cattrash'))return apply();const b=document.createElement('button');b.id='cattrash';b.type='button';const a=$('#catadd');a?a.before(b):cl.appendChild(b);apply()}
+ const _bc=buildCats;buildCats=function(){const r=_bc.apply(this,arguments);addBtn();return r};
+ const _sc=showCat;showCat=function(){pl.classList.remove('trashv');const b=$('#cattrash');if(b)b.classList.remove('on');return _sc.apply(this,arguments)};
+ cl.addEventListener('click',e=>{const b=e.target.closest('#cattrash');if(!b)return;e.stopImmediatePropagation();
+  const on=!pl.classList.contains('trashv');pl.classList.toggle('trashv',on);b.classList.toggle('on',on);cl.querySelectorAll('button').forEach(x=>{if(x!==b)x.classList.remove('on')});
+  if(on){pl.classList.add('picked');cl.classList.add('open');upTrash()}},true);
+ purge();addBtn();apply();
+ window.__lib={del,restore,TR:()=>TR};
 })();
 </script>
 <!-- NOTE: «💬 ملاحظة»: بتكتب ملاحظة، بتأشّر على محل بالتابلو، والتطبيق بيعمل صورة + نص + بيانات القطع وبيفتح المشاركة (Share) أو بينسخ -->
