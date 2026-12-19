@@ -1727,6 +1727,73 @@ $('#catok').onclick=addCatNew;$('#catno').onclick=closeCatNew;
 $('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCatNew()}else if(e.key==='Escape')closeCatNew()});
 $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib'){$('#catlist').classList.add('open');$('#p-lib').classList.remove('picked')}else closeCatNew()},0));
 </script>
+<!-- TOOLBAR: الشريط فوق بسطرين بيتسحبوا يمين/شمال، وضغطة ثانيتين على أي زر: لفوق/لتحت/قدّم/أخّر/غيّر الاسم (خيار ج، المرحلة 1) -->
+<style>
+#top{display:block!important;overflow:visible!important;padding:4px 6px!important;white-space:nowrap}
+#top .tbr{display:flex;gap:5px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#top .tbr::-webkit-scrollbar{display:none}#top .tbr>*{flex:0 0 auto}#top .tbr+.tbr{margin-top:3px}
+#top .tbr button.tbhold{outline:2px solid #D6A01A;outline-offset:1px}
+#tbm{position:fixed;z-index:70;background:#1C1D21;color:#fff;border-radius:12px;padding:6px;box-shadow:0 8px 24px #0006;font-size:14px;min-width:190px;display:none;direction:rtl}
+#tbm>div{padding:9px 10px;border-radius:8px;cursor:pointer}#tbm>div+div{border-top:1px solid #333}#tbm>div:active{background:#333}
+#tbm .h{color:#D6A01A;font-weight:700;cursor:default}#tbm input{width:120px;font-size:14px;padding:4px 6px;border-radius:6px;border:0}#tbm .ok{background:#D6A01A;color:#1C1D21;border:0;border-radius:6px;padding:4px 10px;font-weight:700;margin-inline-start:6px}
+</style>
+<div id="tbm" role="menu"></div>
+<script>
+(function(){
+ const top=document.getElementById('top');if(!top)return;
+ const KEY='petra-toolbar',R1=['p:lib','p:wire','p:feed','#mtog','#undo','#redo','p:stk'];
+ const key=e=>e.id?'#'+e.id:e.dataset&&e.dataset.pane?'p:'+e.dataset.pane:'t:'+e.textContent.trim();
+ let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='tbr';r1.id='tbr1';r2.id='tbr2';
+ const ttl=top.querySelector('.ttl'),kids=[...top.children].filter(e=>e!==ttl);
+ const map=new Map();kids.forEach(e=>{if(e.classList.contains('sp')){e.remove();return}map.set(key(e),e)});
+ const place=(list,row)=>(list||[]).forEach(k=>{const e=map.get(k);if(e){row.appendChild(e);map.delete(k)}});
+ if(st.r1||st.r2){place(st.r1,r1);place(st.r2,r2)}else place(R1,r1);
+ [...map.values()].forEach(e=>r2.appendChild(e));
+ if(ttl)r1.prepend(ttl);top.appendChild(r1);top.appendChild(r2);
+ const names=st.names||{};
+ // اسم الزر بينحفظ على مفتاحو الأصلي
+ [r1,r2].forEach(r=>[...r.children].forEach(e=>{e.dataset.tbk=key(e)}));
+ const K=e=>e.dataset.tbk||key(e);
+ const keysOf=r=>[...r.children].filter(e=>e!==ttl).map(K);
+ const save=()=>{st={r1:keysOf(r1),r2:keysOf(r2),names};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+ const setName=(b,n)=>{if(b.textContent.trim()===n)return;const ic=b.querySelector('svg');b.textContent=n;if(ic)b.prepend(ic)};
+ const applyNames=()=>[r1,r2].forEach(r=>[...r.children].forEach(e=>{const n=names[K(e)];if(n&&e.tagName==='BUTTON')setName(e,n)}));
+ applyNames();
+ // التطبيق بيغيّر نص بعض الأزرار لحالو (متل «القاطع»)؛ الاسم اللي اختاره المهندس أحمد بيرجع
+ new MutationObserver(()=>applyNames()).observe(top,{subtree:true,childList:true,characterData:true});
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.parentNode===top&&!n.classList.contains('tbr')){n.dataset.tbk=key(n);r2.appendChild(n)}}))).observe(top,{childList:true});
+ const menu=document.getElementById('tbm');let cur=null,T=null,P=null,eat=false;
+ const close=()=>{menu.style.display='none';if(cur)cur.classList.remove('tbhold');cur=null};
+ function open(b){
+  cur=b;b.classList.add('tbhold');const inR1=b.parentNode===r1,lab=b.textContent.trim();
+  const items=[['h',lab],[inR1?'down':'up',inR1?'⬇ انقل للشريط التحتاني':'⬆ انقل للشريط الفوقاني'],['fwd','▶ قدّم'],['back','◀ أخّر'],['ren','✎ غيّر الاسم'],['reset','↺ رجّع الترتيب الأصلي']];
+  menu.innerHTML=items.map(([k,t])=>`<div data-a="${k}" class="${k==='h'?'h':''}">${t.replace(/</g,'&lt;')}</div>`).join('');
+  menu.style.display='block';const r=b.getBoundingClientRect(),mw=menu.offsetWidth;
+  menu.style.top=Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)+'px';menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';
+  if(navigator.vibrate)navigator.vibrate(30);
+ }
+ menu.addEventListener('click',e=>{const d=e.target.closest('[data-a]');if(!d||!cur)return;const a=d.dataset.a,b=cur,row=b.parentNode;
+  if(a==='h')return;
+  if(a==='ren'){d.innerHTML='<input id="tbmi"><button class="ok" id="tbmo">حفظ</button>';const i=document.getElementById('tbmi');i.value=b.textContent.trim();i.focus();i.select();
+   const ok=()=>{const v=i.value.trim();if(v){names[K(b)]=v;setName(b,v);save()}close()};document.getElementById('tbmo').onclick=ev=>{ev.stopPropagation();ok()};i.onkeydown=ev=>{if(ev.key==='Enter')ok()};i.onclick=ev=>ev.stopPropagation();return}
+  if(a==='reset'){try{localStorage.removeItem(KEY)}catch(x){}location.reload();return}
+  if(a==='down')r2.prepend(b);else if(a==='up')r1.appendChild(b);
+  else if(a==='fwd'){let p=b.previousElementSibling;while(p&&(p===ttl||getComputedStyle(p).display==='none'))p=p.previousElementSibling;if(p)row.insertBefore(b,p)}
+  else if(a==='back'){let n=b.nextElementSibling;while(n&&getComputedStyle(n).display==='none')n=n.nextElementSibling;if(n)row.insertBefore(n,b)}
+  save();b.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(a==='fwd'||a==='back'){const keep=b;close();open(keep)}else close();
+ });
+ document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))close()},true);
+ top.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},2000)});
+ const cancel=e=>{if(T&&P&&e&&e.type==='pointermove'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<8)return;clearTimeout(T);T=null};
+ top.addEventListener('pointermove',cancel);top.addEventListener('pointerup',()=>cancel());top.addEventListener('pointercancel',()=>cancel());
+ [r1,r2].forEach(r=>r.addEventListener('scroll',()=>cancel(),{passive:true}));
+ top.addEventListener('click',e=>{if(eat){e.preventDefault();e.stopImmediatePropagation();eat=false}},true);
+ top.addEventListener('contextmenu',e=>{if(e.target.closest('.tbr'))e.preventDefault()});
+ if(typeof layout==='function')layout();
+})();
+</script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
 <div id="pwaup" role="status" style="display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;align-items:center;gap:10px;background:#1C1D21;color:#fff;border:1px solid #D6A01A;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #0006;font-size:14px;white-space:nowrap">في تحديث جديد للتطبيق<button id="pwaupb" style="background:#D6A01A;color:#1C1D21;border:0;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px">اكبس لتحديث</button></div>
 <script>
