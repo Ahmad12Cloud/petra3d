@@ -1,0 +1,2 @@
+Petra Power 3D Electric
+نسخة التلفون بتنتشر لحالها من Petra3DElectric (main) عن طريق GitHub Actions.
