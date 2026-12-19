@@ -2017,10 +2017,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function move(t,o){o=String(o||'').trim();if(!DEF[t]||!o)return;M[t]=o;try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}
   if(!CAT0.some(c=>c[0]===o)){try{const a=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]');if(!a.includes(o)){a.push(o);localStorage.setItem('petra-parts-sections',JSON.stringify(a))}}catch(e){}}
   buildCats();toast(`«${DEF[t].sub||t}» انتقل لقسم «${o}».`)}
- /* القسم اللي ما فيه ولا قطعة بيختفي من الشريط (إلا القسم المفتوح هلّق) */
+ /* قسم أصلي (CAT0) فضي من النقل بيختفي من الشريط. القسم اللي عملو المستخدم بيضل ظاهر حتى لو فاضي */
  const match=(c,ts)=>typeof ts==='string'?((isU(c.dataset.t)||DEF[c.dataset.t].moved)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):(!ts||ts.includes(c.dataset.t));
  const _bc=buildCats;buildCats=function(){applyMoves();const r=_bc.apply(this,arguments);
-  document.querySelectorAll('#catlist button[data-i]').forEach(b=>{const i=+b.dataset.i,c=CATS[i];if(!c||c[1]===null||i===curCat){b.style.display='';return}
+  document.querySelectorAll('#catlist button[data-i]').forEach(b=>{const i=+b.dataset.i,c=CATS[i];if(!c||c[1]===null||c[2]||i===curCat){b.style.display='';return}
    const n=[...tray.querySelectorAll('.chip')].filter(x=>DEF[x.dataset.t]&&!x.classList.contains('tdel')&&match(x,c[1])).length;b.style.display=n?'':'none'});return r};
  /* القائمة: «📁 انقل لقسم…» بتفتح لستة الأقسام جوّا نفس القائمة */
  /* القائمة لما تطول ما تطلع برّا الشاشة */
