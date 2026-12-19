@@ -244,7 +244,7 @@ let Z=1;
 function layout(){
  const fr=$('#frame');
  const fw=fr.clientWidth,fh=fr.clientHeight||innerHeight*0.6;
- const w=Math.max(80,(fh-8)*589/810)*Z;
+ const w=Math.max(80,Math.min(fw-8,(fh-8)*589/810))*Z; // التابلو كلو بيبين: أصغر قياس بين عرض الشاشة وطولها
  svg.style.width=w+'px';svg.style.height=(w*810/589)+'px';
 }
 let zoomOn=true;
