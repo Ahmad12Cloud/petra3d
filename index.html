@@ -2038,6 +2038,130 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  buildCats();
 })();
 </script>
+<!-- LIBSEC: ضغطة ثانيتين على قسم بشريط المكتبة ← ✋ تحريك (بالإصبع يمين وشمال، بيثبت لما تشيل إصبعك) / ✏️ إعادة تسمية / 🗑 حذف (بيسأل وين تروح القطع، والقسم بيروح عالسلة 30 يوم). localStorage: petra-secorder · petra-secren · petra-sectrash -->
+<style>
+#catlist button[data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#catlist button.sarm{outline:2px solid #D6A01A;outline-offset:1px}
+#catlist button.sdrg{background:#D6A01A!important;color:#1d1d1d!important;border-color:#D6A01A!important;font-weight:700;touch-action:none}
+#catlist.smode{padding-block:6px}
+#catlist button.slift{position:relative;z-index:5;box-shadow:0 8px 18px #0008;transition:none}
+#lsm{position:fixed;z-index:71;display:none;min-width:210px;max-width:calc(100vw - 16px);background:#1C1D21;color:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 26px #0006;font-size:14px}
+#lsm .h{color:#D6A01A;font-weight:700;padding:8px 10px}
+#lsm button{display:block;width:100%;text-align:start;border:0;background:none;color:#fff;font:inherit;padding:10px;border-radius:9px;cursor:pointer}
+#lsm button.d{background:#3a2020;color:#ff9b9b;font-weight:700}
+#lsm button:disabled{opacity:.35}
+#lsm .p{padding:4px 10px 8px;color:#cfd5dd;font-size:13px;line-height:1.6}
+#lsm .in{display:flex;gap:6px;padding:4px 6px 8px}
+#lsm input,#lsm select{flex:1;width:0;min-width:0;border-radius:8px;border:1px solid #5aa2ff;background:#2a3139;color:#fff;padding:8px;font:inherit}
+#lsm select{width:100%;flex:none;margin:0 0 8px}
+#lsm .in button,#lsm .bb button{width:auto;display:inline-block;padding:8px 14px;background:#0b63c5}
+#lsm .bb{display:flex;gap:8px;padding:0 6px 6px}#lsm .bb button.x{background:#b33}#lsm .bb button.n{background:#333a44}
+#ltrash .tr.sec .ic{font-size:26px;width:56px;text-align:center}
+</style>
+<div id="lsm"></div>
+<script>
+(function(){
+ const cl=$('#catlist'),pl=$('#p-lib'),mn=$('#lsm');if(!cl||!mn)return;
+ const OK='petra-secorder',RK='petra-secren',TK='petra-sectrash',SK='petra-parts-sections',MK='petra-secmove',DAY=864e5,KEEP=30;
+ const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const es=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let ORD=ld(OK,[]),REN=ld(RK,{}),TR=ld(TK,[]);
+ TR=TR.filter(x=>Date.now()-x.at<KEEP*DAY||x.kind==='c0');  // القسم الأصلي بعد 30 يوم بيضل مخفي (ما بينمسح من الكود)
+ const live=x=>Date.now()-x.at<KEEP*DAY;
+ CAT0.forEach(c=>{if(!c.orig)c.orig=c[0]});
+ const M=()=>(window.__mv&&__mv.M())||{},saveM=()=>sv(MK,M());
+ const secs=()=>ld(SK,[]),setSecs=a=>sv(SK,a);
+ const isC0=c=>CAT0.includes(c),nameOf=c=>c?String(c[0]):'';
+ const goneC0=c=>TR.some(x=>x.kind==='c0'&&x.orig===c.orig);
+ const fixed=c=>!c||c[1]===null||c[1]==='S:';   // «الكل» و«بلا قسم»: بس تحريك
+ function partsOf(c){if(Array.isArray(c[1]))return c[1].filter(t=>DEF[t]);if(typeof c[1]==='string'){const n=c[1].slice(2);return Object.keys(DEF).filter(t=>(isU(t)||DEF[t].moved)&&!CAT0.some(x=>x[1].includes(t))&&(DEF[t].section||'')===n)}return []}
+ function setM(t,o){M()[t]=o;if(!CAT0.some(c=>c[0]===o)){const a=secs();if(!a.includes(o)){a.push(o);setSecs(a)}}}
+ /* بعد بناء الشريط: الأسماء الجديدة، الترتيب، وإخفاء المحذوف */
+ const _bc=buildCats;buildCats=function(){CAT0.forEach(c=>{c[0]=REN[c.orig]||c.orig});const r=_bc.apply(this,arguments);arrange();return r};
+ function arrange(){const bs=[...cl.querySelectorAll('button[data-i]')];
+  bs.forEach(b=>{const c=CATS[+b.dataset.i];if(c&&isC0(c)&&goneC0(c))b.style.display='none'});
+  if(ORD.length){const nm=b=>nameOf(CATS[+b.dataset.i]),res=bs.filter(b=>ORD.includes(nm(b))).sort((a,b)=>ORD.indexOf(nm(a))-ORD.indexOf(nm(b)));
+   bs.forEach((b,k)=>{if(ORD.includes(nm(b)))return;const p=k?res.indexOf(bs[k-1]):-1;res.splice(p+1,0,b)});
+   res.forEach(b=>cl.appendChild(b));['#cattrash','#catadd'].forEach(s=>{const e=$(s);if(e)cl.appendChild(e)})}
+  trashRows()}
+ /* ضغطة ثانيتين على القسم */
+ let lp=null,cur=null,noClick=0,lpDone=false;
+ cl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-i]');if(!b||drag)return;clearTimeout(lp&&lp.t);
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpDone=true;noClick=Date.now()+3000;if(navigator.vibrate)navigator.vibrate(30);openMenu(b)},2000)}});
+ const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ window.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});
+ const endLp=()=>{cancel();if(lpDone){lpDone=false;noClick=Date.now()+450}};window.addEventListener('pointerup',endLp);window.addEventListener('pointercancel',endLp);
+ cl.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-i]'))e.preventDefault()});
+ cl.addEventListener('click',e=>{if(Date.now()<noClick){noClick=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+ function place(b){mn.style.display='block';const r=b.getBoundingClientRect(),w=mn.offsetWidth,h=mn.offsetHeight;
+  mn.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';mn.style.top=(r.bottom+6+h<innerHeight?r.bottom+6:Math.max(8,innerHeight-h-8))+'px'}
+ function openMenu(b){cur=b;const c=CATS[+b.dataset.i];cl.querySelectorAll('.sarm').forEach(x=>x.classList.remove('sarm'));b.classList.add('sarm');
+  const f=fixed(c);mn.innerHTML=`<div class="h">${es(nameOf(c))}</div><button data-a="drag">✋ تحريك</button><button data-a="ren"${f?' disabled':''}>✏️ إعادة تسمية</button><button class="d" data-a="del"${f?' disabled':''}>🗑 حذف</button><button data-a="no">إلغاء</button>`;place(b)}
+ function closeMenu(){mn.style.display='none';cl.querySelectorAll('.sarm').forEach(x=>x.classList.remove('sarm'))}
+ document.addEventListener('pointerdown',e=>{if(mn.style.display==='block'&&!mn.contains(e.target))closeMenu()},true);
+ const curIs=c=>CATS[curCat]===c;
+ mn.addEventListener('click',e=>{const k=e.target.closest('button');if(!k||!cur)return;const a=k.dataset.a,b=cur,c=CATS[+b.dataset.i];
+  if(a==='no'){closeMenu();return}
+  if(a==='drag'){closeMenu();startMode(b);return}
+  if(a==='ren'){mn.innerHTML=`<div class="h">✏️ إعادة تسمية «${es(nameOf(c))}»</div><div class="in"><input maxlength="40" value="${es(nameOf(c))}"><button data-a="renok">حفظ</button></div>`;place(b);const i=mn.querySelector('input');i.focus();i.select();
+   i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();mn.querySelector('[data-a="renok"]').click()}});return}
+  if(a==='renok'){const v=mn.querySelector('input').value.trim(),old=nameOf(c);if(!v){toast('اكتب اسم القسم.');return}if(v===old){closeMenu();return}
+   if(CATS.some(x=>x!==c&&nameOf(x)===v)||secs().includes(v)){toast('في قسم بهالاسم.');return}
+   const wasCur=curIs(c),mm=M();
+   if(isC0(c)){REN[c.orig]=v;sv(RK,REN);Object.keys(mm).forEach(t=>{if(mm[t]===old)mm[t]=v})}
+   else{partsOf(c).forEach(t=>{mm[t]=v});setSecs(secs().map(x=>x===old?v:x));}
+   saveM();ORD=ORD.map(x=>x===old?v:x);sv(OK,ORD);closeMenu();buildCats();if(wasCur)showByName(v);toast(`صار اسم القسم «${v}».`);return}
+  if(a==='del'){const ps=partsOf(c),opts=CATS.filter(x=>x!==c&&!fixed(x)&&!(isC0(x)&&goneC0(x))).map(nameOf);
+   mn.innerHTML=`<div class="h">🗑 حذف «${es(nameOf(c))}»</div>`+(ps.length?`<div class="p">فيه ${ps.length} ${ps.length>10||ps.length<3?'قطعة':'قطع'}. وين بدك تروح؟</div><div style="padding:0 6px"><select>${opts.map(n=>`<option>${es(n)}</option>`).join('')}</select></div>`:'<div class="p">القسم فاضي.</div>')+
+    `<div class="bb"><button class="x" data-a="delok">🗑 احذف</button><button class="n" data-a="no">إلغاء</button></div><div class="p" style="color:#9fb0c4">القسم بيروح عالسلة 30 يوم مع «↺ رجّع».</div>`;place(b);return}
+  if(a==='delok'){const ps=partsOf(c),sel=mn.querySelector('select'),dest=sel?sel.value:'',old=nameOf(c),wasCur=curIs(c);
+   const ent={n:old,at:Date.now(),kind:isC0(c)?'c0':'s',orig:isC0(c)?c.orig:null,dest,parts:ps.map(t=>({t,prev:old}))};
+   ps.forEach(t=>setM(t,dest));saveM();if(!isC0(c))setSecs(secs().filter(x=>x!==old));
+   TR.unshift(ent);sv(TK,TR);closeMenu();buildCats();if(wasCur&&dest)showByName(dest);
+   toast(`انحذف قسم «${old}»${ps.length?` وراحت قطعو على «${dest}»`:''}. رجّعو من «🗑 السلة».`);return}
+ });
+ function showByName(n){const j=CATS.findIndex(x=>nameOf(x)===n);if(j>=0)showCat(j)}
+ /* ✋ التحريك بالإصبع */
+ let mode=null,drag=null,tmr=null;
+ function startMode(b){mode=b;b.classList.add('sdrg');cl.classList.add('smode');toast('اسحب القسم بإصبعك يمين وشمال، وشيل إصبعك ليثبت.')}
+ function endMode(){cl.classList.remove('smode');if(mode){mode.classList.remove('sdrg','slift');mode.style.transform='';mode.style.pointerEvents=''}mode=null;drag=null;clearInterval(tmr)}
+ document.addEventListener('pointerdown',e=>{if(!mode)return;const b=e.target.closest('#catlist button[data-i]');
+  if(b!==mode){endMode();return}
+  e.preventDefault();const r=b.getBoundingClientRect();drag={id:e.pointerId,gx:e.clientX-r.left,gy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};
+  try{b.setPointerCapture(e.pointerId)}catch(_){ }b.classList.add('slift');b.style.pointerEvents='none';
+  tmr=setInterval(()=>{if(!drag)return;const R=cl.getBoundingClientRect();if(drag.x<R.left+30)cl.scrollBy({left:-8});else if(drag.x>R.right-30)cl.scrollBy({left:8});else return;follow()},30)},true);
+ const rowAxis=()=>getComputedStyle(cl).flexDirection.startsWith('row'),rtl=()=>getComputedStyle(cl).direction==='rtl';
+ function follow(){const b=mode;if(!b||!drag)return;b.style.transform='';const r=b.getBoundingClientRect(),row=rowAxis();
+  const dx=row?drag.x-drag.gx-r.left:0,dy=row?0:drag.y-drag.gy-r.top;
+  const py=row?r.top+r.height/2:drag.y,px=row?drag.x:r.left+r.width/2;
+  const t=(document.elementFromPoint(px,py)||{}).closest?document.elementFromPoint(px,py).closest('#catlist button[data-i]'):null;
+  if(t&&t!==b&&t.style.display!=='none'){const tr=t.getBoundingClientRect(),after=!!(b.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);
+   const beyond=row?(rtl()?px<tr.left+tr.width/2:px>tr.left+tr.width/2):py>tr.top+tr.height/2;
+   if(after&&beyond){t.after(b);return follow()}if(!after&&!beyond){t.before(b);return follow()}}
+  b.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`}
+ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag.x=e.clientX;drag.y=e.clientY;drag.moved=true;follow()},{capture:true,passive:false});
+ function drop(e){if(!drag||(e&&e.pointerId!==drag.id))return;const was=drag.moved;
+  ORD=[...cl.querySelectorAll('button[data-i]')].map(b=>nameOf(CATS[+b.dataset.i]));sv(OK,ORD);noClick=Date.now()+450;endMode();
+  if(was)toast('✔ انحفظ الترتيب الجديد.')}
+ document.addEventListener('pointerup',drop,true);document.addEventListener('pointercancel',drop,true);
+ document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+ /* السلة: الأقسام المحذوفة مع «↺ رجّع» */
+ const box=()=>$('#ltrash');
+ function trashRows(){const bx=box(),tb=$('#cattrash');const L=TR.filter(live);
+  if(tb){const m=/\((\d+)\)/.exec(tb.textContent),n=(window.__lib?__lib.TR().length:0)+L.length;const s=`🗑 السلة (${n})`;if(m&&tb.textContent!==s)tb.textContent=s}
+  if(!bx||!pl.classList.contains('trashv'))return;if(bx.querySelectorAll('.tr.sec').length===L.length&&(L.length||!bx.querySelector('.tr.sec')))return;bx.querySelectorAll('.tr.sec').forEach(x=>x.remove());if(!L.length)return;
+  const em=bx.querySelector('.em');if(em&&!bx.querySelector('.tr'))em.remove();const now=Date.now();
+  bx.insertAdjacentHTML('afterbegin',L.map(x=>`<div class="tr sec"><span class="ic">📁</span><div class="n">قسم «${es(x.n)}»<small>${x.parts.length?`${x.parts.length} قطع راحوا على «${es(x.dest)}» · `:''}ضلّلو ${Math.max(1,KEEP-Math.floor((now-x.at)/DAY))} يوم</small></div><button type="button" data-rs="${x.at}">↺ رجّع</button></div>`).join(''))}
+ let busy=false;const ob=new MutationObserver(()=>{if(busy)return;busy=true;try{trashRows()}finally{busy=false}});
+ const hook=()=>{const bx=box(),tb=$('#cattrash');if(bx)ob.observe(bx,{childList:true});if(tb)ob.observe(tb,{childList:true,characterData:true,subtree:true})};
+ document.addEventListener('click',e=>{const k=e.target.closest('[data-rs]');if(!k)return;e.stopImmediatePropagation();const x=TR.find(y=>String(y.at)===k.dataset.rs);if(!x)return;
+  TR=TR.filter(y=>y!==x);sv(TK,TR);if(x.kind==='s'){const a=secs();if(!a.includes(x.n)){a.push(x.n);setSecs(a)}}
+  const mm=M();x.parts.forEach(p=>{if(DEF[p.t]&&(mm[p.t]===x.dest||mm[p.t]===undefined))mm[p.t]=x.kind==='c0'?(REN[x.orig]||x.orig):x.n});saveM();
+  busy=true;buildCats();busy=false;const tb=$('#cattrash');if(tb&&!pl.classList.contains('trashv'))tb.click();else trashRows();toast(`رجع قسم «${x.n}».`)},true);
+ window.__sec={openMenu,startMode,arrange,TR:()=>TR,ORD:()=>ORD};
+ buildCats();hook();
+})();
+</script>
 <!-- NOTE: «💬 ملاحظة»: بتكتب ملاحظة، بتأشّر على محل بالتابلو، والتطبيق بيعمل صورة + نص + بيانات القطع وبيفتح المشاركة (Share) أو بينسخ -->
 <style>
 #nts{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1C1D21;color:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0005;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;font-size:14px}
