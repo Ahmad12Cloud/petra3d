@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C1D21">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Petra 3D">
 <title>محاكاة لوحة التوزيع - نموذج 1 (لوح التركيب)</title>
 <meta name="claude:search" content="Interactive electrical panel layout prototype in Arabic. A person drags a wiring duct, a DIN rail, a GEYA contactor and an auxiliary contact module onto a mounting plate drawn to scale in millimetres, and the parts snap onto the rail. It warns about overlaps, zooms, and saves projects by name. Similar to an electrical cabinet layout simulator.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1715,6 +1722,22 @@ function addCatNew(){const n=$('#catname').value.trim();if(!n){toast('اكتب �
 $('#catok').onclick=addCatNew;$('#catno').onclick=closeCatNew;
 $('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCatNew()}else if(e.key==='Escape')closeCatNew()});
 $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib'){$('#catlist').classList.add('open');$('#p-lib').classList.remove('picked')}else closeCatNew()},0));
+</script>
+<!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
+<div id="pwaup" role="status" style="display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;align-items:center;gap:10px;background:#1C1D21;color:#fff;border:1px solid #D6A01A;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 6px 20px #0006;font-size:14px;white-space:nowrap">في تحديث جديد للتطبيق<button id="pwaupb" style="background:#D6A01A;color:#1C1D21;border:0;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px">اكبس لتحديث</button></div>
+<script>
+(function(){
+ var top=true;try{top=window.top===window}catch(e){top=false}
+ if(!top||!('serviceWorker' in navigator)||location.protocol!=='https:')return;
+ var bar=document.getElementById('pwaup'),ver=null;
+ document.getElementById('pwaupb').onclick=function(){location.reload()};
+ function sig(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h}
+ function check(){fetch('./index.html',{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(t===null)return;var s=sig(t);if(ver===null)ver=s;else if(s!==ver)bar.style.display='flex'}).catch(function(){})}
+ navigator.serviceWorker.register('./sw.js').then(function(reg){reg.update()}).catch(function(){});
+ check();
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+ setInterval(check,10*60*1000);
+})();
 </script>
 </body>
 </html>
