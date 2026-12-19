@@ -1718,11 +1718,11 @@ BUILTIN.forEach(reg);
 /* FAMILY: عيلة قواطع (موديل واحد + أمبيرات). القياس 17.8×81.2 والأطراف من كتالوج GEYA 2019 ص12؛ الأمبيرات مؤكدة من المهندس أحمد (19-12-2026) */
 const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد – MCB 1P',nameEn:'Miniature Circuit Breaker 1P – GEYA GYM9 1P',model:'GEYA GYM9 1P',section:'',variant:'1P',kind:'mcb',w:17.8,h:81.2,rail:true,terms:[{k:'1',x:8.5,y:8.5},{k:'2',x:8.8,y:73.3}],src:'mcb.png',builtin:1,hdl:{...CATL[0].hdl,win:[5.26,31.99,5.07,1.31]}},
  ar:'قاطع كهربائي مفرد',en:'Miniature Circuit Breaker',code:'MCB 1P',model:'GEYA GYM9 1P',curve:'C',amps:[2,3,4,6,10,16,20,25,32,40,50,63],def:16,
- print:{img:[193,868],patch:[123,262,46,20],fill:'rgb(232,231,229)',x:163,y:279.4,fs:18.2,col:'#555'}},
+ print:{img:[193,868],patch:[123,262,46,20],fill:'rgb(233,233,233)',x:163,y:279.4,fs:18.2,col:'#555'}},
  /* GYM9 2P: صورة GEYA أمامية (من المهندس أحمد) مقصوصة عالمنتج 387×868. القياس 35.6×81.2 من رسمة GEYA 2019 ص16. الأطراف والشبابيك والمقبض مقاسين من الصورة نفسها */
  {part:{id:'u_fam_gym9_2p',name:'قاطع كهربائي ثنائي – MCB 2P',nameEn:'Miniature Circuit Breaker 2P – GEYA GYM9 2P',model:'GEYA GYM9 2P',section:'',variant:'2P',kind:'mcb',w:35.6,h:81.2,rail:true,terms:[{k:'1',x:9.04,y:8.44},{k:'3',x:26.3,y:8.49},{k:'2',x:9.04,y:73.69},{k:'4',x:26.35,y:73.71}],src:'gym9_2p.png',builtin:1,hdl:{y:53.51,h:10.48,d:9,win:[5.24,32.18,4.97,1.31]}},
  ar:'قاطع كهربائي ثنائي',en:'Miniature Circuit Breaker',code:'MCB 2P',model:'GEYA GYM9 2P',curve:'C',amps:[2,3,4,6,10,16,20,25,32,40,50,63],def:16,
- print:{img:[387,868],patch:[123,263,48,25],fill:'rgb(204,203,204)',x:165.5,y:284.5,fs:22,col:'rgb(65,64,65)'}}];
+ print:{img:[387,868],patch:[123,263,48,25],fill:'rgb(230,230,231)',x:165.5,y:284.5,fs:22,col:'#555'}}];
 FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=`${f.curve}${f.amps[0]}–${f.curve}${f.amps[f.amps.length-1]}`;DEF[f.part.id].label=`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
 items.forEach(i=>{delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
