@@ -650,41 +650,42 @@ function drawItem(it,bad,ghost){
  }
  return g+'</g>';
 }
-const DC='#c2185b';
-function dline(v,c,a,b,t){
- // v: vertical line at x=c from a to b ; else horizontal at y=c from a to b
- const h=(Math.abs(b-a));if(h<0.01)return '';
- let g='';
- if(v){g+=`<line x1="${c}" y1="${a}" x2="${c}" y2="${b}" stroke="${DC}" stroke-width="0.9"/><line x1="${c-3}" y1="${a}" x2="${c+3}" y2="${a}" stroke="${DC}" stroke-width="0.9"/><line x1="${c-3}" y1="${b}" x2="${c+3}" y2="${b}" stroke="${DC}" stroke-width="0.9"/>`;
-  g+=`<text x="${c+5}" y="${(a+b)/2+3}" font-size="9" font-weight="700" fill="${DC}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${t} mm</text>`}
- else{g+=`<line x1="${a}" y1="${c}" x2="${b}" y2="${c}" stroke="${DC}" stroke-width="0.9"/><line x1="${a}" y1="${c-3}" x2="${a}" y2="${c+3}" stroke="${DC}" stroke-width="0.9"/><line x1="${b}" y1="${c-3}" x2="${b}" y2="${c+3}" stroke="${DC}" stroke-width="0.9"/>`;
-  g+=`<text x="${(a+b)/2}" y="${c-4}" font-size="9" font-weight="700" text-anchor="middle" fill="${DC}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${t}</text>`}
- return g;
+const DC='#7a8494',DCOK='#2e7d32';
+// خطوط المسافات: ستايل ناعم، رقم بس (بلا كتابات)، وأخضر لما الجهتين متساويين (بالنص)
+function dline(v,c,a,b,t,col){
+ const h=(Math.abs(b-a));if(h<0.01)return '';col=col||DC;
+ const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="0.6" opacity=".9"/>`;
+ const T=(x,y,an)=>`<text x="${x}" y="${y}" font-size="7" font-weight="600" ${an?'text-anchor="middle"':''} fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:2.5px;pointer-events:none">${t}</text>`;
+ if(v)return L(c,a,c,b)+L(c-2,a,c+2,a)+L(c-2,b,c+2,b)+T(c+3,(a+b)/2+2.5,0);
+ return L(a,c,b,c)+L(a,c-2,a,c+2)+L(b,c-2,b,c+2)+T((a+b)/2,c-2.5,1);
 }
-function dimsSvg(ref){
- const R=n=>Math.round(n*10)/10;let g='';
- if(ref.type==='vduct')return '';
+function gapsOf(ref){
+ // المسافات حوالين القطعة: للسكة/الكشكبل فوق وتحت، وللقطعة عالسكة يمين وشمال
  if(ref.type==='rail'||ref.type==='duct'){
   const o=items.filter(i=>i.id!==ref.id&&(i.type==='rail'||i.type==='duct'));
   const up=o.filter(i=>i.y+i.h<=ref.y+0.01).sort((p,q)=>(q.y+q.h)-(p.y+p.h))[0];
   const dn=o.filter(i=>i.y>=ref.y+ref.h-0.01).sort((p,q)=>p.y-q.y)[0];
-  const x=ref.x+Math.min(ref.w*0.5,ref.w-30);
-  const y0=up?up.y+up.h:0;
-  g+=dline(true,x,y0,ref.y,R(ref.y-y0)+(up?'':' (من أعلى اللوح)'));
-  const y2=ref.y+ref.h,y3=dn?dn.y:PH;
-  g+=dline(true,x,y2,y3,R(y3-y2)+(dn?'':' (لأسفل اللوح)'));
-  if(ref.type==='rail'){const b=bounds(),yy=ref.y+ref.h/2;g+=dline(false,yy-6,b.l,ref.x,R(ref.x-b.l)+' من الكشكبل');g+=dline(false,yy-6,ref.x+ref.w,b.r,R(b.r-ref.x-ref.w)+' للكشكبل');}
-  return g;
+  return{v:true,a0:up?up.y+up.h:0,a1:ref.y,b0:ref.y+ref.h,b1:dn?dn.y:PH};
  }
- const r=ref.rail!=null?byId(ref.rail):null;if(!r)return '';
+ const r=ref.rail!=null?byId(ref.rail):null;if(!r)return null;
  const sib=items.filter(i=>i.id!==ref.id&&i.rail===r.id&&!(i.attach===ref.id||ref.attach===i.id)&&(ref.type!=='contactor'||i.attach!==ref.id));
  const left=sib.filter(i=>i.x+i.w<=ref.x+0.01).sort((p,q)=>(q.x+q.w)-(p.x+p.w))[0];
  const right=sib.filter(i=>i.x>=ref.x+ref.w-0.01).sort((p,q)=>p.x-q.x)[0];
- const y=ref.y-8;
- if(left)g+=dline(false,y,left.x+left.w,ref.x,R(ref.x-left.x-left.w));
- if(right)g+=dline(false,y,ref.x+ref.w,right.x,R(right.x-ref.x-ref.w));
- return g;
+ return{v:false,a0:left?left.x+left.w:r.x,a1:ref.x,b0:ref.x+ref.w,b1:right?right.x:r.x+r.w};
 }
+function dimsSvg(ref){
+ const R=n=>Math.round(n*10)/10;
+ if(ref.type==='vduct')return '';
+ const G=gapsOf(ref);if(!G)return '';
+ const g1=G.a1-G.a0,g2=G.b1-G.b0,col=Math.abs(g1-g2)<0.5&&g1>0.5?DCOK:DC;
+ if(G.v){const x=ref.x+Math.min(ref.w*0.5,ref.w-30);return dline(true,x,G.a0,G.a1,R(g1),col)+dline(true,x,G.b0,G.b1,R(g2),col)}
+ const y=ref.y-5;return dline(false,y,G.a0,G.a1,R(g1),col)+dline(false,y,G.b0,G.b1,R(g2),col);
+}
+// مغناطيس السنتر: إذا الفرق بين الجهتين أقل من 3 mm، القطعة بتلزق بالنص
+(function(){const _sn=snap;snap=function(it,cx,cy){const r=_sn.apply(this,arguments);if(!r)return r;
+ try{if(it.type==='rail'||it.type==='duct'){const G=gapsOf(Object.assign({},it,r));const d=(G.a1-G.a0)-(G.b1-G.b0);if(Math.abs(d)<=3&&Math.abs(d)>0.01){const y=Math.round((r.y-d/2)*10)/10;if(y>=0&&y+it.h<=PH)r.y=y}}
+  else if(r.rail!=null&&onRail(it.type)&&!isK(it)&&!isAux(it)&&!r.shift){const G=gapsOf(Object.assign({},it,r));if(G){const d=(G.a1-G.a0)-(G.b1-G.b0);if(Math.abs(d)<=3&&Math.abs(d)>0.01){const x=Math.round((r.x-d/2)*10)/10,rl=byId(r.rail);if(rl&&x>=rl.x-0.01&&x+it.w<=rl.x+rl.w+0.01&&items.every(i=>i.id===it.id||i.rail!==rl.id||!(x<i.x+i.w-0.01&&x+it.w>i.x+0.01)))r.x=x}}}}catch(e){}
+ return r}})();
 function render(){
  ensureDefs();feedSync();
  const {bad,out}=analyze();
@@ -907,11 +908,11 @@ $('#frame').addEventListener('pointerdown',e=>{
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
   const it=byId(+g.dataset.id);
-  if((it.type==='duct'||it.type==='vduct')&&!it._ul){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<8){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه وفلّت.');render()}},2000);return}
+  if((it.type==='duct'||it.type==='vduct')&&!it._ul){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch'};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه وفلّت.');render()}},2000);return}
   sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
- if(pan&&e.pointerType==='touch'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<8){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
+ if(pan&&e.pointerType==='touch'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
 });
 function knobTo(e){
  const it=kd.it,T=TIMG,p=pt(e),k=kd.k===1?T.k1:T.k2;
@@ -935,7 +936,7 @@ window.addEventListener('pointermove',e=>{
  }
  if(pan){
   const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;
-  if(pan.hold){if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>8)pan.moved=true;return}
+  if(pan.hold){if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>14)pan.moved=true;return}
   if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>6)pan.moved=true;
   const fr=$('#frame'),sl=fr.scrollLeft,st=fr.scrollTop;
   fr.scrollLeft-=dx;fr.scrollTop-=dy;
