@@ -1530,7 +1530,7 @@ dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()
 dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');pick(e.dataTransfer.files[0])};
 /* catalog: كتالوج موديلات جاهزة (القياسات من الداتاشيت الرسمي؛ شوف PROGRESS.md) */
 const CATL=[{id:'gym9',lab:'قواطع GEYA GYM9 · 6kA · C',pk:'mcb',sec:'قواطع GYM9',ds:'https://www.geya.net/wp-content/uploads/2021/04/GEYA-Catalog-of-Circuit-Breaker.pdf',src:'كتالوج GEYA ص15–16',
- h:81.2,poles:{'1P':17.8,'2P':35.6,'3P':53.4,'4P':71.2},amps:[2,3,4,6,10,16,20,25,32,40,50,63],ty:8,by:72.9,hdl:{y:53.2,h:9.8,d:9,win:[5.5,31,5.1,1.4]},
+ h:81.2,poles:{'1P':17.8,'2P':35.6,'3P':53.4,'4P':71.2},amps:[2,3,4,6,10,16,20,25,32,40,50,63],ty:8,by:72.9,hdl:{y:54.95,h:9.3,d:9.3,win:[5.5,31,5.1,1.4]},
  nar:{'1P':'قاطع كهربائي مفرد','2P':'قاطع كهربائي ثنائي','3P':'قاطع كهربائي ثلاثي','4P':'قاطع كهربائي رباعي'},en:'Miniature Circuit Breaker'}];
 let CS={f:null,p:'1P',a:16};
 function catUI(){
@@ -1720,7 +1720,7 @@ const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد –
  ar:'قاطع كهربائي مفرد',en:'Miniature Circuit Breaker',code:'MCB 1P',model:'GEYA GYM9 1P',curve:'C',amps:[2,3,4,6,10,16,20,25,32,40,50,63],def:16,
  print:{img:[193,868],patch:[123,262,46,20],fill:'rgb(233,233,233)',x:163,y:279.4,fs:18.2,col:'#555'}},
  /* GYM9 2P: صورة GEYA أمامية (من المهندس أحمد) مقصوصة عالمنتج 387×868. القياس 35.6×81.2 من رسمة GEYA 2019 ص16. الأطراف والشبابيك والمقبض مقاسين من الصورة نفسها */
- {part:{id:'u_fam_gym9_2p',name:'قاطع كهربائي ثنائي – MCB 2P',nameEn:'Miniature Circuit Breaker 2P – GEYA GYM9 2P',model:'GEYA GYM9 2P',section:'',variant:'2P',kind:'mcb',w:35.6,h:81.2,rail:true,terms:[{k:'1',x:9.04,y:8.44},{k:'3',x:26.3,y:8.49},{k:'2',x:9.04,y:73.69},{k:'4',x:26.35,y:73.71}],src:'gym9_2p.png',builtin:1,hdl:{y:53.51,h:10.48,d:9,win:[5.24,32.18,4.97,1.31]}},
+ {part:{id:'u_fam_gym9_2p',name:'قاطع كهربائي ثنائي – MCB 2P',nameEn:'Miniature Circuit Breaker 2P – GEYA GYM9 2P',model:'GEYA GYM9 2P',section:'',variant:'2P',kind:'mcb',w:35.6,h:81.2,rail:true,terms:[{k:'1',x:9.04,y:8.44},{k:'3',x:26.3,y:8.49},{k:'2',x:9.04,y:73.69},{k:'4',x:26.35,y:73.71}],src:'gym9_2p.png',builtin:1,hdl:{y:54.95,h:9.3,d:9.3,win:[5.24,32.18,4.97,1.31]}},
  ar:'قاطع كهربائي ثنائي',en:'Miniature Circuit Breaker',code:'MCB 2P',model:'GEYA GYM9 2P',curve:'C',amps:[2,3,4,6,10,16,20,25,32,40,50,63],def:16,
  print:{img:[387,868],patch:[123,263,48,25],fill:'rgb(230,230,231)',x:165.5,y:284.5,fs:22,col:'#555'}}];
 FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=`${f.curve}${f.amps[0]}–${f.curve}${f.amps[f.amps.length-1]}`;DEF[f.part.id].label=`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
