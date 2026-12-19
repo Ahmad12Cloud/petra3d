@@ -57,6 +57,7 @@ html,body{height:100%}
 body{padding:0!important;max-width:none!important;margin:0!important;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #top{display:flex;gap:5px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--card);overflow-x:auto;white-space:nowrap;flex:0 0 auto}
 #top .ttl{font-size:14px}#top .sp{flex:1}#top button{padding:5px 9px;font-size:13px}
+#top{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:5px}@media(max-width:700px){#top .ttl{display:none}}
 #mtog .pwi{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;vertical-align:-2px;margin-inline-end:4px}
 #mtog.on{background:#2e9d57;color:#fff;border-color:#2e9d57}
 .tb.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -243,7 +244,7 @@ let Z=1;
 function layout(){
  const fr=$('#frame');
  const fw=fr.clientWidth,fh=fr.clientHeight||innerHeight*0.6;
- const w=Math.min(fw-4,820)*Z;
+ const w=Math.max(80,(fh-8)*589/810)*Z;
  svg.style.width=w+'px';svg.style.height=(w*810/589)+'px';
 }
 let zoomOn=true;
@@ -910,6 +911,7 @@ $('#frame').addEventListener('pointerdown',e=>{
   sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
+ if(pan&&e.pointerType==='touch'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<8){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
 });
 function knobTo(e){
  const it=kd.it,T=TIMG,p=pt(e),k=kd.k===1?T.k1:T.k2;
@@ -933,6 +935,7 @@ window.addEventListener('pointermove',e=>{
  }
  if(pan){
   const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;
+  if(pan.hold){if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>8)pan.moved=true;return}
   if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>6)pan.moved=true;
   const fr=$('#frame'),sl=fr.scrollLeft,st=fr.scrollTop;
   fr.scrollLeft-=dx;fr.scrollTop-=dy;
@@ -994,7 +997,8 @@ window.addEventListener('resize',layout);
 $('#ztog').onclick=()=>{zoomOn=!zoomOn;const b=$('#ztog');b.textContent=zoomOn?'🔍 زووم: شغال':'🔍 زووم: مقفل';b.classList.toggle('on',zoomOn);toast(zoomOn?'الزووم شغال (＋ － وبإصبعين).':'الزووم مقفل.')};
 $('#zin').onclick=()=>zoom(1.25);
 $('#zout').onclick=()=>zoom(0.8);
-$('#fit').onclick=()=>{Z=1;layout();const fr=$('#frame');fr.scrollLeft=0;fr.scrollTop=0};
+function centerBoard(){const fr=$('#frame');fr.scrollLeft=Math.max(0,(fr.scrollWidth-fr.clientWidth)/2);fr.scrollTop=0}
+$('#fit').onclick=()=>{Z=1;layout();centerBoard()};
 $('#del').onclick=()=>{if(selW){wires=wires.filter(w=>w.id!==selW);selW=null;syncWire();render()}else if(sel){removeItem(sel);render()}else toast('اختار قطعة أو سلك أول.')};
 $('#clr').onclick=()=>{items=[];wires=[];selW=null;pend=null;sel=null;render()};
 /* save */
@@ -1302,7 +1306,7 @@ function wpSync(){const w=wires.find(x=>x.id===selW),g=w&&w.g?w.g:curGauge;docum
 const _r4=render;render=function(){_r4();wpSync()};
 syncWire();render();
 
-layout();refreshList();render();
+layout();refreshList();render();centerBoard();
 </script>
 <style>
 #upbtn:active,body:has(#upm.on) #upbtn{background:var(--acc);color:#fff;border-color:var(--acc)}
