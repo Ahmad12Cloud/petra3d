@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>محاكاة لوحة التوزيع - نموذج 1 (لوح التركيب)</title>
 <meta name="claude:search" content="Interactive electrical panel layout prototype in Arabic. A person drags a wiring duct, a DIN rail, a GEYA contactor and an auxiliary contact module onto a mounting plate drawn to scale in millimetres, and the parts snap onto the rail. It warns about overlaps, zooms, and saves projects by name. Similar to an electrical cabinet layout simulator.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d232b;--mut:#5d6773;--line:#d5dae0;--acc:#0b63c5;--bad:#c62828;--warn:#b26a00;--ok:#1b7a3d;--plate:#e9ecef}
 @media (prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1d232a;--ink:#e8ecf0;--mut:#9aa5b1;--line:#333c46;--acc:#5aa2ff;--bad:#ff6b6b;--warn:#ffb454;--ok:#59d08a;--plate:#2a3139}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
+#cv{font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,6 +39,7 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 #tcard{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;display:none}
 #tout{font-size:20px;font-weight:700;direction:ltr;display:inline-block}
 .chip small{display:block;color:var(--mut);direction:ltr}
+.shelfh{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;padding:0 6px;border-bottom:3px solid #c9a46a;font-size:12px;font-weight:700;color:var(--mut);direction:ltr;grid-column:1/-1}
 #ghost{position:fixed;z-index:9;pointer-events:none;padding:6px 10px;border-radius:8px;background:var(--acc);color:#fff;font-size:13px;display:none;direction:ltr}
 #msg{min-height:22px;color:var(--warn);font-size:13px}
 ul{margin:4px 0;padding-inline-start:20px}
@@ -67,7 +71,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 .chip{flex:none!important}
 #msg{position:sticky;bottom:6px;left:6px;width:fit-content;max-width:90%;background:#fff;border:1px solid #d5dae0;border-radius:8px;padding:2px 8px;color:#b26a00;font-size:13px;direction:rtl;z-index:3}
 #msg:empty{display:none}
-#pal button{width:30px;height:30px;padding:0;border-radius:50%;color:#fff;font-weight:700;border:2px solid transparent}#pal button.on{border-color:var(--acc);box-shadow:0 0 0 2px #fff inset}
+#pal{display:none!important}#pal button{width:30px;height:30px;padding:0;border-radius:50%;color:#fff;font-weight:700;border:2px solid transparent}#pal button.on{border-color:var(--acc);box-shadow:0 0 0 2px #fff inset}
 #wm.on{background:#e65100;color:#fff;border-color:#e65100}
 #nudge{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px}#nudge>b,#nudge>.note,#nudge>#railfull{grid-column:1/-1}#nudge button{min-width:0!important;padding:6px 2px!important}
 #libcard{box-shadow:none!important}
@@ -87,18 +91,27 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 #dpal.show{display:flex}
 #dpal button{flex:0 0 auto;width:28px;height:28px;padding:0;font-size:10px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 #dpal button.on{box-shadow:0 0 0 3px var(--acc)}
-#catlist button{white-space:nowrap;flex:0 0 auto}#catlist button.ucat{border-style:dashed;border-color:var(--acc)}
+#ghost.sm{padding:2px 8px;font-size:11px;border-radius:10px;transform:translate(-50%,-100%);opacity:.85}#fhl{position:fixed;z-index:8;pointer-events:none;display:none;border:2px dashed #2f80ff;background:rgba(64,150,255,.22);border-radius:3px}#fhl b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;background:#2f80ff;padding:1px 6px;border-radius:8px;margin-top:3px}
+.fchip{display:flex;gap:4px;align-items:center;padding:4px 6px;margin-top:4px;border:1px dashed var(--acc);border-radius:10px;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:12px}.fchip .sp{flex:1}.fchip button{padding:2px 8px;font-size:12px}
+#demo,#dclr,#wm,#feed,#feedb,#dtog{display:none!important}#wmode button.on,#wgau button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#wgau button{min-width:42px;direction:ltr}#p-wire .row:has(#wsz),#p-wire .row:has(#wnum){display:none!important}
+.tb[data-pane="set"],#p-set>b,#nudge>b,#nudge>button[data-d],#nudge>.note{display:none!important}#nudge{margin:0!important}
+#p-lib>b,#p-lib>.note,#libx{display:none!important}
+#catbtn{display:none!important}#p-lib:not(.picked) #tray{display:none!important}
+#catlist button{white-space:nowrap;flex:0 0 auto}#catlist #catadd{border-style:dashed;border-color:var(--acc);color:var(--acc);font-weight:700}#catlist button.ucat{border-style:dashed;border-color:var(--acc)}
 </style>
 
 <div id="top">
   <b class="ttl">محاكاة لوحة التوزيع</b>
   <button class="tb" data-pane="lib">☰ المكتبة</button>
   <button id="catbtn"></button>
+  
   <button class="tb" data-pane="set">⚙ ضبط</button>
-  <button class="tb" data-pane="wire">🔌 أسلاك</button>
+  <button class="tb" data-pane="wire">〰 سلك ورسم</button>
+  <button class="tb" data-pane="feed">⚡ تغذية</button>
+  <button class="tb" data-pane="stk">🏷 ستيكرات</button>
   <button id="wm">〰 توصيل</button>
   <button id="mtog"><svg class="pwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>القاطع</button>
-  <button id="demo">▶ تجربة جاهزة</button><button id="upbtn">⬆ تحميل منتجات</button><button id="dtog">✏ ارسم</button><button id="der">🧽 محاة</button><button id="dclr">مسح الرسم</button>
+  <button id="feed">⚡ تغذية من فوق</button><button id="feedb">⚡ تغذية من تحت</button><button id="demo">▶ تجربة جاهزة</button><button id="upbtn">⬆ تحميل منتجات</button><button id="dtog">✏ ارسم</button><button id="dclr">مسح الرسم</button>
   <button class="tb" data-pane="proj">💾 مشروع</button>
   <button class="tb" data-pane="chk">✓ فحص</button>
   <span class="sp"></span><button id="undo" aria-label="رجوع">↶ رجوع</button><button id="redo" aria-label="إعادة">↷ إعادة</button>
@@ -107,7 +120,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 </div>
 <div id="work">
   <aside id="side">
-    <div class="pane" id="p-lib"><b>المكتبة</b> <button id="libx" aria-label="إغلاق" style="float:inline-end;background:#c62828;color:#fff;border-color:#c62828;padding:2px 10px;font-weight:700">✕</button><div class="note">الـ O+F يركب لحاله على يسار أقرب كونتاكتور على يمينه. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال.</div><div id="catlist"></div><div id="tray"></div></div>
+    <div class="pane" id="p-lib"><b>المكتبة</b> <button id="libx" aria-label="إغلاق" style="float:inline-end;background:#c62828;color:#fff;border-color:#c62828;padding:2px 10px;font-weight:700">✕</button><div class="note">الـ O+F يركب لحاله على يسار أقرب كونتاكتور على يمينه. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال.</div><div id="catlist"></div><div id="catnew" class="row" style="display:none;margin-top:4px;flex-wrap:nowrap"><input id="catname" placeholder="اسم القسم (مثلاً قواطع مفردة)" style="flex:1;min-width:0;padding:5px 8px;font-size:13px"><button id="catok" class="pri" style="padding:5px 10px;font-size:13px">زيد</button><button id="catno" style="padding:5px 10px;font-size:13px">إلغاء</button></div><div id="tray"></div></div>
     <div class="pane" id="p-set"><b>ضبط</b>
       <div class="row" id="nudge" style="margin-top:6px"><b>تحريك بدقة:</b>
     <button data-d="0,-10">↑10</button><button data-d="0,-1">↑1</button><button data-d="0,1">↓1</button><button data-d="0,10">↓10</button>
@@ -136,20 +149,34 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   </div>
 
     </div>
-    <div class="pane" id="p-wire"><b>الأسلاك</b>
-      <div class="note">اضغط «〰 توصيل» فوق، بعدين اضغط طرف ثم طرف تاني. اضغط على السلك لتحديده وتغيير لونه أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div>
+    <div class="pane" id="p-wire"><b>سلك ورسم</b><div class="row" id="wmode" style="margin:6px 0"><button data-m="w">〰 سلك كهربا</button><button data-m="d">✏ رسم</button><button id="der">🧽 محاة</button></div>
+      <div class="note">«سلك كهربا»: اضغط طرف ثم طرف تاني. «رسم»: ارسم بإصبعك (إذا بلّشت وخلّصت على طرفين بيصير سلك). اضغط على السلك لتحديده وتغيير لونه أو سماكته أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div><div class="note" style="margin-top:6px">اللون</div>
       <div id="pal" class="row" style="margin:6px 0"></div>
-      <div class="row"><span>رقم السلك</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
+      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
       <div class="row" style="margin-top:6px"><span>حجم الأرقام</span><input id="wsz" type="range" min="25" max="400" step="5" value="100" style="flex:1;min-width:80px;padding:0"><bdi dir="ltr" id="wszv">100%</bdi></div>
       <div class="row" style="margin-top:6px"><button id="wdel">حذف السلك المحدد</button><button id="wclr">مسح كل الأسلاك</button></div>
+    </div>
+    <div class="pane" id="p-feed"><b>التغذية</b><div class="note">① اختار القاطع عاللوح ② اختار وين بدك التغذية:</div><div class="note" id="fsel"></div><div class="row" style="margin:4px 0 8px"><button id="fup" class="pri">⬆ من فوق</button><button id="fdn">⬇ من تحت</button></div>
+      <div class="row" style="margin-top:6px"><input id="fname" type="hidden"><select id="fpole" style="flex:1"><option>4P</option><option>3P</option><option>2P</option><option>1P+N</option><option>1P</option></select><button id="fadd" class="pri">＋ زيد</button></div>
+      <div class="note">اسحب التغذية بإصبعك على القاطع: على نصّه الفوقاني بتركب على الأطراف الفوقانية، وعلى التحتاني على التحتانية. أو اختار القاطع واضغط ↑ أو ↓. الألوان: L1 بني، L2 أسود، L3 رمادي، N أزرق، والنيوترال على آخر قطب.</div>
+      <div id="feedlist"></div>
+    </div>
+    <div class="pane" id="p-stk"><b>الستيكرات</b>
+      <div id="stklist"></div>
+      <div class="row" style="margin-top:6px"><input id="stt" placeholder="النص (مثلاً كهرباء الدولة)" style="flex:1;min-width:120px"></div>
+      <div class="row" style="margin-top:4px">العرض<input id="stw" type="number" inputmode="decimal" min="5" max="500" value="60" style="width:52px">× الارتفاع<input id="sth" type="number" inputmode="decimal" min="4" max="200" value="12" style="width:46px"><span class="note">mm</span></div>
+      <div class="row" style="margin-top:4px">خلفية<select id="stbg"></select>كتابة<select id="stfg"></select>إطار<select id="stbd"></select></div>
+      <div class="row" style="margin-top:6px"><button id="stadd" class="pri">＋ زيد</button><button id="stcancel" style="display:none">إلغاء</button></div>
+      <div class="note">اسحب الستيكر بإصبعك على الكشكبل: بيلزق عليه، أو فوقه، أو تحته (حسب وين بتفلّته). اللي عاللوح بتسحبه لتغيّر مكانه، وبتحذفه متل أي قطعة. ✎ بيعدّل الستيكر بالقائمة وكل نسخه عاللوح.</div>
     </div>
     <div class="pane" id="p-proj"><b>المشروع</b>
       <div class="row" style="margin-top:6px">
         <input id="pname" placeholder="اسم المشروع" style="flex:1;min-width:100px">
-        <button id="save" class="pri">حفظ باسم</button>
+        <button id="pnew" class="pri">＋ مشروع جديد</button>
+        <button id="save">حفظ باسم</button>
         <select id="plist"><option value="">فتح مشروع…</option></select>
       </div>
-      <div class="note">الشغل بينحفظ لحاله تلقائياً بهالمتصفح، وبيرجع مفتوح مثل ما تركته. الحفظ باسم لعمل نسخ مسماة. (داخل هذا المتصفح فقط.)</div>
+      <div class="note">اكتب اسم واضغط «مشروع جديد»: بيفتح لوح فاضي، وكل شي بتعمله بينحفظ عليه لحاله. لما ترجع، افتحه من «فتح مشروع…» وبتلاقيه مثل ما تركته. «حفظ باسم» بيحفظ الشغل الحالي باسم وبيكمّل عليه. «تجربة جاهزة» بتشتغل برا أي مشروع. (داخل هذا المتصفح فقط.)</div>
     </div>
     <div class="pane" id="p-chk"><b>الفحص</b>
   <ul id="checks"></ul>
@@ -261,6 +288,7 @@ function resolve(rail,desired,width,exclude){
  return good.length?good[0]:null;
 }
 function snap(it,cx,cy){
+ if(it.type==='stk')return stkSnap(it,cx,cy);
  if(it.type==='vduct'){
   const x=cx<PW/2?10:PW-10-it.w;
   if(items.some(i=>i.type==='vduct'&&i.id!==it.id&&Math.abs(i.x-x)<1))return null;
@@ -362,6 +390,7 @@ function terms(it){
   const pr=auxPairs(it);
   return [{k:pr[0][0],x:4.5,y:6.5,up:1},{k:pr[1][0],x:4.5,y:14.5,up:1},{k:pr[0][1],x:4.5,y:66.5,up:0},{k:pr[1][1],x:4.5,y:74.5,up:0}].map(t=>({k:t.k,x:X+t.x,y:Y+t.y,up:t.up}));
  }
+ if(it.type==='src'&&it.fd)return feedTerms(it);
  if(it.type==='src'){
   const ks=it.ph===3?['L1','L2','L3','N']:['L','N'],fx=it.ph===3?[.14,.38,.62,.86]:[.27,.73];
   return ks.map((k,i)=>({k,x:X+it.w*fx[i],y:Y+it.h-7,up:0}));
@@ -388,7 +417,7 @@ function simulate(){
   const par=ids.map((_,i)=>i);
   const find=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
   const uni=(a,b)=>{a=T.get(a);b=T.get(b);if(a===undefined||b===undefined)return;par[find(a)]=find(b)};
-  wires.forEach(w=>uni(w.a,w.b));
+  wires.forEach(w=>uni(w.a,w.b));items.forEach(i=>{if(i.fd)(i.fd.map||[]).forEach(([a,b])=>uni(i.id+':'+a,i.fd.m+':'+b))});
   const poles=[['1','2'],['3','4'],['5','6'],['7','8']];
   items.forEach(i=>{
    if((i.type==='mcb'&&i.on)||(i.type==='contactor'&&en[i.id]))poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));
@@ -420,7 +449,9 @@ function simulate(){
  res.coilV={};items.filter(i=>i.type==='contactor'||(isU(i.type)&&isK(i))).forEach(c=>res.coilV[c.id]=volt(res.tagsOf(c.id+':A1'),res.tagsOf(c.id+':A2')));
  res.rcoilV={};items.filter(i=>i.type==='relay').forEach(c=>res.rcoilV[c.id]=volt(res.tagsOf(c.id+':13'),res.tagsOf(c.id+':14')));
  res.vpIn={};const VM={};items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{if(isLine(t.k)){const v=srcV(sx,t.k);VM[t.k]=VM[t.k]===undefined?v:Math.min(VM[t.k],v)}}));
+ res.vpNbad={};
  items.filter(i=>role(i.type)==='VP').forEach(c=>{const ks=uKeys(c),Ls=ks.filter(k=>k!=='N'&&ks.includes(k+"'")),N=ks.includes('N')?res.tagsOf(c.id+':N'):null;
+  if(N){const bl=[...N].filter(isLine);if(bl.length)res.vpNbad[c.id]=bl}
   res.vpIn[c.id]=Ls.map(k=>{const t=[...res.tagsOf(c.id+':'+k)].filter(isLine);if(!t.length||(N&&!N.has('N')))return 0;return Math.max(...t.map(x=>VM[x]||0))})});
  res.lit={};items.filter(i=>i.type==='lamp').forEach(l=>res.lit[l.id]=volt(res.tagsOf(l.id+':X1'),res.tagsOf(l.id+':X2'))>0);
  return res;
@@ -443,30 +474,41 @@ function computeLanes(){
 }
 function wirePts(w){
  const a=termPos(w.a),b=termPos(w.b),L=LANES[w.id];if(!a||!b||!L)return null;
+ if(w.path&&w.path.length){const raw=[[a.x,a.y],...w.path,[b.x,b.y]],pts=[raw[0]];raw.slice(1).forEach((p,i)=>{const q=pts[pts.length-1];if(q[0]!==p[0]&&q[1]!==p[1])pts.push(i===0?[q[0],p[1]]:[p[0],q[1]]);pts.push(p)});const mid=w.path[Math.floor((w.path.length-1)/2)];return{pts,my:mid[1],lx:mid[0],a,b}}
  const my=L.my,ya=a.up?a.y-20:a.y+20,yb=b.up?b.y-20:b.y+20;
  return{pts:[[a.x,a.y],[a.x,ya],[a.x+L.da,ya],[a.x+L.da,my],[b.x+L.db,my],[b.x+L.db,yb],[b.x,yb],[b.x,b.y]],my,a,b};
 }
+function termCol(it,k,id){const w=wires.find(w=>w.a===id||w.b===id);if(w&&w.color)return w.color;const f=items.find(i=>i.fd&&i.fd.m===it.id&&(i.fd.map||[]).some(p=>p[1]===k));if(f){const ph=f.fd.map.find(p=>p[1]===k)[0];return (f.fd.col&&f.fd.col[ph])||FCOL[ph]}if(it.fd){return (it.fd.col&&it.fd.col[k])||FCOL[k]}return null}
+/* wire stubs stop at the duct edge, as if coming out of it */
+function cutDuct(P,DS){const out=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];let tm=null;
+ DS.forEach(d=>{let t0=0,t1=1;const dx=b[0]-a[0],dy=b[1]-a[1];
+  for(const [pp,qq] of [[-dx,a[0]-d.x],[dx,d.x+d.w-a[0]],[-dy,a[1]-d.y],[dy,d.y+d.h-a[1]]]){if(pp===0){if(qq<0){t0=2;break}}else{const r=qq/pp;if(pp<0){if(r>t0)t0=r}else if(r<t1)t1=r}}
+  if(t0<=t1&&t0<=1&&(tm===null||t0<tm))tm=t0});
+ if(tm!==null){if(tm>0)out.push([+(a[0]+(b[0]-a[0])*tm).toFixed(2),+(a[1]+(b[1]-a[1])*tm).toFixed(2)]);return out}
+ out.push(b)}
+ return P.slice(0,3)}
 function wiresSvg(){
  let g='',gf='';computeLanes();
  wires.forEach(w=>{
   const q=wirePts(w);if(!q)return;
   const pts=q.pts.map(p=>p.join(',')).join(' ');
-  if(selW===w.id)g+=`<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="5.2" stroke-linejoin="round" opacity="0.35" pointer-events="none"/>`;
-  g+=`<polyline points="${pts}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
-  gf+=`<polyline points="${q.pts.slice(0,3).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><polyline points="${q.pts.slice(-3).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  if(selW===w.id)g+=`<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="${GW(w)+3}" stroke-linejoin="round" opacity="0.35" pointer-events="none"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');
+  gf+=`<polyline points="${cutDuct(q.pts,DS).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><polyline points="${cutDuct(q.pts.slice().reverse(),DS).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
   g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
-  if(selW===w.id){const bx=(q.a.x+q.b.x)/2,by=q.my+9;gf+=`<g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g>`}
+  if(selW===w.id){const bx=q.lx??(q.a.x+q.b.x)/2,by=q.my+9;gf+=`<g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g><g data-wdelx="1" style="cursor:pointer"><circle cx="${bx+58}" cy="${by}" r="12" fill="#5d6773" stroke="#fff" stroke-width="1.5"/><path d="M${bx+53.5},${by-4.5} L${bx+62.5},${by+4.5} M${bx+62.5},${by-4.5} L${bx+53.5},${by+4.5}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`}
   if(w.num!==''&&w.num!=null){
-   const fs=3.2*wSize/100;let lx=(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
-   if(Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
-   gf+=`<text x="${lx}" y="${ly}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.45}px" pointer-events="none">${String(w.num).replace(/</g,'&lt;')}</text>`;
+   const fs=3.2*wSize/100;let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
+   if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
+   gf+=`<text x="${lx}" y="${ly}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.45}px" pointer-events="none">${String(w.num).replace(/</g,'&lt;')}${w.g?`<tspan font-size="${fs*0.6}" font-weight="400"> ${w.g}mm²</tspan>`:''}</text>`;
   }
  });
  WB=g;g=gf;
  items.forEach(it=>terms(it).forEach(t=>{
   const id=it.id+':'+t.k,tg=SIM?SIM.tagsOf(id):new Set(),hasW=wires.some(w=>w.a===id||w.b===id);
-  const live=tg.size?([...tg].some(isLine)&&tg.has('N')?'#111':[...tg].some(isLine)?'#d32f2f':'#1565c0'):null;
-  if(it.type==='src'){const col=t.k==='N'?'#1565c0':'#d32f2f';g+=`<circle cx="${t.x}" cy="${t.y}" r="2.3" fill="#fff" stroke="${col}" stroke-width="1.1" pointer-events="none"/><text x="${t.x}" y="${t.y+8}" font-size="4.6" text-anchor="middle" fill="${col}" font-weight="700" pointer-events="none">${t.k}</text>`}
+  const live=tg.size?(termCol(it,t.k,id)||([...tg].some(isLine)&&tg.has('N')?'#111':[...tg].some(isLine)?'#d32f2f':'#1565c0')):null;
+  if(it.type==='src'&&!it.fd){const col=t.k==='N'?'#1565c0':'#d32f2f';g+=`<circle cx="${t.x}" cy="${t.y}" r="2.3" fill="#fff" stroke="${col}" stroke-width="1.1" pointer-events="none"/><text x="${t.x}" y="${t.y+8}" font-size="4.6" text-anchor="middle" fill="${col}" font-weight="700" pointer-events="none">${t.k}</text>`}
   const coilOn=it.type==='contactor'&&(t.k==='A1'||t.k==='A2')&&SIM&&SIM.en[it.id];
   if(coilOn)g+=`<circle cx="${t.x}" cy="${t.y}" r="3.2" fill="#ff1111" stroke="#fff" stroke-width="0.7" pointer-events="none"/>`;
   else if(live&&(hasW||it.type!=='src'))g+=`<circle cx="${t.x}" cy="${t.y}" r="1.5" fill="${live}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
@@ -484,6 +526,7 @@ function analyze(){
  const bad=new Set(),out=[];
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
   const a=items[i],b=items[j];
+  if(a.fd||b.fd||a.type==='stk'||b.type==='stk')continue;
   if((a.type==='rail'&&b.rail===a.id)||(b.type==='rail'&&a.rail===b.id))continue;
   if(overlaps(a,b)){bad.add(a.id);bad.add(b.id);out.push(['bad',`تصادم: ${DEF[a.type].label} مع ${DEF[b.type].label}`])}
  }
@@ -493,7 +536,7 @@ function analyze(){
  });
  items.filter(a=>a.rail).forEach(a=>{const r=byId(a.rail);if(r&&(a.x<r.x-0.01||a.x+a.w>r.x+r.w+0.01)){bad.add(a.id);out.push(['bad',`${DEF[a.type].label} خارج السكة`])}});
  const near=new Set();
- items.filter(a=>!['duct','vduct','rail'].includes(a.type)).forEach(a=>items.filter(d=>d.type==='duct'||d.type==='vduct').forEach(d=>{
+ items.filter(a=>!['duct','vduct','rail','stk'].includes(a.type)&&!a.fd).forEach(a=>items.filter(d=>d.type==='duct'||d.type==='vduct').forEach(d=>{
   if(overlaps(a,d))return;
   const dx=Math.max(0,a.x-(d.x+d.w),d.x-(a.x+a.w)),dy=Math.max(0,a.y-(d.y+d.h),d.y-(a.y+a.h));
   if(Math.hypot(dx,dy)<25)near.add(a.id);
@@ -510,6 +553,7 @@ function analyze(){
 function drawItem(it,bad,ghost){
  const op=ghost?0.45:1,stroke=bad.has(it.id)?'var(--bad)':'#00000055',sw=bad.has(it.id)?2.4:0.8;
  let g=`<g data-id="${it.id}" opacity="${op}">`;
+ if(it.type==='stk')return g+stkSvg(it,stroke,sw)+'</g>';
  if(it.type==='duct'){
   g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#b9c0c8" stroke="${stroke}" stroke-width="${sw}"/>`;
   for(let x=it.x+8;x<it.x+it.w-8;x+=10)g+=`<line x1="${x}" y1="${it.y+4}" x2="${x}" y2="${it.y+it.h-4}" stroke="#7d8791" stroke-width="2.5"/>`;
@@ -529,7 +573,8 @@ function drawItem(it,bad,ghost){
   const hp=it.hp===undefined?(it.on?1:0):it.hp,sx=it.w/683,sy=it.h/785,d=92*hp,im=`href="mcb4.png" x="0" y="0" width="683" height="785" preserveAspectRatio="none"`;
   g+=`<g transform="translate(${it.x},${it.y}) scale(${sx},${sy})"><defs><clipPath id="mb${it.id}"><rect x="0" y="516" width="683" height="84"/></clipPath><clipPath id="mg${it.id}"><rect x="0" y="${516-d}" width="683" height="84"/></clipPath><clipPath id="mi${it.id}"><ellipse cx="77" cy="304" rx="23" ry="10"/><ellipse cx="245.5" cy="304" rx="23" ry="10"/><ellipse cx="415" cy="304" rx="23" ry="10"/><ellipse cx="585" cy="304" rx="23" ry="10"/></clipPath><filter id="hr${it.id}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="240"/></filter></defs><image ${im}/>`;
   if(hp>0.001){g+=`<g clip-path="url(#mb${it.id})"><image ${im} transform="translate(0,84)"/></g><g clip-path="url(#mg${it.id})"><image ${im} transform="translate(0,${-d})"/></g>`}
-  if(it.on)g+=`<g clip-path="url(#mi${it.id})"><image ${im} filter="url(#hr${it.id})"/></g>`;
+  /* شباك الإشارة: نفس ألوان القاطع المرفوع — أخضر = OFF، أحمر = ON */
+  [69,245.5,422,598].forEach(cx=>{g+=`<rect x="${cx-25}" y="290" width="50" height="22" rx="11" fill="${it.on?'#e53935':'#2eaa5c'}" pointer-events="none"/>`});
   g+=`</g><rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
  }else if(it.type==='timer'){
   const T=TIMG,sx=it.w/T.W,sy=it.h/T.H,i1=it.rng??1,p2=it.pct??100;
@@ -555,10 +600,16 @@ function drawItem(it,bad,ghost){
  if(isU(it.type)){
   const d=DEF[it.type];
   if(d&&d.src)g+=`<image href="${d.src}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
-  else g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#fff" stroke="#999" stroke-dasharray="2 1.5"/><text x="${it.x+it.w/2}" y="${it.y+it.h/2}" font-size="4" text-anchor="middle" fill="#5d6773">صورة مش محمّلة</text>`;
+  /* مقبض القاطع المرفوع: القبضة بتطلع لفوق لما يكون ON (متل GYM9H 4P) */
+  if(d&&d.src&&d.hdl&&role(it.type)==='MCB'){const hp=it.hp===undefined?(it.on?1:0):it.hp,k=it.h/d.h,y0=it.y+d.hdl.y*k,bh=d.hdl.h*k,dd=d.hdl.d*k*hp,im=`href="${d.src}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"`;
+   if(hp>0.001)g+=`<defs><clipPath id="uha${it.id}"><rect x="${it.x}" y="${y0}" width="${it.w}" height="${bh}"/></clipPath><clipPath id="uhb${it.id}"><rect x="${it.x}" y="${y0-dd}" width="${it.w}" height="${bh}"/></clipPath></defs><g clip-path="url(#uha${it.id})"><image ${im} transform="translate(0,${dd})"/></g><g clip-path="url(#uhb${it.id})"><image ${im} transform="translate(0,${-dd})"/></g>`;
+   /* شباك الإشارة تبع القاطع: أخضر = OFF، أحمر = ON (بكل قطب) */
+   if(d.hdl.win){const[wx,wy,ww,wh]=d.hdl.win,np=parseInt(d.variant)||1,kx=it.w/d.w,pw=d.w/np;for(let i=0;i<np;i++)g+=`<rect x="${it.x+(i*pw+wx)*kx}" y="${it.y+wy*k}" width="${ww*kx}" height="${wh*k}" rx="${0.3*k}" fill="${it.on?'#e53935':'#2eaa5c'}" pointer-events="none"/>`}}
+  if(!(d&&d.src))g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#fff" stroke="#999" stroke-dasharray="2 1.5"/><text x="${it.x+it.w/2}" y="${it.y+it.h/2}" font-size="4" text-anchor="middle" fill="#5d6773">صورة مش محمّلة</text>`;
   g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
  }
- if(it.type==='src'){
+ if(it.type==='src'&&it.fd)g+=feedDraw(it);
+ if(it.type==='src'&&!it.fd){
   g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="3" fill="#fff" stroke="${stroke}" stroke-width="${sw}"/>`;
   g+=`<text x="${it.x+it.w/2}" y="${it.y+10}" font-size="6" font-weight="700" text-anchor="middle" fill="#222">${it.ph===3?'مصدر 3P · 400V ~':'مصدر 1P · 230V ~'}</text>`;
   g+=`<text x="${it.x+it.w/2}" y="${it.y+18}" font-size="4.5" text-anchor="middle" fill="#5d6773">50 Hz</text>`;
@@ -581,13 +632,13 @@ function drawItem(it,bad,ghost){
  if(isU(it.type)&&!ghost){const ro=role(it.type),bx=(t,c)=>`<rect x="${it.x+it.w/2-Math.min(11,it.w/2-0.5)}" y="${it.y+it.h*0.45}" width="${Math.min(22,it.w-1)}" height="7" rx="3" fill="${c}" pointer-events="none"/><text x="${it.x+it.w/2}" y="${it.y+it.h*0.45+5}" font-size="${it.w<20?3.2:4.4}" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">${t}</text>`;
   const dU=DEF[it.type],ui=dU&&dU.ui&&VPUI[dU.ui];
   if(ro==='VP'&&ui)g+=vpDraw(it,ui);
-  if(ro==='MCB'||(ro==='VP'&&!ui))g+=`<rect data-toggle="${it.id}" x="${it.x}" y="${it.y+it.h*0.3}" width="${it.w}" height="${it.h*0.4}" fill="transparent" style="cursor:pointer"/>`;
-  if(ro==='K'||ro==='R'){const o=!!(SIM&&SIM.en[it.id]);g+=bx(o?'ON':'OFF',o?'#2e9d57':'#8a8f96')}
-  if(ro==='MCB')g+=bx(it.on?'ON':'OFF',it.on?'#2e9d57':'#8a8f96');
+  if(ro==='MCB'||(ro==='VP'&&!ui)){const hd=ro==='MCB'&&dU&&dU.hdl,k=it.h/(dU?dU.h:it.h),ty=hd?it.y+(hd.y-hd.d-1)*k:it.y+it.h*0.3,th=hd?(hd.h+hd.d+2)*k:it.h*0.4;g+=`<rect data-toggle="${it.id}" x="${it.x}" y="${ty}" width="${it.w}" height="${th}" fill="transparent" style="cursor:pointer"/>`}
+  const dot=c=>`<circle cx="${it.x+it.w/2}" cy="${it.y+it.h*0.45+3.5}" r="${Math.min(3,it.w*0.12)}" fill="${c}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
+  if((ro==='K'||ro==='R')&&SIM&&SIM.en[it.id])g+=dot('#e53935');
   if(ro==='VP'&&!ui){const o=!!(SIM&&SIM.en[it.id]);g+=bx(!it.on?'OFF':o?'ON':'NO V',!it.on?'#8a8f96':o?'#2e9d57':'#c62828')}
  }
  if(it.type==='contactor'&&!ghost){const _on=!!(SIM&&SIM.en[it.id]);
-  g+=`<rect x="${it.x+it.w/2-11}" y="${it.y+it.h*0.43}" width="22" height="7" rx="3" fill="${_on?'#2e9d57':'#8a8f96'}" pointer-events="none"/><text x="${it.x+it.w/2}" y="${it.y+it.h*0.43+5}" font-size="4.4" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">${_on?'COIL ON':'OFF'}</text>`;
+  if(_on)g+=`<circle cx="${it.x+it.w/2}" cy="${it.y+it.h*0.43+3.5}" r="3" fill="#e53935" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
  }
  return g+'</g>';
 }
@@ -622,12 +673,12 @@ function dimsSvg(ref){
  const left=sib.filter(i=>i.x+i.w<=ref.x+0.01).sort((p,q)=>(q.x+q.w)-(p.x+p.w))[0];
  const right=sib.filter(i=>i.x>=ref.x+ref.w-0.01).sort((p,q)=>p.x-q.x)[0];
  const y=ref.y-8;
- g+=dline(false,y,left?left.x+left.w:r.x,ref.x,R(ref.x-(left?left.x+left.w:r.x))+(left?'':' (من بداية السكة)'));
- g+=dline(false,y,ref.x+ref.w,right?right.x:r.x+r.w,R((right?right.x:r.x+r.w)-ref.x-ref.w)+(right?'':' (لنهاية السكة)'));
+ if(left)g+=dline(false,y,left.x+left.w,ref.x,R(ref.x-left.x-left.w));
+ if(right)g+=dline(false,y,ref.x+ref.w,right.x,R(right.x-ref.x-ref.w));
  return g;
 }
 function render(){
- ensureDefs();
+ ensureDefs();feedSync();
  const {bad,out}=analyze();
  SIM=simulate();
  let s=`<rect id="bg" x="-200" y="-200" width="1000" height="1200" fill="transparent"/>`;
@@ -639,6 +690,7 @@ function render(){
  const wf=wiresSvg();s+=WB;
  ['vduct','duct','rail','src','lamp','contactor','aux','timer','mcb','relay'].forEach(t=>items.filter(i=>i.type===t).forEach(i=>{s+=drawItem(i,bad,false)}));
  items.filter(i=>isU(i.type)).forEach(i=>{s+=drawItem(i,bad,false)});
+ items.filter(i=>i.type==='stk').forEach(i=>{s+=drawItem(i,bad,false)});
  s+=wf;
  if(preview)s+=drawItem(preview.it?Object.assign({},preview.it,preview.res,{id:-1}):{},new Set(),true);
  const si=byId(sel);
@@ -655,6 +707,7 @@ function render(){
  svg.innerHTML=s;syncTimer();
   if(SIM){
   if(SIM.short.length){out.unshift(['bad','⚠ ماس كهربائي (short circuit): '+SIM.short.join(' | ')+'. لا تعتمد هذا التوصيل.']);}
+  vpNote(out);
   items.filter(i=>i.type==='contactor').forEach((c,n)=>{if(wires.length){const v=SIM.coilV[c.id];out.push([v?'ok':'warn',`كونتاكتور ${n+1}: ${SIM.en[c.id]?'الملف مشغّل، الأقطاب مغلقة':'الملف مفصول، الأقطاب مفتوحة'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
   items.filter(i=>i.type==='relay').forEach((c,n)=>{if(wires.length){const v=SIM.rcoilV[c.id];out.push([v?'ok':'warn',`ريلي ${n+1}: ${SIM.en[c.id]?'الملف 13-14 مشغّل، LED أخضر مضيء، COM (1-4) على NO (5-8)':'الملف 13-14 مفصول، LED مطفي، COM (1-4) على NC (9-12)'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
   items.filter(i=>i.type==='mcb').forEach((m,n)=>out.push([m.on?'ok':'warn',`قاطع ${n+1}: ${m.on?'ON':'OFF'}`]));
@@ -686,9 +739,9 @@ function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v
  if(st.s==='tp')c3='t'+cd(st.t0,ps.tp);else if(st.s==='flt')c3=st.t0?'r'+cd(st.t0,ps.tr):'---';
  return{top,bot:['0.0','0.0',c3],led};}
 function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(it),tx=[...v.top,...v.bot];let g='';
- u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.78,w/Math.max(3,t.length)*1.55);
+ u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.96,w/Math.max(3,t.length)*1.8);
   g+=`<rect x="${X(r[0])}" y="${Y(r[1])}" width="${w}" height="${h}" rx="0.4" fill="#2a0b0b" pointer-events="none"/>`;
-  if(t)g+=`<text x="${X(r[0])+w/2}" y="${Y(r[1])+h/2+fs*0.36}" font-size="${fs}" font-family="Courier New,monospace" font-weight="700" text-anchor="middle" fill="#ff3b30" direction="ltr" pointer-events="none">${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`});
+  if(t)g+=`<text x="${X(r[0])+w/2}" y="${Y(r[1])+h/2+fs*0.36}" font-size="${fs}" font-family="Consolas,'DejaVu Sans Mono',monospace" font-weight="900" text-anchor="middle" fill="#ff5a4a" stroke="#ff5a4a" stroke-width="0.15" direction="ltr" pointer-events="none">${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`});
  Object.keys(u.led).forEach(k=>{const [x0,y0]=u.led[k];if(k==='rl'&&!v.led[k])g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="${X(48)-X(0)}" fill="#5a2a22" pointer-events="none"/>`;if(v.led[k]){const [x,y]=u.led[k];g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${X(48)-X(0)}" fill="${k==='rl'?'#ffb300':'#ff2a1a'}" opacity="0.95" pointer-events="none"/>`}});
  const r=X(u.br)-X(0);Object.keys(u.btn).forEach(b=>{const [x,y]=u.btn[b];g+=`<circle data-vpb="${it.id}:${b}" cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="transparent" style="cursor:pointer"/>`});
  return g}
@@ -701,9 +754,24 @@ function vpBtn(it,b){if(!it)return;sel=it.id;selW=null;
    if(v>hi)v=off===2?null:hi;if(v<lo)v=off===1?null:lo}
   it.ps=Object.assign(it.ps||{},{[k]:v})}
  render()}
+/* نوت غلط حماية الفولتاج: فاز على طرف N ← بيشرح كل طرف شو عليه ولون السلك ورقمو */
+let vpnOff='';
+function vpNote(out){
+ let el=$('#vpn');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="vpn" role="alert" style="position:fixed;left:8px;right:8px;bottom:12px;z-index:15;max-width:520px;margin:0 auto;background:#fff5f5;border:2px solid #c62828;border-radius:10px;padding:8px 36px 8px 10px;font-size:13px;line-height:1.6;color:#1d232b;direction:rtl;box-shadow:0 4px 16px #0004;display:none"><button id="vpnx" aria-label="سكّر" style="position:absolute;left:6px;top:6px;border:0;background:none;font-size:16px;padding:2px 6px">✕</button><div id="vpnt"></div></div>');el=$('#vpn');$('#vpnx').onclick=()=>{vpnOff=el.dataset.k||'';el.style.display='none'}}
+ const cn=c=>(PAL.find(p=>p[0]===c)||[0,''])[1],rows=[];
+ items.filter(i=>role(i.type)==='VP').forEach((c,n)=>{if(!(SIM.vpNbad&&SIM.vpNbad[c.id]))return;const ks=uKeys(c).filter(k=>/^(N|L\d)$/.test(k));
+  const ls=ks.map(k=>{const id=c.id+':'+k,tg=[...SIM.tagsOf(id)].filter(t=>isLine(t)||t==='N'),w=wires.find(w=>w.a===id||w.b===id),ok=tg.length===1&&tg[0]===k;
+   return `<li>طرف <b>${k}</b>: عليه ${tg.length?`<bdi dir="ltr">${tg.join(' / ')}</bdi>`:'ولا شي'}${w?` (سلك ${cn(w.color)}${w.num?' رقم '+String(w.num).replace(/[&<>"]/g,''):''})`:''} ${ok?'✓':tg.length?`<b style="color:#c62828">✗ لازم ${k}</b>`:''}</li>`}).join('');
+  rows.push(`<b style="color:#c62828">⚠ حماية فولتاج ${n+1} ما اشتغلت: في فاز على طرف N.</b><ul style="margin:4px 0;padding-inline-start:18px">${ls}</ul>ترتيب أطرافها من الشمال: N، L1، L2، L3. رجّع كل سلك على طرفو.`);
+  out.unshift(['bad',`⚠ حماية فولتاج ${n+1}: في فاز (${SIM.vpNbad[c.id].join('، ')}) على طرف N، فما بتشتغل. ترتيب أطرافها من الشمال: N، L1، L2، L3.`])});
+ const k=rows.join('|');el.dataset.k=k;
+ if(!k){el.style.display='none';vpnOff='';return}
+ if(k!==vpnOff){$('#vpnt').innerHTML=rows.join('<hr style="border:0;border-top:1px solid #f3c1c1;margin:6px 0">');el.style.display='block'}
+}
 function vpTick(){const now=performance.now();let ch=false;
  items.forEach(it=>{if(role(it.type)!=='VP')return;const ps=vpPs(it),V=(SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80);
   let st=it.vst&&it.vst.s?it.vst:{s:'off'};if(st.t0>now)st.t0=now;if(st.ft>now)st.ft=now;const was=!!it.vclosed,key0=JSON.stringify(st);let cl=was;
+  if(pw&&!it.pw0)it.on=true;it.pw0=pw;
   if(!pw||!it.on){st={s:'off'};cl=false}
   else{const f=ps.ov!==null&&V.some(v=>v>ps.ov)?'>U':ps.uv!==null&&V.some(v=>v<ps.uv)?'<U':(V.length>1&&Math.max(...V)-Math.min(...V)>ps.asy)?'Asy':null,dl=(f==='Asy'?10:ps.tu)*1000;
    if(st.s==='off'){st={s:'tp',t0:now};cl=false}
@@ -758,25 +826,29 @@ function addChip(t){
  c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
 ['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','mcb','relay','src1','src3','lamp'].forEach(addChip);
-const CAT0=[['الأكسسوارات الكهربائية',['vduct','duct','rail']],['القواطع والكونتاكتور',['mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
 function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(isU),ss=[];let none=false;
  let saved=[];try{saved=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]')}catch(e){}
  saved.forEach(n=>{if(!ss.includes(n))ss.push(n)});U.forEach(t=>{const s=DEF[t].section||'';if(s){if(!ss.includes(s))ss.push(s)}else none=true});
  CATS=[...CAT0,...ss.map(n=>[n,'S:'+n,1]),...(none?[['بلا قسم','S:',1]]:[]),['الكل',null]];
- $('#catlist').innerHTML=CATS.map((c,i)=>`<button data-i="${i}"${c[2]?' class="ucat"':''}>${String(c[0]).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))}</button>`).join('');
+ $('#catlist').innerHTML=CATS.map((c,i)=>`<button data-i="${i}"${c[2]?' class="ucat"':''}>${String(c[0]).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))}</button>`).join('')+'<button id="catadd" type="button">＋ قسم جديد</button>';
  const j=CATS.findIndex(c=>(typeof c[1]==='string'?c[1]:c[0])===k);showCat(j<0?0:j);}
 function showCatKey(k){const j=CATS.findIndex(c=>c[1]===k);if(j>=0)showCat(j)}
 function showCat(i){
  curCat=i;const ts=CATS[i][1];
  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('hid',typeof ts==='string'?!(isU(c.dataset.t)&&(DEF[c.dataset.t].section||'')===ts.slice(2)):!!ts&&!ts.includes(c.dataset.t)));
  $('#catbtn').textContent='⋯ '+CATS[i][0];
+ tray.querySelectorAll('.shelfh').forEach(h=>h.remove());
+ if(typeof ts==='string'){const vis=[...tray.querySelectorAll('.chip:not(.hid)')],vo=v=>{const m=/^(\d+)P/.exec(v||'');return m?+m[1]:99},am=t=>{const m=/\bC(\d+)\b/.exec(DEF[t].label||'');return m?+m[1]:0};
+  if(vis.some(c=>DEF[c.dataset.t].variant)){const g=new Map();vis.sort((a,b)=>vo(DEF[a.dataset.t].variant)-vo(DEF[b.dataset.t].variant)||String(DEF[a.dataset.t].variant).localeCompare(String(DEF[b.dataset.t].variant))||am(a.dataset.t)-am(b.dataset.t)).forEach(c=>{const v=DEF[c.dataset.t].variant||'—';if(!g.has(v))g.set(v,[]);g.get(v).push(c)});
+   g.forEach((cs,v)=>{const h=document.createElement('div');h.className='shelfh';h.textContent=v;tray.appendChild(h);cs.forEach(c=>tray.appendChild(c))})}}
  $('#catlist').classList.remove('open');
  document.querySelectorAll('#catlist button').forEach((b,k)=>b.classList.toggle('on',k===i));
 }
 $('#libx').onclick=()=>{$('#catlist').classList.remove('open');const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib')};
-$('#catlist').onclick=e=>{const b=e.target.closest('button');if(b)showCat(+b.dataset.i)};
+$('#catlist').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='catadd'){openCatNew();return}if(b){const pl=$('#p-lib');if(pl.classList.contains('picked')&&b.classList.contains('on')){pl.classList.remove('picked');b.classList.remove('on');return}showCat(+b.dataset.i);$('#catlist').classList.add('open');pl.classList.add('picked')}};
 $('#catbtn').onclick=()=>{const sd=$('#side');if(!(sd.classList.contains('open')&&sd.dataset.p==='lib')){openPane('lib');$('#catlist').classList.add('open')}else $('#catlist').classList.toggle('open')};
 buildCats();
 const ghost=$('#ghost');let tdrag=null,lastTap={t:null,at:0};
@@ -802,6 +874,7 @@ function doPinch(){
 $('#frame').addEventListener('pointerdown',e=>{
  const wd=e.target.closest('[data-wdel]');
  if(wd){e.stopImmediatePropagation();e.preventDefault();wires=wires.filter(w=>w.id!==+wd.dataset.wdel);selW=null;syncWire();render();return}
+ if(e.target.closest('[data-wdelx]')){e.stopImmediatePropagation();e.preventDefault();selW=null;syncWire();render();return}
  const wh=e.target.closest('[data-wire]');
  if(wh&&(drawMode||eraseMode)&&!(drawMode&&nearTerm(pt(e)))){e.stopImmediatePropagation();e.preventDefault();selW=+wh.dataset.wire;sel=null;syncWire();render()}
 },true);
@@ -812,7 +885,7 @@ $('#frame').addEventListener('pointerdown',e=>{
  if(tm&&wireMode){e.preventDefault();wireTap(tm.dataset.term);return}
  const vb=e.target.closest('[data-vpb]');if(vb){e.preventDefault();const q=vb.dataset.vpb.split(':');vpBtn(byId(+q[0]),q[1]);return}
  const tg=e.target.closest('[data-toggle]');
- if(tg){e.preventDefault();const bi=byId(+tg.dataset.toggle);if(bi){mh={it:bi,y0:e.clientY,moved:false};sel=bi.id;selW=null;delFor=null;render()}return}
+ if(tg){e.preventDefault();const bi=byId(+tg.dataset.toggle);if(bi){const p0=pt(e);mh={it:bi,y0:e.clientY,x0:e.clientX,moved:false};const M=mh;clearTimeout(window.mhT);window.mhT=setTimeout(()=>{if(mh===M&&!M.moved){mh=null;sel=bi.id;delFor=null;confirmDel=null;drag={it:bi,dx:p0.x-bi.x,dy:p0.y-bi.y,cx:M.x0,cy:M.y0};try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}toast('القاطع صار يتحرك: اسحبه يمين/شمال أو لسكة تانية فوق/تحت وفلّت.');render()}},2000);sel=bi.id;selW=null;delFor=null;render()}return}
  const wg=e.target.closest('[data-wire]');
  if(wg){e.preventDefault();selW=+wg.dataset.wire;sel=null;syncWire();render();return}
    if(e.target.closest('[data-delx]')){e.preventDefault();confirmDel=null;delFor=null;render();return}
@@ -825,8 +898,10 @@ $('#frame').addEventListener('pointerdown',e=>{
  if(kn){const gi=kn.closest('[data-id]');const it=byId(+gi.dataset.id);sel=it.id;kd={it,k:+kn.dataset.knob};e.preventDefault();knobTo(e);render();return}
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
-  const it=byId(+g.dataset.id);sel=it.id;delFor=null;confirmDel=null;
-  drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
+  const it=byId(+g.dataset.id);
+  if((it.type==='duct'||it.type==='vduct')&&!it._ul){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<8){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه وفلّت.');render()}},2000);return}
+  sel=it.id;delFor=null;confirmDel=null;
+  drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
 });
 function knobTo(e){
@@ -906,7 +981,7 @@ window.addEventListener('pointerup',e=>{
 });
 svg.addEventListener('touchstart',e=>{if(e.target.closest('[data-id],[data-arrow],[data-del],[data-handle],[data-term],[data-wire],[data-toggle],[data-vpb]'))e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#cv,.chip'))e.preventDefault()});
-window.addEventListener('touchmove',e=>{if(drag||tdrag||kd||hd)e.preventDefault()},{passive:false});
+window.addEventListener('touchmove',e=>{if(drag||tdrag||kd||hd||(typeof fdg!=='undefined'&&fdg)||(typeof sdg!=='undefined'&&sdg))e.preventDefault()},{passive:false});
 window.addEventListener('resize',layout);
 /* buttons */
 $('#ztog').onclick=()=>{zoomOn=!zoomOn;const b=$('#ztog');b.textContent=zoomOn?'🔍 زووم: شغال':'🔍 زووم: مقفل';b.classList.toggle('on',zoomOn);toast(zoomOn?'الزووم شغال (＋ － وبإصبعين).':'الزووم مقفل.')};
@@ -920,18 +995,25 @@ const KEY='petra-panel-sim-v1';
 function store(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return null}}
 function refreshList(){
  const s=store()||{};const l=$('#plist');
- l.innerHTML='<option value="">فتح مشروع…</option>'+Object.keys(s).map(n=>`<option>${n.replace(/</g,'&lt;')}</option>`).join('');
+ l.innerHTML='<option value="">فتح مشروع…</option>'+Object.keys(s).map(n=>`<option>${n.replace(/</g,'&lt;')}</option>`).join('');try{l.value=curProj||''}catch(e){}
 }
 $('#save').onclick=()=>{
  const n=$('#pname').value.trim();if(!n){toast('اكتب اسم المشروع.');return}
- try{const s=store()||{};s[n]={items,wires,wid,wSize};localStorage.setItem(KEY,JSON.stringify(s));toast('انحفظ: '+n);refreshList()}
+ try{const s=store()||{};s[n]={items,wires,wid,wSize};localStorage.setItem(KEY,JSON.stringify(s));curProj=n;toast('انحفظ: '+n+'، والشغل بينحفظ عليه لحاله.');refreshList()}
  catch(e){toast('الحفظ مش متاح بهذا المتصفح.')}
 };
 $('#plist').onchange=e=>{
  const n=e.target.value;if(!n)return;
  const s=store();if(!s||!s[n])return;
  const v=s[n];items=Array.isArray(v)?v:(v.items||[]);wires=Array.isArray(v)?[]:(v.wires||[]);wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(v.wSize){wSize=v.wSize;$('#wsz').value=wSize;$('#wszv').textContent=wSize+'%'}
- nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;selW=null;pend=null;$('#pname').value=n;render();
+ nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;selW=null;pend=null;$('#pname').value=n;curProj=n;render();
+};
+$('#pnew').onclick=()=>{
+ const n=$('#pname').value.trim();if(!n){toast('اكتب اسم المشروع الجديد بالخانة، بعدين اضغط «مشروع جديد».');$('#pname').focus();return}
+ if(n===curProj){toast('هاد المشروع مفتوح هلق.');return}
+ persist();const s=store()||{};if(s[n]){toast('في مشروع بهالاسم. افتحه من «فتح مشروع…» أو اختار اسم تاني.');return}
+ items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;curProj=n;s[n]={items:[],wires:[],wid:1,wSize};
+ try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}refreshList();render();toast('مشروع جديد: '+n+'. بينحفظ لحاله، وبترجعله من «فتح مشروع…».');
 };
 $('#railfull').onclick=()=>{
  let r=byId(sel);if(!r||r.type!=='rail')r=lastOf('rail');
@@ -987,20 +1069,22 @@ function openPane(n){
 document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>openPane(b.dataset.pane));
 /* autosave */
 const AKEY='petra-panel-sim-auto';let at=null;
-function autosave(){clearTimeout(at);at=setTimeout(()=>{try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,items,wires,wSize}))}catch(e){}},300)}
-window.addEventListener('pagehide',()=>{try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,items,wires,wSize}))}catch(e){}});
-try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&Array.isArray(a.items)){items=a.items;wires=Array.isArray(a.wires)?a.wires:[];wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(a.wSize)wSize=a.wSize;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;$('#pname').value=a.name||''}}catch(e){}
+let curProj='';
+function persist(){try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,proj:curProj,items,wires,wSize}));if(curProj){const s=store()||{};s[curProj]={items,wires,wid,wSize};localStorage.setItem(KEY,JSON.stringify(s))}}catch(e){}}
+function autosave(){clearTimeout(at);at=setTimeout(persist,300)}
+window.addEventListener('pagehide',persist);
+try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&Array.isArray(a.items)){items=a.items;wires=Array.isArray(a.wires)?a.wires:[];wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(a.wSize)wSize=a.wSize;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;$('#pname').value=a.name||'';curProj=a.proj||''}}catch(e){}
 $('#pname').addEventListener('input',autosave);
 let lastTSel=null;
 const _sync=syncTimer;
-syncTimer=function(){_sync();syncSrc();const t=selTimer()||selSrc();if(t&&lastTSel!==t.id){lastTSel=t.id;if(!$('#side').classList.contains('open'))openPane('set');else if($('#side').dataset.p!=='set')toast('للضبط اضغط «ضبط» فوق.')}if(!t)lastTSel=null};
+syncTimer=function(){_sync();syncSrc();const t=selTimer()||selSrc();if(t&&lastTSel!==t.id){lastTSel=t.id;if(!($('#side').classList.contains('open')&&$('#side').dataset.p==='set'))toast('لضبط الفولت أو التايمر اضغط «⚙ ضبط» فوق.')}if(!t)lastTSel=null};
 const _render=render;const PWI='<svg class="pwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
 function mcbTarget(){const s=byId(sel);if(s&&isSw(s))return s;const m=items.filter(isSw);return m.length===1?m[0]:null}
 render=function(){_render();autosave();items.forEach(i=>{if(i.type!=='mcb')return;const t=i.on?1:0;if(i.hp===undefined)i.hp=t;if(Math.abs(i.hp-t)>0.01)setTimeout(()=>{i.hp+=Math.sign(t-i.hp)*Math.min(0.25,Math.abs(t-i.hp));render()},16);else i.hp=t});const m=mcbTarget(),b=$('#mtog');if(b){const qn=m?items.filter(isSw).indexOf(m)+1:0,many=items.filter(isSw).length>1;b.innerHTML=PWI+(m?(many?'Q'+qn+': ':'القاطع: ')+(m.on?'ON':'OFF'):(many?'اختار قاطع':'القاطع'));b.classList.toggle('on',!!(m&&m.on))}};
 $('#mtog').onclick=()=>{const m=mcbTarget();if(!m){toast(items.some(isSw)?'اختار القاطع أول.':'ضيف قاطع أول.');return}m.on=!m.on;sel=m.id;selW=null;delFor=null;render()};
 /* wires UI */
 const PAL=[['#222222','أسود'],['#7b4a21','بني'],['#d32f2f','أحمر'],['#ef6c00','برتقالي'],['#f2c500','أصفر'],['#2e9d57','أخضر'],['#1565c0','أزرق'],['#6a1b9a','بنفسجي'],['#8a8f96','رمادي']];
-$('#pal').innerHTML=PAL.map((c,i)=>`<button data-c="${c[0]}" title="${c[1]}" style="background:${c[0]}">${i+1}</button>`).join('');
+$('#pal').innerHTML=PAL.map((c,i)=>`<button data-c="${c[0]}" title="${c[1]}" aria-label="${c[1]}" style="background:${c[0]}"></button>`).join('');
 function syncWire(){
  document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.c===curColor));
  const w=wires.find(x=>x.id===selW);if(w){$('#wnum').value=w.num;document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.c===w.color))}else $('#wnum').value='';
@@ -1018,15 +1102,16 @@ function wireTap(id){
  if(pend===id){pend=null;render();return}
  if(wires.some(w=>(w.a===pend&&w.b===id)||(w.a===id&&w.b===pend))){pend=null;toast('هالسلك موجود.');render();return}
  const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));
- const w={id:wid++,a:pend,b:id,color:curColor,num:String((nums.length?Math.max(...nums):0)+1)};
+ const w={id:wid++,a:pend,b:id,color:curColor,g:curGauge,num:nextNum(nums)};
  wires.push(w);pend=null;selW=w.id;sel=null;syncWire();render();
 }
 syncWire();
 let marks=[],drawMode=false,curM=null;
 function drawMarks(){const o=svg.querySelector('#mk');if(o)o.remove();if(!marks.length)return;svg.insertAdjacentHTML('beforeend','<g id="mk" pointer-events="none">'+marks.map(m=>`<polyline points="${m.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="${m.c||'#ff1744'}" stroke-width="${m.w||1.6}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+'</g>')}
 const _r2=render;render=function(){_r2();drawMarks()};
-$('#frame').addEventListener('pointerdown',e=>{if(!drawMode&&!eraseMode)return;if(e.pointerType==='touch'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size>=2){e.stopImmediatePropagation();e.preventDefault();if(curM){const k=marks.indexOf(curM);if(k>=0)marks.splice(k,1);curM=null;drawMarks()}erasing=false;if(!pinch)startPinch();return}}if(!drawMode)return;e.stopImmediatePropagation();e.preventDefault();curM=[pt(e)];curM.c=curColor;curM.w=window.DSW||1.6;marks.push(curM);drawMarks()},true);
+$('#frame').addEventListener('pointerdown',e=>{if(!drawMode&&!eraseMode)return;if(e.pointerType==='touch'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size>=2){e.stopImmediatePropagation();e.preventDefault();if(curM){const k=marks.indexOf(curM);if(k>=0)marks.splice(k,1);curM=null;drawMarks()}erasing=false;if(!pinch)startPinch();return}}if(!drawMode)return;e.stopImmediatePropagation();e.preventDefault();curM=[pt(e)];curM.c=curColor;curM.w=GW({g:curGauge});marks.push(curM);drawMarks()},true);
 window.addEventListener('pointermove',e=>{if(pinch)return;if(drawMode&&curM){curM.push(pt(e));drawMarks()}});
+function route(m){const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});const res=[s[0]];let c=s[0];s.slice(1).forEach(q=>{const dx=q.x-c.x,dy=q.y-c.y;const n=Math.abs(dx)>=Math.abs(dy)?{x:q.x,y:c.y}:{x:c.x,y:q.y};if(n.x===c.x&&n.y===c.y)return;const l=res[res.length-1],pl=res[res.length-2];if(pl&&((pl.x===l.x&&l.x===n.x)||(pl.y===l.y&&l.y===n.y)))res[res.length-1]=n;else res.push(n);c=n});return res.length>2?res.slice(1,-1).map(p=>[+p.x.toFixed(1),+p.y.toFixed(1)]):null}
 function nearTerm(p){let b=null,bd=9;items.forEach(it=>terms(it).forEach(t=>{const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;b=it.id+':'+t.k}}));return b}
 window.addEventListener('pointerup',()=>{
  const m=curM;curM=null;if(!drawMode||!m)return;
@@ -1034,7 +1119,7 @@ window.addEventListener('pointerup',()=>{
  const a=nearTerm(m[0]),b=nearTerm(m[m.length-1]);
  if(a&&b&&a!==b){
   if(k>=0)marks.splice(k,1);
-  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:m.c||curColor,num:String((nums.length?Math.max(...nums):0)+1)})}
+  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:route(m),num:nextNum(nums)})}
   render();return;
  }
  const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
@@ -1046,12 +1131,12 @@ $('#dtog').onclick=()=>{drawMode=!drawMode;$('#dtog').classList.toggle('on',draw
 $('#dclr').onclick=()=>{marks=[];drawMarks()};
 window.DSW=1.6;
 (function(){const cs=[];for(let h=0;h<360;h+=10)cs.push('hsl('+h+',90%,45%)');for(let h=0;h<360;h+=60)cs.push('hsl('+h+',100%,75%)');['#000000','#444444','#888888','#ffffff','#7b4a21','#00e5ff'].forEach(c=>cs.push(c));const d=$('#dpal');d.innerHTML='<span id="dcur" style="flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px;border:1px solid var(--line);color:var(--ink)">اللون: -</span>'+cs.map((c,i)=>`<button data-c="${c}" data-n="${i+1}" style="background:${c}" aria-label="لون ${i+1}">${i+1}</button>`).join('');d.onclick=e=>{const b=e.target.closest('button');if(!b)return;curColor=b.dataset.c;$('#dcur').textContent='اللون: '+b.dataset.n;$('#dcur').style.background=b.dataset.c;$('#dcur').style.color=/^hsl\(\d+,100%/.test(b.dataset.c)||b.dataset.c==='#ffffff'||b.dataset.c==='#00e5ff'?'#000':'#fff';d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));syncWire();layout()};})();
-$('#dpal').insertAdjacentHTML('afterbegin','<span style="flex:0 0 auto;align-self:center;display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink)"><span>السماكة</span><input id="dsw" type="range" min="0.5" max="8" step="0.5" value="1.6" style="width:90px;padding:0"><bdi id="dswv">1.6</bdi></span>');
-$('#dsw').oninput=e=>{window.DSW=+e.target.value;$('#dswv').textContent=e.target.value};
 $('#dtog').addEventListener('click',()=>{$('#dpal').classList.toggle('show',drawMode);layout()});
 let eraseMode=false,erasing=false;
 function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
-function eraseAt(e){const p=pt(e),n=marks.length;marks=marks.filter(m=>!m.some((a,i)=>segD(p,a,m[i+1]||a)<6));if(marks.length!==n)drawMarks()}
+function wEnd(s){const[id,k]=String(s).split(':'),it=byId(+id);const t=it&&terms(it).find(q=>q.k===k);return t?{x:t.x,y:t.y}:null}
+function wPts(w){const a=wEnd(w.a),b=wEnd(w.b);if(!a||!b)return[];return[a,...(w.path||[]).map(q=>({x:q[0],y:q[1]})),b]}
+function eraseAt(e){const p=pt(e),n=marks.length,nw=wires.length;marks=marks.filter(m=>!m.some((a,i)=>segD(p,a,m[i+1]||a)<6));wires=wires.filter(w=>{const q=wPts(w);return !q.some((a,i)=>segD(p,a,q[i+1]||a)<4)});if(wires.length!==nw){if(!wires.some(w=>w.id===selW))selW=null;render()}else if(marks.length!==n)drawMarks()}
 $('#frame').addEventListener('pointerdown',e=>{if(!eraseMode)return;e.stopImmediatePropagation();e.preventDefault();erasing=true;eraseAt(e)},true);
 window.addEventListener('pointermove',e=>{if(pinch)return;if(eraseMode&&erasing)eraseAt(e)});
 window.addEventListener('pointerup',()=>{erasing=false});
@@ -1066,6 +1151,7 @@ $('#undo').onclick=()=>{if(!UST.length)return;RST.push(ucur);const s=UST.pop();u
 $('#redo').onclick=()=>{if(!RST.length)return;UST.push(ucur);const s=RST.pop();ucur=s;uload(s)};
 (function(){const off=k=>{if(k!=='w'&&wireMode)$('#wm').click();if(k!=='d'&&drawMode)$('#dtog').click();if(k!=='e'&&eraseMode)$('#der').click()};$('#wm').addEventListener('click',()=>{if(wireMode)off('w')});$('#dtog').addEventListener('click',()=>{if(drawMode)off('d')});$('#der').addEventListener('click',()=>{if(eraseMode)off('e')})})();
 $('#demo').onclick=()=>{
+ curProj='';
  items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;
  autoAdd('vduct');autoAdd('vduct');autoAdd('rail');autoAdd('mcb');autoAdd('contactor');autoAdd('src1');autoAdd('lamp');
  const g=t=>items.find(i=>i.type===t);
@@ -1076,10 +1162,143 @@ $('#demo').onclick=()=>{
  m.on=false;sel=m.id;render();
  toast('تجربة: مصدر → قاطع → ملف الكونتاكتور + اللمبة. اضغط زر «القاطع» فوق لتشغّل.');
 };
+function feedMcb(up){
+ if(!items.some(i=>i.type==='rail'))autoAdd('rail');
+ if(!items.some(i=>i.type==='rail')){toast('ما في مكان للسكة على اللوح.');return}
+ const s0=byId(sel);let m=s0&&role(s0.type)==='MCB'?s0:items.filter(i=>role(i.type)==='MCB').pop();
+ if(!m){autoAdd('mcb');m=lastOf('mcb')}
+ if(!m){toast('ما في مكان للقاطع على السكة.');render();return}
+ let vp=items.filter(i=>role(i.type)==='VP').pop();
+ if(!vp&&DEF.u_geya_gps803){sel=m.id;autoAdd('u_geya_gps803');vp=lastOf('u_geya_gps803')}
+ let s=items.filter(i=>i.type==='src'&&i.ph===3&&!i.fd).pop();
+ if(!s){autoAdd('src3');s=items.filter(i=>i.type==='src'&&i.ph===3&&!i.fd).pop()}
+ if(!vp||!s){toast('ما انحطت كل القطع: ما في مكان كافي على السكة أو اللوح.');render();return}
+ const mk=terms(m).map(t=>t.k),vk=uKeys(vp),C={L1:'#7b4a21',L2:'#222222',L3:'#8a8f96',N:'#1565c0'};
+ const add=(a,b,c)=>{if(wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)))return;const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:c,num:String((nums.length?Math.max(...nums):0)+1)})};
+ wires=wires.filter(w=>{const e=[w.a,w.b].map(x=>+x.split(':')[0]);return !(e.includes(m.id)&&(e.includes(s.id)||e.includes(vp.id)))});selW=null;pend=null;
+ [['1','2','L1'],['3','4','L2'],['5','6','L3'],['7','8','N']].forEach(([a,b,ph])=>{
+  const i=up?a:b,o=up?b:a;
+  if(mk.includes(i))add(s.id+':'+ph,m.id+':'+i,C[ph]);
+  if(mk.includes(o)&&vk.includes(ph))add(m.id+':'+o,vp.id+':'+ph,C[ph]);
+ });
+ vp.on=true;sel=m.id;selW=null;render();
+ toast(up?'التغذية من فوق: مصدر 3P ← أطراف القاطع 1 3 5 7، والمخرج 2 4 6 8 ← حماية الفولتاج. شغّل القاطع من زر «القاطع».':'التغذية من تحت: مصدر 3P ← أطراف القاطع 2 4 6 8، والمخرج 1 3 5 7 ← حماية الفولتاج. شغّل القاطع من زر «القاطع».');
+}
+/* named feeds */
+const FPH={'1P':['L'],'1P+N':['L','N'],'2P':['L','N'],'3P':['L1','L2','L3'],'4P':['L1','L2','L3','N']};
+const FCOL={L:'#7b4a21',L1:'#7b4a21',L2:'#222222',L3:'#8a8f96',N:'#1565c0'};
+const fesc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brk=i=>role(i.type)==='MCB';
+function feedTerms(it){const m=byId(it.fd.m);if(!m)return[];const tt=terms(m),u=it.fd.up?1:0;return (it.fd.map||[]).map(([k,bk])=>{const t=tt.find(q=>q.k===bk);return t?{k,x:t.x,y:t.y+(u?-20:20),up:u}:null}).filter(Boolean)}
+function feedSync(){const gone=items.filter(i=>i.fd&&!byId(i.fd.m)).map(i=>i.id);if(gone.length){items=items.filter(i=>!gone.includes(i.id));wires=wires.filter(w=>!gone.some(k=>w.a.startsWith(k+':')||w.b.startsWith(k+':')))}
+ items.forEach(i=>{if(!i.fd)return;const m=byId(i.fd.m),u=i.fd.up?1:0,tt=terms(m).filter(t=>t.up===u).sort((a,b)=>a.x-b.x),ph=FPH[i.fd.p]||['L'];i.fd.map=ph.map((k,j)=>tt[j]?[k,tt[j].k]:null).filter(Boolean);const xs=tt.slice(0,i.fd.map.length).map(t=>t.x);i.x=xs.length?Math.min(...xs)-4:m.x;i.w=xs.length?Math.max(...xs)-i.x+4:m.w;i.h=16;i.y=u?m.y-16:m.y+m.h})}
+function feedDraw(it){const m=byId(it.fd.m);if(!m)return'';const tt=terms(m);let g=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="transparent"/>`;
+ feedTerms(it).forEach(t=>{const bk=(it.fd.map.find(p=>p[0]===t.k)||[])[1],b=tt.find(q=>q.k===bk);if(!b)return;const c=(it.fd.col&&it.fd.col[t.k])||FCOL[t.k]||'#7b4a21';
+  g+=`<line x1="${t.x}" y1="${t.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><text x="${t.x}" y="${it.fd.up?t.y-2.5:t.y+5.5}" font-size="3.6" font-weight="700" text-anchor="middle" fill="${c}" style="paint-order:stroke;stroke:#fff;stroke-width:1.2px">${t.k}</text>`});
+ return g}
+function attachFeed(f,m,up){const ph=FPH[f.p]||['L'],tt=terms(m).filter(t=>t.up===(up?1:0));
+ if(!tt.length){toast(`هالقاطع ما إله أطراف ${up?'فوق':'تحت'} بالصورة، فما في وين تركب التغذية.`);return}const part=tt.length<ph.length;
+ items.filter(i=>i.fd&&i.fd.m===m.id).forEach(i=>removeItem(i.id));
+ const it={id:nid++,type:'src',ph:ph.includes('L1')?3:1,x:m.x,y:m.y,w:m.w,h:16,rail:null,attach:null,side:null,fd:{m:m.id,up:up?1:0,p:f.p,name:f.name,col:f.col}};
+ items.push(it);sel=it.id;selW=null;render();toast(part?`«${f.name}» ركبت على ${tt.length} أطراف بس: القاطع أطرافه أقل من ${f.p}.`:`«${f.name}» ركبت على القاطع من ${up?'فوق':'تحت'}. شغّل القاطع من زر «القاطع».`)}
+function feedTarget(){const s=byId(sel);if(s&&brk(s))return s;if(s&&s.fd)return byId(s.fd.m);const b=items.filter(brk);return b.length===1?b[0]:null}
+const FKEY='petra-feeds';let FEEDS=[];try{FEEDS=JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){}
+function fsave(){try{localStorage.setItem(FKEY,JSON.stringify(FEEDS))}catch(e){}}
+let fEd=-1;
+const fcol=(f,k)=>(f.col&&f.col[k])||FCOL[k]||'#7b4a21';
+function fcolRows(f,p){return (FPH[p]||[]).map(k=>{const c=fcol(f,k);return `<div class="row" style="margin-top:4px"><b style="width:30px;direction:ltr">${k}</b><select data-fc="${k}">${PAL.map(x=>`<option value="${x[0]}"${x[0]===c?' selected':''}>${x[1]}</option>`).join('')}</select><span style="width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:${c}"></span></div>`}).join('')}
+function fedHtml(f,i){return `<div class="fed" style="margin-top:4px;padding:6px;border:1px solid var(--acc);border-radius:10px"><div class="row"><input id="fen" value="${fesc(f.name)}" style="flex:1;min-width:100px"><select id="fep">${Object.keys(FPH).map(p=>`<option${p===f.p?' selected':''}>${p}</option>`).join('')}</select></div><div id="fecols">${fcolRows(f,f.p)}</div><div class="row" style="margin-top:6px"><button class="pri" data-fsave="${i}">حفظ</button><button data-fcancel="1">إلغاء</button></div></div>`}
+function feedList(){$('#feedlist').innerHTML=FEEDS.length?FEEDS.map((f,i)=>`<div class="fchip" data-i="${i}"><b>${fesc(f.name)}</b><bdi dir="ltr" class="note">${f.p} · ${(FPH[f.p]||[]).join(' ')}</bdi><span class="sp"></span><button data-fe="${i}" aria-label="تعديل">✎</button><button data-fu="${i}" aria-label="ركّب من فوق">↑</button><button data-fdn="${i}" aria-label="ركّب من تحت">↓</button><button data-fx="${i}" aria-label="حذف">✕</button></div>${fEd===i?fedHtml(f,i):''}`).join(''):'<div class="note">لسّا ما في تغذية. اكتب اسم واختار عدد الأقطاب واضغط «＋ زيد».</div>'}
+$('#fadd').onclick=()=>{const p=$('#fpole').value,n=$('#fname').value.trim()||('تغذية '+p);FEEDS.push({name:n,p});fsave();$('#fname').value='';feedList();toast('انضافت «'+n+'». اسحبها على القاطع.')};
+$('#feedlist').onchange=e=>{const t=e.target,f=FEEDS[fEd];if(!f)return;
+ if(t.id==='fep'){const cur={};document.querySelectorAll('#fecols [data-fc]').forEach(s=>cur[s.dataset.fc]=s.value);$('#fecols').innerHTML=fcolRows({col:Object.assign({},f.col||{},cur)},t.value)}
+ else if(t.dataset.fc){t.nextElementSibling.style.background=t.value}};
+$('#feedlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.fe!==undefined){fEd=fEd===+d.fe?-1:+d.fe;feedList();return}
+ if(d.fcancel!==undefined){fEd=-1;feedList();return}
+ if(d.fsave!==undefined){const f=FEEDS[+d.fsave];if(!f)return;const old={name:f.name,p:f.p},p=$('#fep').value,col={};document.querySelectorAll('#fecols [data-fc]').forEach(s=>col[s.dataset.fc]=s.value);
+  f.name=$('#fen').value.trim()||('تغذية '+p);f.p=p;f.col=col;let skip=0;
+  items.forEach(it=>{if(!it.fd||it.fd.name!==old.name||it.fd.p!==old.p)return;const m=byId(it.fd.m),n=m?terms(m).filter(t=>t.up===(it.fd.up?1:0)).length:0;it.fd.name=f.name;it.fd.col=col;if(n>=(FPH[p]||[]).length){it.fd.p=p;it.ph=FPH[p].includes('L1')?3:1}else skip++});
+  fEd=-1;fsave();feedList();render();toast(skip?'انحفظ التعديل، بس عدد الأقطاب ما تغيّر على القاطع لأنه ما فيه أطراف كفاية.':'انحفظ التعديل، وتغيّر كمان على القاطع إذا كانت مركّبة.');return}
+ if(d.fx!==undefined){FEEDS.splice(+d.fx,1);if(fEd===+d.fx)fEd=-1;fsave();feedList();return}
+ const f=FEEDS[+(d.fu??d.fdn)];if(!f)return;const m=feedTarget();if(!m){if(!items.some(brk)){toast('ضيف قاطع أول.');return}fPend={f,up:d.fu!==undefined};toast('اضغط هلق على القاطع اللي بدك تركّب عليه «'+f.name+'».');return}attachFeed(f,m,d.fu!==undefined)};
+let fdg=null;
+const fhl=document.createElement('div');fhl.id='fhl';fhl.innerHTML='<b></b>';document.body.appendChild(fhl);
+function gStart(e,txt){ghost.className='sm';ghost.textContent=txt+' ▼';ghost.style.display='block';moveGhost(e)}
+function gEnd(){const r=ghost.getBoundingClientRect();ghost.style.display='none';ghost.className='';fhl.style.display='none';return r}
+function dragClose(d,e){if(d.mv)return;if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8)return;d.mv=true;const sd=$('#side');if(sd.classList.contains('open'))openPane(sd.dataset.p)}
+function dropPts(gr,e){const fr=$('#frame').getBoundingClientRect();return [{clientX:gr.left+gr.width/2,clientY:gr.bottom},{clientX:e.clientX,clientY:e.clientY}].filter(q=>q.clientX>=fr.left&&q.clientX<=fr.right&&q.clientY>=fr.top&&q.clientY<=fr.bottom)}
+function scr(x,y){const q=svg.createSVGPoint();q.x=x;q.y=y;const m=svg.getScreenCTM();return m?q.matrixTransform(m):{x:0,y:0}}
+function showHl(x,y,w,h,txt){const a=scr(x,y),b=scr(x+w,y+h);fhl.style.left=Math.min(a.x,b.x)+'px';fhl.style.top=Math.min(a.y,b.y)+'px';fhl.style.width=Math.abs(b.x-a.x)+'px';fhl.style.height=Math.abs(b.y-a.y)+'px';fhl.firstChild.textContent=txt;fhl.style.display='block'}
+function feedHit(cs){for(const q of cs){const r=pt(q),h=items.filter(brk).map(b=>({b,d:Math.max(0,b.x-r.x,r.x-b.x-b.w)})).filter(o=>o.d<=10&&r.y>=o.b.y-30&&r.y<=o.b.y+o.b.h+30).sort((a,c)=>a.d-c.d)[0];if(h)return{m:h.b,up:r.y<h.b.y+h.b.h/2}}return null}
+$('#feedlist').addEventListener('pointerdown',e=>{const c=e.target.closest('.fchip');if(!c||e.target.closest('button'))return;e.preventDefault();fdg={i:+c.dataset.i,x0:e.clientX,y0:e.clientY};const f=FEEDS[fdg.i];gStart(e,(FPH[f.p]||[f.p]).join(' '))});
+window.addEventListener('pointermove',e=>{if(!fdg)return;moveGhost(e);dragClose(fdg,e);const h=feedHit(dropPts(ghost.getBoundingClientRect(),e));if(h)showHl(h.m.x,h.up?h.m.y:h.m.y+h.m.h/2,h.m.w,h.m.h/2,h.up?'بتركب من فوق':'بتركب من تحت');else fhl.style.display='none'});
+window.addEventListener('pointerup',e=>{if(!fdg)return;const f=FEEDS[fdg.i];fdg=null;const gr=gEnd();const cs=dropPts(gr,e);if(!f||!cs.length)return;
+ const h=feedHit(cs);if(!h){toast('فلّتها برّا القاطع. حط السهم الأزرق ▼ على نصّ القاطع الفوقاني أو التحتاني وفلّت.');return}attachFeed(f,h.m,h.up)});
+window.addEventListener('pointercancel',()=>{if(fdg){fdg=null;gEnd()}});
+$('#feedlist').addEventListener('touchstart',e=>{const c=e.target.closest('.fchip');if(c&&!e.target.closest('button'))e.preventDefault()},{passive:false});
+let fPend=null;
+$('#frame').addEventListener('pointerdown',e=>{if(!fPend)return;const g=e.target.closest('[data-id],[data-toggle]');if(!g)return;let it=byId(+(g.dataset.id||g.dataset.toggle));if(it&&it.fd)it=byId(it.fd.m);if(!it||!brk(it)){toast('هاي مش قاطع. اضغط على القاطع.');return}e.stopImmediatePropagation();e.preventDefault();const p=fPend;fPend=null;sel=it.id;attachFeed(p.f,it,p.up)},true);
+/* stickers */
+DEF.stk={label:'ستيكر',w:60,h:12};
+const SCOL=[['#ffd54f','أصفر'],['#ffffff','أبيض'],['#d32f2f','أحمر'],['#2e9d57','أخضر'],['#1565c0','أزرق'],['#ef6c00','برتقالي'],['#222222','أسود'],['#8a8f96','رمادي']];
+const SKEY='petra-stickers';let STK=[];try{STK=JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){}
+function ssave(){try{localStorage.setItem(SKEY,JSON.stringify(STK))}catch(e){}}
+['stbg','stfg','stbd'].forEach((k,j)=>{$('#'+k).innerHTML=SCOL.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');$('#'+k).value=['#ffd54f','#222222','#222222'][j]});
+function stkSvg(it,stroke,sw){const s=it.st||{},t=String(s.t||''),fs=Math.max(2.5,Math.min(it.h*0.62,it.w*0.9/Math.max(1,t.length*0.55)));
+ return `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="1.5" fill="${s.bg||'#ffd54f'}" stroke="${stroke==='var(--bad)'?stroke:(s.bd||'#222')}" stroke-width="${Math.max(0.8,sw)}"/><text x="${it.x+it.w/2}" y="${it.y+it.h/2+fs*0.35}" font-size="${fs.toFixed(2)}" font-weight="700" text-anchor="middle" direction="rtl" fill="${s.fg||'#222'}" pointer-events="none">⁨${fesc(t)}⁩</text>`}
+function stkPlace(w,h,cx,cy){const ds=items.filter(d=>d.type==='duct'||d.type==='vduct');let best=null;
+ ds.forEach(d=>{const hz=d.type==='duct',c=[];
+  if(hz){const x=Math.max(d.x,Math.min(d.x+d.w-w,cx-w/2));c.push({x,y:d.y+(d.h-h)/2},{x,y:d.y-h},{x,y:d.y+d.h})}
+  else{const y=Math.max(d.y,Math.min(d.y+d.h-h,cy-h/2));c.push({x:d.x+(d.w-w)/2,y},{x:d.x-w,y},{x:d.x+d.w,y})}
+  c.forEach(o=>{const dd=Math.hypot(o.x+w/2-cx,o.y+h/2-cy);if(!best||dd<best.d)best={x:o.x,y:o.y,d:dd}})});
+ if(best&&best.d<=45)return{x:+best.x.toFixed(1),y:+best.y.toFixed(1),duct:true};
+ return{x:Math.max(0,Math.min(PW-w,Math.round(cx-w/2))),y:Math.max(0,Math.min(PH-h,Math.round(cy-h/2))),duct:false}}
+function stkSnap(it,cx,cy){const r=stkPlace(it.w,it.h,cx,cy);return{x:r.x,y:r.y}}
+let stEd=-1,sdg=null;
+function stForm(){return{t:$('#stt').value.trim(),w:Math.max(5,Math.min(500,+$('#stw').value||60)),h:Math.max(4,Math.min(200,+$('#sth').value||12)),bg:$('#stbg').value,fg:$('#stfg').value,bd:$('#stbd').value}}
+function stkList(){$('#stklist').innerHTML=STK.length?STK.map((k,i)=>`<div class="fchip" data-i="${i}"${stEd===i?' style="border-style:solid"':''}><span style="width:16px;height:16px;border-radius:3px;border:1.5px solid ${k.bd};background:${k.bg}"></span><b>${fesc(k.t)}</b><bdi dir="ltr" class="note">${k.w}×${k.h}</bdi><span class="sp"></span><button data-se="${i}" aria-label="تعديل">✎</button><button data-sx="${i}" aria-label="حذف">✕</button></div>`).join(''):'<div class="note">لسّا ما في ستيكرات. اكتب النص والقياس واختار الألوان واضغط «＋ زيد».</div>';
+ $('#stadd').textContent=stEd>=0?'حفظ التعديل':'＋ زيد';$('#stcancel').style.display=stEd>=0?'':'none'}
+function stReset(){stEd=-1;$('#stt').value='';$('#stw').value=60;$('#sth').value=12;stkList()}
+$('#stadd').onclick=()=>{const f=stForm();if(!f.t){toast('اكتب نص الستيكر أول.');$('#stt').focus();return}
+ if(stEd>=0&&STK[stEd]){const k=STK[stEd];Object.assign(k,f);let n=0;items.forEach(it=>{if(it.type==='stk'&&it.st&&it.st.sid===k.sid){it.st={sid:k.sid,t:k.t,bg:k.bg,fg:k.fg,bd:k.bd};const cx=it.x+it.w/2,cy=it.y+it.h/2;it.w=k.w;it.h=k.h;const r=stkPlace(k.w,k.h,cx,cy);it.x=r.x;it.y=r.y;n++}});ssave();stReset();render();toast(n?`انحفظ التعديل، وتغيّر على ${n} عاللوح.`:'انحفظ التعديل.');return}
+ STK.push(Object.assign({sid:Date.now().toString(36)},f));ssave();stReset();toast('انضاف «'+f.t+'». اسحبه على الكشكبل.')};
+$('#stcancel').onclick=stReset;
+$('#stklist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.se!==undefined){const k=STK[+d.se];if(!k)return;if(stEd===+d.se){stReset();return}stEd=+d.se;$('#stt').value=k.t;$('#stw').value=k.w;$('#sth').value=k.h;$('#stbg').value=k.bg;$('#stfg').value=k.fg;$('#stbd').value=k.bd;stkList();return}
+ if(d.sx!==undefined){const k=STK.splice(+d.sx,1)[0];if(stEd===+d.sx)stEd=-1;ssave();stkList();toast('انحذف «'+(k?k.t:'')+'» من القائمة. اللي عاللوح بيضل، وبتحذفه متل أي قطعة.')}};
+$('#stklist').addEventListener('pointerdown',e=>{const c=e.target.closest('.fchip');if(!c||e.target.closest('button'))return;e.preventDefault();sdg={i:+c.dataset.i,x0:e.clientX,y0:e.clientY};gStart(e,STK[sdg.i].t)});
+$('#stklist').addEventListener('touchstart',e=>{const c=e.target.closest('.fchip');if(c&&!e.target.closest('button'))e.preventDefault()},{passive:false});
+window.addEventListener('pointermove',e=>{if(!sdg)return;moveGhost(e);dragClose(sdg,e);const k=STK[sdg.i],cs=dropPts(ghost.getBoundingClientRect(),e);if(!k||!cs.length){fhl.style.display='none';return}const r=pt(cs[0]),o=stkPlace(k.w,k.h,r.x,r.y);showHl(o.x,o.y,k.w,k.h,o.duct?'عالكشكبل':'عاللوح')});
+window.addEventListener('pointerup',e=>{if(!sdg)return;const k=STK[sdg.i];sdg=null;const gr=gEnd(),cs=dropPts(gr,e);if(!k||!cs.length)return;
+ const r=pt(cs[0]),o=stkPlace(k.w,k.h,r.x,r.y);const it={id:nid++,type:'stk',x:o.x,y:o.y,w:k.w,h:k.h,rail:null,attach:null,side:null,st:{sid:k.sid,t:k.t,bg:k.bg,fg:k.fg,bd:k.bd}};
+ items.push(it);sel=it.id;selW=null;render();toast(o.duct?'«'+k.t+'» انحط عالكشكبل.':'«'+k.t+'» انحط عاللوح. قرّبه من الكشكبل ليلزق عليه.')});
+window.addEventListener('pointercancel',()=>{if(sdg){sdg=null;gEnd()}});
+stkList();
+/* duct lock: long-press 2 s to move */
+window.addEventListener('pointerup',()=>{clearTimeout(window.ductT);setTimeout(()=>items.forEach(i=>{if(i._ul)i._ul=false}),0)});window.addEventListener('pointercancel',()=>{clearTimeout(window.ductT);items.forEach(i=>{if(i._ul)i._ul=false})});
+feedList();
+$('#feed').onclick=()=>feedMcb(true);$('#feedb').onclick=()=>feedMcb(false);
+/* سلك ورسم: السماكة واللون المحفوظين، رقم السلك الجاي، والتغذية فوق/تحت */
+var curGauge=1;const GAUGES=[1,1.5,2.5,4,6,10,16],WPK='petra-wire-pref';
+function GW(w){return w&&w.g?({1:1.2,1.5:1.8,2.5:2.6,4:3.4,6:4.2,10:5.4,16:6.8}[w.g]||1.8):1.8}
+function wpSave(){try{localStorage.setItem(WPK,JSON.stringify({c:curColor,g:curGauge}))}catch(e){}}
+try{const p=JSON.parse(localStorage.getItem(WPK)||'null');if(p){if(p.c)curColor=p.c;if(GAUGES.includes(p.g))curGauge=p.g}}catch(e){}
+function nextNum(nums){const el=$('#wnext'),v=(el.value||'').trim();if(v){const n=parseInt(v);el.value=String(v)===String(n)?String(n+1):'';return v}return String((nums.length?Math.max(...nums):0)+1)}
+$('#wgau').innerHTML=GAUGES.map(g=>`<button data-g="${g}">${g} mm²</button>`).join('');
+$('#wgau').onclick=e=>{const b=e.target.closest('button');if(!b)return;curGauge=+b.dataset.g;const w=wires.find(x=>x.id===selW);if(w)w.g=curGauge;else toast('السماكة '+curGauge+' mm² للأسلاك والرسم الجاي. لتغيّر سلك موجود، اضغط عليه أول.');wpSave();render()};
+$('#pal').addEventListener('click',wpSave);$('#dpal').addEventListener('click',wpSave);
+$('#wmode').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.m)return;$(b.dataset.m==='w'?'#wm':'#dtog').click();render()};
+$('#fup').onclick=()=>feedMcb(true);$('#fdn').onclick=()=>feedMcb(false);
+function wpSync(){const w=wires.find(x=>x.id===selW),g=w&&w.g?w.g:curGauge;document.querySelectorAll('#wgau button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));const m=document.querySelectorAll('#wmode button');m[0].classList.toggle('on',wireMode);m[1].classList.toggle('on',drawMode);const ns=wires.map(x=>parseInt(x.num)).filter(n=>!isNaN(n));$('#wnext').placeholder=String((ns.length?Math.max(...ns):0)+1);
+ const s=byId(sel),f=$('#fsel');f.textContent=s&&role(s.type)==='MCB'?'✓ القاطع المحدد عاللوح.':items.some(i=>role(i.type)==='MCB')?'ما حددت قاطع: التغذية رح تنحط عآخر قاطع عاللوح.':'ما في قاطع: رح ينضاف قاطع لحالو.'}
+const _r4=render;render=function(){_r4();wpSync()};
+syncWire();render();
+
 layout();refreshList();render();
 </script>
 <style>
-#upbtn{background:var(--acc);color:#fff;border-color:var(--acc)}
+#upbtn:active,body:has(#upm.on) #upbtn{background:var(--acc);color:#fff;border-color:var(--acc)}
 #upm{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 8px}
 #upm.on{display:flex}
 #upm .box{position:relative;width:min(760px,100%);background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 10px 40px #0005;padding:14px 16px}
@@ -1117,8 +1336,18 @@ layout();refreshList();render();
 #upm bdi{white-space:nowrap}
 #upm .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}#upm .f2 label:not(:has(input)){font-size:12px;color:var(--mut);display:block;font-weight:400}#upm .f2 select,#upm .f2 input:not([type=checkbox]){width:100%}#upm .f2 .row input{width:90px}#upm .wide{grid-column:1/-1}
 @media (max-width:600px){#upm .f2{grid-template-columns:minmax(0,1fr)}}
+#upm .rbtn{margin-top:6px;background:var(--acc);color:#fff;border-color:var(--acc)}
+#uprm{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}#uprm[hidden]{display:none}
+#uprm .rmh{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+#uprm .rst{display:flex;gap:4px;margin-bottom:8px}#uprm .rst span{flex:1;text-align:center;font-size:12px;border-radius:6px;padding:2px 4px;background:#eef2f6;color:#1d232b}#uprm .rst .on{background:var(--acc);color:#fff}#uprm .rst .dn{background:#2e7d32;color:#fff}
+#uprm .rrow{display:flex;gap:10px;align-items:flex-start;margin-top:8px}#uprm .rv{flex:0 1 auto;min-width:0}#uprm .rside{flex:1;min-width:150px;font-size:13px}
+@media (max-width:600px){#uprm .rrow{flex-direction:column}#uprm .rside{min-width:0;width:100%}}
+#uprm svg{display:block;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:none;max-width:100%;height:auto}
+#uprm .rres{background:#e7f5ec;color:#1b7a3d;border-radius:8px;padding:6px 8px;margin-top:6px}#uprm .rres b{color:#1d232b}
+#uprm input[type=number]{width:80px!important;direction:ltr}#uprm .nw{white-space:nowrap}
 #upm .lnk{border:0;background:none;color:var(--acc);padding:4px 0;font-size:13px}
 #upm .req{background:#eef5ff;border:1px solid #c9ddf7;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px;color:#1d232b}#upm .req ul{margin:4px 0 0;padding-inline-start:18px}
+#upm .ctl{background:#f2f8ff;border:1px solid #c9ddf7;border-radius:10px;padding:8px 10px;margin-bottom:10px}#upm .ctl .lb2{font-size:12px;color:var(--mut);margin:6px 0 3px}#upm .chs{display:flex;flex-wrap:wrap;gap:5px}#upm .chs button{border-radius:16px;padding:3px 11px;font-size:13px;direction:ltr}#upm .chs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#upm .ctl .auto{margin-top:8px;border:1px dashed #7aa7e0;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.7;background:#fff;color:#1d232b}
 #upm .dw{margin-top:6px;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}#upm .dw.w{background:#fff4e0;color:#b26a00}#upm .dw.c{background:#e7f5ec;color:#1b7a3d;font-weight:400}#upm .dw.c button{margin-inline-start:6px}
 </style>
 <div id="upm" role="dialog" aria-modal="true" aria-labelledby="upt"><div class="box">
@@ -1126,6 +1355,7 @@ layout();refreshList();render();
 <h2 id="upt">⬆ تحميل منتج</h2><p class="sub">ارفع صورة أمامية مستقيمة للقطعة. التطبيق بيظبطها على قياسها الحقيقي بالمليمتر وبيضيفها على المكتبة.</p>
 
 <div class="step"><h3><span class="n">1</span>القطعة</h3>
+<div class="ctl" id="upcat"><div class="lb2" style="margin-top:0">📚 من الكتالوج (بتختار وبترفع الصورة بس)</div><div class="chs" id="upcf1"></div><div id="upcf2"></div></div>
 <div class="f2">
 <div><label for="upk">نوع القطعة</label><select id="upk"></select>
 <div id="upvarw" style="margin-top:6px;display:none"><label for="upvar">النوع الفرعي</label><select id="upvar"></select></div></div>
@@ -1138,7 +1368,13 @@ layout();refreshList();render();
 <div><label for="upen">الاسم بالإنجليزي</label><input id="upen" dir="ltr"></div>
 <div class="wide"><label>القياس (عرض × طول)</label><div class="row"><input id="upw" type="number" min="5" max="549" step="0.1" style="width:90px;direction:ltr" aria-label="العرض mm"><span>×</span><input id="uph" type="number" min="5" max="770" step="0.1" style="width:90px;direction:ltr" aria-label="الطول mm"><span>mm</span>
 <label style="font-size:13px;color:var(--ink)"><input type="checkbox" id="uprail" checked style="width:auto"> بتركب على سكة DIN</label></div>
-<div id="updimw"></div></div>
+<div id="updimw"></div>
+<button id="uprul" type="button" class="rbtn">📏 قيس بالمسطرة</button>
+<div id="uprm" hidden><div class="rmh"><b>📏 قياس بالمسطرة</b><span class="note">صوّر القطعة من قدّام وبشكل مستقيم، والمسطرة جنبها على نفس العلو. صوّر من بعيد شوي واعمل زوم، بيطلع أدق.</span></div>
+<div class="rst" id="uprst"></div>
+<div class="drop" id="uprdrop" tabindex="0">📷 اختار صورة القطعة والمسطرة<input id="uprf" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div class="rrow"><div class="rv" id="uprv"></div><div class="rside" id="uprs"></div></div>
+</div></div>
 </div></div>
 
 <div class="step"><h3><span class="n">2</span>الصورة</h3>
@@ -1152,7 +1388,7 @@ layout();refreshList();render();
 </div></div></div>
 
 <div class="step"><h3><span class="n">3</span>الأطراف (للتوصيل)</h3>
-<div class="note" style="font-size:13px;color:var(--ink)">اضغط على كل برغي بالصورة وأعطيه رقمه (A1، 1، 2…). بدون أطراف، القطعة بتنحط عاللوح بس ما بتتوصّل عليها أسلاك.</div>
+<div class="note" style="font-size:13px;color:var(--ink)">اضغط على كل برغي بالصورة وأعطيه رقمه (A1، 1، 2…). لتزيح نقطة، اسحبها بإصبعك. بدون أطراف، القطعة بتنحط عاللوح بس ما بتتوصّل عليها أسلاك.</div>
 <div class="row" style="margin:6px 0"><span>اسم الطرف الجاي</span><input id="uptk" style="width:80px;direction:ltr"><button id="uptclr">مسح كل الأطراف</button></div>
 <div id="uptw"><span class="note">ارفع الصورة أول.</span></div>
 <div class="tl" id="uptl"></div>
@@ -1194,7 +1430,7 @@ function kind(){
  if(P.vars)$('#upvar').innerHTML=Object.keys(P.vars).map(v=>`<option>${v}</option>`).join('');
  $('#uprail').checked=P.rail!==false;autoNames();ST.terms=[];ST.seqi=0;info();process();
 }
-$('#upvar').onchange=()=>{autoNames();ST.terms=[];info();drawTerms()};
+$('#upvar').onchange=()=>{if(CS.f){if(CS.f.poles[$('#upvar').value]){CS.p=$('#upvar').value;applyCat();return}CS.f=null;catUI()}autoNames();ST.terms=[];info();drawTerms()};
 $('#upmodel').oninput=()=>{autoNames();info()};
 $('#upsecb').onclick=()=>{$('#upsecn').style.display='flex';$('#upsecv').focus()};
 $('#upsecok').onclick=()=>{const n=$('#upsecv').value.trim();if(!n){toast('اكتب اسم القسم.');return}addSec(n);secSel(n);$('#upsecv').value='';$('#upsecn').style.display='none';buildCats()};
@@ -1210,12 +1446,12 @@ function info(){
 function nextName(){const q=P?(P.vars?P.vars[vr()]||[]:P.seq||[]):[];const used=new Set(ST.terms.map(t=>t.k));let n=q.find(x=>!used.has(x));if(n===undefined){const m=ST.terms.length+1;n=String(m)}$('#uptk').value=n}
 function pick(f){
  if(!f)return;if(!/^image\//.test(f.type)){toast('هيدا مش ملف صورة.');return}
- const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{ST.file=f;ST.img=im;ST.terms=[];ST.mode=null;process()};im.onerror=()=>toast('ما قدرت افتح الصورة.');im.src=r.result};r.readAsDataURL(f);
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{ST.raw=im;ST.trimmed=!!CS.f;ST.trimOk=undefined;const go=m=>{ST.file=f;ST.img=m;ST.terms=[];ST.mode=null;process()};if(CS.f)trimImg(im,go);else go(im)};im.onerror=()=>toast('ما قدرت افتح الصورة.');im.src=r.result};r.readAsDataURL(f);
 }
 function kb(n){return n>1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB'}
 function process(){
  const d=dims(),im=ST.img,tab=$('#uptab'),st=$('#upst'),fit=$('#upfit');
- if(!im||!(d.w>0&&d.h>0)){tab.innerHTML='';st.innerHTML='';fit.style.display='none';$('#upprev').hidden=true;drawTerms();return}
+ if(!im||!(d.w>0&&d.h>0)){tab.innerHTML='';st.innerHTML=im?`<div class="st warn">⚠ الصورة «${esc(ST.file.name)}» وصلت، بس ناقص القياس. اختار القاطع من «📚 الكتالوج» فوق (GYM9) أو اكتب العرض والطول بالمليمتر من الداتاشيت، وبعدها بتطلع الصورة.</div>`:'';fit.style.display='none';$('#upprev').hidden=true;if(im)ST.out=null;drawTerms();return}
  const iw=im.naturalWidth,ih=im.naturalHeight,R=d.w/d.h,r=iw/ih,diff=Math.abs(r/R-1);
  if(ST.mode===null)ST.mode=diff<=0.05?'stretch':'crop';
  fit.style.display=diff>0.05?'flex':'none';
@@ -1230,12 +1466,13 @@ function process(){
  if(ST.mode==='pad'){const k=Math.min(cw/iw,ch/ih),dw=iw*k,dh=ih*k;x.drawImage(im,(cw-dw)/2,(ch-dh)/2,dw,dh)}
  else x.drawImage(im,sx,sy,sw,sh,0,0,cw,ch);
  let out=c.toDataURL('image/png');if(out.length>1.6e6)out=c.toDataURL('image/jpeg',0.92);
- ST.out=out;ST.ppm=real;$('#upprev').src=out;$('#upprev').hidden=false;
+ ST.out=out;ST.ppm=real;if(CS.f&&!ST.terms.length){ST.terms=catTerms(c);nextName()}$('#upprev').src=out;$('#upprev').hidden=false;
  const how=ST.mode==='crop'?'قصّ الزيادة من النص':ST.mode==='pad'?'هوامش بيضا حوالين الصورة':(diff<0.001?'بلا تمطيط':`تمطيط ${(diff*100).toFixed(1)}% ${r>R?'بالطول':'بالعرض'}`);
  tab.innerHTML=`<tr><td>الملف</td><td dir="ltr">${esc(ST.file.name)}</td></tr><tr><td>قياس الصورة</td><td dir="ltr">${iw} × ${ih} px</td></tr><tr><td>حجم الملف</td><td dir="ltr">${kb(ST.file.size)}</td></tr><tr><td>نسبة الصورة</td><td><bdi dir="ltr">${R2(r)}</bdi> · فرق ${(diff*100).toFixed(1)}% عن المطلوب</td></tr><tr><td>الدقة على القياس الحقيقي</td><td dir="ltr">≈ ${Math.round(real*10)/10} px / mm</td></tr><tr><td>طريقة التركيب</td><td>حواف القطعة على حدود <bdi dir="ltr">${d.w} × ${d.h} mm</bdi> · ${how}</td></tr><tr><td>الحجم بعد الحفظ</td><td dir="ltr">${cw} × ${ch} px · ${kb(out.length*0.75)}</td></tr>`;
  const M=[],mn={crop:'قصّ على حدود القطعة',pad:'هوامش بيضا',stretch:'مطّ'}[ST.mode];
  if(real<5)M.push(['bad',`✕ الصورة صغيرة: لازم ${Math.round(d.w*5)} × ${Math.round(d.h*5)} px عالأقل. بتنضاف بس بتطلع مغبّشة.`]);
  if(diff>0.05)M.push(['warn',`⚠ نسبة الصورة بتفرق ${(diff*100).toFixed(1)}% عن القطعة. انركّبت بـ «${mn}» (فيك تغيّر فوق). تأكد إنها صورة أمامية مستقيمة للقطعة نفسها.`]);
+ if(CS.f){if(ST.trimOk===false)M.push(['warn','⚠ ما قدرت حدّد حدود القطعة بالصورة لحالي. تأكد إنها مقصوصة مزبوط.']);if(ST.tmiss)M.push(['warn',`⚠ ما لقيت ${ST.tmiss} برغي بالصورة، فانحطّوا حسب الرسمة. راجع الأطراف واسحبها لمكانها.`])}
  if(!M.length)M.push(real<9.5?['warn','✓ مقبولة، بس أقل من الدقة المنصوح فيها (10 px / mm).']:['ok','✓ الصورة مناسبة']);
  st.innerHTML=M.map(([c,m])=>`<div class="st ${c}">${m}</div>`).join('');
  drawTerms();
@@ -1245,7 +1482,13 @@ function drawTerms(){
  if(!ST.out){w.innerHTML='<span class="note">ارفع الصورة أول.</span>';$('#uptl').innerHTML='';return}
  const maxW=Math.min(320,U.querySelector('.box').clientWidth-60),s=Math.min(maxW/d.w,360/d.h);
  w.innerHTML=`<div class="tw" id="uptwi" style="width:${d.w*s}px;height:${d.h*s}px"><img src="${ST.out}" width="${d.w*s}" height="${d.h*s}" alt="" draggable="false">${ST.terms.map(t=>`<div class="tm" style="left:${t.x*s}px;top:${t.y*s}px"><span>${esc(t.k)}</span></div>`).join('')}</div>`;
- $('#uptwi').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),k=$('#uptk').value.trim();if(!k){toast('اكتب اسم الطرف أول.');return}
+ const tw=$('#uptwi');let drg=null;
+ const near=e=>{const r=tw.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let bi=-1,bd=22;ST.terms.forEach((t,i)=>{const q=Math.hypot(t.x*s-px,t.y*s-py);if(q<bd){bd=q;bi=i}});return bi};
+ tw.addEventListener('touchstart',e=>{if(near(e.touches[0])>=0)e.preventDefault()},{passive:false});
+ tw.onpointerdown=e=>{const i=near(e);if(i<0)return;drg={i,el:tw.querySelectorAll('.tm')[i]};try{tw.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
+ tw.onpointermove=e=>{if(!drg)return;const r=tw.getBoundingClientRect(),t=ST.terms[drg.i];t.x=Math.round(Math.max(0,Math.min(d.w,(e.clientX-r.left)/s))*10)/10;t.y=Math.round(Math.max(0,Math.min(d.h,(e.clientY-r.top)/s))*10)/10;drg.el.style.left=t.x*s+'px';drg.el.style.top=t.y*s+'px'};
+ tw.onpointerup=tw.onpointercancel=()=>{drg=null};
+ tw.onclick=e=>{if(near(e)>=0)return;const r=e.currentTarget.getBoundingClientRect(),k=$('#uptk').value.trim();if(!k){toast('اكتب اسم الطرف أول.');return}
   if(ST.terms.some(t=>t.k===k)){toast('الطرف '+k+' موجود. امسحه من تحت أو غيّر الاسم.');return}
   ST.terms.push({k,x:Math.round((e.clientX-r.left)/s*10)/10,y:Math.round((e.clientY-r.top)/s*10)/10});nextName();drawTerms()};
  $('#uptl').innerHTML=ST.terms.map((t,i)=>`<button data-i="${i}" title="مسح">${esc(t.k)} ✕</button>`).join('');
@@ -1253,18 +1496,159 @@ function drawTerms(){
 $('#uptl').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.terms.splice(+b.dataset.i,1);nextName();drawTerms()};
 $('#uptclr').onclick=()=>{ST.terms=[];nextName();drawTerms()};
 $('#upfit').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;ST.mode=b.dataset.m;ST.terms=[];nextName();process()};
-$('#upk').onchange=kind;['#upw','#uph'].forEach(q=>$(q).oninput=()=>{ST.terms=[];info();process()});
+$('#upk').onchange=()=>{CS.f=null;catUI();kind()};['#upw','#uph'].forEach(q=>$(q).oninput=()=>{ST.terms=[];info();process()});
 const dr=$('#updrop');dr.onclick=()=>$('#upfile').click();dr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#upfile').click()};
 $('#upfile').onchange=e=>{pick(e.target.files[0]);e.target.value=''};
 dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');
 dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');pick(e.dataTransfer.files[0])};
+/* catalog: كتالوج موديلات جاهزة (القياسات من الداتاشيت الرسمي؛ شوف PROGRESS.md) */
+const CATL=[{id:'gym9',lab:'قواطع GEYA GYM9 · 6kA · C',pk:'mcb',sec:'قواطع GYM9',ds:'https://www.geya.net/wp-content/uploads/2021/04/GEYA-Catalog-of-Circuit-Breaker.pdf',src:'كتالوج GEYA ص15–16',
+ h:81.2,poles:{'1P':17.8,'2P':35.6,'3P':53.4,'4P':71.2},amps:[6,10,16,20,25,32,40,50,63],ty:8,by:72.9,hdl:{y:53.2,h:9.8,d:9,win:[5.5,31,5.1,1.4]},
+ nar:{'1P':'قاطع كهربائي مفرد','2P':'قاطع كهربائي ثنائي','3P':'قاطع كهربائي ثلاثي','4P':'قاطع كهربائي رباعي'},en:'Miniature Circuit Breaker'}];
+let CS={f:null,p:'1P',a:16};
+function catUI(){
+ const f=CS.f;$('#upcf1').innerHTML=CATL.map((c,i)=>`<button data-f="${i}" class="${f===c?'on':''}" style="direction:rtl">${esc(c.lab)}</button>`).join('')+`<button data-f="-1" class="${f?'':'on'}" style="direction:rtl">✎ تعبئة يدوية</button>`;
+ if(!f){$('#upcf2').innerHTML='';return}
+ const m=catModel();
+ $('#upcf2').innerHTML=`<div class="lb2">عدد الأقطاب</div><div class="chs">${Object.keys(f.poles).map(p=>`<button data-p="${p}" class="${p===CS.p?'on':''}">${p}</button>`).join('')}</div><div class="lb2">الأمبير</div><div class="chs">${f.amps.map(a=>`<button data-a="${a}" class="${a===CS.a?'on':''}">C${a}</button>`).join('')}</div>
+ <div class="auto"><b>${esc(f.nar[CS.p])} – <bdi dir="ltr">MCB ${CS.p} · C${CS.a}</bdi></b><br><bdi dir="ltr">${esc(f.en)} – MCB ${CS.p} · C${CS.a}</bdi><br>الموديل: <bdi dir="ltr">${esc(m)}</bdi><br>القياس: <bdi dir="ltr">${f.poles[CS.p]} × ${f.h} mm</bdi> <span style="color:#1b7a3d">✓ ${esc(f.src)}</span><br>القسم: ${esc(f.sec)} · الأطراف بتنحط لحالها بعد الصورة.</div>`;
+}
+function catModel(){return `GEYA GYM9 ${CS.p} C${CS.a}`}
+function applyCat(){
+ const f=CS.f;if(!f){catUI();return}
+ $('#upk').value=String(PK.findIndex(k=>k.id===f.pk));kind();$('#upvar').value=CS.p;
+ $('#upmodel').value=catModel();$('#upds').value=f.ds;$('#upw').value=f.poles[CS.p];$('#uph').value=f.h;$('#uprail').checked=true;
+ $('#upname').value=`${f.nar[CS.p]} – MCB ${CS.p} · C${CS.a}`;$('#upen').value=`${f.en} – MCB ${CS.p} · C${CS.a}`;dirty={ar:true,en:true};
+ addSec(f.sec);secSel(f.sec);buildCats();ST.terms=[];catUI();info();
+ if(ST.raw&&!ST.trimmed){ST.trimmed=true;trimImg(ST.raw,m=>{ST.img=m;ST.terms=[];ST.mode=null;process()})}else process();
+}
+function catTerms(c){
+ /* الأطراف: بيدوّر على راس البرغي بالصورة لكل قطب، وإذا ما لقاه بياخد مكانو من الرسمة */
+ const f=CS.f,n=parseInt(CS.p),w=f.poles[CS.p],q=(P&&P.vars&&P.vars[CS.p])||[],t=[],sc=findScrews(c,w,f.h,n);let miss=0;
+ for(let i=0;i<n;i++){const x0=Math.round((i+.5)*w/n*10)/10,a=sc&&sc.top[i],b=sc&&sc.bot[i];
+  if(q[i]){if(!a)miss++;t.push(a?{k:q[i],x:a.x,y:a.y}:{k:q[i],x:x0,y:f.ty})}
+  if(q[n+i]){if(!b)miss++;t.push(b?{k:q[n+i],x:b.x,y:b.y}:{k:q[n+i],x:x0,y:f.by})}}
+ ST.tmiss=miss;return t;
+}
+function findScrews(c,wmm,hmm,n){
+ if(!c)return null;const W=c.width,H=c.height;let d;try{d=c.getContext('2d').getImageData(0,0,W,H).data}catch(e){return null}
+ const sx=W/wmm,sy=H/hmm,pw=W/n,r={top:[],bot:[]};
+ const scan=(x0,x1,y0,y1,cx)=>{let m=0,ax=0,ay=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const k=(y*W+x)*4;if(.3*d[k]+.59*d[k+1]+.11*d[k+2]<120){m++;ax+=x;ay+=y}}
+  if(m<2.25*sx*sy)return null;const px=ax/m,py=ay/m;if(Math.abs(px-cx)>pw*.3)return null;return{x:Math.round(px/sx*10)/10,y:Math.round(py/sy*10)/10}};
+ for(let i=0;i<n;i++){const a=Math.floor(i*pw+pw*.12),b=Math.ceil((i+1)*pw-pw*.12),cx=(i+.5)*pw;
+  r.top.push(scan(a,b,0,Math.round(H*.2),cx));r.bot.push(scan(a,b,Math.round(H*.8),H,cx))}
+ return r;
+}
+function pieceBox(im,skip){
+ /* حدود أكبر قطعة بالصورة: بيتجاهل اللوغو والنقط المفصولة، وأي جزء فيه نقطة من skip (متل المسطرة) */
+ const c=document.createElement('canvas'),W=im.naturalWidth,H=im.naturalHeight;c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
+ let d;try{d=x.getImageData(0,0,W,H).data}catch(e){return null}
+ let br=0,bg=0,bb=0,bn=0;const smp=(i,j)=>{const k=(j*W+i)*4;if(d[k+3]>10){br+=d[k];bg+=d[k+1];bb+=d[k+2];bn++}};
+ for(let i=0;i<W;i+=3){smp(i,0);smp(i,H-1)}for(let j=0;j<H;j+=3){smp(0,j);smp(W-1,j)}if(bn){br/=bn;bg/=bn;bb/=bn}else{br=bg=bb=255}
+ const fg=k=>d[k+3]>10&&Math.abs(d[k]-br)+Math.abs(d[k+1]-bg)+Math.abs(d[k+2]-bb)>60;
+ const g=Math.max(1,Math.ceil(Math.max(W,H)/300)),gw=Math.ceil(W/g),gh=Math.ceil(H/g),cnt=new Uint16Array(gw*gh);
+ for(let y=0;y<H;y++)for(let i=0;i<W;i++)if(fg((y*W+i)*4))cnt[((y/g)|0)*gw+((i/g)|0)]++;
+ const on=new Uint8Array(gw*gh),lab=new Int32Array(gw*gh);for(let k=0;k<on.length;k++)on[k]=cnt[k]>=Math.max(1,g*g*0.08)?1:0;
+ const cs=[];let id=0;
+ for(let s0=0;s0<on.length;s0++){if(!on[s0]||lab[s0])continue;id++;const st=[s0];lab[s0]=id;let n=0,a0=gw,b0=gh,a1=-1,b1=-1;
+  while(st.length){const k=st.pop(),cx=k%gw,cy=(k/gw)|0;n++;if(cx<a0)a0=cx;if(cx>a1)a1=cx;if(cy<b0)b0=cy;if(cy>b1)b1=cy;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const q=ny*gw+nx;if(on[q]&&!lab[q]){lab[q]=id;st.push(q)}}}
+  cs.push({n,a0,b0,a1,b1})}
+ const inC=(q,p)=>p.x/g>=q.a0-1&&p.x/g<=q.a1+1&&p.y/g>=q.b0-1&&p.y/g<=q.b1+1;
+ const cs2=cs.filter(q=>!(skip||[]).some(p=>inC(q,p)));if(!cs2.length)return null;cs.length=0;cs.push(...cs2);
+ /* أجزاء القطعة اللي فوق بعض أو جنب بعض بتنجمع؛ اللي مش بنفس العامود أو الصف (متل اللوغو) بيضل برّا */
+ cs.sort((a,b)=>b.n-a.n);const best={...cs[0]},used=new Set([0]),G=Math.max(gw,gh)*0.1;let ch=true;
+ while(ch){ch=false;cs.forEach((q,i)=>{if(used.has(i))return;const ox=Math.min(best.a1,q.a1)-Math.max(best.a0,q.a0)+1,oy=Math.min(best.b1,q.b1)-Math.max(best.b0,q.b0)+1,
+   gx=Math.max(best.a0,q.a0)-Math.min(best.a1,q.a1)-1,gy=Math.max(best.b0,q.b0)-Math.min(best.b1,q.b1)-1;
+   if((ox>=0.5*Math.min(best.a1-best.a0+1,q.a1-q.a0+1)&&gy<=G)||(oy>=0.5*Math.min(best.b1-best.b0+1,q.b1-q.b0+1)&&gx<=G)){used.add(i);ch=true;
+    best.a0=Math.min(best.a0,q.a0);best.b0=Math.min(best.b0,q.b0);best.a1=Math.max(best.a1,q.a1);best.b1=Math.max(best.b1,q.b1)}})}
+ const X0=Math.max(0,(best.a0-1)*g),Y0=Math.max(0,(best.b0-1)*g),X1=Math.min(W,(best.a1+2)*g),Y1=Math.min(H,(best.b1+2)*g);
+ let x0=W,y0=H,x1=-1,y1=-1;for(let y=Y0;y<Y1;y++)for(let i=X0;i<X1;i++)if(fg((y*W+i)*4)){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;
+ return{c,W,H,x0,y0,x1,y1};
+}
+function trimImg(im,cb){
+ /* قصّ على أكبر قطعة بالصورة */
+ const r=pieceBox(im);if(!r){ST.trimOk=false;cb(im);return}
+ const{c,W,H,x0,y0,x1,y1}=r;ST.trimOk=true;if(x1-x0+1>=W-2&&y1-y0+1>=H-2){cb(im);return}
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+ const n=new Image();n.onload=()=>cb(n);n.onerror=()=>cb(im);n.src=o.toDataURL('image/png');
+}
+$('#upcf1').onclick=e=>{const b=e.target.closest('button[data-f]');if(!b)return;const i=+b.dataset.f;CS.f=i<0?null:CATL[i];if(CS.f){if(!CS.f.poles[CS.p])CS.p=Object.keys(CS.f.poles)[0];if(!CS.f.amps.includes(CS.a))CS.a=CS.f.amps[0];applyCat()}else{dirty={ar:false,en:false};['#upmodel','#upds','#upw','#uph'].forEach(q=>$(q).value='');ST.terms=[];catUI();kind()}};
+$('#upcf2').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)CS.p=b.dataset.p;else if(b.dataset.a)CS.a=+b.dataset.a;else return;applyCat()};
+/* ruler: قياس القطعة من صورة فيها مسطرة: نقطتين عالمسطرة ← mm بالصورة، وإطار القطعة ← العرض والطول */
+const RM={im:null,url:'',pts:[],box:null,mm:50,drag:null};
+function rmPpm(){const[a,b]=RM.pts;return a&&b&&RM.mm>0?Math.hypot(b.x-a.x,b.y-a.y)/RM.mm:0}
+function rmSize(){const k=rmPpm(),b=RM.box;if(!k||!b)return null;const r=v=>Math.round(v*10)/10,w=(b.x1-b.x0)/k,h=(b.y1-b.y0)/k,sv=$('#uprsv'),
+ sp=sv&&sv.getBoundingClientRect().width?RM.im.naturalWidth/sv.getBoundingClientRect().width:2,e=RM.pts.every(o=>o.fine)?sp/4:sp,acc=2*e/k+Math.max(w,h)*2*e/(RM.mm*k);
+ return{w:r(w),h:r(h),acc:Math.max(.1,Math.ceil(acc*10)/10)}}
+function rmFind(){const r=RM.im&&pieceBox(RM.im,RM.pts);const W=RM.im.naturalWidth,H=RM.im.naturalHeight;
+ RM.box=r?{x0:r.x0,y0:r.y0,x1:r.x1+1,y1:r.y1+1}:{x0:W*.3,y0:H*.2,x1:W*.7,y1:H*.8};RM.auto=!!r}
+function rmDraw(){
+ const st=!RM.im?0:RM.pts.length<2?1:2;
+ $('#uprst').innerHTML=['1 الصورة','2 المسطرة','3 القطعة'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${t}${i<st?' ✓':''}</span>`).join('');
+ $('#uprdrop').style.display=RM.im?'none':'';
+ if(!RM.im){$('#uprv').innerHTML='';$('#uprs').innerHTML='';return}
+ const W=RM.im.naturalWidth,H=RM.im.naturalHeight,vw=Math.min(360,(window.innerWidth||400)-60),sc=Math.min(vw/W,520/H),u=1/sc,b=RM.box,[p,q]=RM.pts;
+ const dot=(o,c)=>`<circle cx="${o.x}" cy="${o.y}" r="${5*u}" fill="${c}" stroke="#fff" stroke-width="${2*u}"/>`;
+ let g=`<image id="rmimg" href="${RM.url}" width="${W}" height="${H}"/>`;
+ if(p&&q)g+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#0b63c5" stroke-width="${1.5*u}" stroke-dasharray="${4*u} ${3*u}"/><text x="${(p.x+q.x)/2+8*u}" y="${(p.y+q.y)/2}" font-size="${12*u}" font-weight="700" fill="#0b63c5" stroke="#fff" stroke-width="${3*u}" paint-order="stroke" direction="ltr" style="unicode-bidi:bidi-override">${RM.mm} mm</text>`;
+ if(b&&st===2){g+=`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="none" stroke="#2e7d32" stroke-width="${2*u}"/>`;
+  [[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].forEach(([x,y])=>g+=`<rect x="${x-5*u}" y="${y-5*u}" width="${10*u}" height="${10*u}" fill="#2e7d32" stroke="#fff" stroke-width="${u}"/>`)}
+ RM.pts.forEach(o=>g+=dot(o,'#0b63c5'));
+ if(RM.drag&&RM.drag.at){const a=RM.drag.at,z=40*u,L=Math.min(W,H)*.45,lx=a.x>W/2?L*.08:W-L*1.08,ly=L*.08;
+  g+=`<svg x="${lx}" y="${ly}" width="${L}" height="${L}" viewBox="${a.x-z/2} ${a.y-z/2} ${z} ${z}"><rect x="${a.x-z/2}" y="${a.y-z/2}" width="${z}" height="${z}" fill="#fff"/><use href="#rmimg"/><path d="M${a.x-z/2} ${a.y}H${a.x+z/2}M${a.x} ${a.y-z/2}V${a.y+z/2}" stroke="#c62828" stroke-width="${u*.4}"/></svg><rect x="${lx}" y="${ly}" width="${L}" height="${L}" fill="none" stroke="#0b63c5" stroke-width="${2*u}"/>`}
+ let sv=$('#uprsv');if(!sv||sv._im!==RM.im){$('#uprv').innerHTML=`<svg id="uprsv" viewBox="0 0 ${W} ${H}" width="${Math.round(W*sc)}" height="${Math.round(H*sc)}"></svg>`;sv=$('#uprsv');sv._im=RM.im;rmBind()}
+ sv.innerHTML=g;
+ const k=rmPpm(),z=rmSize();
+ let h=`<div><b>المسطرة:</b> ${p&&q?'✓ نقطتين. اسحب كل نقطة لتظبّطها عالعلامة: بتتحرك أبطأ من إصبعك، والمكبّرة بتبيّن العلامة.':`كبّس على علامتين عالمسطرة (${p?'باقي وحدة':'مثلاً 0 و5 cm'}).`}</div>
+ <div style="margin-top:4px">المسافة بيناتهن <span class="nw"><input id="uprmm" type="number" min="1" step="1" value="${RM.mm}" aria-label="المسافة بالمليمتر"> mm</span></div>`;
+ if(k)h+=`<div class="note">يعني <bdi dir="ltr">${(Math.round(k*10)/10)} px</bdi> بكل <bdi dir="ltr">mm</bdi>${k<5?' ⚠ قليل: صوّر أقرب أو كبّس على علامتين أبعد عن بعض.':''}</div>`;
+ if(st===2&&z){h+=`<div style="margin-top:8px"><b>القطعة:</b> ${RM.auto?'التطبيق لقى حدودها (الإطار الأخضر).':'ما قدرت لاقي حدودها لحالي.'} إذا مش مزبوط، اسحب الزوايا.</div>
+ <div class="rres"><b>العرض: <bdi dir="ltr">${z.w} mm</bdi></b><br><b>الطول: <bdi dir="ltr">${z.h} mm</bdi></b><div class="note">الدقة تقريباً <bdi dir="ltr">±${z.acc} mm</bdi>، إذا الصورة مستقيمة والمسطرة على نفس علو القطعة.${RM.pts.every(o=>o.fine)?'':' لدقة أعلى، اسحب نقطتي المسطرة شوي وظبّطهن.'}</div></div>
+ <label class="note" style="display:block;margin-top:6px"><input type="checkbox" id="uprimg" checked style="width:auto"> استعمل نفس الصورة للقطعة (بتنقص عالإطار)</label>`}
+ h+=`<div class="btns">${st===2&&z?'<button class="pri" id="uprok">✓ حط القياس</button>':''}<button id="uprre">صورة تانية</button><button id="uprx">إلغاء</button></div>`;
+ $('#uprs').innerHTML=h;
+ $('#uprmm').onchange=e=>{const v=+e.target.value;if(v>0){RM.mm=v;rmDraw()}};
+ $('#uprre').onclick=()=>{RM.im=null;RM.pts=[];RM.box=null;rmDraw();$('#uprf').click()};
+ $('#uprx').onclick=rmClose;
+ const ok=$('#uprok');if(ok)ok.onclick=rmApply;
+}
+function rmBind(){
+ const sv=$('#uprsv');if(!sv)return;
+ const P=e=>{const m=sv.getScreenCTM().inverse(),o=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return{x:o.x,y:o.y}};
+ const near=(a,o)=>{const r=sv.getBoundingClientRect(),s=RM.im.naturalWidth/r.width;return Math.hypot(a.x-o.x,a.y-o.y)<22*s};
+ sv.onpointerdown=e=>{const a=P(e),b=RM.box;e.preventDefault();
+  let t=null;RM.pts.forEach((o,i)=>{if(!t&&near(a,o))t={pt:i}});
+  if(!t&&b&&RM.pts.length===2)[['x0','y0'],['x1','y0'],['x0','y1'],['x1','y1']].forEach(([kx,ky])=>{if(!t&&near(a,{x:b[kx],y:b[ky]}))t={kx,ky}});
+  if(!t){if(RM.pts.length<2){RM.pts.push(a);if(RM.pts.length===2)rmFind();rmDraw()}return}
+  t.f0=a;t.p0=t.pt!==undefined?{...RM.pts[t.pt]}:{x:b[t.kx],y:b[t.ky]};t.at=t.p0;
+  RM.drag=t;try{sv.setPointerCapture(e.pointerId)}catch(x){}rmDraw()};
+ sv.onpointermove=e=>{const t=RM.drag;if(!t)return;e.preventDefault();const f=P(e),a={x:t.p0.x+(f.x-t.f0.x)/4,y:t.p0.y+(f.y-t.f0.y)/4},W=RM.im.naturalWidth,H=RM.im.naturalHeight;a.x=Math.max(0,Math.min(W,a.x));a.y=Math.max(0,Math.min(H,a.y));t.at=a;
+  if(t.pt!==undefined){a.fine=1;RM.pts[t.pt]=a}else{RM.box[t.kx]=a.x;RM.box[t.ky]=a.y}
+  rmDraw()};
+ sv.onpointerup=sv.onpointercancel=()=>{const t=RM.drag;RM.drag=null;if(t&&t.kx){const b=RM.box;b.x0>b.x1&&([b.x0,b.x1]=[b.x1,b.x0]);b.y0>b.y1&&([b.y0,b.y1]=[b.y1,b.y0])}rmDraw()};
+}
+function rmApply(){
+ const z=rmSize();if(!z)return;$('#upw').value=z.w;$('#uph').value=z.h;
+ const use=$('#uprimg')&&$('#uprimg').checked,b=RM.box,im=RM.im;rmClose();ST.terms=[];info();
+ if(!use){process();toast(`القياس: ${z.w} × ${z.h} mm`);return}
+ const o=document.createElement('canvas');o.width=Math.max(1,Math.round(b.x1-b.x0));o.height=Math.max(1,Math.round(b.y1-b.y0));const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(im,b.x0,b.y0,o.width,o.height,0,0,o.width,o.height);
+ const n=new Image();n.onload=()=>{ST.raw=n;ST.trimmed=true;ST.trimOk=true;ST.file={name:'ruler.png',size:Math.round(o.toDataURL('image/png').length*.75),type:'image/png'};ST.img=n;ST.mode=null;process()};n.src=o.toDataURL('image/png');
+}
+function rmClose(){$('#uprm').hidden=true;RM.drag=null}
+function rmPick(f){if(!f)return;if(!/^image\//.test(f.type)){toast('هيدا مش ملف صورة.');return}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{RM.im=im;RM.url=r.result;RM.pts=[];RM.box=null;rmDraw()};im.onerror=()=>toast('ما قدرت افتح الصورة.');im.src=r.result};r.readAsDataURL(f)}
+$('#uprul').onclick=()=>{const m=$('#uprm');m.hidden=!m.hidden;if(!m.hidden){rmDraw();if(!RM.im)$('#uprf').click()}};
+$('#uprdrop').onclick=()=>$('#uprf').click();$('#uprdrop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#uprf').click()};
+$('#uprf').onchange=e=>{rmPick(e.target.files[0]);e.target.value=''};
 /* storage: IndexedDB */
 let db=null;const mem=new Map();
 function idb(){return new Promise(res=>{try{const r=indexedDB.open('petra-parts',1);r.onupgradeneeded=()=>r.result.createObjectStore('parts',{keyPath:'id'});r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}})}
 function tx(mode,f){return new Promise(res=>{if(!db){res(null);return}try{const t=db.transaction('parts',mode),s=t.objectStore('parts'),q=f(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
 function reg(p){
  const nw=!DEF[p.id]||DEF[p.id].missing;
- DEF[p.id]={w:p.w,h:p.h,label:p.model||'',sub:String(p.name||'').split(' – ')[0],dim:`${p.w}×${p.h}`,img:p.src,src:p.src,rail:p.rail,terms:p.terms,section:p.section||'',kind:p.kind||'',variant:p.variant||'',ui:p.ui||''};
+ DEF[p.id]={w:p.w,h:p.h,label:p.model||'',sub:String(p.name||'').split(' – ')[0],dim:`${p.w}×${p.h}`,img:p.src,src:p.src,rail:p.rail,terms:p.terms,section:p.section||'',kind:p.kind||'',variant:p.variant||'',ui:p.ui||'',hdl:(/^GEYA GYM9 [1-4]P C\d+$/.test(p.model||'')&&p.kind==='mcb'?CATL[0].hdl:p.hdl)};
  const old=document.querySelector(`.chip[data-t="${p.id}"]`);if(old)old.remove();addChip(p.id);if(!p.builtin)mem.set(p.id,p);
  buildCats();
 }
@@ -1281,7 +1665,7 @@ $('#upadd').onclick=async()=>{
  const d=dims();if(!(d.w>0&&d.h>0)){toast('اكتب العرض والطول بالمليمتر.');return}
  if(!ST.out){toast('ارفع صورة أول.');return}
  autoNames();const name=$('#upname').value.trim()||P.ar,model=$('#upmodel').value.trim(),dsv=$('#upds').value.trim();
- const p={id:'u_'+Date.now().toString(36),name,nameEn:$('#upen').value.trim(),model,ds:/^https:\/\//.test(dsv)?dsv:'',section:$('#upsec').value,variant:vr(),w:d.w,h:d.h,rail:d.rail,terms:ST.terms.slice(),src:ST.out,ppm:Math.round(ST.ppm*10)/10,kind:P.id,added:new Date().toISOString()};
+ const p={id:'u_'+Date.now().toString(36),name,nameEn:$('#upen').value.trim(),model,ds:/^https:\/\//.test(dsv)?dsv:'',section:$('#upsec').value,variant:vr(),w:d.w,h:d.h,rail:d.rail,terms:ST.terms.slice(),src:ST.out,ppm:Math.round(ST.ppm*10)/10,kind:P.id,hdl:CS.f&&CS.f.hdl?{...CS.f.hdl}:undefined,added:new Date().toISOString()};
  const ok=await tx('readwrite',s=>s.put(p));reg(p);mine();
  toast(db&&ok!==null?'انضافت على المكتبة'+(p.section?' (قسم «'+p.section+'»)':'')+'.':'انضافت، بس الحفظ مش متاح بهالمتصفح: بتروح لما تسكّره.');
  closeUp();showCatKey('S:'+p.section);if(!($('#side').classList.contains('open')&&$('#side').dataset.p==='lib'))openPane('lib');
@@ -1294,9 +1678,9 @@ $('#upexp').onclick=async()=>{const l=[...mem.values()];if(!l.length){toast('م�
 $('#upimp').onclick=()=>$('#upimpf').click();
 $('#upimpf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{let o;try{o=JSON.parse(r.result)}catch(x){toast('الملف مش مفهوم.');return}
  if(!o||o.format!=='petra-parts'||!Array.isArray(o.parts)){toast('هيدا مش ملف مكتبة Petra.');return}
- let n=0;for(const p of o.parts){if(!p||!isU(p.id)||!(p.w>0&&p.h>0)||typeof p.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(p.src))continue;p.terms=Array.isArray(p.terms)?p.terms.filter(t=>t&&typeof t.k==='string'&&isFinite(t.x)&&isFinite(t.y)):[];p.name=String(p.name||'');p.model=String(p.model||'');p.nameEn=String(p.nameEn||'');p.section=String(p.section||'');p.ds=/^https:\/\//.test(String(p.ds||''))?String(p.ds):'';if(p.section)addSec(p.section);p.rail=p.rail!==false;await tx('readwrite',s=>s.put(p));reg(p);n++}
+ let n=0;for(const p of o.parts){if(!p||!isU(p.id)||!(p.w>0&&p.h>0)||typeof p.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,/.test(p.src))continue;p.terms=Array.isArray(p.terms)?p.terms.filter(t=>t&&typeof t.k==='string'&&isFinite(t.x)&&isFinite(t.y)):[];p.name=String(p.name||'');p.model=String(p.model||'');p.nameEn=String(p.nameEn||'');p.section=String(p.section||'');p.ds=/^https:\/\//.test(String(p.ds||''))?String(p.ds):'';if(p.section)addSec(p.section);p.rail=p.rail!==false;p.hdl=p.hdl&&isFinite(p.hdl.y)&&isFinite(p.hdl.h)&&isFinite(p.hdl.d)?{y:+p.hdl.y,h:+p.hdl.h,d:+p.hdl.d,win:Array.isArray(p.hdl.win)&&p.hdl.win.length===4&&p.hdl.win.every(isFinite)?p.hdl.win.map(Number):undefined}:undefined;await tx('readwrite',s=>s.put(p));reg(p);n++}
  mine();render();toast(`انستورد ${n} منتج.`)};r.readAsText(f)};
-function openUp(){P=null;ST={file:null,img:null,mode:null,out:null,ppm:0,terms:[],seqi:0};dirty={ar:false,en:false};['#upmodel','#upds','#upw','#uph'].forEach(q=>$(q).value='');secSel(curKey().startsWith('S:')?curKey().slice(2):'');$('#upk').value='0';kind();mine();U.classList.add('on');$('#upx').focus()}
+function openUp(){P=null;ST={file:null,img:null,mode:null,out:null,ppm:0,terms:[],seqi:0};dirty={ar:false,en:false};['#upmodel','#upds','#upw','#uph'].forEach(q=>$(q).value='');secSel(curKey().startsWith('S:')?curKey().slice(2):'');$('#upk').value='0';CS.f=null;catUI();kind();mine();U.classList.add('on');$('#upx').focus()}
 function closeUp(){U.classList.remove('on');delP=null}
 $('#upbtn').onclick=openUp;$('#upx').onclick=closeUp;$('#upcancel').onclick=closeUp;
 U.addEventListener('pointerdown',e=>{if(e.target===U)closeUp()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.classList.contains('on'))closeUp()});
@@ -1308,5 +1692,29 @@ idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.s
 })();
 </script>
 
+<script>
+// زر الأسلاك مخفي: إعدادات السلك (اللون، الرقم، الحذف) بتفتح لحالها مع «〰 توصيل»
+$('#wm').addEventListener('click',()=>setTimeout(()=>{const t=document.querySelector('.tb[data-pane="wire"]'),on=$('#wm').classList.contains('on');if(t&&on!==t.classList.contains('on'))t.click()},0));
+</script>
+<script>
+// زر «ضبط» مخفي: «مدّ السكة» انتقل للشريط، وضبط التايمر وفولت المصدر بيفتحوا لحالهم لما تختار القطعة
+(function(){const rf=$('#railfull'),fb=$('#feedb');if(rf&&fb)fb.after(rf);
+ const vis=e=>e&&getComputedStyle(e).display!=='none';
+ const sync=()=>{const t=document.querySelector('.tb[data-pane="set"]'),sd=$('#side');if(!t)return;const want=vis($('#tcard'))||vis($('#scard')),open=sd.classList.contains('open')&&sd.dataset.p==='set';if(want&&!open)t.click();else if(!want&&open)t.click()};
+ const mo=new MutationObserver(()=>setTimeout(sync,0));['#tcard','#scard'].forEach(s=>{const e=$(s);if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']})});})();
+</script>
+<script>
+// المكتبة: لما تنفتح بتبين الأقسام، و«＋ قسم جديد» بيضيف قسم ببهالمتصفح
+function openCatNew(){const f=$('#catnew');f.style.display='flex';$('#catname').value='';$('#catname').focus()}
+function closeCatNew(){$('#catnew').style.display='none'}
+function addCatNew(){const n=$('#catname').value.trim();if(!n){toast('اكتب اسم القسم.');$('#catname').focus();return}
+ let a=[];try{a=JSON.parse(localStorage.getItem('petra-parts-sections')||'[]')}catch(e){}
+ if(CAT0.some(c=>c[0]===n)||a.includes(n)){toast('في قسم بهالاسم.');return}
+ a.push(n);try{localStorage.setItem('petra-parts-sections',JSON.stringify(a))}catch(e){toast('الحفظ مش متاح بهذا المتصفح.');return}
+ closeCatNew();buildCats();showCatKey('S:'+n);$('#catlist').classList.add('open');toast('انضاف القسم: '+n+'. ارفع منتجاته من «⬆ تحميل منتجات».')}
+$('#catok').onclick=addCatNew;$('#catno').onclick=closeCatNew;
+$('#catname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCatNew()}else if(e.key==='Escape')closeCatNew()});
+$('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib'){$('#catlist').classList.add('open');$('#p-lib').classList.remove('picked')}else closeCatNew()},0));
+</script>
 </body>
 </html>
