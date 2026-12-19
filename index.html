@@ -608,6 +608,7 @@ function drawItem(it,bad,ghost){
  if(isU(it.type)){
   const d=DEF[it.type];
   if(d&&d.src)g+=`<image href="${d.src}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"/>`;
+  if(d&&d.fam&&typeof famPrint==='function')g+=famPrint(it,d.fam);
   /* مقبض القاطع المرفوع: القبضة بتطلع لفوق لما يكون ON (متل GYM9H 4P) */
   if(d&&d.src&&d.hdl&&role(it.type)==='MCB'){const hp=it.hp===undefined?(it.on?1:0):it.hp,k=it.h/d.h,y0=it.y+d.hdl.y*k,bh=d.hdl.h*k,dd=d.hdl.d*k*hp,im=`href="${d.src}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" preserveAspectRatio="none"`;
    if(hp>0.001)g+=`<defs><clipPath id="uha${it.id}"><rect x="${it.x}" y="${y0}" width="${it.w}" height="${bh}"/></clipPath><clipPath id="uhb${it.id}"><rect x="${it.x}" y="${y0-dd}" width="${it.w}" height="${bh}"/></clipPath></defs><g clip-path="url(#uha${it.id})"><image ${im} transform="translate(0,${dd})"/></g><g clip-path="url(#uhb${it.id})"><image ${im} transform="translate(0,${-dd})"/></g>`;
@@ -1712,6 +1713,11 @@ U.addEventListener('pointerdown',e=>{if(e.target===U)closeUp()});document.addEve
 // قطع جاهزة مع التطبيق (القياس من الداتاشيت؛ شوف PROGRESS.md)
 const BUILTIN=[{"name":"ملحق O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","nameEn":"Auxiliary Contact O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","model":"GEYA GYHC-63 O+F 1NO1NC","section":"ملحقات GEYA","variant":"1NO+1NC","kind":"of","w":9,"h":81,"rail":true,"terms":[{"k":"11","x":4.5,"y":14},{"k":"23","x":4.5,"y":3.2},{"k":"12","x":4.5,"y":68.7},{"k":"24","x":4.5,"y":78.1}],"id":"u_geya_of11","src":"p_of_1no1nc.jpg","builtin":1},{"name":"حماية فولتاج – GEYA GPS8-03 63A","nameEn":"Voltage Protector – GEYA GPS8-03 63A","model":"GEYA GPS8-03 63A","ui":"gps8","section":"حمايات","variant":"","kind":"vprot","w":72,"h":82,"rail":true,"terms":[{"k":"N","x":8.9,"y":11.7},{"k":"L1","x":26.7,"y":11.7},{"k":"L2","x":44.2,"y":11.7},{"k":"L3","x":62,"y":11.7},{"k":"N'","x":8.9,"y":74.8},{"k":"L1'","x":26.7,"y":74.8},{"k":"L2'","x":44.2,"y":74.8},{"k":"L3'","x":62,"y":74.8}],"id":"u_geya_gps803","src":"p_gps8-03.jpg","builtin":1}];
 BUILTIN.forEach(reg);
+/* FAMILY: عيلة قواطع (موديل واحد + أمبيرات). القياس 17.8×81.2 والأطراف من كتالوج GEYA 2019 ص12؛ الأمبيرات مؤكدة من المهندس أحمد (19-12-2026) */
+const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد – MCB 1P',nameEn:'Miniature Circuit Breaker 1P – GEYA GYM9 1P',model:'GEYA GYM9 1P',section:'قواطع GYM9',variant:'1P',kind:'mcb',w:17.8,h:81.2,rail:true,terms:[{k:'1',x:8.5,y:8.5},{k:'2',x:8.8,y:73.3}],src:'mcb.png',builtin:1,hdl:{...CATL[0].hdl,win:[...CATL[0].hdl.win]}},
+ ar:'قاطع كهربائي مفرد',en:'Miniature Circuit Breaker',code:'MCB 1P',model:'GEYA GYM9 1P',curve:'C',amps:[6,10,16,20,25,32,40,50,63],def:16,
+ print:{img:[193,868],patch:[123,262,46,20],fill:'rgb(232,231,229)',x:163,y:279.4,fs:18.2,col:'#555'}}];
+FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim='C6–C63';DEF[f.part.id].label='GYM9 1P · 6kA';const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();addChip(f.part.id)});window.__FAMS=FAMS;
 items.forEach(i=>{delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
 })();
@@ -2049,6 +2055,57 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(bl){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='petra-note.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
   toast((await copy(t))?'المشاركة مش متاحة هون: نزلت الصورة وانتسخ النص.':'المشاركة مش متاحة هون: نزلت الصورة.')};
  window.__note={text,png};
+})();
+</script>
+<!-- FAMILY: عيلة القواطع (Family + Variants): كرت واحد، مربعات أمبير، والرقم C16/C32… نص Vector فوق مكان الطباعة الأصلي -->
+<style>
+#fms{position:fixed;z-index:80;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 22px #0004;padding:8px 14px 14px;display:none}
+#fms.on{display:block}
+#fms .gb{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+#fms .hd{display:flex;gap:10px;align-items:center;border:2px solid var(--acc);border-radius:12px;padding:8px}
+#fms .hd svg{flex:none;background:#fff;border-radius:6px}
+#fms .ar{font-weight:700;font-size:15px}
+#fms .en{font-size:12.5px;color:var(--mut);direction:ltr;text-align:right}
+#fms .x{margin-inline-start:auto;align-self:flex-start;border:0;background:#1C1D21;color:#fff;border-radius:50%;width:30px;height:30px;font-size:15px}
+#fms .lb{font-size:12.5px;color:var(--mut);margin:8px 2px 4px}
+#fms .am{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#fms .am button{height:42px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:15px;direction:ltr;font-weight:700}
+#fms .am button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#fms .go{width:100%;margin-top:10px;border:0;border-radius:10px;padding:11px;background:var(--acc);color:#fff;font-size:15px;font-weight:700}
+</style>
+<div id="fms" role="dialog" aria-label="اختيار الأمبير"></div>
+<script>
+(function(){
+ const $q=s=>document.querySelector(s),FS=$q('#fms');
+ const FAMS=window.__FAMS||[];
+ const famName=(f,a)=>({ar:`${f.ar} – ${f.code} · ${f.curve}${a}`,en:`${f.en} – ${f.model} · ${f.curve}${a}`});
+ window.famName=famName;
+ /* الرقم كنص SVG حقيقي: رقعة بلون القاطع فوق الطباعة الأصلية، والرقم الجديد بنفس المكان (الخط Arial مؤقتاً) */
+ window.famPrint=function(it,f){
+  const P=f.print,a=it.amp||f.def,sx=it.w/P.img[0],sy=it.h/P.img[1],[px,py,pw,ph]=P.patch;
+  return `<rect x="${it.x+px*sx}" y="${it.y+py*sy}" width="${pw*sx}" height="${ph*sy}" fill="${P.fill}" pointer-events="none"/><text class="famtx" direction="ltr" x="${it.x+P.x*sx}" y="${it.y+P.y*sy}" text-anchor="end" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-size="${P.fs*sy}" fill="${P.col}" pointer-events="none">${f.curve}${a}</text>`};
+ const CUR={};FAMS.forEach(f=>CUR[f.part.id]=f.def);
+ /* أي قاطع من العيلة بينحط عاللوح بياخد الأمبير المختار (قبل ما ينحفظ بالـ Undo) */
+ const _snap=snap;snap=function(it){if(it&&it.amp===undefined&&DEF[it.type]&&DEF[it.type].fam)it.amp=CUR[it.type]||DEF[it.type].fam.def;return _snap.apply(this,arguments)};
+ let T=null;
+ const mini=(f,a)=>{const it={x:0,y:0,w:f.part.w,h:f.part.h,amp:a};return `<svg width="30" height="137" viewBox="0 0 ${f.part.w} ${f.part.h}"><image href="${f.part.src}" x="0" y="0" width="${f.part.w}" height="${f.part.h}" preserveAspectRatio="none"/>${famPrint(it,f)}</svg>`};
+ function draw(){const f=DEF[T].fam,a=CUR[T],n=famName(f,a);
+  FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${n.ar}</div><div class="en">${n.en}</div><div class="en">6kA · ${f.part.w} × ${f.part.h} mm</div></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">اختار الأمبير:</div><div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}A</button>`).join('')}</div><button class="go" data-go>➕ حطّ عاللوح</button>`}
+ function open(t){T=t;draw();FS.classList.add('on')}
+ function close(){FS.classList.remove('on');T=null}
+ window.__fam={open,close,CUR,famName};
+ FS.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.dataset.x!==undefined)return close();
+  if(b.dataset.a){CUR[T]=+b.dataset.a;draw();return}
+  if(b.dataset.go!==undefined){const t=T;close();autoAdd(t)}});
+ /* كبسة وحدة على كرت العيلة بتفتح مربعات الأمبير (بدل «اضغط مرتين») */
+ window.addEventListener('pointerup',e=>{if(!tdrag||tdrag.moved||!DEF[tdrag.type]||!DEF[tdrag.type].fam)return;
+  if(Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)>=10)return;
+  const t=tdrag.type;tdrag=null;ghost.style.display='none';lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(c=>c.classList.remove('armed'));open(t)},true);
+ /* الكرت بالمكتبة: نفس الصورة بلا الرقم المطبوع (لأنو الأمبير بينختار بعدين) */
+ FAMS.forEach(f=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),P=f.print;c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const k=c.width/P.img[0];x.fillStyle=P.fill;x.fillRect(P.patch[0]*k,P.patch[1]*k,P.patch[2]*k,P.patch[3]*k);
+  try{const u=c.toDataURL('image/png');DEF[f.part.id].img=u;document.querySelectorAll(`.chip[data-t="${f.part.id}"] img,#lrec [data-t="${f.part.id}"] img`).forEach(i=>i.src=u)}catch(e){}};im.src=f.part.src});
+ render();
 })();
 </script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
