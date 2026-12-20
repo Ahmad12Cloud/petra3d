@@ -1542,7 +1542,7 @@ $('#upfile').onchange=e=>{pick(e.target.files[0]);e.target.value=''};
 dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');
 dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');pick(e.dataTransfer.files[0])};
 /* catalog: كتالوج موديلات جاهزة (القياسات من الداتاشيت الرسمي؛ شوف PROGRESS.md) */
-const CATL=[{id:'gym9',lab:'قواطع GEYA GYM9 · 6kA · C',pk:'mcb',sec:'قواطع GYM9',ds:'https://www.geya.net/wp-content/uploads/2021/04/GEYA-Catalog-of-Circuit-Breaker.pdf',src:'كتالوج GEYA ص15–16',
+const CATL=[{id:'gym9',lab:'قواطع GEYA GYM9 · 6kA · C',pk:'mcb',sec:'قواطع GYM9',ds:'https://www.geya.net/wp-content/uploads/2021/04/GEYA-Catalog-of-Circuit-Breaker.pdf',src:'كتالوج GEYA · صفحة 15–16',
  h:81.2,poles:{'1P':17.8,'2P':35.6,'3P':53.4,'4P':71.2},amps:[6,10,16,20,25,32,40,50,63],ty:8,by:72.9,hdl:{y:54.95,h:9.3,d:9.3,u:10.25,win:[5.5,31,5.1,1.4]},
  nar:{'1P':'قاطع كهربائي مفرد','2P':'قاطع كهربائي ثنائي','3P':'قاطع كهربائي ثلاثي','4P':'قاطع كهربائي رباعي'},en:'Miniature Circuit Breaker'}];
 let CS={f:null,p:'1P',a:16};
@@ -2373,6 +2373,9 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #fms .pgw,#fmp .pgw{overflow:auto;max-height:60dvh}
 #fms .pgw img,#fmp .pgw img{display:block;width:100%;cursor:zoom-in}
 #fms .pgw.zm img,#fmp .pgw.zm img{width:260%;max-width:none;cursor:zoom-out}
+#fms .pgc,#fmp .pgc{padding:8px 10px 0;text-align:center}
+#fms .pgt,#fmp .pgt{font-size:13px;font-weight:700;color:#1d232b;margin:4px 0 6px;text-align:start}
+#fms .pgph,#fmp .pgph{width:min(100%,240px);display:block;margin:0 auto 8px}
 #fms .pgn,#fmp .pgn{font-size:11.5px;color:#5d6773;padding:6px 10px}
 #fms .go{width:100%;margin-top:10px;border:0;border-radius:10px;padding:11px;background:var(--acc);color:#fff;font-size:15px;font-weight:700}
 </style>
@@ -2406,16 +2409,16 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* النص اللاتيني جوّا العربي بـ bdi لحتى ما ينقلب (17.8 × 81.2 mm)، و§ = شارة «غير مؤكد» */
  const lt=v=>v.replace(/[A-Za-z0-9(][A-Za-z0-9.×·~²()\/ +–-]*[A-Za-z0-9²~)]|[A-Za-z0-9]/g,m=>`<bdi dir="ltr">${m}</bdi>`).replace(/ ?§/g,' <span class="uc">غير مؤكد</span>');
  const DSI={
-  u_fam_gym9_1p:{img:'ds/gym9.jpg',src:'كتالوج GEYA 2019 (GYM9 Series MCB) ص15–16',r:[['الأقطاب','1P'],['الفولت (Ue)','230/400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','17.8 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
-  u_fam_gym9_2p:{img:'ds/gym9.jpg',src:'كتالوج GEYA 2019 (GYM9 Series MCB) ص15–16',r:[['الأقطاب','2P'],['الفولت (Ue)','400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','35.6 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
-  u_fam_gym8_3p:{img:'ds/gym9.jpg',src:'كتالوج GEYA 2019 (GYM9 Series MCB · 6kA) ص15–16',r:[['الأقطاب','3P'],['الفولت (Ue)','400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','53.4 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
-  u_fam_gym8_4p:{img:'ds/gym9.jpg',src:'كتالوج GEYA 2019 (GYM9 Series MCB · 6kA) ص15–16',r:[['الأقطاب','4P'],['الفولت (Ue)','400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','71.2 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
-  u_fam_gym9n_dpn:{img:'ds/gym9n.jpg',src:'كتالوج GEYA (GYM9N MCB)',r:[['الأقطاب','1P+N'],['الفولت (Ue)','240V'],['قدرة القطع (Icn)','6kA'],['مقطع السلك','1–16mm²'],['الحماية','IP20']]}};
+  u_fam_gym9_1p:{img:'ds/gym9.jpg',ph:'ds/gym9_photo_1p.jpg',dim:'ds/gym9_dim_1p.png',pt:'GEYA GYM9 · 6kA · 1P',src:'كتالوج GEYA 2019 (GYM9 Series MCB) · صفحة 15–16',r:[['الأقطاب','1P'],['الفولت (Ue)','230/400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','17.8 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
+  u_fam_gym9_2p:{img:'ds/gym9.jpg',ph:'ds/gym9_photo_2p.jpg',dim:'ds/gym9_dim_2p.png',pt:'GEYA GYM9 · 6kA · 2P',src:'كتالوج GEYA 2019 (GYM9 Series MCB) · صفحة 15–16',r:[['الأقطاب','2P'],['الفولت (Ue)','400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','35.6 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
+  u_fam_gym8_3p:{img:'ds/gym9.jpg',ph:'ds/gym9_photo_3p.jpg',dim:'ds/gym9_dim_3p.png',pt:'GEYA GYM9 · 6kA · 3P',src:'كتالوج GEYA 2019 (GYM9 Series MCB · 6kA) · صفحة 15–16',r:[['الأقطاب','3P'],['الفولت (Ue)','400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','53.4 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
+  u_fam_gym8_4p:{img:'ds/gym9.jpg',ph:'ds/gym9_photo_4p.jpg',dim:'ds/gym9_dim_4p.png',pt:'GEYA GYM9 · 6kA · 4P',src:'كتالوج GEYA 2019 (GYM9 Series MCB · 6kA) · صفحة 15–16',r:[['الأقطاب','4P'],['الفولت (Ue)','400V~'],['قدرة القطع (Icn)','6kA (6000A)'],['القياس','71.2 × 81.2 mm'],['مقطع السلك','حتى 25mm²'],['الحماية','IP20']]},
+  u_fam_gym9n_dpn:{img:'ds/gym9n.jpg',ph:'ds/gym9n_photo.jpg',pt:'GEYA GYM9N · 6kA · 1P+N',src:'كتالوج GEYA (GYM9N MCB)',r:[['الأقطاب','1P+N'],['الفولت (Ue)','240V'],['قدرة القطع (Icn)','6kA'],['مقطع السلك','1–16mm²'],['الحماية','IP20']]}};
  window.__DSI=DSI;
  let TAB='ds',PTAB='ds';
- function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">صفحة الكتالوج</button></div><div class="dsb">${tab==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgw"><img src="${D.img}" alt="صفحة الكتالوج" data-zm></div><div class="pgn">كبسة عالصورة لتكبّرها · ${D.src}</div>`}</div>`:''}
+ function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">📐 الصورة والأبعاد</button></div><div class="dsb">${tab==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgc"><div class="pgt">${lt(D.pt)}</div><img class="pgph" src="${D.ph}" alt="صورة القاطع الرسمية">${D.dim?`<div class="pgt">أبعاد التركيب (mm)</div><div class="pgw"><img src="${D.dim}" alt="أبعاد التركيب" data-zm></div>`:''}</div><div class="pgn">${D.dim?'كبسة عالرسمة لتكبّرها · ':''}الصورة والرسمة من GEYA الرسمي · ${lt(D.src)}</div>`}</div>`:''}
  function draw(){const f=DEF[T].fam,a=CUR[T],n=famName(f,a),D=DSI[T];
-  const tb=dsHTML(T,f,TAB);const _unused=D?`<div class="tabs"><button data-tab="ds" class="${TAB==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${TAB==='pg'?'on':''}">صفحة الكتالوج</button></div><div class="dsb">${TAB==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgw"><img src="${D.img}" alt="صفحة الكتالوج" data-zm></div><div class="pgn">كبسة عالصورة لتكبّرها · ${D.src}</div>`}</div>`:'';
+  const tb=dsHTML(T,f,TAB);
   FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${lt(n.ar)}</div><div class="en">${n.en}</div><button class="bk" data-x>‹ رجوع للمكتبة</button></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">اختار الأمبير:</div><div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}A</button>`).join('')}</div><button class="go" data-go>➕ ركّب <bdi dir="ltr">${f.curve}${a}</bdi> عالتابلو</button>${tb}`}
  function open(t){T=t;draw();FS.classList.add('on');FS._t0=Date.now()}
  /* الكبسة اللي فتحت الشيت ما لازم تختار أمبير بالغلط (click وهمي بعد اللمس) */
