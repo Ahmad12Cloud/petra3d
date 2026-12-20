@@ -212,7 +212,7 @@ function setCab(c){const oh=PH;CAB=c||null;if(CAB){PW=CAB.mw;PH=CAB.mh}else{PW=5
  if(typeof DEF!=='undefined'&&DEF.vduct)DEF.vduct.h=PH-20; /* الكشكبل العمودي = طول الصاجة − 20 */
  if(typeof items!=='undefined'&&oh!==PH)items.forEach(i=>{if(i.type==='vduct'&&Math.abs(i.h-(oh-20))<0.5){i.h=PH-20;i.y=Math.max(0,Math.min(i.y,PH-i.h))}})}
 const DOORGAP=30; /* الباب المفتوح عالآخر (180°): بينرسم جنب الخزانة بقياسو، وبينو وبين الخزانة 30 mm */
-function VB(){if(!CAB)return{x:-20,y:-20,w:589,h:810};const ox=(CAB.W-CAB.mw)/2,oy=(CAB.H-CAB.mh)/2,m=60,two=CAB.doors>1,ex=CAB.open?(two?CAB.W/2:CAB.W)+DOORGAP:0,l=CAB.open&&(two||CAB.hinge!=='R')?ex:0,r=CAB.open&&(two||CAB.hinge==='R')?ex:0;return{x:-ox-m-l,y:-oy-m,w:CAB.W+2*m+l+r,h:CAB.H+2*m+16}}
+function VB(){if(!CAB)return{x:-20,y:-20,w:589,h:810};const ox=(CAB.W-CAB.mw)/2,oy=(CAB.H-CAB.mh)/2,m=60,two=CAB.doors>1,ex=CAB.open?(two?CAB.W/2:CAB.W)+DOORGAP:0,l=CAB.open&&(two||CAB.hinge!=='R')?ex:0,r=CAB.open&&(two||CAB.hinge==='R')?ex:0;return{x:-ox-m-l,y:-oy-m,w:CAB.W+2*m+l+r,h:CAB.H+2*m+16+(CAB.open?80*Math.max(1,CAB.W/600):0)}}
 function applyVB(){const v=VB(),c=document.getElementById('cv');if(c)c.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`)}
 const DEF={
  duct:{w:500,h:25,label:'Duct 25×40',sub:'كشكبل أفقي',dim:'25×40'},
@@ -2618,7 +2618,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   }
   if(window.cabDoorSvg)s+=cabDoorSvg(x0,y0,W,H);
   return s+dims(x0,y0,W,H)+cap(x0,y0,W,H)};
- function door(open){if(!CAB)return;CAB.open=open;layout();render();toast(open?'الباب مفتوح عالآخر جنب الخزانة: بتشوف ضهر القطع وبتوصّلها من جوّا بـ«سلك». لتسكّرو «🚪 سكّر الباب».':'الباب مسكّر.')}
+ function door(open){if(!CAB)return;CAB.open=open;layout();render();toast(open?'الباب مفتوح عالآخر جنب الخزانة: بتشوف ضهر القطع وبتوصّلها من جوّا بـ«سلك». لتسكّرو اكبس «🚪 سكّر الباب» اللي تحت الباب.':'الباب مسكّر.')}
  window.cabDoor=door;
  window.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-cab="lock"],[data-cab="odoor"]');if(!t||!document.getElementById('cv').contains(t))return;e.preventDefault();e.stopImmediatePropagation();door(t.dataset.cab==='lock')},true);
  const bD=document.getElementById('cabdoor'),bH=document.getElementById('cabhinge');
@@ -2754,7 +2754,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   leaves().forEach(l=>{const xa=flatX(l.a,l.side),xb=flatX(l.b,l.side),L=Math.min(xa,xb),Wl=Math.abs(xb-xa),hx=l.side==='L'?x0-DOORGAP:x0+W+DOORGAP,out=l.side==='L'?L:L+Wl;
    s+=`<g data-dflat="${l.side}"><rect x="${L}" y="${y0}" width="${Wl}" height="${H}" rx="4" fill="#c9cdc8" stroke="#8b918b" stroke-width="2"/></g><rect x="${L+12}" y="${y0+12}" width="${Wl-24}" height="${H-24}" rx="3" fill="none" stroke="#a3a8a4" stroke-width="2" stroke-dasharray="8 5" pointer-events="none"/>`;
    const n=H>=1000?3:2;for(let k=0;k<n;k++){const y=y0+H*(n===2?[0.14,0.86][k]:[0.12,0.5,0.88][k]);s+=`<rect x="${(hx+(l.side==='L'?x0:x0+W))/2-14}" y="${y-9}" width="28" height="18" rx="3" fill="#9ca39c" stroke="#7c837c" pointer-events="none"/>`}
-   s+=rulerSvg(v=>flatX(v,l.side),l.a,l.b,y0,-1,out,0,H,y=>y0+y,l.side==='L'?-1:1)});
+   s+=rulerSvg(v=>flatX(v,l.side),l.a,l.b,y0,-1,out,0,H,y=>y0+y,l.side==='L'?-1:1);
+   /* زر «سكّر الباب» عالباب المفتوح نفسو (تحتو)، لأن الكبسة عالباب صارت لمكان الإصبع */
+   const k=Math.max(1,CAB.W/600),bw=300*k,bh=64*k,bx=L+Wl/2-bw/2,by=y0+H+12*k;
+   s+=`<g data-cab="odoor" style="cursor:pointer"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${bh/2}" fill="#1e3a8a" stroke="#fff" stroke-width="${1.5*k}"/><text x="${bx+bw/2}" y="${by+bh*0.66}" font-size="${30*k}" text-anchor="middle" fill="#fff" font-family="system-ui,Arial" font-weight="700" pointer-events="none">🚪 سكّر الباب</text></g>`});
   devs().forEach(d=>{const P=dPos(d),on=d.k==='lamp'&&SIM&&SIM.dlit&&SIM.dlit[d.id];
    if(on)s+=`<circle cx="${P.x}" cy="${P.y}" r="22" fill="${LC[d.c]}" opacity=".35" pointer-events="none"/>`;
    s+=`<g pointer-events="none"><rect x="${P.x-15}" y="${P.y-17}" width="30" height="34" rx="4" fill="#2f3438" stroke="#111"/>`;
@@ -2774,7 +2777,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  let fing=null,f0=null;
  svgEl.addEventListener('pointerdown',e=>{f0={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}});
  svgEl.addEventListener('pointerup',e=>{const F=f0;f0=null;if(!F||F.id!==e.pointerId||Date.now()-F.t>450||Math.hypot(e.clientX-F.x,e.clientY-F.y)>6||wireMode)return;
-  if(e.target.closest&&e.target.closest('[data-id],[data-term],[data-dd],[data-ddx],[data-wlab],[data-wire],[data-wdel],[data-cab="lock"],[data-handle],[data-arrow],[data-del],[data-vpb]')){fing=null;return}
+  if(e.target.closest&&e.target.closest('[data-id],[data-term],[data-dd],[data-ddx],[data-wlab],[data-wire],[data-wdel],[data-cab],[data-handle],[data-arrow],[data-del],[data-vpb]')){fing=null;return}
   const p=pt(e);let f=null;
   if(CAB){const {x0,y0,W,H}=geoD();
    if(CAB.open){for(const l of leaves()){const xa=flatX(l.a,l.side),xb=flatX(l.b,l.side);if(p.x>=Math.min(xa,xb)&&p.x<=Math.max(xa,xb)&&p.y>=y0&&p.y<=y0+H){const hx=l.side==='L'?x0-DOORGAP:x0+W+DOORGAP;f={x:p.x,y:p.y,ex:hx,ey:y0,t:`${Math.round(Math.abs(p.x-hx))} من المفصلات · ${Math.round(p.y-y0)} من فوق`};break}}}
