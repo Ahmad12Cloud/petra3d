@@ -849,8 +849,8 @@ function addChip(t){
  const d=DEF[t],c=document.createElement('div');c.className='chip';c.dataset.t=t;if(isU(t))c.classList.add('uchip');
  c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
-['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','mcb','relay','src1','src3','lamp'].forEach(addChip);
-const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','mcb','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','relay','src1','src3','lamp'].forEach(addChip);
+const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
 function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(t=>isU(t)||(DEF[t]&&DEF[t].moved)),ss=[];let none=false;
@@ -1180,9 +1180,9 @@ $('#redo').onclick=()=>{if(!RST.length)return;UST.push(ucur);const s=RST.pop();u
 $('#demo').onclick=()=>{
  curProj='';
  items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;
- autoAdd('vduct');autoAdd('vduct');autoAdd('rail');autoAdd('mcb');autoAdd('contactor');autoAdd('src1');autoAdd('lamp');
+ autoAdd('vduct');autoAdd('vduct');autoAdd('rail');autoAdd('u_fam_gym8_4p');autoAdd('contactor');autoAdd('src1');autoAdd('lamp');
  const g=t=>items.find(i=>i.type===t);
- const m=g('mcb'),c=g('contactor'),s=g('src'),l=g('lamp');
+ const m=g('u_fam_gym8_4p'),c=g('contactor'),s=g('src'),l=g('lamp');
  if(!m||!c||!s||!l){toast('ما انحطت كل القطع للتجربة.');render();return}
  const R='#d32f2f',B='#1565c0',N='#7b4a21';
  [[s.id+':L',m.id+':1',R],[s.id+':N',m.id+':3',B],[m.id+':2',c.id+':A1',R],[m.id+':4',c.id+':A2',B],[m.id+':2',c.id+':1',R],[c.id+':2',l.id+':X1',N],[l.id+':X2',m.id+':4',B]].forEach((x,i)=>wires.push({id:wid++,a:x[0],b:x[1],color:x[2],num:String(i+1)}));
@@ -1193,7 +1193,7 @@ function feedMcb(up){
  if(!items.some(i=>i.type==='rail'))autoAdd('rail');
  if(!items.some(i=>i.type==='rail')){toast('ما في مكان للسكة على اللوح.');return}
  const s0=byId(sel);let m=s0&&role(s0.type)==='MCB'?s0:items.filter(i=>role(i.type)==='MCB').pop();
- if(!m){autoAdd('mcb');m=lastOf('mcb')}
+ if(!m){autoAdd('u_fam_gym8_4p');m=lastOf('u_fam_gym8_4p')}
  if(!m){toast('ما في مكان للقاطع على السكة.');render();return}
  let vp=items.filter(i=>role(i.type)==='VP').pop();
  if(!vp&&DEF.u_geya_gps803){sel=m.id;autoAdd('u_geya_gps803');vp=lastOf('u_geya_gps803')}
@@ -1218,7 +1218,7 @@ const fesc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const brk=i=>role(i.type)==='MCB';
 function feedTerms(it){const m=byId(it.fd.m);if(!m)return[];const tt=terms(m),u=it.fd.up?1:0;return (it.fd.map||[]).map(([k,bk])=>{const t=tt.find(q=>q.k===bk);return t?{k,x:t.x,y:t.y+(u?-20:20),up:u}:null}).filter(Boolean)}
 function feedSync(){const gone=items.filter(i=>i.fd&&!byId(i.fd.m)).map(i=>i.id);if(gone.length){items=items.filter(i=>!gone.includes(i.id));wires=wires.filter(w=>!gone.some(k=>w.a.startsWith(k+':')||w.b.startsWith(k+':')))}
- items.forEach(i=>{if(!i.fd)return;const m=byId(i.fd.m),u=i.fd.up?1:0,tt=terms(m).filter(t=>t.up===u).sort((a,b)=>a.x-b.x),ph=FPH[i.fd.p]||['L'];i.fd.map=ph.map((k,j)=>tt[j]?[k,tt[j].k]:null).filter(Boolean);const xs=tt.slice(0,i.fd.map.length).map(t=>t.x);i.x=xs.length?Math.min(...xs)-4:m.x;i.w=xs.length?Math.max(...xs)-i.x+4:m.w;i.h=16;i.y=u?m.y-16:m.y+m.h})}
+ items.forEach(i=>{if(!i.fd)return;const m=byId(i.fd.m),u=i.fd.up?1:0,tt0=terms(m).filter(t=>t.up===u).sort((a,b)=>a.x-b.x),ph=FPH[i.fd.p]||['L'],nt=tt0.find(t=>/^N'?$/.test(t.k)),tt=nt?(()=>{const r=tt0.filter(t=>t!==nt),j=ph.indexOf('N');if(j>=0)r.splice(j,0,nt);return r})():tt0;i.fd.map=ph.map((k,j)=>tt[j]?[k,tt[j].k]:null).filter(Boolean);const xs=tt.slice(0,i.fd.map.length).map(t=>t.x);i.x=xs.length?Math.min(...xs)-4:m.x;i.w=xs.length?Math.max(...xs)-i.x+4:m.w;i.h=16;i.y=u?m.y-16:m.y+m.h})}
 function feedDraw(it){const m=byId(it.fd.m);if(!m)return'';const tt=terms(m);let g=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="transparent"/>`;
  feedTerms(it).forEach(t=>{const bk=(it.fd.map.find(p=>p[0]===t.k)||[])[1],b=tt.find(q=>q.k===bk);if(!b)return;const c=(it.fd.col&&it.fd.col[t.k])||FCOL[t.k]||'#7b4a21';
   g+=`<line x1="${t.x}" y1="${t.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><text x="${t.x}" y="${it.fd.up?t.y-2.5:t.y+5.5}" font-size="3.6" font-weight="700" text-anchor="middle" fill="${c}" style="paint-order:stroke;stroke:#fff;stroke-width:1.2px">${t.k}</text>`});
@@ -1722,7 +1722,21 @@ const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد –
  /* GYM9 2P: صورة GEYA أمامية (من المهندس أحمد) مقصوصة عالمنتج 387×868. القياس 35.6×81.2 من رسمة GEYA 2019 ص16. الأطراف والشبابيك والمقبض مقاسين من الصورة نفسها */
  {part:{id:'u_fam_gym9_2p',name:'قاطع كهربائي ثنائي – MCB 2P',nameEn:'Miniature Circuit Breaker 2P – GEYA GYM9 2P',model:'GEYA GYM9 2P',section:'',variant:'2P',kind:'mcb',w:35.6,h:81.2,rail:true,terms:[{k:'1',x:9.04,y:8.44},{k:'3',x:26.3,y:8.49},{k:'2',x:9.04,y:73.69},{k:'4',x:26.35,y:73.71}],src:'gym9_2p.png',builtin:1,hdl:{y:54.95,h:9.3,d:9.3,u:10.25,win:[5.24,32.18,4.97,1.31]}},
  ar:'قاطع كهربائي ثنائي',en:'Miniature Circuit Breaker',code:'MCB 2P',model:'GEYA GYM9 2P',curve:'C',amps:[2,3,4,6,10,16,20,25,32,40,50,63],def:16,
- print:{img:[387,868],patch:[123,263,48,25],fill:'rgb(230,230,231)',x:165.5,y:284.5,fs:22,col:'#555'}}];
+ print:{img:[387,868],patch:[123,263,48,25],fill:'rgb(230,230,231)',x:165.5,y:284.5,fs:22,col:'#555'}},
+ /* GYM8 3P/4P: صور GEYA أمامية (من المهندس أحمد) مقصوصة عالجسم 580/774×868 ومبيّضة بـ tools/whiten.py، والمسكة من GYM9 1P.
+    القياس من رسمة GYM9 (نفس الجسم): 53.4/71.2×81.2. الطباعة على القاطع 6000 (6kA)، بس كتالوج GEYA بيقول GYM8 = 4.5kA (datasheets/INDEX.md).
+    الـ 4P بيحلّ محل GYM9H 4P القديم (النوع 'mcb'): المشاريع القديمة بتتحوّل لحالها */
+ {part:{id:'u_fam_gym8_3p',name:'قاطع كهربائي ثلاثي – MCB 3P',nameEn:'Miniature Circuit Breaker 3P – GEYA GYM8 3P',model:'GEYA GYM8 3P',section:'',variant:'3P',kind:'mcb',w:53.4,h:81.2,rail:true,terms:[{k:'1',x:8.88,y:8.75},{k:'3',x:26.29,y:8.75},{k:'5',x:43.64,y:8.61},{k:'2',x:9.02,y:73.72},{k:'4',x:26.38,y:73.62},{k:'6',x:43.64,y:73.39}],src:'gym8_3p.png',builtin:1,hdl:{y:54.95,h:9.3,d:9.3,u:10.25,win:[5.25,32.37,4.97,1.31]}},
+ ar:'قاطع كهربائي ثلاثي',en:'Miniature Circuit Breaker',code:'MCB 3P',model:'GEYA GYM8 3P',curve:'C',amps:[6,10,16,20,25,32,40,50,63],def:16,
+ print:{img:[580,868],patch:[130,264,48,25],fill:'rgb(229,229,229)',x:172.5,y:285.5,fs:22,col:'#555'}},
+ {part:{id:'u_fam_gym8_4p',name:'قاطع كهربائي رباعي – MCB 4P',nameEn:'Miniature Circuit Breaker 4P – GEYA GYM8 4P',model:'GEYA GYM8 4P',section:'',variant:'4P',kind:'mcb',w:71.2,h:81.2,rail:true,terms:[{k:'1',x:9.34,y:8.33},{k:'3',x:26.77,y:8.33},{k:'5',x:44.11,y:8.37},{k:'7',x:61.4,y:8.33},{k:'2',x:9.57,y:73.53},{k:'4',x:26.86,y:73.44},{k:'6',x:44.11,y:73.48},{k:'8',x:61.27,y:73.39}],src:'gym8_4p.png',builtin:1,hdl:{y:54.95,h:9.3,d:9.3,u:10.25,win:[5.24,32.09,5.06,1.22]}},
+ ar:'قاطع كهربائي رباعي',en:'Miniature Circuit Breaker',code:'MCB 4P',model:'GEYA GYM8 4P',curve:'C',amps:[6,10,16,20,25,32,40,50,63],def:16,
+ print:{img:[774,868],patch:[130,257,49,26],fill:'rgb(229,228,228)',x:173.5,y:279.5,fs:22.5,col:'#555'}},
+ /* GYM9N (DPN 1P+N): صورة GEYA أمامية (من المهندس أحمد) 193×868، المسكة السودا صارت رمادي متل الكل وخطوطها من GYM9 1P.
+    كتالوج GEYA GYM9N: 1P+N، 6~40A، 240V، 6kA. الأبعاد مش بالكتالوج (غير مؤكد): الجسم بطولو الحقيقي من الصورتين ≈79.7mm بلا مطّ، منزّل 1.2mm بصورة 81.2 شفافة الأطراف، لتطلع الدرجة الفوقانية (18.6mm) والمسكة بصف GYM9. الأطراف: N شمال، 1/2 يمين */
+ {part:{id:'u_fam_gym9n_dpn',name:'قاطع كهربائي فاز ونيوترال – DPN 1P+N',nameEn:'Miniature Circuit Breaker 1P+N (DPN) – GEYA GYM9N',model:'GEYA GYM9N 1P+N',section:'',variant:'1P+N',kind:'mcb',w:17.8,h:81.2,rail:true,terms:[{k:'N',x:4.66,y:7.44},{k:'1',x:13.0,y:7.48},{k:"N'",x:4.47,y:74.23},{k:'2',x:12.82,y:74.14}],src:'gym9n_dpn.png',builtin:1,hdl:{y:54.95,h:9.3,d:9.3,u:10.25,win:[5.16,30.42,3.97,1.93]}},
+ ar:'قاطع كهربائي فاز ونيوترال',en:'Miniature Circuit Breaker 1P+N (DPN)',code:'DPN 1P+N',model:'GEYA GYM9N 1P+N',curve:'C',amps:[6,10,16,20,25,32,40],def:16,
+ print:{img:[193,868],patch:[117,247,47,26],fill:'rgb(216,216,216)',x:158.5,y:270.5,fs:25,col:'#555'}}];
 FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=`${f.curve}${f.amps[0]}–${f.curve}${f.amps[f.amps.length-1]}`;DEF[f.part.id].label=`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
 items.forEach(i=>{delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
@@ -2339,6 +2353,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const P=f.print,a=it.amp||f.def,sx=it.w/P.img[0],sy=it.h/P.img[1],[px,py,pw,ph]=P.patch;
   return `<rect x="${it.x+px*sx}" y="${it.y+py*sy}" width="${pw*sx}" height="${ph*sy}" fill="${P.fill}" pointer-events="none"/><text class="famtx" direction="ltr" x="${it.x+P.x*sx}" y="${it.y+P.y*sy}" text-anchor="end" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-size="${P.fs*sy}" fill="${P.col}" pointer-events="none">${f.curve}${a}</text>`+(window.__famPI===it.id?`<rect x="${it.x-0.8}" y="${it.y-0.8}" width="${it.w+1.6}" height="${it.h+1.6}" rx="1" fill="none" stroke="#0b63c5" stroke-width="0.8" stroke-dasharray="2 1.2" pointer-events="none"/>`:'')};
  const CUR={};FAMS.forEach(f=>CUR[f.part.id]=f.def);
+ /* GYM8 4P بيحلّ محل GYM9H 4P القديم: أي قاطع 'mcb' بمشروع قديم بيتحوّل (نفس النص عالسكة، C16 متل القديم) */
+ const _rmig=render;render=function(){const D=DEF.u_fam_gym8_4p;if(D)items.forEach(i=>{if(i.type!=='mcb')return;const cy=i.y+i.h/2;i.type='u_fam_gym8_4p';i.w=D.w;i.h=D.h;i.y=cy-D.h/2;if(i.amp===undefined)i.amp=16});return _rmig.apply(this,arguments)};
  /* أي قاطع من العيلة بينحط عاللوح بياخد الأمبير المختار (قبل ما ينحفظ بالـ Undo) */
  const _snap=snap;snap=function(it){if(it&&it.amp===undefined&&DEF[it.type]&&DEF[it.type].fam)it.amp=CUR[it.type]||DEF[it.type].fam.def;return _snap.apply(this,arguments)};
  /* لزق على السكة: القطع المودولار الحقيقية بتلزق ببعض بلا فراغ. إذا الطرف قريب ≤ 3 mm من جارتها بتلزق فيها */
