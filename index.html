@@ -2438,12 +2438,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* لوحة الخصائص (Properties) متل EPLAN: كبسة على قاطع من العيلة عاللوح بتفتحها، وبتغيّر الأمبير بلا ما تشيلو */
  const PP=$q('#fmp');let PI=null;
  function pdraw(){const it=items.find(i=>i.id===PI),d=it&&DEF[it.type];if(!d||!d.fam)return pclose();const f=d.fam,a=it.amp||f.def,n=famName(f,a),k=f.amps.indexOf(a);
-  PP.innerHTML=`<div class="gb"></div><div class="tt">بيانات القاطع<button class="x" data-x aria-label="سكّر">✕</button></div>
+  const H=`<div class="gb"></div><div class="tt">بيانات القاطع<button class="x" data-x aria-label="سكّر">✕</button></div>
   <div class="r"><span>الاسم</span><span class="v">${n.ar}<br><bdi dir="ltr" style="color:var(--mut)">${n.en}</bdi></span></div>
   <div class="r"><span>الموديل</span><bdi class="v" dir="ltr">${f.model} · 6kA · ${f.curve}</bdi></div>
   <div class="r" style="border:0"><span>الأمبير</span><div class="st"><button data-s="-1" ${k<=0?'disabled style="opacity:.35"':''} aria-label="أقل">−</button><b>${f.curve}${a}</b><button data-s="1" ${k>=f.amps.length-1?'disabled style="opacity:.35"':''} aria-label="أكتر">+</button></div></div>
   <div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}</button>`).join('')}</div>
-  <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>${dsHTML(it.type,f,PTAB)}`}
+  <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>${dsHTML(it.type,f,PTAB)}`;
+  /* ما منعيد الكتابة إلا إذا تغيّر شي (الساعة بتعمل render كل 250ms، وإعادة الكتابة كانت تمحي الصور وترجّع اللوحة لفوق) */
+  if(PP._h!==H){PP._h=H;PP.innerHTML=H}}
  function popen(id){PI=id;window.__famPI=id;render();pdraw();PP.classList.add('on');FS.classList.remove('on')}
  function pclose(){PP.classList.remove('on');PI=null;if(window.__famPI!=null){window.__famPI=null;render()}}
  function setAmp(v){const it=items.find(i=>i.id===PI);if(!it)return;it.amp=v;CUR[it.type]=v;render();pdraw()}
