@@ -2555,6 +2555,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #cabp .cgo{display:block;width:100%;margin-top:10px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px;font-size:16px;font-weight:700}
 #cabp .cno{display:block;width:100%;margin-top:6px;font-size:13px;padding:7px;border-radius:10px}
 #cabp .csrc{font-size:11.5px;color:var(--mut);margin-top:6px}
+#cabp .cbar{position:sticky;bottom:-5px;z-index:2;background:var(--card);border-top:1px solid var(--line);margin:8px -5px 0;padding:6px 8px 8px;box-shadow:0 -4px 10px #0001}
+#cabp .cbar .cd{margin:0 0 4px}#cabp .cbar .cgo{margin-top:4px}
 </style>
 <script>
 (function(){
@@ -2569,10 +2571,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function draw(){const L=AX.filter(a=>!dep||a[3]===dep),A=AX.find(a=>a[0]===pick),two=A&&A[6]>1;
   P.innerHTML=`<div class="cd">العمق (mm): ${[0,210,250,300,350,400].map(d=>`<button type="button" data-d="${d}" class="${dep===d?'on':''}">${d||'الكل'}</button>`).join('')}</div>
   <div class="cg">${L.map(card).join('')}</div>
-  <div class="cd" style="margin-top:10px">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>
-  <button type="button" class="cgo">${A?`➕ ركّب الخزانة <bdi dir="ltr">${A[1]}×${A[2]}×${A[3]}</bdi>`:'اختار مقاس الخزانة'}</button>
-  ${CAB?'<button type="button" class="cno">✕ شيل الخزانة (رجّع اللوح 549×770)</button>':''}
-  <div class="csrc">${AX.length} موديل Rittal AX صاج، RAL 7035، القياسات من داتاشيت Rittal الرسمي.</div>`}
+  <div class="csrc">${AX.length} موديل Rittal AX صاج، RAL 7035، القياسات من داتاشيت Rittal الرسمي.</div>
+  <div class="cbar">${A?`<div class="cd">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>`:''}
+  <button type="button" class="cgo"${A?'':' style="opacity:.55"'}>${A?`➕ ركّب الخزانة <bdi dir="ltr">${A[1]}×${A[2]}×${A[3]}</bdi>`:'① كبّس على مقاس فوق ② بعدين ركّب الخزانة من هون'}</button>
+  ${CAB?'<button type="button" class="cno">✕ شيل الخزانة (رجّع اللوح 549×770)</button>':''}</div>`}
  P.addEventListener('click',e=>{const b=e.target.closest('button,.cc');if(!b)return;
   if(b.dataset.d!==undefined){dep=+b.dataset.d;draw();return}
   if(b.dataset.h){hinge=b.dataset.h;draw();return}
