@@ -933,9 +933,9 @@ $('#frame').addEventListener('pointerdown',e=>{
   if((it.type==='duct'||it.type==='vduct')&&!it._ul){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch'};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه وفلّت.');render()}},2000);return}
   sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);
-  /* باللمس: القطعة عالسكة ما بتتحرّك إلا بعد مسكة ثانيتين (بعدها لأي سكة، أو فوق قطعة تانية = تبديل) */
-  if(drag&&e.pointerType==='touch'&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=true;window.grabT=setTimeout(()=>{if(drag===D&&D.wait&&delFor!==it.id){D.wait=false;if(navigator.vibrate)navigator.vibrate(40);toast('القطعة بإيدك: حرّكها لأي سكة، أو فوق قطعة تانية لتبدّلهن.');render()}},2000)}
-  if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
+  /* القطع عالسكة: مسكة ثانيتين عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
+  if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=e.pointerType==='touch'&&window.__arm!==it.id;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.wait=false;D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
+  else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
  if(pan&&e.pointerType==='touch'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
 });
@@ -974,7 +974,7 @@ window.addEventListener('pointermove',e=>{
   moveGhost(e);return}
  if(drag){
   if(drag.wait){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>10){clearTimeout(window.grabT);drag=null}return}
-  if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);const p=pt(e),it=drag.it;drag.mv=true;
+  if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);clearTimeout(window.grabT);if(drag.menu){drag.menu=false;window.hmClose&&hmClose()}const p=pt(e),it=drag.it;drag.mv=true;
   const cx=p.x-drag.dx+it.w/2,cy=p.y-drag.dy+it.h/2;
   const r=snap(it,cx,cy);
   drag.bad=null;if(onRail(it.type)&&!isK(it)&&!isAux(it)&&it.rail!=null){const R=nearestRail(cy),T=R&&items.find(i=>i.rail===R.id&&i.id!==it.id&&onRail(i.type)&&!isK(i)&&!isAux(i)&&cx>i.x+i.w*0.2&&cx<i.x+i.w*0.8);
@@ -2339,6 +2339,12 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #fms .am button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #fmp{position:fixed;z-index:81;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 22px #0004;padding:8px 14px 12px;display:none;font-size:14px}
 #fmp.on{display:block}
+#fmp{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+#hm{position:fixed;z-index:85;display:none;background:#1f232bF2;border:1px solid var(--acc);border-radius:9px;overflow:hidden;box-shadow:0 3px 10px #0005}
+#hm.on{display:block}
+#hm button{display:block;width:100%;text-align:start;border:0;border-radius:0;box-shadow:none;margin:0;border-bottom:1px solid #ffffff1f;background:none;color:#fff;font-size:12px;line-height:1.2;padding:6px 10px;white-space:nowrap}
+#hm button:active{background:#ffffff1a}
+#hm button:last-child{border:0}
 #fmp .gb{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
 #fmp .tt{display:flex;align-items:center;font-weight:700;font-size:15px;margin-bottom:2px}
 #fmp .x{margin-inline-start:auto;border:0;box-shadow:0 0 0 1.5px var(--line);background:#1C1D21;color:#fff;border-radius:50%;width:30px;height:30px;font-size:15px}
@@ -2356,18 +2362,18 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #fms{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
 #fms .ar bdi{white-space:nowrap}
 #fms .bk{border:0;background:none;color:var(--acc);font-size:13px;padding:4px 0 0;font-weight:700}
-#fms .tabs{display:flex;gap:6px;margin-top:12px}
-#fms .tabs button{border:0;border-radius:9px 9px 0 0;padding:8px 12px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-size:13.5px}
-#fms .tabs button.on{background:#fff;color:#1d232b;font-weight:700}
-#fms .dsb{background:#fff;color:#1d232b;border-radius:0 9px 9px 9px;overflow:hidden}
-#fms table{width:100%;border-collapse:collapse;font-size:13px}
-#fms td{border-bottom:1px solid #e3e6ea;padding:7px 10px;vertical-align:top}
-#fms td:first-child{color:#5d6773;white-space:nowrap;width:1%}
-#fms .uc{display:inline-block;font-size:11px;background:#fff3cd;color:#8a5a00;border-radius:5px;padding:0 5px;margin-inline-start:4px}
-#fms .pgw{overflow:auto;max-height:60dvh}
-#fms .pgw img{display:block;width:100%;cursor:zoom-in}
-#fms .pgw.zm img{width:260%;max-width:none;cursor:zoom-out}
-#fms .pgn{font-size:11.5px;color:#5d6773;padding:6px 10px}
+#fms .tabs,#fmp .tabs{display:flex;gap:6px;margin-top:12px}
+#fms .tabs button,#fmp .tabs button{border:0;border-radius:9px 9px 0 0;padding:8px 12px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-size:13.5px}
+#fms .tabs button.on,#fmp .tabs button.on{background:#fff;color:#1d232b;font-weight:700}
+#fms .dsb,#fmp .dsb{background:#fff;color:#1d232b;border-radius:0 9px 9px 9px;overflow:hidden}
+#fms table,#fmp table{width:100%;border-collapse:collapse;font-size:13px}
+#fms td,#fmp td{border-bottom:1px solid #e3e6ea;padding:7px 10px;vertical-align:top}
+#fms td:first-child,#fmp td:first-child{color:#5d6773;white-space:nowrap;width:1%}
+#fms .uc,#fmp .uc{display:inline-block;font-size:11px;background:#fff3cd;color:#8a5a00;border-radius:5px;padding:0 5px;margin-inline-start:4px}
+#fms .pgw,#fmp .pgw{overflow:auto;max-height:60dvh}
+#fms .pgw img,#fmp .pgw img{display:block;width:100%;cursor:zoom-in}
+#fms .pgw.zm img,#fmp .pgw.zm img{width:260%;max-width:none;cursor:zoom-out}
+#fms .pgn,#fmp .pgn{font-size:11.5px;color:#5d6773;padding:6px 10px}
 #fms .go{width:100%;margin-top:10px;border:0;border-radius:10px;padding:11px;background:var(--acc);color:#fff;font-size:15px;font-weight:700}
 </style>
 <div id="fms" role="dialog" aria-label="اختيار الأمبير"></div>
@@ -2406,9 +2412,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   u_fam_gym8_4p:{img:'ds/gym8.jpg',src:'كتالوج GEYA GYM8/GYM9 (2022)',r:[['الأقطاب','4P'],['الفولت (Ue)','240/415V'],['قدرة القطع (Icn)','الكتالوج: 4.5kA · المطبوع عالقاطع: 6000 '+UC],['القياس','71.2 × 81.2 mm '+UC],['مقطع السلك','1–25mm²'],['الحماية','IP20']]},
   u_fam_gym9n_dpn:{img:'ds/gym9n.jpg',src:'كتالوج GEYA (GYM9N MCB)',r:[['الأقطاب','1P+N'],['الفولت (Ue)','240V'],['قدرة القطع (Icn)','6kA'],['القياس','17.8 × 81.2 mm '+UC],['مقطع السلك','1–16mm²'],['الحماية','IP20']]}};
  window.__DSI=DSI;
- let TAB='ds';
+ let TAB='ds',PTAB='ds';
+ function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">صفحة الكتالوج</button></div><div class="dsb">${tab==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgw"><img src="${D.img}" alt="صفحة الكتالوج" data-zm></div><div class="pgn">كبسة عالصورة لتكبّرها · ${D.src}</div>`}</div>`:''}
  function draw(){const f=DEF[T].fam,a=CUR[T],n=famName(f,a),D=DSI[T];
-  const tb=D?`<div class="tabs"><button data-tab="ds" class="${TAB==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${TAB==='pg'?'on':''}">صفحة الكتالوج</button></div><div class="dsb">${TAB==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgw"><img src="${D.img}" alt="صفحة الكتالوج" data-zm></div><div class="pgn">كبسة عالصورة لتكبّرها · ${D.src}</div>`}</div>`:'';
+  const tb=dsHTML(T,f,TAB);const _unused=D?`<div class="tabs"><button data-tab="ds" class="${TAB==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${TAB==='pg'?'on':''}">صفحة الكتالوج</button></div><div class="dsb">${TAB==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgw"><img src="${D.img}" alt="صفحة الكتالوج" data-zm></div><div class="pgn">كبسة عالصورة لتكبّرها · ${D.src}</div>`}</div>`:'';
   FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${lt(n.ar)}</div><div class="en">${n.en}</div><button class="bk" data-x>‹ رجوع للمكتبة</button></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">اختار الأمبير:</div><div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}A</button>`).join('')}</div><button class="go" data-go>➕ ركّب <bdi dir="ltr">${f.curve}${a}</bdi> عالتابلو</button>${tb}`}
  function open(t){T=t;draw();FS.classList.add('on');FS._t0=Date.now()}
  /* الكبسة اللي فتحت الشيت ما لازم تختار أمبير بالغلط (click وهمي بعد اللمس) */
@@ -2428,36 +2435,36 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* لوحة الخصائص (Properties) متل EPLAN: كبسة على قاطع من العيلة عاللوح بتفتحها، وبتغيّر الأمبير بلا ما تشيلو */
  const PP=$q('#fmp');let PI=null;
  function pdraw(){const it=items.find(i=>i.id===PI),d=it&&DEF[it.type];if(!d||!d.fam)return pclose();const f=d.fam,a=it.amp||f.def,n=famName(f,a),k=f.amps.indexOf(a);
-  PP.innerHTML=`<div class="gb"></div><div class="tt">خصائص القطعة<button class="x" data-x aria-label="سكّر">✕</button></div>
+  PP.innerHTML=`<div class="gb"></div><div class="tt">بيانات القاطع<button class="x" data-x aria-label="سكّر">✕</button></div>
   <div class="r"><span>الاسم</span><span class="v">${n.ar}<br><bdi dir="ltr" style="color:var(--mut)">${n.en}</bdi></span></div>
   <div class="r"><span>الموديل</span><bdi class="v" dir="ltr">${f.model} · 6kA · ${f.curve}</bdi></div>
   <div class="r" style="border:0"><span>الأمبير</span><div class="st"><button data-s="-1" ${k<=0?'disabled style="opacity:.35"':''} aria-label="أقل">−</button><b>${f.curve}${a}</b><button data-s="1" ${k>=f.amps.length-1?'disabled style="opacity:.35"':''} aria-label="أكتر">+</button></div></div>
   <div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}</button>`).join('')}</div>
-  <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>
-`}
+  <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>${dsHTML(it.type,f,PTAB)}`}
  function popen(id){PI=id;window.__famPI=id;render();pdraw();PP.classList.add('on');FS.classList.remove('on')}
  function pclose(){PP.classList.remove('on');PI=null;if(window.__famPI!=null){window.__famPI=null;render()}}
  function setAmp(v){const it=items.find(i=>i.id===PI);if(!it)return;it.amp=v;CUR[it.type]=v;render();pdraw()}
- PP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ PP.addEventListener('click',e=>{const z=e.target.closest('[data-zm]');if(z){z.parentNode.classList.toggle('zm');return}const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.x!==undefined)return pclose();
   if(b.dataset.a)return setAmp(+b.dataset.a);
+  if(b.dataset.tab){PTAB=b.dataset.tab;return pdraw()}
   if(b.dataset.s){const it=items.find(i=>i.id===PI),f=it&&DEF[it.type].fam;if(!f)return;const k=f.amps.indexOf(it.amp||f.def)+(+b.dataset.s);if(f.amps[k])setAmp(f.amps[k])}});
- /* متل البرامج العالمية: كبسة وحدة = تحديد + سطر صغير بيختفي لحالو (2.5 ثانية). الخصائص بكبستين بس. الكبسة المطوّلة للتحريك (مش للخصائص). الداتاشيت بالمكتبة بس */
- let pd=null,tipId=null,tipT=null;const famAt=g=>{const it=g&&items.find(i=>i.id===+g.dataset.id);return it&&DEF[it.type]&&DEF[it.type].fam?it:null};
- const lpOpen=it=>{tipId=null;sel=it.id;popen(it.id)};
- $q('#frame').addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,g:e.target.closest('[data-id]'),tg:e.target.closest('[data-toggle]'),t:Date.now()};tipId=null;clearTimeout(tipT);TIP.classList.remove('on')},true);
- let lt0={id:null,at:0};
- window.addEventListener('pointerup',e=>{const P=pd;pd=null;if(!P||P.tg||drawMode||Math.hypot(e.clientX-P.x,e.clientY-P.y)>8||Date.now()-P.t>500){lt0={id:null,at:0};return}const it=famAt(P.g);if(!it){lt0={id:null,at:0};return}
-  const now=Date.now();if(lt0.id===it.id&&now-lt0.at<400){lt0={id:null,at:0};setTimeout(()=>lpOpen(it),80)}
-  else{lt0={id:it.id,at:now};tipId=it.id;clearTimeout(tipT);setTimeout(tip,80);tipT=setTimeout(()=>{tipId=null;TIP.classList.remove('on')},2500)}},true);
- window.addEventListener('pointercancel',()=>{pd=null},true);
- const TIP=document.createElement('div');TIP.id='ftip';document.body.appendChild(TIP);
- function tip(){const it=tipId!=null&&tipId===sel&&PI===null&&!drag&&items.find(i=>i.id===tipId),f=it&&DEF[it.type]&&DEF[it.type].fam,g=f&&document.querySelector(`#cv [data-id="${it.id}"]`);
-  if(!g){TIP.classList.remove('on');return}const r=g.getBoundingClientRect();
-  TIP.innerHTML=`<bdi dir="ltr">${f.code} · ${f.curve}${it.amp||f.def} · ${f.part.w} × ${f.part.h} mm</bdi>`;TIP.classList.add('on');
-  const w=TIP.offsetWidth,h=TIP.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-4;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<6)y=r.bottom+4;TIP.style.left=x+'px';TIP.style.top=y+'px'}
+ /* كبسة وحدة = تحديد بس (ولا شي بيطلع). مسكة ثانيتين عالجسم ← قائمة #hm: 🗑 حذف / ✋ تحريك / ℹ️ إظهار بيانات القاطع (لوحة #fmp فيها الداتاشيت، وبتتسكّر بـ ✕) */
+ const lpOpen=it=>{sel=it.id;popen(it.id)};
+ const HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);let HI=null;
+ window.hmOpen=function(it){HI=it.id;const f=DEF[it.type]&&DEF[it.type].fam,g=document.querySelector(`#cv [data-id="${it.id}"]`);
+  HM.innerHTML=`<button data-m="del">🗑 حذف</button><button data-m="mv">✋ تحريك</button>${f?'<button data-m="info">ℹ️ إظهار بيانات القاطع</button>':''}`;HM.classList.add('on');
+  const r=g?g.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0,bottom:innerHeight/2},w=HM.offsetWidth,h=HM.offsetHeight;
+  const tb=(document.querySelector('#top')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom+6;let x=r.left+r.width/2-w/2,y=r.top-h-8;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<tb)y=Math.min(innerHeight-h-6,r.bottom+8);HM.style.left=x+'px';HM.style.top=y+'px'};
+ window.hmClose=function(){HM.classList.remove('on');HI=null};
+ HM.addEventListener('pointerdown',e=>e.stopPropagation());
+ HM.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=items.find(i=>i.id===HI);hmClose();if(!it)return;
+  if(b.dataset.m==='del'){sel=it.id;delFor=it.id;confirmDel=it.id;render();toast('اكبس «حذف» الأحمر للتأكيد، أو ✕ لتلغي.')}
+  else if(b.dataset.m==='mv'){window.__arm=it.id;sel=it.id;render();toast('هلق اسحب القطعة بإصبعك لأي سكة، أو فوق قطعة تانية لتبدّلهن.');clearTimeout(window.__armT);window.__armT=setTimeout(()=>{if(window.__arm===it.id)window.__arm=null},10000)}
+  else if(b.dataset.m==='info')lpOpen(it)});
+ window.addEventListener('pointerdown',e=>{if(HI!=null&&!e.target.closest('#hm'))hmClose()},true);
+ function tip(){}
  window.__fam.tip=tip;
- addEventListener('scroll',tip,true);addEventListener('resize',tip);
  /* إذا القاطع انمسح أو انختار غيرو، اللوحة بتسكّر لحالها */
  const _rp=render;render=function(){_rp();if(PI!==null){const it=items.find(i=>i.id===PI);if(!it||sel!==PI)pclose();else pdraw()}tip()};
  window.__fam.popen=popen;window.__fam.pclose=pclose;
