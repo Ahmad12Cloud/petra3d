@@ -2773,21 +2773,36 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.doorTermsSvg=function(){if(!CAB||!CAB.open)return '';let g='';devs().forEach(d=>TM(d).forEach(t=>{const id='D'+d.id+':'+t[0],p=doorTermPos(id);if(!p)return;
   if(wireMode){const pd=pend===id;g+=`<circle cx="${p.x}" cy="${p.y}" r="${pd?4.2:2.8}" fill="${pd?'#ffb300':'#fff'}" fill-opacity="${pd?0.9:0.55}" stroke="${pd?'#e65100':'var(--acc)'}" stroke-width="0.9" pointer-events="none"/><circle data-term="${id}" cx="${p.x}" cy="${p.y}" r="4" fill="transparent" style="cursor:crosshair"/>`}}));return g};
  window.doorTermName=function(id){const m=/^D(\d+):(.+)$/.exec(id);if(!m||!CAB)return id;const d=devs().find(x=>x.id===+m[1]);if(!d)return id;return `${tags()[d.id]} عالباب (${KIND[d.k].n}${d.c?' '+LN[d.c]:''}) طرف ${m[2]}`};
- /* ☝ مكان الإصبع: كبسة قصيرة عالباب (مسكّر أو مفتوح) أو عالصاجة ← خطوط لحفّة الباب/الصاجة والمسافة بالملّي */
- let fing=null,f0=null;
+ /* ☝ مكان الإصبع: كبسة قصيرة عالباب (مسكّر أو مفتوح) أو عالصاجة ← خطوط لحفّة الباب/الصاجة والمسافة بالملّي.
+    العلامة بتضل؛ كبسة مطوّلة عليها (نص ثانية) ← بتسحبها بإصبعك يمين/شمال/فوق/تحت والأرقام بتتغيّر؛ كبسة قصيرة عليها ← بتروح */
+ let fing=null,f0=null,fdrag=null;const FHOLD=500;
+ function regAt(p){if(CAB){const {x0,y0,W,H}=geoD();
+   if(CAB.open){for(const l of leaves()){const xa=flatX(l.a,l.side),xb=flatX(l.b,l.side);if(p.x>=Math.min(xa,xb)&&p.x<=Math.max(xa,xb)&&p.y>=y0&&p.y<=y0+H)return{k:'leaf',side:l.side,a:Math.min(xa,xb),b:Math.max(xa,xb)}}}
+   else if(p.x>=x0&&p.x<=x0+W&&p.y>=y0&&p.y<=y0+H)return{k:'door'}}
+  if((!CAB||CAB.open)&&p.x>=0&&p.x<=PW&&p.y>=0&&p.y<=PH)return{k:'plate'};return null}
+ function fAt(p,r){const cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x,y;
+  if(r.k==='plate'){x=cl(p.x,0,PW);y=cl(p.y,0,PH);return{x,y,ex:0,ey:0,r,t:`${Math.round(x)} من شمال الصاجة · ${Math.round(y)} من فوق`}}
+  const {x0,y0,W,H}=geoD();y=cl(p.y,y0,y0+H);
+  if(r.k==='door'){x=cl(p.x,x0,x0+W);return{x,y,ex:x0,ey:y0,r,t:`${Math.round(x-x0)} من شمال الباب · ${Math.round(y-y0)} من فوق`}}
+  x=cl(p.x,r.a,r.b);const hx=r.side==='L'?x0-DOORGAP:x0+W+DOORGAP;return{x,y,ex:hx,ey:y0,r,t:`${Math.round(Math.abs(x-hx))} من المفصلات · ${Math.round(y-y0)} من فوق`}}
+ const setF=f=>{fing=f?Object.assign(f,{o:!!(CAB&&CAB.open),d:CAB?CAB.doors:0}):null;drawFing()};
  svgEl.addEventListener('pointerdown',e=>{f0={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}});
+ /* الكبسة عالعلامة: قبل السحب العادي للشاشة (capture) */
+ document.getElementById('frame').addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-fing]');if(!h||!fing)return;e.preventDefault();e.stopImmediatePropagation();
+  fdrag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),on:false,T:setTimeout(()=>{if(fdrag){fdrag.on=true;if(navigator.vibrate)navigator.vibrate(30);drawFing()}},FHOLD)}},true);
+ window.addEventListener('pointermove',e=>{if(!fdrag||e.pointerId!==fdrag.id)return;
+  if(!fdrag.on){if(Math.hypot(e.clientX-fdrag.x,e.clientY-fdrag.y)>8){clearTimeout(fdrag.T);fdrag=null}return}
+  e.preventDefault();const f=fAt(pt(e),fing.r);setF(f)},{passive:false});
+ window.addEventListener('pointerup',e=>{if(!fdrag||e.pointerId!==fdrag.id)return;clearTimeout(fdrag.T);const D=fdrag;fdrag=null;f0=null;
+  if(!D.on&&Date.now()-D.t<FHOLD&&Math.hypot(e.clientX-D.x,e.clientY-D.y)<=8){fing=null}drawFing()},true);
+ window.addEventListener('pointercancel',e=>{if(fdrag&&e.pointerId===fdrag.id){clearTimeout(fdrag.T);fdrag=null;drawFing()}});
  svgEl.addEventListener('pointerup',e=>{const F=f0;f0=null;if(!F||F.id!==e.pointerId||Date.now()-F.t>450||Math.hypot(e.clientX-F.x,e.clientY-F.y)>6||wireMode)return;
-  if(e.target.closest&&e.target.closest('[data-id],[data-term],[data-dd],[data-ddx],[data-wlab],[data-wire],[data-wdel],[data-cab],[data-handle],[data-arrow],[data-del],[data-vpb]')){fing=null;return}
-  const p=pt(e);let f=null;
-  if(CAB){const {x0,y0,W,H}=geoD();
-   if(CAB.open){for(const l of leaves()){const xa=flatX(l.a,l.side),xb=flatX(l.b,l.side);if(p.x>=Math.min(xa,xb)&&p.x<=Math.max(xa,xb)&&p.y>=y0&&p.y<=y0+H){const hx=l.side==='L'?x0-DOORGAP:x0+W+DOORGAP;f={x:p.x,y:p.y,ex:hx,ey:y0,t:`${Math.round(Math.abs(p.x-hx))} من المفصلات · ${Math.round(p.y-y0)} من فوق`};break}}}
-   else if(p.x>=x0&&p.x<=x0+W&&p.y>=y0&&p.y<=y0+H)f={x:p.x,y:p.y,ex:x0,ey:y0,t:`${Math.round(p.x-x0)} من شمال الباب · ${Math.round(p.y-y0)} من فوق`}}
-  if(!f&&(!CAB||CAB.open)&&p.x>=0&&p.x<=PW&&p.y>=0&&p.y<=PH)f={x:p.x,y:p.y,ex:0,ey:0,t:`${Math.round(p.x)} من شمال الصاجة · ${Math.round(p.y)} من فوق`};
-  fing=f?Object.assign(f,{until:Date.now()+5000,o:!!(CAB&&CAB.open),d:CAB?CAB.doors:0}):null;drawFing();if(f)setTimeout(()=>{if(fing&&Date.now()>=fing.until){fing=null;drawFing()}},5100)});
- function drawFing(){const o=document.getElementById('fing');if(o)o.remove();if(fing&&(fing.o!==!!(CAB&&CAB.open)||fing.d!==(CAB?CAB.doors:0)))fing=null;if(!fing)return;const f=fing,k=CAB?Math.max(1,CAB.W/600):1,c='#2e7d32',fz=9*k;
-  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='fing';g.setAttribute('pointer-events','none');g.setAttribute('data-toggle','1');
-  const tw=f.t.length*fz*0.5+12*k;
-  g.innerHTML=`<line x1="${f.ex}" y1="${f.y}" x2="${f.x}" y2="${f.y}" stroke="${c}" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/><line x1="${f.x}" y1="${f.ey}" x2="${f.x}" y2="${f.y}" stroke="${c}" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/><circle cx="${f.x}" cy="${f.y}" r="${7*k}" fill="none" stroke="#2563eb" stroke-width="${1.8*k}"/><circle cx="${f.x}" cy="${f.y}" r="${1.8*k}" fill="#2563eb"/><rect x="${f.x-tw/2}" y="${f.y+11*k}" width="${tw}" height="${16*k}" rx="${5*k}" fill="#1e293b"/><text x="${f.x}" y="${f.y+22.5*k}" font-size="${fz}" text-anchor="middle" fill="#fff" font-family="system-ui,Arial" style="direction:rtl">${f.t}</text>`;
+  if(e.target.closest&&e.target.closest('[data-fing],[data-id],[data-term],[data-dd],[data-ddx],[data-wlab],[data-wire],[data-wdel],[data-cab="lock"],[data-cab="odoor"],[data-handle],[data-arrow],[data-del],[data-vpb]'))return;
+  const p=pt(e),r=regAt(p);setF(r?fAt(p,r):null)});
+ function drawFing(){const o=document.getElementById('fing');if(o)o.remove();if(fing&&(fing.o!==!!(CAB&&CAB.open)||fing.d!==(CAB?CAB.doors:0)))fing=null;if(!fing)return;const f=fing,k=CAB?Math.max(1,CAB.W/600):1,c='#2e7d32',fz=12*k,on=!!(fdrag&&fdrag.on),rc=on?'#f59e0b':'#2563eb';
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='fing';
+  const tw=f.t.length*fz*0.5+14*k,by=f.y+(f.y>(CAB?geoD().y0+CAB.H*0.85:PH*0.85)?-36*k:14*k);
+  g.innerHTML=`<g pointer-events="none"><line x1="${f.ex}" y1="${f.y}" x2="${f.x}" y2="${f.y}" stroke="${c}" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/><line x1="${f.x}" y1="${f.ey}" x2="${f.x}" y2="${f.y}" stroke="${c}" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>${on?`<circle cx="${f.x}" cy="${f.y}" r="${16*k}" fill="${rc}" opacity=".18"/>`:''}<circle cx="${f.x}" cy="${f.y}" r="${(on?10:8)*k}" fill="none" stroke="${rc}" stroke-width="${2*k}"/><circle cx="${f.x}" cy="${f.y}" r="${2*k}" fill="${rc}"/><rect x="${f.x-tw/2}" y="${by}" width="${tw}" height="${21*k}" rx="${6*k}" fill="${on?'#92400e':'#1e293b'}"/><text x="${f.x}" y="${by+15*k}" font-size="${fz}" text-anchor="middle" fill="#fff" font-family="system-ui,Arial" style="direction:rtl">${f.t}</text></g><circle data-fing="1" cx="${f.x}" cy="${f.y}" r="${18*k}" fill="transparent" style="cursor:move;touch-action:none"/>`;
   svgEl.appendChild(g)}
  window.__fing={get:()=>fing,draw:drawFing};
  const _r=render;render=function(){_r();drawFing();bA.style.display=CAB?'':'none';bM.style.display=CAB?'':'none';bM.classList.toggle('on',mark);if(!CAB)P.style.display='none';pad()};
