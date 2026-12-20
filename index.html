@@ -478,27 +478,37 @@ function simulate(){
  res.lit={};items.filter(i=>i.type==='lamp').forEach(l=>res.lit[l.id]=volt(res.tagsOf(l.id+':X1'),res.tagsOf(l.id+':X2'))>0);
  return res;
 }
-let LANES={},WB='';
+let LANES={},WB='',RLN={};
+/* الريلي: الشرطان والأرقام بيضلّو جوّا عرض الريلي (حارات موزّعة على عرضو) */
+function rlEnd(t){const i=t.indexOf(':'),it=byId(+t.slice(0,i));if(!it||it.type!=='relay')return null;const k=t.slice(i+1),r=RLT[k];if(!r)return null;const sx=it.w/29,sy=it.h/71,up=!!r[2],outer=up?r[1]<10:r[1]>58;return{it,k,up,sx,sy,ex:it.x+(r[0]+(outer?0:3.4))*sx,e:up?it.y:it.y+it.h}}
+function relayLanes(){RLN={};items.filter(i=>i.type==='relay').forEach(it=>[1,0].forEach(up=>{const L=[];
+ wires.forEach(w=>{if(w.path&&w.path.length)return;['a','b'].forEach(sd=>{const r=rlEnd(w[sd]);if(r&&r.it===it&&r.up===!!up)L.push({key:w.id+sd,x:r.ex,id:w.id})})});
+ if(!L.length)return;L.sort((p,q)=>p.x-q.x||p.id-q.id);const sx=it.w/29,a0=it.x+2.2*sx,a1=it.x+it.w-2.2*sx,m=L.length,s=m>1?Math.min(5*sx,(a1-a0)/(m-1)):0,X=L.map(p=>p.x);
+ X[0]=Math.max(X[0],a0);for(let j=1;j<m;j++)X[j]=Math.max(X[j],X[j-1]+s);X[m-1]=Math.min(X[m-1],a1);for(let j=m-2;j>=0;j--)X[j]=Math.min(X[j],X[j+1]-s);
+ const Lm=Math.max(1,...L.map(p=>String((wires.find(w=>w.id===p.id)||{}).num??'').length)),cap=Math.min(m>1?(2*s-0.6)/(Lm*0.62+0.75):99,4*sx/(Lm*0.62+0.6));
+ L.forEach((p,j)=>RLN[p.key]={x:X[j],lv:j%2,cap,e:up?it.y:it.y+it.h,up:!!up})}))}
+function exitY(t,p){const r=RLN[t.w+t.s]&&rlEnd(t.id);if(r)return r.up?r.e-20:r.e+20;return p.up?p.y-20:p.y+20}
 function computeLanes(){
- LANES={};const GAP=4,placed=[],tc={},ti={};
+ relayLanes();LANES={};const GAP=4,placed=[],tc={},ti={};
  wires.forEach(w=>{[w.a,w.b].forEach(t=>{tc[t]=(tc[t]||0)+1})});
  wires.forEach(w=>{
   const a=termPos(w.a),b=termPos(w.b);if(!a||!b)return;
-  const off=20,ya=a.up?a.y-off:a.y+off,yb=b.up?b.y-off:b.y+off;
-  const same=a.up===b.up,base=same?(a.up?Math.min(ya,yb):Math.max(ya,yb)):(a.y+b.y)/2;
+  const ya=exitY({w:w.id,s:'a',id:w.a},a),yb=exitY({w:w.id,s:'b',id:w.b},b);
+  const same=a.up===b.up;let base=same?(a.up?Math.min(ya,yb):Math.max(ya,yb)):(a.y+b.y)/2,sg=1;
+  if(!same)[['a',ya],['b',yb]].forEach(([sd,y])=>{const R=RLN[w.id+sd];if(R){base=R.up?Math.min(base,y):Math.max(base,y);sg=R.up?-1:1}});
   const lo=Math.min(a.x,b.x),hi=Math.max(a.x,b.x);
   let k=0;
   while(placed.some(p=>p.k===k&&Math.abs(p.base-base)<GAP*6&&p.lo<hi+2&&p.hi>lo-2))k++;
   placed.push({k,base,lo,hi});
   const d=[w.a,w.b].map(t=>{const i=ti[t]=(ti[t]||0)+1;return (i-1-(tc[t]-1)/2)*GAP});
-  LANES[w.id]={my:same?base+(a.up?-1:1)*k*GAP:base+k*GAP,da:d[0],db:d[1]};
+  LANES[w.id]={my:same?base+(a.up?-1:1)*k*GAP:base+sg*k*GAP,da:d[0],db:d[1]};
  });
 }
 function wirePts(w){
  const a=termPos(w.a),b=termPos(w.b),L=LANES[w.id];if(!a||!b||!L)return null;
  if(w.path&&w.path.length){const raw=[[a.x,a.y],...w.path,[b.x,b.y]],pts=[raw[0]];raw.slice(1).forEach((p,i)=>{const q=pts[pts.length-1];if(q[0]!==p[0]&&q[1]!==p[1])pts.push(i===0?[q[0],p[1]]:[p[0],q[1]]);pts.push(p)});const mid=w.path[Math.floor((w.path.length-1)/2)];return{pts,my:mid[1],lx:mid[0],a,b}}
- const my=L.my,ya=a.up?a.y-20:a.y+20,yb=b.up?b.y-20:b.y+20;
- return{pts:[[a.x,a.y],[a.x,ya],[a.x+L.da,ya],[a.x+L.da,my],[b.x+L.db,my],[b.x+L.db,yb],[b.x,yb],[b.x,b.y]],my,a,b};
+ const my=L.my,side=(t,p,d,sd)=>{const R=RLN[w.id+sd],r=R&&rlEnd(t);if(r){const g=r.up?-1:1,P=[[p.x,p.y]];if(Math.abs(r.ex-p.x)>0.01)P.push([r.ex,p.y+g*2.5*r.sy]);P.push([r.ex,r.e+g*0.6],[R.x,r.e+g*3.2],[R.x,my]);return P}const y=p.up?p.y-20:p.y+20;return[[p.x,p.y],[p.x,y],[p.x+d,y],[p.x+d,my]]};
+ return{pts:[...side(w.a,a,L.da,'a'),...side(w.b,b,L.db,'b').reverse()],my,a,b};
 }
 function termCol(it,k,id){const w=wires.find(w=>w.a===id||w.b===id);if(w&&w.color)return w.color;const f=items.find(i=>i.fd&&i.fd.m===it.id&&(i.fd.map||[]).some(p=>p[1]===k));if(f){const ph=f.fd.map.find(p=>p[1]===k)[0];return (f.fd.col&&f.fd.col[ph])||FCOL[ph]}if(it.fd){return (it.fd.col&&it.fd.col[k])||FCOL[k]}return null}
 /* wire stubs stop at the duct edge, as if coming out of it */
@@ -514,18 +524,21 @@ function wiresSvg(){
  wires.forEach(w=>{
   const q=wirePts(w);if(!q)return;
   const pts=q.pts.map(p=>p.join(',')).join(' ');
-  if(selW===w.id)g+=`<polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="${GW(w)+3}" stroke-linejoin="round" opacity="0.35" pointer-events="none"/>`;
-  g+=`<polyline points="${pts}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  const dim=selW!=null&&selW!==w.id&&wires.some(x=>x.id===selW)?' opacity="0.3"':'';
+  if(selW===w.id)g+=`<polyline data-toggle="1" points="${pts}" fill="none" stroke="#facc15" stroke-width="${GW(w)+3}" stroke-linejoin="round" opacity="0.85" pointer-events="none"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/>`;
   const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');
-  gf+=`<polyline points="${cutDuct(q.pts,DS).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/><polyline points="${cutDuct(q.pts.slice().reverse(),DS).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  gf+=`<polyline points="${cutDuct(q.pts,DS).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/><polyline points="${cutDuct(q.pts.slice().reverse(),DS).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${GW(w)}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/>`;
   g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
-  if(selW===w.id){const bx=q.lx??(q.a.x+q.b.x)/2,by=q.my+9;gf+=`<g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g><g data-wdelx="1" style="cursor:pointer"><circle cx="${bx+58}" cy="${by}" r="12" fill="#5d6773" stroke="#fff" stroke-width="1.5"/><path d="M${bx+53.5},${by-4.5} L${bx+62.5},${by+4.5} M${bx+62.5},${by-4.5} L${bx+53.5},${by+4.5}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`}
+  if(selW===w.id){const bx=q.lx??(q.a.x+q.b.x)/2,by=q.my+5;gf+=`<g transform="translate(${bx} ${by}) scale(0.5) translate(${-bx} ${-by})"><g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g><g data-wdelx="1" style="cursor:pointer"><circle cx="${bx+58}" cy="${by}" r="12" fill="#5d6773" stroke="#fff" stroke-width="1.5"/><path d="M${bx+53.5},${by-4.5} L${bx+62.5},${by+4.5} M${bx+62.5},${by-4.5} L${bx+53.5},${by+4.5}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></g>`}
   if(w.num!==''&&w.num!=null){
-   const fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
+   let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
+   const R=(!w.path||!w.path.length)&&(RLN[w.id+'a']||RLN[w.id+'b']),ns=String(w.num),gt=R?'':w.g;
    if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
-   if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
-   const tw=(String(w.num).length*0.62+(w.g?String(w.g).length*0.37+1.6:0))*fs+fs*0.6,hl=window.__wlab===w.id;
-   gf+=`<g data-wlab="${w.id}" style="cursor:pointer">${hl?`<rect data-toggle="1" x="${lx-tw/2-0.8}" y="${ly-fs*1.05}" width="${tw+1.6}" height="${fs*1.45}" rx="${fs*0.25}" fill="#fef08a" stroke="#2563eb" stroke-width="${Math.max(0.4,fs*0.09)}"/>`:''}<rect x="${lx-Math.max(tw,10)/2}" y="${ly-fs*0.35-Math.max(fs*1.2,8)/2}" width="${Math.max(tw,10)}" height="${Math.max(fs*1.2,8)}" fill="transparent"/><text x="${lx}" y="${ly}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.45}px" pointer-events="none">${String(w.num).replace(/</g,'&lt;')}${w.g?`<tspan font-size="${fs*0.6}" font-weight="400"> ${w.g}mm²</tspan>`:''}</text></g>`;
+   if(R&&w.lt==null){fs=Math.min(fs,R.cap);const h=Math.min(3.2*wSize/100,R.cap)*1.3,c=R.e+(R.up?-1:1)*(3.6+h*0.5+R.lv*(h+0.7));lx=R.x;ly=c+fs*0.33}
+   else if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
+   const tw=(ns.length*0.62+(gt?String(gt).length*0.37+1.6:0))*fs+fs*0.6,hl=window.__wlab===w.id,on=hl||selW===w.id,bh=fs*1.3,by=ly-fs*0.98,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':w.color,sw=Math.max(0.3,fs*0.11);
+   gf+=`<g data-wlab="${w.id}" style="cursor:pointer"${dim?' opacity="0.35"':''}>${hl?`<rect data-toggle="1" x="${lx-tw/2-0.8}" y="${by-0.8}" width="${tw+1.6}" height="${bh+1.6}" rx="${fs*0.3}" fill="none" stroke="#2563eb" stroke-width="${Math.max(0.4,fs*0.1)}"/>`:''}<rect x="${lx-Math.max(tw,10)/2}" y="${ly-fs*0.35-Math.max(fs*1.2,8)/2}" width="${Math.max(tw,10)}" height="${Math.max(fs*1.2,8)}" fill="transparent"/><rect x="${lx-tw/2}" y="${by}" width="${tw}" height="${bh}" rx="${fs*0.22}" fill="#fff" stroke="${bc}" stroke-width="${sw}"/>${on?`<rect data-toggle="1" x="${lx-tw/2}" y="${by}" width="${tw}" height="${bh}" rx="${fs*0.22}" fill="#fef08a" stroke="${bc}" stroke-width="${sw}"/><path data-toggle="1" d="M${lx},${by-0.3} l${-fs*0.35},${-fs*0.55} h${fs*0.7}z" fill="#2563eb"/>`:''}<rect x="${lx-tw/2}" y="${by}" width="${tw}" height="${fs*0.24}" rx="${fs*0.12}" fill="${bc}" pointer-events="none"/><text x="${lx}" y="${ly}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}${gt?`<tspan font-size="${fs*0.6}" font-weight="400"> ${gt}mm²</tspan>`:''}</text></g>`;
   }
  });
  WB=g;g=gf;
@@ -1154,7 +1167,7 @@ function wireTap(id){
  if(pend===id){pend=null;render();return}
  if(wires.some(w=>(w.a===pend&&w.b===id)||(w.a===id&&w.b===pend))){pend=null;toast('هالسلك موجود.');render();return}
  const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));
- const w={id:wid++,a:pend,b:id,color:curColor,g:curGauge,num:nextNum(nums)};
+ const w={id:wid++,a:pend,b:id,color:curColor,g:curGauge,num:nextNum(nums,pend,id)};
  wires.push(w);pend=null;selW=w.id;sel=null;syncWire();render();
 }
 syncWire();
@@ -1171,7 +1184,7 @@ window.addEventListener('pointerup',()=>{
  const a=nearTerm(m[0]),b=nearTerm(m[m.length-1]);
  if(a&&b&&a!==b){
   if(k>=0)marks.splice(k,1);
-  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:route(m),num:nextNum(nums)})}
+  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:route(m),num:nextNum(nums,a,b)})}
   render();return;
  }
  const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
@@ -1336,7 +1349,10 @@ var curGauge=1;const GAUGES=[1,1.5,2.5,4,6,10,16],WPK='petra-wire-pref';
 function GW(w){return w&&w.g?({1:1.2,1.5:1.8,2.5:2.6,4:3.4,6:4.2,10:5.4,16:6.8}[w.g]||1.8):1.8}
 function wpSave(){try{localStorage.setItem(WPK,JSON.stringify({c:curColor,g:curGauge}))}catch(e){}}
 try{const p=JSON.parse(localStorage.getItem(WPK)||'null');if(p){if(p.c)curColor=p.c;if(GAUGES.includes(p.g))curGauge=p.g}}catch(e){}
-function nextNum(nums){const el=$('#wnext'),v=(el.value||'').trim();if(v){const n=parseInt(v);el.value=String(v)===String(n)?String(n+1):'';return v}if(window.WAUTO===false)return '';return String((nums.length?Math.max(...nums):0)+1)}
+/* نقطة وحدة (equipotential): كل الأسلاك الموصولة ببعض عبر الأطراف */
+function wNet(t){const S=new Set([t]),Q=[t],W=[];while(Q.length){const x=Q.pop();wires.forEach(w=>{if(w.a!==x&&w.b!==x)return;if(!W.includes(w))W.push(w);[w.a,w.b].forEach(y=>{if(!S.has(y)){S.add(y);Q.push(y)}})})}return W}
+function netNum(a,b){for(const t of [a,b]){if(!t)continue;const w=wNet(t).find(w=>w.num!==''&&w.num!=null);if(w)return String(w.num)}return null}
+function nextNum(nums,a,b){const el=$('#wnext'),v=(el.value||'').trim();if(v){const n=parseInt(v);el.value=String(v)===String(n)?String(n+1):'';return v}if(window.WAUTO===false)return '';const p=netNum(a,b);if(p!=null)return p;return String((nums.length?Math.max(...nums):0)+1)}
 $('#wgau').innerHTML=GAUGES.map(g=>`<button data-g="${g}">${g} mm²</button>`).join('');
 $('#wgau').onclick=e=>{const b=e.target.closest('button');if(!b)return;curGauge=+b.dataset.g;const w=wires.find(x=>x.id===selW);if(w)w.g=curGauge;else toast('السماكة '+curGauge+' mm² للأسلاك والرسم الجاي. لتغيّر سلك موجود، اضغط عليه أول.');wpSave();render()};
 $('#pal').addEventListener('click',wpSave);$('#dpal').addEventListener('click',wpSave);
@@ -2739,6 +2755,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function curT(w,q){if(w.lt!=null)return w.lt;const lx=q.lx??(q.a.x+q.b.x)/2;let ly=q.my;if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4)return nearT(q.pts,q.a.x,(q.a.y+q.my)/2);return nearT(q.pts,lx,ly)}
  const B=document.getElementById('wlb'),N=document.getElementById('wlbn'),S=document.getElementById('wlbs');let scope='one',hold=null,lg=null,rep=null,rep0=null;
  const W=()=>wires.find(x=>x.id===window.__wlab);
+ /* شرح الرقم: لونو، من وين لوين، وكم سلك عنفس النقطة */
+ const CN={'#222222':'أسود','#7b4a21':'بني','#d32f2f':'أحمر','#ef6c00':'برتقالي','#f2c500':'أصفر','#2e9d57':'أخضر','#1565c0':'أزرق','#6a1b9a':'بنفسجي','#8a8f96':'رمادي','#000000':'أسود','#ffffff':'أبيض','#444444':'رمادي غامق','#888888':'رمادي'};
+ function tName(t){const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1);if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (COM)':v<=8?' (NO)':' (NC)'}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
+ function wInfo(w){const c=CN[String(w.color).toLowerCase()],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
+ window.__wInfo=wInfo;
  function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
  function open(w){window.__wlab=w.id;if(selW!==w.id)selW=null;render();if(navigator.vibrate)navigator.vibrate(40)}
  function close(){window.__wlab=null;B.style.display='none';render()}
@@ -2760,7 +2781,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.addEventListener('pointermove',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-H.x0,e.clientY-H.y0)>8)H.mv=true;
   if(H.on&&H.mv){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
  window.addEventListener('pointerup',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.stopImmediatePropagation();clearTimeout(H.t);hold=null;
-  if(!H.on&&!H.mv){selW=H.w.id;try{syncWire()}catch(er){}render()}},true);
+  if(!H.on&&!H.mv){selW=H.w.id;try{syncWire()}catch(er){}render();toast(wInfo(H.w))}},true);
  window.addEventListener('pointercancel',()=>{if(hold){clearTimeout(hold.t);hold=null}},true);
  /* ترقيم تلقائي (بينحفظ بالمتصفح) */
  const A=document.getElementById('wauto');try{window.WAUTO=localStorage.getItem('petra-wauto')!=='0'}catch(e){window.WAUTO=true}if(A){A.checked=window.WAUTO;A.onchange=()=>{window.WAUTO=A.checked;try{localStorage.setItem('petra-wauto',A.checked?'1':'0')}catch(e){}toast(A.checked?'🔢 الأسلاك الجديدة بتاخد رقم لحالها.':'الأسلاك الجديدة بلا رقم، إلا إذا كتبت «رقم السلك الجاي».')}}
