@@ -161,7 +161,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
     <div class="pane" id="p-wire"><b>سلك ورسم</b><div class="row" id="wmode" style="margin:6px 0"><button data-m="w">〰 سلك كهربا</button><button data-m="d">✏ رسم</button><button id="der">🧽 محاة</button></div>
       <div class="note">«سلك كهربا»: اضغط طرف ثم طرف تاني. «رسم»: ارسم بإصبعك (إذا بلّشت وخلّصت على طرفين بيصير سلك). اضغط على السلك لتحديده وتغيير لونه أو سماكته أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div><div class="note" style="margin-top:6px">اللون</div>
       <div id="pal" class="row" style="margin:6px 0"></div>
-      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
+      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wauto" checked style="width:20px;height:20px"> 🔢 ترقيم تلقائي للأسلاك الجديدة</label></div><div class="note" style="margin-top:2px">لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانيتين.</div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
       <div class="row" style="margin-top:6px"><span>حجم الأرقام</span><input id="wsz" type="range" min="25" max="400" step="5" value="100" style="flex:1;min-width:80px;padding:0"><bdi dir="ltr" id="wszv">100%</bdi></div>
       <div class="row" style="margin-top:6px"><button id="wdel">حذف السلك المحدد</button><button id="wclr">مسح كل الأسلاك</button></div>
     </div>
@@ -521,9 +521,11 @@ function wiresSvg(){
   g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
   if(selW===w.id){const bx=q.lx??(q.a.x+q.b.x)/2,by=q.my+9;gf+=`<g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g><g data-wdelx="1" style="cursor:pointer"><circle cx="${bx+58}" cy="${by}" r="12" fill="#5d6773" stroke="#fff" stroke-width="1.5"/><path d="M${bx+53.5},${by-4.5} L${bx+62.5},${by+4.5} M${bx+62.5},${by-4.5} L${bx+53.5},${by+4.5}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`}
   if(w.num!==''&&w.num!=null){
-   const fs=3.2*wSize/100;let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
+   const fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
    if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
-   gf+=`<text x="${lx}" y="${ly}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.45}px" pointer-events="none">${String(w.num).replace(/</g,'&lt;')}${w.g?`<tspan font-size="${fs*0.6}" font-weight="400"> ${w.g}mm²</tspan>`:''}</text>`;
+   if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
+   const tw=(String(w.num).length*0.62+(w.g?String(w.g).length*0.37+1.6:0))*fs+fs*0.6,hl=window.__wlab===w.id;
+   gf+=`<g data-wlab="${w.id}" style="cursor:pointer">${hl?`<rect data-toggle="1" x="${lx-tw/2-0.8}" y="${ly-fs*1.05}" width="${tw+1.6}" height="${fs*1.45}" rx="${fs*0.25}" fill="#fef08a" stroke="#2563eb" stroke-width="${Math.max(0.4,fs*0.09)}"/>`:''}<rect x="${lx-Math.max(tw,10)/2}" y="${ly-fs*0.35-Math.max(fs*1.2,8)/2}" width="${Math.max(tw,10)}" height="${Math.max(fs*1.2,8)}" fill="transparent"/><text x="${lx}" y="${ly}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.45}px" pointer-events="none">${String(w.num).replace(/</g,'&lt;')}${w.g?`<tspan font-size="${fs*0.6}" font-weight="400"> ${w.g}mm²</tspan>`:''}</text></g>`;
   }
  });
  WB=g;g=gf;
@@ -1334,7 +1336,7 @@ var curGauge=1;const GAUGES=[1,1.5,2.5,4,6,10,16],WPK='petra-wire-pref';
 function GW(w){return w&&w.g?({1:1.2,1.5:1.8,2.5:2.6,4:3.4,6:4.2,10:5.4,16:6.8}[w.g]||1.8):1.8}
 function wpSave(){try{localStorage.setItem(WPK,JSON.stringify({c:curColor,g:curGauge}))}catch(e){}}
 try{const p=JSON.parse(localStorage.getItem(WPK)||'null');if(p){if(p.c)curColor=p.c;if(GAUGES.includes(p.g))curGauge=p.g}}catch(e){}
-function nextNum(nums){const el=$('#wnext'),v=(el.value||'').trim();if(v){const n=parseInt(v);el.value=String(v)===String(n)?String(n+1):'';return v}return String((nums.length?Math.max(...nums):0)+1)}
+function nextNum(nums){const el=$('#wnext'),v=(el.value||'').trim();if(v){const n=parseInt(v);el.value=String(v)===String(n)?String(n+1):'';return v}if(window.WAUTO===false)return '';return String((nums.length?Math.max(...nums):0)+1)}
 $('#wgau').innerHTML=GAUGES.map(g=>`<button data-g="${g}">${g} mm²</button>`).join('');
 $('#wgau').onclick=e=>{const b=e.target.closest('button');if(!b)return;curGauge=+b.dataset.g;const w=wires.find(x=>x.id===selW);if(w)w.g=curGauge;else toast('السماكة '+curGauge+' mm² للأسلاك والرسم الجاي. لتغيّر سلك موجود، اضغط عليه أول.');wpSave();render()};
 $('#pal').addEventListener('click',wpSave);$('#dpal').addEventListener('click',wpSave);
@@ -2711,6 +2713,59 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const _r=render;render=function(){_r();bA.style.display=CAB?'':'none';bM.style.display=CAB?'':'none';bM.classList.toggle('on',mark);if(!CAB)P.style.display='none';pad()};
  render();
  window.__door={devs,get sel(){return dsel},bad,add:i=>add(LIST[i]),setMark:v=>{mark=v;render()},step,nbs,select:id=>{dsel=id;render()}};
+})();
+</script>
+<!-- WIRELAB: أرقام الأسلاك — مسكة ثانيتين عالرقم: ▲▼ على طول الشريط، A−/A+ للحجم، كتابة الرقم بالإيد، وترقيم تلقائي -->
+<style>
+#wlb{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:61;background:#1b2430;color:#e6ebf1;border-radius:16px;padding:9px 11px 10px;box-shadow:0 6px 20px #0006;display:none;direction:rtl;width:min(380px,94vw);-webkit-user-select:none;user-select:none}
+#wlb .t{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}#wlb .t input{flex:1;min-width:0;font-size:18px;font-weight:700;direction:ltr;text-align:left;border-radius:10px;border:2px solid #3b82f6;padding:4px 8px;background:#fff;color:#111}
+#wlb .t button{background:#eef1f4;color:#111;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;flex:none}
+#wlb .g{direction:ltr;display:flex;gap:6px;justify-content:center;align-items:center}
+#wlb .g button{background:#2a3545;color:#fff;border:1.5px solid #3a4655;border-radius:10px;min-width:46px;height:42px;font-size:17px;font-weight:700;padding:0 6px;touch-action:none}#wlb .g button:active{background:#3b82f6}
+#wlb .g span{min-width:56px;height:42px;display:flex;align-items:center;justify-content:center;background:#111821;color:#facc15;border-radius:10px;font-weight:700;font-size:14px}
+#wlb .sc{display:flex;gap:6px;justify-content:center;margin-top:8px}#wlb .sc button{border:1.5px solid #3a4655;background:#1a222d;color:#e6ebf1;border-radius:10px;padding:4px 10px;font-size:13px}#wlb .sc button.on{background:#3b82f6;border-color:#3b82f6}
+</style>
+<div id="wlb" role="dialog"><div class="t"><span>🔢</span><input id="wlbn" aria-label="رقم السلك" placeholder="بلا رقم"><button type="button" id="wlbx" aria-label="إغلاق">✕</button></div>
+<div class="g"><button type="button" data-v="-1" aria-label="لفوق">▲</button><button type="button" data-v="1" aria-label="لتحت">▼</button><span id="wlbs">100%</span><button type="button" data-s="-10" aria-label="صغّر">A−</button><button type="button" data-s="10" aria-label="كبّر">A+</button><button type="button" id="wlbr" aria-label="رجّع" style="font-size:15px">↺</button></div>
+<div class="sc"><button type="button" data-sc="one" class="on">هالرقم بس</button><button type="button" data-sc="all">كل الأرقام</button></div></div>
+<script>
+(function(){
+ if(typeof wirePts!=='function')return;
+ /* نقطة على طول السلك (t من 0 لـ 1)، وأقرب t لنقطة */
+ function segs(P){const L=[];let T=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);L.push(l);T+=l}return{L,T}}
+ window.wlAt=function(P,t){const {L,T}=segs(P);if(!T)return P[0];let d=Math.max(0,Math.min(1,t))*T;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,d/L[i]):0;return[P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f]}d-=L[i]}return P[P.length-1]};
+ function nearT(P,x,y){const {L,T}=segs(P);let best=1e9,bt=0.5,acc=0;for(let i=0;i<L.length;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;let f=l2?((x-a[0])*dx+(y-a[1])*dy)/l2:0;f=Math.max(0,Math.min(1,f));const px=a[0]+dx*f,py=a[1]+dy*f,dd=Math.hypot(px-x,py-y);if(dd<best){best=dd;bt=T?(acc+L[i]*f)/T:0.5}acc+=L[i]}return bt}
+ /* t الحالي للرقم: إذا ما انحرّك، منلاقي أقرب نقطة لمكانو الأصلي */
+ function curT(w,q){if(w.lt!=null)return w.lt;const lx=q.lx??(q.a.x+q.b.x)/2;let ly=q.my;if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4)return nearT(q.pts,q.a.x,(q.a.y+q.my)/2);return nearT(q.pts,lx,ly)}
+ const B=document.getElementById('wlb'),N=document.getElementById('wlbn'),S=document.getElementById('wlbs');let scope='one',hold=null,lg=null,rep=null,rep0=null;
+ const W=()=>wires.find(x=>x.id===window.__wlab);
+ function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
+ function open(w){window.__wlab=w.id;if(selW!==w.id)selW=null;render();if(navigator.vibrate)navigator.vibrate(40)}
+ function close(){window.__wlab=null;B.style.display='none';render()}
+ /* ▲▼: بيمشّي الرقم على طول السلك لفوق/لتحت عالشاشة (2 mm بالكبسة) */
+ function step(v){const w=W();if(!w)return;const q=wirePts(w);if(!q)return;const {T}=segs(q.pts);if(!T)return;const t=curT(w,q),d=2/T,a=Math.max(0,t-d),b=Math.min(1,t+d),pa=wlAt(q.pts,a),pb=wlAt(q.pts,b);
+  let nt;if(Math.abs(pa[1]-pb[1])<0.01)nt=v<0?a:b;else nt=(v<0)===(pa[1]<pb[1])?a:b;w.lt=Math.round(nt*10000)/10000;render()}
+ function size(dv){const w=W();if(!w)return;if(scope==='all'){wSize=Math.max(25,Math.min(400,wSize+dv));try{syncWire()}catch(e){}}else w.ls=Math.max(30,Math.min(300,(w.ls||100)+dv));render()}
+ B.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-v],button[data-s]');if(!b)return;e.preventDefault();const f=b.dataset.v?()=>step(+b.dataset.v):()=>size(+b.dataset.s);f();rep0=setTimeout(()=>{rep=setInterval(f,b.dataset.v?60:180)},400)});
+ const stop=()=>{clearTimeout(rep0);clearInterval(rep);rep0=rep=null};['pointerup','pointercancel','pointerleave'].forEach(t=>B.addEventListener(t,stop));
+ B.querySelector('.sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;scope=b.dataset.sc;show()};
+ document.getElementById('wlbr').onclick=()=>{const w=W();if(!w)return;if(scope==='all'){wSize=100;try{syncWire()}catch(e){}}else{delete w.lt;delete w.ls}render()};
+ document.getElementById('wlbx').onclick=close;
+ N.addEventListener('input',()=>{const w=W();if(!w)return;w.num=N.value;render()});
+ /* المسكة عالرقم: كبسة قصيرة = اختيار السلك، ثانيتين = لوحة الرقم، وبعدها السحب بيمشّيه على طول السلك */
+ const svgEl=document.getElementById('cv');
+ window.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-wlab]');if(!g||!svgEl.contains(g))return;const w=wires.find(x=>x.id===+g.dataset.wlab);if(!w)return;
+  e.preventDefault();e.stopImmediatePropagation();const H={w,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:window.__wlab===w.id,mv:false};hold=H;
+  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast('🔢 حرّك الرقم بإصبعك على طول السلك، أو بالأسهم تحت. A−/A+ للحجم.')}},2000)},true);
+ window.addEventListener('pointermove',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-H.x0,e.clientY-H.y0)>8)H.mv=true;
+  if(H.on&&H.mv){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
+ window.addEventListener('pointerup',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.stopImmediatePropagation();clearTimeout(H.t);hold=null;
+  if(!H.on&&!H.mv){selW=H.w.id;try{syncWire()}catch(er){}render()}},true);
+ window.addEventListener('pointercancel',()=>{if(hold){clearTimeout(hold.t);hold=null}},true);
+ /* ترقيم تلقائي (بينحفظ بالمتصفح) */
+ const A=document.getElementById('wauto');try{window.WAUTO=localStorage.getItem('petra-wauto')!=='0'}catch(e){window.WAUTO=true}if(A){A.checked=window.WAUTO;A.onchange=()=>{window.WAUTO=A.checked;try{localStorage.setItem('petra-wauto',A.checked?'1':'0')}catch(e){}toast(A.checked?'🔢 الأسلاك الجديدة بتاخد رقم لحالها.':'الأسلاك الجديدة بلا رقم، إلا إذا كتبت «رقم السلك الجاي».')}}
+ const _r=render;render=function(){_r();if(window.__wlab!=null&&!W())window.__wlab=null;show()};
+ window.__wlabT={open:id=>{const w=wires.find(x=>x.id===id);if(w)open(w)},step,size,setScope:v=>{scope=v;show()},close};
 })();
 </script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
