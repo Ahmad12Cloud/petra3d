@@ -111,7 +111,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 <div id="top">
   <b class="ttl">محاكاة لوحة التوزيع</b>
   <button class="tb" data-pane="lib">☰ المكتبة</button>
-  <button id="cabdoor" style="display:none">🚪 افتح الباب</button><button id="cabhinge" style="display:none">↔ شمال</button>
+  <button id="cabdoor" style="display:none">🚪 افتح الباب</button><button id="cabhinge" style="display:none">↔ شمال</button><button id="cabadd" style="display:none">➕ عالباب</button><button id="cabmark" style="display:none">📏 علّم</button>
   <button id="catbtn"></button>
   
   <button class="tb" data-pane="set">⚙ ضبط</button>
@@ -723,9 +723,9 @@ function render(){
  if(CAB&&typeof cabUnder==='function')s+=cabUnder();
  s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="var(--plate)" stroke="var(--ink)" stroke-width="1.2"/>`;
  if(!CAB)s+=`<text x="${PW/2}" y="${PH+14}" font-size="9" text-anchor="middle" fill="var(--mut)">Mounting plate ${PW} × ${PH} mm</text>`;
- for(let v=0;v<=PW;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${v}" y1="${-Lh}" x2="${v}" y2="0" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${v}" y="${-Lh-2}" font-size="5.5" text-anchor="middle" fill="#5d6773">${v}</text>`}
+ if(!(CAB&&!CAB.open)){for(let v=0;v<=PW;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${v}" y1="${-Lh}" x2="${v}" y2="0" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${v}" y="${-Lh-2}" font-size="5.5" text-anchor="middle" fill="#5d6773">${v}</text>`}
  for(let v=0;v<=PH;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${-Lh}" y1="${v}" x2="0" y2="${v}" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${-Lh-1.5}" y="${v+2}" font-size="5.5" text-anchor="end" fill="#5d6773">${v}</text>`}
- s+=`<text x="-19" y="-12" font-size="5" fill="#5d6773">mm</text>`;
+ s+=`<text x="-19" y="-12" font-size="5" fill="#5d6773">mm</text>`;}
  const wf=wiresSvg();s+=WB;
  ['vduct','duct','rail','src','lamp','contactor','aux','timer','mcb','relay'].forEach(t=>items.filter(i=>i.type===t).forEach(i=>{s+=drawItem(i,bad,false)}));
  items.filter(i=>isU(i.type)).forEach(i=>{s+=drawItem(i,bad,false)});
@@ -2588,6 +2588,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    const leaf=(hx,dir)=>{const ex=hx+dir*sw;return `<g data-cab="odoor" style="cursor:pointer"><polygon points="${hx},${y0} ${ex},${y0-sk} ${ex},${y0+H+sk} ${hx},${y0+H}" fill="${DOOR}" stroke="#9aa09a" stroke-width="2"/><polygon points="${hx+dir*10},${y0+40} ${ex-dir*10},${y0+40-sk*0.7} ${ex-dir*10},${y0+H-40+sk*0.7} ${hx+dir*10},${y0+H-40}" fill="#c3c7c2" pointer-events="none"/></g>`};
    if(CAB.doors>1)s+=leaf(x0,-1)+leaf(x0+W,1);else s+=CAB.hinge==='R'?leaf(x0+W,1):leaf(x0,-1);
   }
+  if(window.cabDoorSvg)s+=cabDoorSvg(x0,y0,W,H);
   return s+dims(x0,y0,W,H)+cap(x0,y0,W,H)};
  function door(open){if(!CAB)return;CAB.open=open;layout();render();toast(open?'الباب مفتوح: اشتغل عالصاجة. لتسكّرو اكبس عالباب أو «🚪 سكّر الباب».':'الباب مسكّر.')}
  window.cabDoor=door;
@@ -2603,6 +2604,113 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(CAB){bD.textContent=CAB.open?'🚪 سكّر الباب':'🚪 افتح الباب';bH.textContent='↔ '+(CAB.hinge==='R'?'يمين':'شمال')}};
  layout();render();
  window.__cab={AX,get:()=>CAB};
+})();
+</script>
+<!-- DOORDEV: قطع الباب Ø22 (GEYA LA167-B2): لمبات إشارة، كبسات، سلكتور — «➕ عالباب» و«📏 علّم» -->
+<style>
+#ddp{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1b2430;color:#e6ebf1;border-radius:18px 18px 0 0;padding:10px 12px 14px;box-shadow:0 -6px 20px #0005;display:none;direction:rtl;max-height:60dvh;overflow:auto}
+#ddp .h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;margin-bottom:8px}
+#ddp .h button{background:#eef1f4;color:#111;border:0;border-radius:50%;width:34px;height:34px;font-size:17px}
+#ddp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px}
+#ddp .d{border:1.5px solid #364252;border-radius:12px;padding:7px 6px;text-align:center;font-size:13px;cursor:pointer;background:#202a37;-webkit-user-select:none;user-select:none}
+#ddp .d i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;border:3px solid #b9c0c7}
+#ddp .d small{display:block;color:#9fb0c3;font-size:11px;direction:ltr}
+#ddp .n{font-size:11.5px;color:#9fb0c3;margin-top:8px;line-height:1.6}
+#ddn{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:59;background:#1b2430;color:#e6ebf1;border-radius:16px;padding:8px 10px 10px;box-shadow:0 6px 20px #0006;display:none;direction:rtl;-webkit-user-select:none;user-select:none;touch-action:none}
+#ddn .t{font-size:13px;margin-bottom:6px;text-align:center;white-space:nowrap}#ddn .t b{color:#facc15;direction:ltr;unicode-bidi:isolate}
+#ddn .a{direction:ltr;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,42px);gap:5px;justify-content:center}
+#ddn button{background:#2a3545;color:#fff;border:1.5px solid #3a4655;border-radius:10px;font-size:20px;padding:0;touch-action:none}#ddn button:active{background:#3b82f6;border-color:#3b82f6}
+#ddn .c{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#facc15;background:#111821;border-radius:10px}
+</style>
+<div id="ddp" role="dialog"><div class="h"><span>➕ قطع الباب (Ø22)</span><button type="button" id="ddx" aria-label="إغلاق">✕</button></div><div class="g" id="ddg"></div>
+<div class="n">GEYA LA167-B2 (كتالوج الكبسات الرسمي): ثقب الباب Φ22.3 mm، سماكة الباب 1–6 mm، أقل مسافة بين المراكز 50 mm يمين/شمال و35 mm فوق/تحت. القطر الخارجي للراس مش واضح بالكتالوج، فمرسومة بقياس الثقب.</div></div>
+<div id="ddn"><div class="t" id="ddnt"></div><div class="a"><i></i><button type="button" data-m="0,-1" aria-label="لفوق">▲</button><i></i><button type="button" data-m="-1,0" aria-label="لشمال">◀</button><span class="c">1 mm</span><button type="button" data-m="1,0" aria-label="ليمين">▶</button><i></i><button type="button" data-m="0,1" aria-label="لتحت">▼</button><i></i></div></div>
+<script>
+(function(){
+ if(typeof setCab!=='function')return;
+ const HOLE=22.3,R=HOLE/2,MB=50,MC=35;
+ const LC={W:'#f4f4f2',G:'#16a34a',R:'#dc2626',Y:'#facc15',B:'#2563eb'},LN={W:'أبيض',G:'أخضر',R:'أحمر',Y:'أصفر',B:'أزرق'},LM={W:'BV61',G:'BV63',R:'BV64',Y:'BV65',B:'BV66'};
+ const KIND={lamp:{n:'لمبة إشارة',t:'H'},pbg:{n:'كبسة تشغيل',m:'BA31',ct:'1NO',c:'#16a34a',t:'S'},pbr:{n:'كبسة إطفاء',m:'BA42',ct:'1NC',c:'#dc2626',t:'S'},sel2:{n:'سلكتور \u20660-1\u2069',m:'BD21',ct:'1NO',t:'S',p:2},sel3:{n:'سلكتور \u20661-0-2\u2069',m:'BD33',ct:'2NO',t:'S',p:3}};
+ const LIST=[...Object.keys(LC).map(c=>({k:'lamp',c})),{k:'pbg'},{k:'pbr'},{k:'sel2'},{k:'sel3'}];
+ let dsel=null,mark=false,dg=null;
+ const devs=()=>CAB?(CAB.door||(CAB.door=[])):[];
+ const model=d=>'LA167-B2-'+(d.k==='lamp'?LM[d.c]:KIND[d.k].m);
+ function tags(){let h=0,sn=0;const m={};devs().forEach(d=>{m[d.id]=KIND[d.k].t==='H'?'H'+(++h):'S'+(++sn)});return m}
+ function bad(){const L=devs(),b=new Set();for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(Math.abs(a.x-c.x)<MB&&Math.abs(a.y-c.y)<MC){b.add(a.id);b.add(c.id)}}return b}
+ function lockX(){if(!CAB)return 0;return CAB.doors>1?CAB.W/2+30:(CAB.hinge==='R'?40:CAB.W-40)}
+ function freeSpot(){const W=CAB.W,H=CAB.H,lx=lockX(),L=devs();
+  for(let y=70;y<=H-60;y+=MC+5)for(let x=60;x<=W-60;x+=MB+5){if(Math.abs(x-lx)<45)continue;if(L.every(d=>!(Math.abs(d.x-x)<MB&&Math.abs(d.y-y)<MC)))return{x,y}}return null}
+ function add(it){if(!CAB){toast('ركّب خزانة أول.');return}if(CAB.open){CAB.open=false;layout()}const p=freeSpot();if(!p){toast('ما في مكان فاضي عالباب بالمسافات الرسمية (50×35 mm).');return}
+  const L=devs(),id=L.reduce((m,d)=>Math.max(m,d.id),0)+1;const d={id,k:it.k,x:p.x,y:p.y};if(it.c)d.c=it.c;if(KIND[it.k].p)d.st=0;L.push(d);dsel=id;render();
+  toast(`انحطّت ${KIND[it.k].n}${it.c?' '+LN[it.c]:''} عالباب (\u2066${model(d)}\u2069). اسحبها بإصبعك لمكانها.`)}
+ function head(d,cx,cy,on){const k=d.k;let s='';
+  if(k==='lamp'){const c=LC[d.c];s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#aeb4ba" stroke="#7d848b" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${R-2.6}" fill="${c}" opacity="${on?1:0.55}"/><circle cx="${cx-3}" cy="${cy-3}" r="2.6" fill="#fff" opacity=".55"/>`}
+  else if(k==='pbg'||k==='pbr'){s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#c3c8cd" stroke="#7d848b" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${R-2.6}" fill="${KIND[k].c}"/><circle cx="${cx}" cy="${cy}" r="${R-5.5}" fill="none" stroke="#0002" stroke-width="1"/>`}
+  else{const n=KIND[k].p,ang=n===2?[-45,45][d.st||0]:[-45,0,45][d.st||0];s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#c3c8cd" stroke="#7d848b" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${R-2.6}" fill="#1f2328"/><rect x="${cx-2.6}" y="${cy-R+4}" width="5.2" height="${2*R-8}" rx="2" fill="#e5e7eb" transform="rotate(${ang} ${cx} ${cy})"/>`;
+   const lb=n===2?['0','1']:['1','0','2'],an=n===2?[-45,45]:[-45,0,45];lb.forEach((t,i)=>{const a=(an[i]-90)*Math.PI/180;s+=`<text x="${cx+Math.cos(a)*(R+6)}" y="${cy+Math.sin(a)*(R+6)+2.5}" font-size="7" text-anchor="middle" fill="#334155" font-family="Arial" pointer-events="none">${t}</text>`})}
+  return s}
+ /* قياسات متل جوّا التابلو: من نص القطعة لنص جارتها (بنفس الصف/العامود) أو لحفّة الباب */
+ function nbs(S){const L=devs().filter(d=>d!==S),W=CAB.W,H=CAB.H;
+  const row=L.filter(d=>Math.abs(d.y-S.y)<HOLE),col=L.filter(d=>Math.abs(d.x-S.x)<HOLE);
+  const lf=row.filter(d=>d.x<S.x).sort((a,b)=>b.x-a.x)[0],rt=row.filter(d=>d.x>S.x).sort((a,b)=>a.x-b.x)[0];
+  const up=col.filter(d=>d.y<S.y).sort((a,b)=>b.y-a.y)[0],dn=col.filter(d=>d.y>S.y).sort((a,b)=>a.y-b.y)[0];
+  return{a:lf?lf.x:0,b:rt?rt.x:W,u:up?up.y:0,v:dn?dn.y:H,lf,rt,up,dn}}
+ function dims(x0,y0,S){const N=nbs(S),r1=n=>Math.round(n*10)/10,dc=typeof DC!=='undefined'?DC:'#7a8494',ok=typeof DCOK!=='undefined'?DCOK:'#2e7d32',rd='#c62828',dl=typeof dline==='function'?dline:null;if(!dl)return '';
+  const g1=S.x-N.a,g2=N.b-S.x,h1=S.y-N.u,h2=N.v-S.y,eqH=Math.abs(g1-g2)<0.5,eqV=Math.abs(h1-h2)<0.5;
+  const hc=(g,n)=>n&&g<MB?rd:eqH?ok:dc,vc=(g,n)=>n&&g<MC?rd:eqV?ok:dc,yl=y0+S.y-R-6,xl=x0+S.x;
+  return dl(false,yl,x0+N.a,x0+S.x,r1(g1),hc(g1,N.lf))+dl(false,yl,x0+S.x,x0+N.b,r1(g2),hc(g2,N.rt))+dl(true,xl,y0+N.u,y0+S.y,r1(h1),vc(h1,N.up))+dl(true,xl,y0+S.y,y0+N.v,r1(h2),vc(h2,N.dn))}
+ window.cabDoorSvg=function(x0,y0,W,H){const L=devs();if(!L.length)return '';const T=tags(),B=bad();let s='';
+  if(CAB.open){const sk=Math.min(40,H*0.05),two=CAB.doors>1,sw=Math.round(W*(two?0.11:0.22));
+   L.forEach(d=>{let hx,dir,dd,Wl;if(two){if(d.x<W/2){hx=x0;dir=-1;dd=d.x;Wl=W/2}else{hx=x0+W;dir=1;dd=W-d.x;Wl=W/2}}else if(CAB.hinge==='R'){hx=x0+W;dir=1;dd=W-d.x;Wl=W}else{hx=x0;dir=-1;dd=d.x;Wl=W}
+    const f=dd/Wl,X=hx+dir*sw*f,Y=y0-sk*f+d.y*(H+2*sk*f)/H;s+=`<ellipse cx="${X}" cy="${Y}" rx="${Math.max(2,R*sw/Wl)}" ry="${R}" fill="#5b6168" pointer-events="none"/>`});return s}
+  const S0=L.find(d=>d.id===dsel);if(S0)s+=dims(x0,y0,S0);
+  L.forEach(d=>{const cx=x0+d.x,cy=y0+d.y,lit=d.k==='lamp'&&window.SIMDOOR&&SIMDOOR[d.id];
+   s+=`<g data-dd="${d.id}" style="cursor:grab">${head(d,cx,cy,lit||true)}<circle cx="${cx}" cy="${cy}" r="${R+6}" fill="transparent"/></g>`;
+   if(B.has(d.id))s+=`<circle cx="${cx}" cy="${cy}" r="${R+3}" fill="none" stroke="#c62828" stroke-width="2" pointer-events="none"/>`;
+   if(dsel===d.id)s+=`<circle cx="${cx}" cy="${cy}" r="${R+5}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/><g data-ddx="1" style="cursor:pointer"><circle cx="${cx+R+9}" cy="${cy-R-22}" r="8" fill="#c62828" stroke="#fff" stroke-width="1"/><text x="${cx+R+9}" y="${cy-R-18.6}" font-size="10" text-anchor="middle" fill="#fff" font-family="Arial">✕</text></g>`;
+   s+=`<text x="${cx-R-1}" y="${cy+R+7}" font-size="9" text-anchor="end" fill="#1f2937" font-family="Arial" font-weight="700" style="paint-order:stroke;stroke:#cbd0cc;stroke-width:2.5px" pointer-events="none">${T[d.id]}</text>`});
+  if(mark){const c='#2563eb',st=`stroke="${c}" stroke-width="1.1" stroke-dasharray="5 4"`,tx=(x,y,v)=>`<text x="${x}" y="${y}" font-size="10" text-anchor="middle" fill="${c}" font-family="Arial" font-weight="700" style="paint-order:stroke;stroke:#fff;stroke-width:3px" pointer-events="none">${v}</text>`;
+   const S=L.find(d=>d.id===dsel);
+   if(S){const cx=x0+S.x,cy=y0+S.y;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3 2" pointer-events="none"/>`+tx(cx,cy-R-14,'Φ22.3')}
+   else L.forEach(d=>{s+=tx(x0+d.x,y0+d.y-R-5,Math.round(d.x)+' , '+Math.round(d.y))})}
+  return s};
+ /* اللمس عالقطع */
+ const svgEl=document.getElementById('cv');
+ function dpt(e){const p=pt(e),v=VB();const ox=(CAB.W-CAB.mw)/2,oy=(CAB.H-CAB.mh)/2;return{x:p.x+ox,y:p.y+oy}}
+ window.addEventListener('pointerdown',e=>{if(!CAB||CAB.open||!svgEl.contains(e.target))return;
+  if(e.target.closest('[data-ddx]')){e.preventDefault();e.stopImmediatePropagation();const L=devs(),i=L.findIndex(d=>d.id===dsel);if(i>=0){L.splice(i,1);dsel=null;render();toast('انشالت القطعة عن الباب.')}return}
+  const g=e.target.closest('[data-dd]');if(!g){if(dsel&&e.target.closest('[data-cab="door"]')){dsel=null;render()}return}
+  e.preventDefault();e.stopImmediatePropagation();const d=devs().find(x=>x.id===+g.dataset.dd);if(!d)return;const was=dsel===d.id;dsel=d.id;const p=dpt(e);dg={d,dx:d.x-p.x,dy:d.y-p.y,x0:e.clientX,y0:e.clientY,mv:false,was,pid:e.pointerId};render()},true);
+ window.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.pid)return;e.preventDefault();e.stopImmediatePropagation();if(!dg.mv&&Math.hypot(e.clientX-dg.x0,e.clientY-dg.y0)<6)return;dg.mv=true;const p=dpt(e),m=R+8;dg.d.x=Math.round(Math.max(m,Math.min(CAB.W-m,p.x+dg.dx)));dg.d.y=Math.round(Math.max(m,Math.min(CAB.H-m,p.y+dg.dy)));
+  {const N=nbs(dg.d),dx=(dg.d.x-N.a)-(N.b-dg.d.x),dy=(dg.d.y-N.u)-(N.v-dg.d.y);if(Math.abs(dx)<=3&&Math.abs(dx)>0.01)dg.d.x=(N.a+N.b)/2;if(Math.abs(dy)<=3&&Math.abs(dy)>0.01)dg.d.y=(N.u+N.v)/2}
+  render()},true);
+ window.addEventListener('pointerup',e=>{if(!dg||e.pointerId!==dg.pid)return;e.stopImmediatePropagation();const d=dg.d,mv=dg.mv,was=dg.was;dg=null;
+  if(!mv&&was&&KIND[d.k].p){d.st=((d.st||0)+1)%KIND[d.k].p;render();return}
+  if(mv){render();if(bad().has(d.id))toast('⚠ قريبة كتير من قطعة تانية: أقل مسافة بين المراكز 50 mm يمين/شمال و35 mm فوق/تحت (كتالوج GEYA).');}
+  else toast(`${tags()[d.id]}: ${KIND[d.k].n}${d.c?' '+LN[d.c]:''} · \u2066${model(d)}\u2069${KIND[d.k].ct?' · '+KIND[d.k].ct:''}`)},true);
+ /* القائمة */
+ const P=document.getElementById('ddp'),G=document.getElementById('ddg');
+ G.innerHTML=LIST.map((it,i)=>{const K=KIND[it.k];const col=it.k==='lamp'?LC[it.c]:(K.c||'#1f2328');return `<div class="d" data-i="${i}"><i style="background:${col}"></i>${K.n}${it.c?' '+LN[it.c]:''}<small>${it.k==='lamp'?LM[it.c]:K.m}${K.ct?' · '+K.ct:''}</small></div>`}).join('');
+ G.addEventListener('click',e=>{const c=e.target.closest('.d');if(c)add(LIST[+c.dataset.i])});
+ document.getElementById('ddx').onclick=()=>{P.style.display='none';pad()};
+ const bA=document.getElementById('cabadd'),bM=document.getElementById('cabmark');
+ bA.onclick=()=>{if(!CAB)return;P.style.display=P.style.display==='block'?'none':'block';pad()};
+ bM.onclick=()=>{mark=!mark;if(CAB&&CAB.open){CAB.open=false;layout()}render();toast(mark?'📏 علّم: اختار قطعة لتشوف بعدها عن طرف الباب وعن جارتها (mm).':'سكّرت «علّم».')};
+ try{const st=JSON.parse(localStorage.getItem('petra-toolbar')||'{}')||{},known=[...(st.r1||[]),...(st.r2||[])];const h=document.getElementById('cabhinge');if(h&&h.parentNode&&h.parentNode.id==='tbr1'&&!known.includes('#cabadd')){h.after(bA);bA.after(bM)}}catch(e){}
+ /* أسهم 1 mm للقطعة المختارة عالباب (كبسة مطوّلة = متواصل) */
+ const PD=document.getElementById('ddn'),PT=document.getElementById('ddnt');let rep=null,rep0=null;
+ function step(dx,dy){const d=devs().find(x=>x.id===dsel);if(!d||!CAB||CAB.open)return;const m=R+8;
+  const nx=Math.max(m,Math.min(CAB.W-m,d.x+dx)),ny=Math.max(m,Math.min(CAB.H-m,d.y+dy));if(nx===d.x&&ny===d.y)return;d.x=nx;d.y=ny;render()}
+ function stop(){if(rep0){clearTimeout(rep0);rep0=null}if(rep){clearInterval(rep);rep=null;const d=devs().find(x=>x.id===dsel);if(d&&bad().has(d.id))toast('⚠ قريبة كتير من قطعة تانية: أقل مسافة بين المراكز 50 mm يمين/شمال و35 mm فوق/تحت (كتالوج GEYA).')}}
+ PD.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-m]');if(!b)return;e.preventDefault();const [dx,dy]=b.dataset.m.split(',').map(Number);step(dx,dy);
+  rep0=setTimeout(()=>{rep=setInterval(()=>step(dx,dy),60)},400)});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>PD.addEventListener(t,stop));
+ function pad(){const d=CAB&&!CAB.open&&P.style.display!=='block'?devs().find(x=>x.id===dsel):null;PD.style.display=d?'block':'none';
+  if(d)PT.innerHTML=`${tags()[d.id]} · من الشمال <b>${Math.round(d.x*10)/10}</b> · من فوق <b>${Math.round(d.y*10)/10}</b>`}
+ const _r=render;render=function(){_r();bA.style.display=CAB?'':'none';bM.style.display=CAB?'':'none';bM.classList.toggle('on',mark);if(!CAB)P.style.display='none';pad()};
+ render();
+ window.__door={devs,get sel(){return dsel},bad,add:i=>add(LIST[i]),setMark:v=>{mark=v;render()},step,nbs,select:id=>{dsel=id;render()}};
 })();
 </script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
