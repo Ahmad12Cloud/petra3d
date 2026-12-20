@@ -2424,24 +2424,23 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>
 `}
  function popen(id){PI=id;window.__famPI=id;render();pdraw();PP.classList.add('on');FS.classList.remove('on')}
- function pclose(){PP.classList.remove('on');PI=null;setTimeout(tip,0);if(window.__famPI!=null){window.__famPI=null;render()}}
+ function pclose(){PP.classList.remove('on');PI=null;if(window.__famPI!=null){window.__famPI=null;render()}}
  function setAmp(v){const it=items.find(i=>i.id===PI);if(!it)return;it.amp=v;CUR[it.type]=v;render();pdraw()}
  PP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.x!==undefined)return pclose();
   if(b.dataset.a)return setAmp(+b.dataset.a);
   if(b.dataset.s){const it=items.find(i=>i.id===PI),f=it&&DEF[it.type].fam;if(!f)return;const k=f.amps.indexOf(it.amp||f.def)+(+b.dataset.s);if(f.amps[k])setAmp(f.amps[k])}});
- /* متل البرامج العالمية: كبسة وحدة = تحديد + سطر صغير (الاسم، الأمبير، القياس). الخصائص بكبسة مطوّلة (ثانية) أو كبستين (Double-click). الداتاشيت بالمكتبة بس */
- let pd=null,lpT=null;const famAt=g=>{const it=g&&items.find(i=>i.id===+g.dataset.id);return it&&DEF[it.type]&&DEF[it.type].fam?it:null};
- const lpOpen=it=>{sel=it.id;popen(it.id)};
- $q('#frame').addEventListener('pointerdown',e=>{clearTimeout(lpT);const g=e.target.closest('[data-id]');pd={x:e.clientX,y:e.clientY,g,tg:e.target.closest('[data-toggle]')};
-  const it=famAt(g);if(it&&!pd.tg&&!drawMode)lpT=setTimeout(()=>{if(pd&&pd.g===g){pd.lp=1;lpOpen(it)}},1000)},true);
- window.addEventListener('pointermove',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8)clearTimeout(lpT)},true);
+ /* متل البرامج العالمية: كبسة وحدة = تحديد + سطر صغير بيختفي لحالو (2.5 ثانية). الخصائص بكبستين بس. الكبسة المطوّلة للتحريك (مش للخصائص). الداتاشيت بالمكتبة بس */
+ let pd=null,tipId=null,tipT=null;const famAt=g=>{const it=g&&items.find(i=>i.id===+g.dataset.id);return it&&DEF[it.type]&&DEF[it.type].fam?it:null};
+ const lpOpen=it=>{tipId=null;sel=it.id;popen(it.id)};
+ $q('#frame').addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,g:e.target.closest('[data-id]'),tg:e.target.closest('[data-toggle]'),t:Date.now()};tipId=null;clearTimeout(tipT);TIP.classList.remove('on')},true);
  let lt0={id:null,at:0};
- window.addEventListener('pointerup',e=>{clearTimeout(lpT);const P=pd;pd=null;if(!P||P.lp||P.tg||drawMode||Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)return;const it=famAt(P.g);if(!it){lt0={id:null,at:0};return}
-  const now=Date.now();if(lt0.id===it.id&&now-lt0.at<400){lt0={id:null,at:0};setTimeout(()=>lpOpen(it),0)}else lt0={id:it.id,at:now}},true);
- window.addEventListener('pointercancel',()=>{clearTimeout(lpT);pd=null},true);
+ window.addEventListener('pointerup',e=>{const P=pd;pd=null;if(!P||P.tg||drawMode||Math.hypot(e.clientX-P.x,e.clientY-P.y)>8||Date.now()-P.t>500){lt0={id:null,at:0};return}const it=famAt(P.g);if(!it){lt0={id:null,at:0};return}
+  const now=Date.now();if(lt0.id===it.id&&now-lt0.at<400){lt0={id:null,at:0};setTimeout(()=>lpOpen(it),80)}
+  else{lt0={id:it.id,at:now};tipId=it.id;clearTimeout(tipT);setTimeout(tip,80);tipT=setTimeout(()=>{tipId=null;TIP.classList.remove('on')},2500)}},true);
+ window.addEventListener('pointercancel',()=>{pd=null},true);
  const TIP=document.createElement('div');TIP.id='ftip';document.body.appendChild(TIP);
- function tip(){const it=sel!=null&&PI===null&&!drag&&items.find(i=>i.id===sel),f=it&&DEF[it.type]&&DEF[it.type].fam,g=f&&document.querySelector(`#cv [data-id="${it.id}"]`);
+ function tip(){const it=tipId!=null&&tipId===sel&&PI===null&&!drag&&items.find(i=>i.id===tipId),f=it&&DEF[it.type]&&DEF[it.type].fam,g=f&&document.querySelector(`#cv [data-id="${it.id}"]`);
   if(!g){TIP.classList.remove('on');return}const r=g.getBoundingClientRect();
   TIP.innerHTML=`<bdi dir="ltr">${f.code} · ${f.curve}${it.amp||f.def} · ${f.part.w} × ${f.part.h} mm</bdi>`;TIP.classList.add('on');
   const w=TIP.offsetWidth,h=TIP.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-6;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<6)y=r.bottom+6;TIP.style.left=x+'px';TIP.style.top=y+'px'}
