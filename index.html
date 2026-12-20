@@ -185,7 +185,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
         <button id="save">حفظ باسم</button>
         <select id="plist"><option value="">فتح مشروع…</option></select>
       </div>
-      <div class="note">اكتب اسم واضغط «مشروع جديد»: بيفتح لوح فاضي، وكل شي بتعمله بينحفظ عليه لحاله. لما ترجع، افتحه من «فتح مشروع…» وبتلاقيه مثل ما تركته. «حفظ باسم» بيحفظ الشغل الحالي باسم وبيكمّل عليه. «تجربة جاهزة» بتشتغل برا أي مشروع. (داخل هذا المتصفح فقط.)</div>
+      <div class="note">زر «مشروع جديد» بيفتح لوح فاضي دغري، وبعدين اكتب اسمو بالخانة (الاسم بيتغيّر لحالو). كل شي بتعملو بينحفظ عليه لحالو. لتنقل بين مشاريعك: «فتح مشروع…». «حفظ باسم» بيعمل نسخة من الشغل الحالي باسم تاني. (داخل هذا المتصفح فقط.)</div>
     </div>
     <div class="pane" id="p-chk"><b>الفحص</b>
   <ul id="checks"></ul>
@@ -1068,18 +1068,21 @@ $('#save').onclick=()=>{
  catch(e){toast('الحفظ مش متاح بهذا المتصفح.')}
 };
 $('#plist').onchange=e=>{
- const n=e.target.value;if(!n)return;
- const s=store();if(!s||!s[n])return;
+ const n=e.target.value;if(!n||n===curProj)return;
+ persist();const s=store();if(!s||!s[n])return;
  const v=s[n];items=Array.isArray(v)?v:(v.items||[]);wires=Array.isArray(v)?[]:(v.wires||[]);wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(v.wSize){wSize=v.wSize;$('#wsz').value=wSize;$('#wszv').textContent=wSize+'%'}
  setCab(Array.isArray(v)?null:v.cab);layout();nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;selW=null;pend=null;$('#pname').value=n;curProj=n;render();
 };
 $('#pnew').onclick=()=>{
- const n=$('#pname').value.trim();if(!n){toast('اكتب اسم المشروع الجديد بالخانة، بعدين اضغط «مشروع جديد».');$('#pname').focus();return}
- if(n===curProj){toast('هاد المشروع مفتوح هلق.');return}
- persist();const s=store()||{};if(s[n]){toast('في مشروع بهالاسم. افتحه من «فتح مشروع…» أو اختار اسم تاني.');return}
+ persist();const s=store()||{};let n='مشروع جديد',i=2;while(s[n])n='مشروع جديد '+(i++);
  items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;curProj=n;setCab(null);layout();s[n]={items:[],wires:[],wid:1,wSize};
- try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}refreshList();render();toast('مشروع جديد: '+n+'. بينحفظ لحاله، وبترجعله من «فتح مشروع…».');
+ try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}$('#pname').value=n;refreshList();render();persist();const f=$('#pname');f.focus();try{f.select()}catch(e){}toast('لوح فاضي ✓ اكتب اسم المشروع بالخانة فوق.');
 };
+/* تغيير اسم المشروع المفتوح: بتكتب الاسم الجديد بالخانة */
+$('#pname').addEventListener('change',()=>{const f=$('#pname'),n=f.value.trim();if(!curProj||!n||n===curProj){if(curProj&&!n)f.value=curProj;return}
+ const s=store()||{};if(s[n]){toast('في مشروع تاني بهالاسم. اختار اسم غيرو.');f.value=curProj;return}
+ s[n]=s[curProj]||{items,wires,wid,wSize,cab:CAB};delete s[curProj];try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}curProj=n;f.value=n;refreshList();persist();toast('صار اسم المشروع: '+n)});
+$('#pname').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#railfull').onclick=()=>{
  let r=byId(sel);if(!r||r.type!=='rail')r=lastOf('rail');
  if(!r){toast('ضيف سكة أول.');return}
