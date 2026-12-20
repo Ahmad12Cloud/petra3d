@@ -2556,7 +2556,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #cabp .cno{display:block;width:100%;margin-top:6px;font-size:13px;padding:7px;border-radius:10px}
 #cabp .csrc{font-size:11.5px;color:var(--mut);margin-top:6px}
 #cabp .cbar{position:sticky;bottom:-5px;z-index:2;background:var(--card);border-top:1px solid var(--line);margin:8px -5px 0;padding:6px 8px 8px;box-shadow:0 -4px 10px #0001}
-#cabp .cbar .cd{margin:0 0 4px}#cabp .cbar .cgo{margin-top:4px}
+#cabp .cbar .cd{margin:0 0 4px}#cabp .chint{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1.5px solid var(--acc);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600;color:var(--ink)}#cabp .chint span{flex:1}#cabp .chx{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:#5d6773;color:#fff;font-size:16px;padding:0}#cabp .cbar .cgo{margin-top:4px}
 </style>
 <script>
 (function(){
@@ -2566,16 +2566,19 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const tray=document.getElementById('tray');if(!tray)return;
  const P=document.createElement('div');P.id='cabp';P.style.display='none';tray.parentNode.insertBefore(P,tray);
  let dep=0,pick=null,hinge='L';
+ /* تنبيه «كيف تركّب الخزانة»: بيطلع لحد ما تكبس ✕ مرة وحدة */
+ const cabHintOff=()=>{try{return localStorage.getItem('petra-cabhint')==='0'}catch(e){return false}};
  const esc=x=>String(x);
  function card(a){const [n,W,H,D,,,dr]=a,k=44/Math.max(W,H);return `<div class="cc${pick===n?' sel':''}" data-n="${n}"><span class="ic"><i style="width:${Math.round(W*k)}px;height:${Math.round(H*k)}px"></i></span><span><b>${W}×${H}×${D}</b><small>AX ${n} · ${dr} door${dr>1?'s':''}</small></span></div>`}
  function draw(){const L=AX.filter(a=>!dep||a[3]===dep),A=AX.find(a=>a[0]===pick),two=A&&A[6]>1;
   P.innerHTML=`<div class="cd">العمق (mm): ${[0,210,250,300,350,400].map(d=>`<button type="button" data-d="${d}" class="${dep===d?'on':''}">${d||'الكل'}</button>`).join('')}</div>
   <div class="cg">${L.map(card).join('')}</div>
   <div class="csrc">${AX.length} موديل Rittal AX صاج، RAL 7035، القياسات من داتاشيت Rittal الرسمي.</div>
-  <div class="cbar">${A?`<div class="cd">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>`:''}
-  <button type="button" class="cgo"${A?'':' style="opacity:.55"'}>${A?`➕ ركّب الخزانة <bdi dir="ltr">${A[1]}×${A[2]}×${A[3]}</bdi>`:'① كبّس على مقاس فوق ② بعدين ركّب الخزانة من هون'}</button>
-  ${CAB?'<button type="button" class="cno">✕ شيل الخزانة (رجّع اللوح 549×770)</button>':''}</div>`}
+  ${!A&&cabHintOff()&&!CAB?'':`<div class="cbar">${!A?`<div class="chint"><span>① كبّس على مقاس فوق ② بعدين ركّب الخزانة من هون</span><button type="button" class="chx" aria-label="إغلاق">✕</button></div>`:''}${A?`<div class="cd">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>`:''}
+  ${A?`<button type="button" class="cgo">➕ ركّب الخزانة <bdi dir="ltr">${A[1]}×${A[2]}×${A[3]}</bdi></button>`:''}
+  ${CAB?'<button type="button" class="cno">✕ شيل الخزانة (رجّع اللوح 549×770)</button>':''}</div>`}`}
  P.addEventListener('click',e=>{const b=e.target.closest('button,.cc');if(!b)return;
+  if(b.classList.contains('chx')){try{localStorage.setItem('petra-cabhint','0')}catch(er){}draw();return}
   if(b.dataset.d!==undefined){dep=+b.dataset.d;draw();return}
   if(b.dataset.h){hinge=b.dataset.h;draw();return}
   if(b.classList.contains('cc')){pick=b.dataset.n;draw();return}
