@@ -111,6 +111,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 <div id="top">
   <b class="ttl">محاكاة لوحة التوزيع</b>
   <button class="tb" data-pane="lib">☰ المكتبة</button>
+  <button id="cabdoor" style="display:none">🚪 افتح الباب</button><button id="cabhinge" style="display:none">↔ شمال</button>
   <button id="catbtn"></button>
   
   <button class="tb" data-pane="set">⚙ ضبط</button>
@@ -206,7 +207,12 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 <div id="ghost"></div>
 
 <script>
-const PW=549,PH=770;
+let PW=549,PH=770,CAB=null; /* CAB: الخزانة الحديد المختارة (Rittal AX) أو null = لوح 549×770 القديم */
+function setCab(c){const oh=PH;CAB=c||null;if(CAB){PW=CAB.mw;PH=CAB.mh}else{PW=549;PH=770}
+ if(typeof DEF!=='undefined'&&DEF.vduct)DEF.vduct.h=PH-20; /* الكشكبل العمودي = طول الصاجة − 20 */
+ if(typeof items!=='undefined'&&oh!==PH)items.forEach(i=>{if(i.type==='vduct'&&Math.abs(i.h-(oh-20))<0.5){i.h=PH-20;i.y=Math.max(0,Math.min(i.y,PH-i.h))}})}
+function VB(){if(!CAB)return{x:-20,y:-20,w:589,h:810};const ox=(CAB.W-CAB.mw)/2,oy=(CAB.H-CAB.mh)/2,m=40,sw=CAB.open?Math.round(CAB.W*(CAB.doors>1?0.11:0.22)):0,l=CAB.open&&(CAB.doors>1||CAB.hinge!=='R')?sw:0,r=CAB.open&&(CAB.doors>1||CAB.hinge==='R')?sw:0;return{x:-ox-m-l,y:-oy-m,w:CAB.W+2*m+l+r,h:CAB.H+2*m+16}}
+function applyVB(){const v=VB(),c=document.getElementById('cv');if(c)c.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`)}
 const DEF={
  duct:{w:500,h:25,label:'Duct 25×40',sub:'كشكبل أفقي',dim:'25×40'},
  vduct:{w:25,h:750,label:'Duct 25×40',sub:'كشكبل عمودي',dim:'25×40'},
@@ -245,15 +251,16 @@ let Z=1;
 function layout(){
  const fr=$('#frame');
  const fw=fr.clientWidth,fh=fr.clientHeight||innerHeight*0.6;
- const w=Math.max(80,Math.min(fw-8,(fh-8)*589/810))*Z; // التابلو كلو بيبين: أصغر قياس بين عرض الشاشة وطولها
- svg.style.width=w+'px';svg.style.height=(w*810/589)+'px';
+ const V=VB();applyVB();
+ const w=Math.max(80,Math.min(fw-8,(fh-8)*V.w/V.h))*Z; // التابلو كلو بيبين: أصغر قياس بين عرض الشاشة وطولها
+ svg.style.width=w+'px';svg.style.height=(w*V.h/V.w)+'px';
 }
 let zoomOn=true;
 function zoom(f){
  if(!zoomOn){toast('الزووم مقفل. اضغط «🔍 زووم» لتفعله.');return}
  const fr=$('#frame'),s=byId(sel);
  let fx=(fr.scrollLeft+fr.clientWidth/2)/fr.scrollWidth,fy=(fr.scrollTop+fr.clientHeight/2)/fr.scrollHeight;
- if(s){fx=(s.x+s.w/2+20)/589;fy=(s.y+s.h/2+20)/810}
+ if(s){const V=VB();fx=(s.x+s.w/2-V.x)/V.w;fy=(s.y+s.h/2-V.y)/V.h}
  Z=Math.max(1,Math.min(6,Z*f));layout();
  fr.scrollLeft=fx*fr.scrollWidth-fr.clientWidth/2;fr.scrollTop=fy*fr.scrollHeight-fr.clientHeight/2;
 }
@@ -711,9 +718,11 @@ function render(){
  ensureDefs();feedSync();
  const {bad,out}=analyze();
  SIM=simulate();
- let s=`<rect id="bg" x="-200" y="-200" width="1000" height="1200" fill="transparent"/>`;
+ const _vb=VB();applyVB();
+ let s=`<rect id="bg" x="${_vb.x-200}" y="${_vb.y-200}" width="${_vb.w+400}" height="${_vb.h+400}" fill="transparent"/>`;
+ if(CAB&&typeof cabUnder==='function')s+=cabUnder();
  s+=`<rect x="0" y="0" width="${PW}" height="${PH}" fill="var(--plate)" stroke="var(--ink)" stroke-width="1.2"/>`;
- s+=`<text x="${PW/2}" y="${PH+14}" font-size="9" text-anchor="middle" fill="var(--mut)">Mounting plate 549 × 770 mm</text>`;
+ if(!CAB)s+=`<text x="${PW/2}" y="${PH+14}" font-size="9" text-anchor="middle" fill="var(--mut)">Mounting plate ${PW} × ${PH} mm</text>`;
  for(let v=0;v<=PW;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${v}" y1="${-Lh}" x2="${v}" y2="0" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${v}" y="${-Lh-2}" font-size="5.5" text-anchor="middle" fill="#5d6773">${v}</text>`}
  for(let v=0;v<=PH;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${-Lh}" y1="${v}" x2="0" y2="${v}" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${-Lh-1.5}" y="${v+2}" font-size="5.5" text-anchor="end" fill="#5d6773">${v}</text>`}
  s+=`<text x="-19" y="-12" font-size="5" fill="#5d6773">mm</text>`;
@@ -734,6 +743,7 @@ function render(){
   if(ref)s+=dimsSvg(ref);
  }
  if(!items.length)s+=`<text x="${PW/2}" y="${PH/2}" font-size="16" text-anchor="middle" fill="var(--mut)">اضغط «كشكبل عمودي» مرتين ثم «سكة» من المكتبة تحت</text>`;
+ if(CAB&&typeof cabOver==='function')s+=cabOver();
  svg.innerHTML=s;syncTimer();
   if(SIM){
   if(SIM.short.length){out.unshift(['bad','⚠ ماس كهربائي (short circuit): '+SIM.short.join(' | ')+'. لا تعتمد هذا التوصيل.']);}
@@ -857,7 +867,7 @@ function addChip(t){
  c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
 ['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','relay','src1','src3','lamp'].forEach(addChip);
-const CAT0=[['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+const CAT0=[['🗄 خزانة حديد',['cab']],['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
 function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(t=>isU(t)||(DEF[t]&&DEF[t].moved)),ss=[];let none=false;
@@ -1039,20 +1049,20 @@ function refreshList(){
 }
 $('#save').onclick=()=>{
  const n=$('#pname').value.trim();if(!n){toast('اكتب اسم المشروع.');return}
- try{const s=store()||{};s[n]={items,wires,wid,wSize};localStorage.setItem(KEY,JSON.stringify(s));curProj=n;toast('انحفظ: '+n+'، والشغل بينحفظ عليه لحاله.');refreshList()}
+ try{const s=store()||{};s[n]={items,wires,wid,wSize,cab:CAB};localStorage.setItem(KEY,JSON.stringify(s));curProj=n;toast('انحفظ: '+n+'، والشغل بينحفظ عليه لحاله.');refreshList()}
  catch(e){toast('الحفظ مش متاح بهذا المتصفح.')}
 };
 $('#plist').onchange=e=>{
  const n=e.target.value;if(!n)return;
  const s=store();if(!s||!s[n])return;
  const v=s[n];items=Array.isArray(v)?v:(v.items||[]);wires=Array.isArray(v)?[]:(v.wires||[]);wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(v.wSize){wSize=v.wSize;$('#wsz').value=wSize;$('#wszv').textContent=wSize+'%'}
- nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;selW=null;pend=null;$('#pname').value=n;curProj=n;render();
+ setCab(Array.isArray(v)?null:v.cab);layout();nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;sel=null;selW=null;pend=null;$('#pname').value=n;curProj=n;render();
 };
 $('#pnew').onclick=()=>{
  const n=$('#pname').value.trim();if(!n){toast('اكتب اسم المشروع الجديد بالخانة، بعدين اضغط «مشروع جديد».');$('#pname').focus();return}
  if(n===curProj){toast('هاد المشروع مفتوح هلق.');return}
  persist();const s=store()||{};if(s[n]){toast('في مشروع بهالاسم. افتحه من «فتح مشروع…» أو اختار اسم تاني.');return}
- items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;curProj=n;s[n]={items:[],wires:[],wid:1,wSize};
+ items=[];wires=[];nid=1;wid=1;sel=null;selW=null;pend=null;curProj=n;setCab(null);layout();s[n]={items:[],wires:[],wid:1,wSize};
  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}refreshList();render();toast('مشروع جديد: '+n+'. بينحفظ لحاله، وبترجعله من «فتح مشروع…».');
 };
 $('#railfull').onclick=()=>{
@@ -1110,10 +1120,10 @@ document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>openPane(b.dataset.pan
 /* autosave */
 const AKEY='petra-panel-sim-auto';let at=null;
 let curProj='';
-function persist(){try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,proj:curProj,items,wires,wSize}));if(curProj){const s=store()||{};s[curProj]={items,wires,wid,wSize};localStorage.setItem(KEY,JSON.stringify(s))}}catch(e){}}
+function persist(){try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,proj:curProj,items,wires,wSize,cab:CAB}));if(curProj){const s=store()||{};s[curProj]={items,wires,wid,wSize,cab:CAB};localStorage.setItem(KEY,JSON.stringify(s))}}catch(e){}}
 function autosave(){clearTimeout(at);at=setTimeout(persist,300)}
 window.addEventListener('pagehide',persist);
-try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&Array.isArray(a.items)){items=a.items;wires=Array.isArray(a.wires)?a.wires:[];wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;if(a.wSize)wSize=a.wSize;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;$('#pname').value=a.name||'';curProj=a.proj||''}}catch(e){}
+try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&Array.isArray(a.items)){items=a.items;wires=Array.isArray(a.wires)?a.wires:[];wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;setCab(a.cab);if(a.wSize)wSize=a.wSize;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;$('#pname').value=a.name||'';curProj=a.proj||''}}catch(e){}
 $('#pname').addEventListener('input',autosave);
 let lastTSel=null;
 const _sync=syncTimer;
@@ -2305,7 +2315,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  async function png(){
   mark();const cl=svg.cloneNode(true);const cs=getComputedStyle(document.documentElement);
   for(const im of cl.querySelectorAll('image')){const h=im.getAttribute('href')||im.getAttribute('xlink:href');const d=await dataURL(h);im.setAttribute('href',d);im.removeAttribute('xlink:href')}
-  const W=1100,H=Math.round(W*810/589);cl.setAttribute('width',W);cl.setAttribute('height',H);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const _V=VB(),W=1100,H=Math.round(W*_V.h/_V.w);cl.setAttribute('width',W);cl.setAttribute('height',H);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');
   cl.setAttribute('style','font-family:system-ui,sans-serif;background:#fff');
   const s=new XMLSerializer().serializeToString(cl).replace(/var\(--([a-z0-9-]+)\)/gi,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');
   const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
@@ -2499,13 +2509,100 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  let keep=null;
  /* نسخة نضيفة من اللوح: بلا تحديد ولا خطوط قياس ولا إطار التعديل */
  function build(){keep={sel,selW};sel=null;selW=null;if(window.__fam&&__fam.pclose)__fam.pclose();render();
-  const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox','-20 -20 589 810');c.setAttribute('preserveAspectRatio','xMidYMin meet');
+  const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');{const _V=VB();c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`)}c.setAttribute('preserveAspectRatio','xMidYMin meet');
   c.querySelectorAll('[data-toggle]').forEach(e=>e.remove());P.innerHTML='';P.appendChild(c)}
  function done(){if(keep){sel=keep.sel;selW=keep.selW;keep=null;render()}}
  window.addEventListener('beforeprint',()=>{if(!keep)build()});
  window.addEventListener('afterprint',done);
  b.addEventListener('click',()=>{build();setTimeout(()=>{window.print()},50)});
  window.__pdf={build,done};
+})();
+</script>
+<!-- CABINET: قسم «🗄 خزانة حديد» (Rittal AX صاج): اختيار المقاس وجهة المفصلات، الخزانة مع الباب والقفل والصاجة، فتح/تسكير الباب -->
+<style>
+#cabp{margin:6px 0}
+#cabp .cd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:4px 0 8px}
+#cabp .cd button{padding:4px 11px;border-radius:12px;font-size:13px}
+#cabp .cd button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#cabp .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#cabp .cc{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line,#3a4655);border-radius:12px;padding:7px;cursor:pointer;-webkit-user-select:none;user-select:none}
+#cabp .cc.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+#cabp .cc .ic{flex:none;width:46px;height:48px;display:flex;align-items:flex-end;justify-content:center}
+#cabp .cc .ic i{display:block;background:#cbd0cc;border:1.5px solid #8d948f;border-radius:2px;position:relative}
+#cabp .cc b{display:block;font-size:14px;direction:ltr;text-align:right}
+#cabp .cc small{display:block;font-size:11.5px;color:var(--mut);direction:ltr;text-align:right}
+#cabp .cgo{display:block;width:100%;margin-top:10px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px;font-size:16px;font-weight:700}
+#cabp .cno{display:block;width:100%;margin-top:6px;font-size:13px;padding:7px;border-radius:10px}
+#cabp .csrc{font-size:11.5px;color:var(--mut);margin-top:6px}
+</style>
+<script>
+(function(){
+ /* المصدر: داتاشيت Rittal الرسمي لكل موديل (datasheets/rittal/ax/*.pdf، الجدول AX_SIZES.md)
+    [الموديل, عرض, طول, عمق, عرض الصاجة, طول الصاجة, أبواب, أقفال (رقم = cam، '3' = 3-point), IP] */
+ const AX=[["1033",300,300,210,250,275,1,1,66],["1031",380,300,210,330,275,1,1,66],["1034",300,400,210,250,375,1,1,66],["1380",380,380,210,330,355,1,1,66],["1045",400,500,210,350,475,1,2,66],["1039",600,380,210,550,355,1,1,66],["1339",600,380,350,550,355,1,1,66],["1038",380,600,210,330,575,1,2,66],["1338",380,600,350,330,575,1,2,66],["1050",500,500,210,450,475,1,2,66],["1350",500,500,300,450,475,1,2,66],["1094",800,400,250,750,375,2,2,55],["1095",800,400,300,750,375,2,2,55],["1037",400,800,300,345,775,1,2,66],["1057",500,700,250,450,675,1,2,66],["1060",600,600,210,550,575,1,2,66],["1054",600,600,250,550,575,1,2,66],["1360",600,600,350,550,575,1,2,66],["1076",600,760,210,550,735,1,2,66],["1376",600,760,350,550,735,1,2,66],["1112",1200,400,300,1145,375,2,2,55],["1055",800,600,300,750,575,1,2,66],["1058",600,800,250,545,775,1,2,66],["1059",600,800,400,545,775,1,2,66],["1077",760,760,210,705,735,1,2,66],["1073",760,760,300,705,735,1,2,66],["1096",1000,600,300,950,575,2,2,55],["1090",600,1000,250,545,975,1,2,66],["1091",600,1000,400,545,975,1,2,66],["1113",1200,600,300,1145,575,2,2,55],["1260",600,1200,300,545,1175,1,"3",66],["1261",600,1200,400,545,1175,1,"3",66],["1100",1000,760,210,945,735,2,2,55],["1130",1000,760,300,945,735,2,2,55],["1180",800,1000,300,745,975,1,2,66],["1181",800,1000,400,745,975,1,2,66],["1280",800,1200,300,745,1175,1,"3",66],["1281",800,1200,400,745,1175,1,"3",66],["1110",1000,1000,300,945,975,2,2,55],["1213",1000,1200,300,945,1175,2,"3",55],["1214",1000,1200,400,945,1175,2,"3",55],["1114",1000,1400,300,945,1375,2,"3",55],["1115",1000,1400,400,945,1375,2,"3",55],["1116",1200,1200,400,1145,1175,2,"3",55]];
+ const tray=document.getElementById('tray');if(!tray)return;
+ const P=document.createElement('div');P.id='cabp';P.style.display='none';tray.parentNode.insertBefore(P,tray);
+ let dep=0,pick=null,hinge='L';
+ const esc=x=>String(x);
+ function card(a){const [n,W,H,D,,,dr]=a,k=44/Math.max(W,H);return `<div class="cc${pick===n?' sel':''}" data-n="${n}"><span class="ic"><i style="width:${Math.round(W*k)}px;height:${Math.round(H*k)}px"></i></span><span><b>${W}×${H}×${D}</b><small>AX ${n} · ${dr} door${dr>1?'s':''}</small></span></div>`}
+ function draw(){const L=AX.filter(a=>!dep||a[3]===dep),A=AX.find(a=>a[0]===pick),two=A&&A[6]>1;
+  P.innerHTML=`<div class="cd">العمق (mm): ${[0,210,250,300,350,400].map(d=>`<button type="button" data-d="${d}" class="${dep===d?'on':''}">${d||'الكل'}</button>`).join('')}</div>
+  <div class="cg">${L.map(card).join('')}</div>
+  <div class="cd" style="margin-top:10px">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>
+  <button type="button" class="cgo">${A?`➕ ركّب الخزانة <bdi dir="ltr">${A[1]}×${A[2]}×${A[3]}</bdi>`:'اختار مقاس الخزانة'}</button>
+  ${CAB?'<button type="button" class="cno">✕ شيل الخزانة (رجّع اللوح 549×770)</button>':''}
+  <div class="csrc">${AX.length} موديل Rittal AX صاج، RAL 7035، القياسات من داتاشيت Rittal الرسمي.</div>`}
+ P.addEventListener('click',e=>{const b=e.target.closest('button,.cc');if(!b)return;
+  if(b.dataset.d!==undefined){dep=+b.dataset.d;draw();return}
+  if(b.dataset.h){hinge=b.dataset.h;draw();return}
+  if(b.classList.contains('cc')){pick=b.dataset.n;draw();return}
+  if(b.classList.contains('cno')){setCab(null);Z=1;layout();render();draw();toast('انشالت الخزانة، ورجع اللوح 549×770.');return}
+  if(b.classList.contains('cgo')){const A=AX.find(a=>a[0]===pick);if(!A){toast('اختار مقاس الخزانة أول.');return}
+   const [n,W,H,D,mw,mh,doors,lk,ip]=A;setCab({n,W,H,D,mw,mh,doors,lock:lk,ip,hinge:doors>1?'L':hinge,open:false});
+   const out=items.filter(i=>i.x<0||i.y<0||i.x+i.w>PW||i.y+i.h>PH).length;
+   const sd=document.getElementById('side');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib');
+   Z=1;layout();render();draw();
+   toast(`انركّبت الخزانة \u2066AX ${n}\u2069، قياسها \u2066${W}×${H}×${D} mm\u2069، وصاجتها \u2066${mw}×${mh} mm\u2069. اكبس عالقفل أو «🚪 افتح الباب» لتشتغل جوّا.`+(out?` ⚠ في ${out} قطعة طالعة برّا الصاجة الجديدة.`:''))}
+ });
+ const _sc=showCat;showCat=function(i){_sc(i);const c=CATS[i],on=!!(c&&Array.isArray(c[1])&&c[1][0]==='cab');P.style.display=on?'':'none';tray.style.display=on?'none':'';if(on){if(CAB&&!pick){pick=CAB.n;hinge=CAB.hinge||'L'}draw()}};
+ try{showCat(curCat)}catch(e){}
+
+ /* الرسم: الصاجة بالنص جوّا الخزانة (مكانها بالرسم تقريبي، القياسات رسمية) */
+ const BODY='#cbd0cc',DOOR='#d6d9d5',EDGE='#8b918b',CAV='#a3a8a4';
+ function geo(){const ox=(CAB.W-CAB.mw)/2,oy=(CAB.H-CAB.mh)/2;return{x0:-ox,y0:-oy,W:CAB.W,H:CAB.H}}
+ window.cabUnder=function(){const {x0,y0,W,H}=geo();let s=`<rect x="${x0+5}" y="${y0+5}" width="${W}" height="${H}" rx="6" fill="#0002" pointer-events="none"/><rect x="${x0}" y="${y0}" width="${W}" height="${H}" rx="6" fill="${BODY}" stroke="${EDGE}" stroke-width="2"/>`;
+  if(CAB.open)s+=`<rect x="${x0+14}" y="${y0+14}" width="${W-28}" height="${H-28}" rx="3" fill="${CAV}" pointer-events="none"/>`;return s};
+ function hingesAt(x,y0,H){const n=H>=1000?3:2,out=[];for(let k=0;k<n;k++)out.push(y0+H*(n===2?[0.14,0.86][k]:[0.12,0.5,0.88][k]));return out.map(y=>`<rect x="${x-5}" y="${y-18}" width="10" height="36" rx="3" fill="#9ca39c" stroke="#7c837c"/>`).join('')}
+ function locks(x,y0,H){if(CAB.lock==='3')return `<g data-cab="lock" style="cursor:pointer"><rect x="${x-14}" y="${y0+H/2-60}" width="28" height="120" fill="transparent"/><rect x="${x-7}" y="${y0+H/2-50}" width="14" height="100" rx="6" fill="#2b2f33"/><circle cx="${x}" cy="${y0+H/2-34}" r="4" fill="#9aa3ad"/></g>`;
+  const n=+CAB.lock||1,ys=n===1?[0.5]:[0.25,0.75];return ys.map(f=>`<g data-cab="lock" style="cursor:pointer"><circle cx="${x}" cy="${y0+H*f}" r="24" fill="transparent"/><circle cx="${x}" cy="${y0+H*f}" r="12" fill="#2b2f33"/><rect x="${x-2}" y="${y0+H*f-8}" width="4" height="16" fill="#9aa3ad"/></g>`).join('')}
+ function dims(x0,y0,W,H){const c='#334155',t=(x,y,v,r)=>`<text x="${x}" y="${y}" font-size="16" text-anchor="middle" fill="${c}" font-family="system-ui,Arial"${r?` transform="rotate(-90 ${x} ${y})"`:''}>${v}</text>`;
+  return `<g pointer-events="none" stroke="${c}" stroke-width="1.2"><line x1="${x0}" y1="${y0-18}" x2="${x0+W}" y2="${y0-18}"/><line x1="${x0}" y1="${y0-26}" x2="${x0}" y2="${y0-10}"/><line x1="${x0+W}" y1="${y0-26}" x2="${x0+W}" y2="${y0-10}"/><line x1="${x0-18}" y1="${y0}" x2="${x0-18}" y2="${y0+H}"/><line x1="${x0-26}" y1="${y0}" x2="${x0-10}" y2="${y0}"/><line x1="${x0-26}" y1="${y0+H}" x2="${x0-10}" y2="${y0+H}"/></g><g pointer-events="none">${t(x0+W/2,y0-24,W)}${t(x0-24,y0+H/2,H,1)}</g>`}
+ function cap(x0,y0,W,H){return `<text x="${x0+W/2}" y="${y0+H+26}" font-size="15" text-anchor="middle" fill="#334155" font-family="system-ui,Arial" pointer-events="none">AX ${CAB.n}.000 · ${CAB.W}×${CAB.H}×${CAB.D} mm · RAL 7035 · IP${CAB.ip}</text>`}
+ window.cabOver=function(){const {x0,y0,W,H}=geo();let s='';
+  if(!CAB.open){
+   if(CAB.doors>1){const h=W/2;s+=`<g data-cab="door"><rect x="${x0+3}" y="${y0+3}" width="${h-4}" height="${H-6}" rx="4" fill="${DOOR}" stroke="#9aa09a" stroke-width="1.5"/><rect x="${x0+h+1}" y="${y0+3}" width="${h-4}" height="${H-6}" rx="4" fill="${DOOR}" stroke="#9aa09a" stroke-width="1.5"/></g>`+hingesAt(x0+3,y0,H)+hingesAt(x0+W-3,y0,H)+locks(x0+h+30,y0,H)}
+   else{const R=CAB.hinge==='R';s+=`<g data-cab="door"><rect x="${x0+3}" y="${y0+3}" width="${W-6}" height="${H-6}" rx="4" fill="${DOOR}" stroke="#9aa09a" stroke-width="1.5"/></g>`+hingesAt(R?x0+W-3:x0+3,y0,H)+locks(R?x0+40:x0+W-40,y0,H)}
+   s+=`<text x="${x0+W/2}" y="${y0+H*0.38}" font-size="15" text-anchor="middle" fill="#7b827c" pointer-events="none" style="paint-order:stroke;stroke:${DOOR};stroke-width:4px">اكبس عالقفل لتفتح الباب</text>`;
+  }else{
+   const sk=Math.min(40,H*0.05),sw=Math.round(W*(CAB.doors>1?0.11:0.22));
+   const leaf=(hx,dir)=>{const ex=hx+dir*sw;return `<g data-cab="odoor" style="cursor:pointer"><polygon points="${hx},${y0} ${ex},${y0-sk} ${ex},${y0+H+sk} ${hx},${y0+H}" fill="${DOOR}" stroke="#9aa09a" stroke-width="2"/><polygon points="${hx+dir*10},${y0+40} ${ex-dir*10},${y0+40-sk*0.7} ${ex-dir*10},${y0+H-40+sk*0.7} ${hx+dir*10},${y0+H-40}" fill="#c3c7c2" pointer-events="none"/></g>`};
+   if(CAB.doors>1)s+=leaf(x0,-1)+leaf(x0+W,1);else s+=CAB.hinge==='R'?leaf(x0+W,1):leaf(x0,-1);
+  }
+  return s+dims(x0,y0,W,H)+cap(x0,y0,W,H)};
+ function door(open){if(!CAB)return;CAB.open=open;layout();render();toast(open?'الباب مفتوح: اشتغل عالصاجة. لتسكّرو اكبس عالباب أو «🚪 سكّر الباب».':'الباب مسكّر.')}
+ window.cabDoor=door;
+ window.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-cab="lock"],[data-cab="odoor"]');if(!t||!document.getElementById('cv').contains(t))return;e.preventDefault();e.stopImmediatePropagation();door(t.dataset.cab==='lock')},true);
+ const bD=document.getElementById('cabdoor'),bH=document.getElementById('cabhinge');
+ bD.onclick=()=>door(!(CAB&&CAB.open));
+ bH.onclick=()=>{if(!CAB||CAB.doors>1)return;CAB.hinge=CAB.hinge==='R'?'L':'R';layout();render();toast('المفصلات صارت '+(CAB.hinge==='R'?'يمين':'شمال')+'.')};
+ /* الأزرار بالشريط: بيبيّنوا بس لما في خزانة؛ أول مرة بينحطّوا جنب «المكتبة» بالسطر الأول */
+ try{const st=JSON.parse(localStorage.getItem('petra-toolbar')||'{}')||{},known=[...(st.r1||[]),...(st.r2||[])];const r1=document.getElementById('tbr1'),lb=r1&&r1.querySelector('[data-pane="lib"]');if(lb&&!known.includes('#cabdoor')){lb.after(bD);bD.after(bH)}}catch(e){}
+ let lastN=items.length;
+ const _r=render;render=function(){if(CAB&&!CAB.open&&items.length>lastN){CAB.open=true;layout()}lastN=items.length;_r();
+  bD.style.display=CAB?'':'none';bH.style.display=CAB&&CAB.doors<2?'':'none';
+  if(CAB){bD.textContent=CAB.open?'🚪 سكّر الباب':'🚪 افتح الباب';bH.textContent='↔ '+(CAB.hinge==='R'?'يمين':'شمال')}};
+ layout();render();
+ window.__cab={AX,get:()=>CAB};
 })();
 </script>
 <!-- PWA: تثبيت عالتلفون + رسالة «في تحديث» (بيشتغل بس على https وبرّا الـ Artifact) -->
