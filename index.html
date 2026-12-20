@@ -282,6 +282,12 @@ function fitRails(){const b=bounds();items.forEach(i=>{if(i.type==='rail'){if(i.
 function auxOf(c){return items.filter(i=>isAux(i)&&i.attach===c.id)}
 function sideAux(c,s){return auxOf(c).filter(a=>a.side===s)}
 function groupIds(it){return isK(it)?[it.id,...auxOf(it).map(a=>a.id)]:[it.id]}
+/* تبديل قطعتين عالسكك: بيجرّب الأماكن، وبيقبل بس إذا ما في تداخل وكل وحدة جوّا سكتها */
+function swapPlan(it,T){const OR=byId(it.rail),TR=byId(T.rail);if(!OR||!TR)return null;
+ const fits=(R,x,w,ex)=>x>=R.x-0.01&&x+w<=R.x+R.w+0.01&&items.every(i=>i.rail!==R.id||i.id===it.id||i.id===T.id||!(x<i.x+i.w-0.01&&x+w>i.x+0.01))&&ex.every(([a,b])=>!(x<a+b-0.01&&x+w>a+0.01));
+ let C;if(OR.id===TR.id)C=it.x<T.x?[[T.x+T.w-it.w,it.x]]:[[T.x,it.x+it.w-T.w]];else C=[[T.x,it.x],[T.x+T.w-it.w,it.x],[T.x,it.x+it.w-T.w],[T.x+T.w-it.w,it.x+it.w-T.w]];
+ for(const[ax,bx]of C){const same=OR.id===TR.id;if(fits(TR,ax,it.w,same?[[bx,T.w]]:[])&&fits(OR,bx,T.w,same?[[ax,it.w]]:[]))return{a:{x:ax,y:railCY(TR)-it.h/2,rail:TR.id},T,b:{x:bx,y:railCY(OR)-T.h/2,rail:OR.id}}}
+ return null}
 function nearestRail(cy){
  let best=null,bd=1e9;
  items.filter(i=>i.type==='rail').forEach(r=>{const d=Math.abs(cy-railCY(r));if(d<bd){bd=d;best=r}});
@@ -916,7 +922,7 @@ $('#frame').addEventListener('pointerdown',e=>{
    if(e.target.closest('[data-delx]')){e.preventDefault();confirmDel=null;delFor=null;render();return}
    if(e.target.closest('[data-del]')){e.preventDefault();if(sel){if(confirmDel===sel){removeItem(sel);confirmDel=null;delFor=null}else confirmDel=sel;render()}return}
   const ar=e.target.closest('[data-arrow]');
- if(ar){e.preventDefault();const it=byId(sel);if(it){const ny=Math.max(0,Math.min(PH-it.h,it.y+(+ar.dataset.arrow)*10));commit(it,{x:it.x,y:ny,w:it.w});render()}return}
+ if(ar){e.preventDefault();const it=byId(sel);if(it){const ny=Math.max(0,Math.min(PH-it.h,it.y+(+ar.dataset.arrow)*1));commit(it,{x:it.x,y:ny,w:it.w});render()}return}
  const hh=e.target.closest('[data-handle]');
  if(hh){const it=byId(sel);if(it&&it.type==='rail'){hd={it,side:hh.dataset.handle};e.preventDefault();return}}
  const kn=e.target.closest('[data-knob]');
@@ -926,7 +932,10 @@ $('#frame').addEventListener('pointerdown',e=>{
   const it=byId(+g.dataset.id);
   if((it.type==='duct'||it.type==='vduct')&&!it._ul){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch'};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه وفلّت.');render()}},2000);return}
   sel=it.id;delFor=null;confirmDel=null;
-  drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
+  drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);
+  /* باللمس: القطعة عالسكة ما بتتحرّك إلا بعد مسكة ثانيتين (بعدها لأي سكة، أو فوق قطعة تانية = تبديل) */
+  if(drag&&e.pointerType==='touch'&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=true;window.grabT=setTimeout(()=>{if(drag===D&&D.wait&&delFor!==it.id){D.wait=false;if(navigator.vibrate)navigator.vibrate(40);toast('القطعة بإيدك: حرّكها لأي سكة، أو فوق قطعة تانية لتبدّلهن.');render()}},2000)}
+  if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
  if(pan&&e.pointerType==='touch'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
 });
@@ -964,9 +973,12 @@ window.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'){const dx=e.clientX-(tdrag.lx??tdrag.x0);tdrag.lx=e.clientX;if(Math.abs(e.clientY-tdrag.y0)>8||Math.abs(e.clientX-tdrag.x0)>8)tdrag.moved=true;tray.scrollLeft-=dx;ghost.style.display='none';return}
   moveGhost(e);return}
  if(drag){
+  if(drag.wait){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>10){clearTimeout(window.grabT);drag=null}return}
   if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);const p=pt(e),it=drag.it;drag.mv=true;
   const cx=p.x-drag.dx+it.w/2,cy=p.y-drag.dy+it.h/2;
   const r=snap(it,cx,cy);
+  drag.bad=null;if(onRail(it.type)&&!isK(it)&&!isAux(it)&&it.rail!=null){const R=nearestRail(cy),T=R&&items.find(i=>i.rail===R.id&&i.id!==it.id&&onRail(i.type)&&!isK(i)&&!isAux(i)&&cx>i.x+i.w*0.2&&cx<i.x+i.w*0.8);
+   if(T){const sw=swapPlan(it,T);if(sw){preview={it,res:sw.a,swap:sw};render();return}drag.bad=T;preview=null;render();return}}
   if(r&&(it.type==='rail'||it.type==='duct')){commit(it,r);preview=null;render();return}
   preview=r?{it,res:r}:null;render();
  }
@@ -1000,9 +1012,9 @@ window.addEventListener('pointerup',e=>{
   const it=drag.it;
   if(preview){
    const wasAux=isAux(it);
-   commit(it,preview.res);
+   commit(it,preview.res);if(preview.swap){commit(preview.swap.T,preview.swap.b);toast('تبدّلوا: كل قطعة صارت محل التانية.')}
    if(wasAux&&!it.attach)toast('O+F بدون كونتاكتور.');
-  }else if(!drag.mv){}else if(it.type!=='duct'&&it.type!=='rail'){toast('ما قدرت أحطها هون (ما في مكان فاضي على السكة).')}
+  }else if(!drag.mv){}else if(drag.bad){const T=drag.bad;const nm=i=>{const d=DEF[i.type]||{};return '\u2066'+((d.fam&&d.fam.code)||d.label||i.type)+' · '+i.w+' mm\u2069'};toast(`حجم القاطع مش مناسب للتبديل: ${nm(it)} مع ${nm(T)}، وما في مكان فاضي كافي. فضّي مكان أول.`)}else if(it.type!=='duct'&&it.type!=='rail'){toast('ما قدرت أحطها هون (ما في مكان فاضي على السكة).')}
   drag=null;preview=null;render();
  }
 });
@@ -2339,7 +2351,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #fmp .am{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;padding:6px 0 2px}
 #fmp .am button{height:32px;border:1.5px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font-size:12.5px;direction:ltr;padding:0;font-weight:700}
 #fmp .am button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#ftip{position:fixed;z-index:79;display:none;pointer-events:none;background:#1f232b;color:#fff;border:2px solid var(--acc);border-radius:10px;padding:5px 9px;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 10px #0005}
+#ftip{position:fixed;z-index:79;display:none;pointer-events:none;background:#1f232bE6;color:#fff;border:1px solid var(--acc);border-radius:6px;padding:2px 6px;font-size:10.5px;line-height:1.3;white-space:nowrap;box-shadow:0 2px 6px #0004}
 #ftip.on{display:block}
 #fms{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
 #fms .ar bdi{white-space:nowrap}
@@ -2443,7 +2455,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function tip(){const it=tipId!=null&&tipId===sel&&PI===null&&!drag&&items.find(i=>i.id===tipId),f=it&&DEF[it.type]&&DEF[it.type].fam,g=f&&document.querySelector(`#cv [data-id="${it.id}"]`);
   if(!g){TIP.classList.remove('on');return}const r=g.getBoundingClientRect();
   TIP.innerHTML=`<bdi dir="ltr">${f.code} · ${f.curve}${it.amp||f.def} · ${f.part.w} × ${f.part.h} mm</bdi>`;TIP.classList.add('on');
-  const w=TIP.offsetWidth,h=TIP.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-6;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<6)y=r.bottom+6;TIP.style.left=x+'px';TIP.style.top=y+'px'}
+  const w=TIP.offsetWidth,h=TIP.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-4;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<6)y=r.bottom+4;TIP.style.left=x+'px';TIP.style.top=y+'px'}
  window.__fam.tip=tip;
  addEventListener('scroll',tip,true);addEventListener('resize',tip);
  /* إذا القاطع انمسح أو انختار غيرو، اللوحة بتسكّر لحالها */
