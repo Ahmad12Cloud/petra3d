@@ -948,10 +948,13 @@ function autoAdd(type){
  const on=items.filter(i=>i.rail===r.id);addItem(type,(on.length?Math.max(...on.map(i=>i.x+i.w)):r.x)+d.w/2+4,railCY(r));
 }
 /* tray */
+/* صورة مصغّرة للكرت (th/*.webp من tools/thumbs.py)، وإذا مش موجودة بترجع للأصلية */
+const TH=u=>u&&!/^(data:|blob:|th\/)/.test(u)&&/\.(png|jpe?g)$/i.test(u)&&!u.includes('/')?'th/'+u.replace(/\.\w+$/,'.webp'):u;
+const THI=u=>`src="${TH(u)}" loading="lazy" decoding="async"${TH(u)!==u?` onerror="this.onerror=null;this.src='${u}'"`:''}`;
 const tray=$('#tray');
 function addChip(t){
  const d=DEF[t],c=document.createElement('div');c.className='chip';c.dataset.t=t;if(isU(t))c.classList.add('uchip');
- c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
+ c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" ${THI(d.img)} alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
 function applyDSZ(){const z=DSZ.join('×');DEF.duct.h=DSZ[0];DEF.vduct.w=DSZ[0];DEF.duct.label=DEF.vduct.label='كشكبل مخرّم';DEF.duct.dim=DEF.vduct.dim=z;
  document.querySelectorAll('.chip[data-t="duct"],.chip[data-t="vduct"]').forEach(c=>{const b=c.querySelector('bdi');if(b)b.textContent=z})}
@@ -2004,7 +2007,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  function push(t){if(!DEF[t])return;R=[t,...R.filter(x=>x!==t)].slice(0,8);try{localStorage.setItem(RK,JSON.stringify(R))}catch(e){}upRec()}
  function upRec(){const list=R.filter(t=>DEF[t]&&tray.querySelector(`.chip[data-t="${CSS.escape(t)}"]:not(.tdel)`));const show=list.length&&!pl.classList.contains('picked')&&!q.value.trim();
   rec.classList.toggle('on',!!show);if(!show)return;
-  rec.innerHTML='<span class="lh">🕘 استعملتها مؤخراً</span>'+list.map(t=>{const d=DEF[t];return `<button data-t="${esc2(t)}" title="${esc2(d.sub+' '+d.label)}">${d.img?`<img src="${esc2(d.img)}" alt="">`:esc2(d.sub)}</button>`}).join('')}
+  rec.innerHTML='<span class="lh">🕘 استعملتها مؤخراً</span>'+list.map(t=>{const d=DEF[t];return `<button data-t="${esc2(t)}" title="${esc2(d.sub+' '+d.label)}">${d.img?`<img ${THI(d.img)} alt="">`:esc2(d.sub)}</button>`}).join('')}
  let inAuto=0;
  const _aa=autoAdd;autoAdd=function(t){inAuto++;const n=nid;try{return _aa.apply(this,arguments)}finally{inAuto--;if(nid>n)push(t)}};
  const _ad=addItem;addItem=function(t){const n=nid,r=_ad.apply(this,arguments);if(!inAuto&&nid>n)push(t);return r};
@@ -2180,7 +2183,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  // قسم «🗑 السلة»
  const box=document.createElement('div');box.id='ltrash';tray.after(box);
  function upTrash(){if(!pl.classList.contains('trashv'))return;const now=Date.now();
-  box.innerHTML=TR.length?TR.map(x=>{const left=Math.max(1,KEEP-Math.floor((now-x.at)/DAY)),img=(DEF[x.t]&&DEF[x.t].img)||x.img;return `<div class="tr">${img?`<img src="${es(img)}" alt="">`:''}<div class="n">${es(x.n||nm(x.t))}<small>ضلّلها ${left} يوم</small></div><button type="button" data-r="${es(x.t)}">↺ رجّع</button></div>`}).join('')+'<div class="em">القطع اللي بالسلة بتنمسح لحالها بعد 30 يوم. اللي عالتابلو ما بيتأثر.</div>':'<div class="em">السلة فاضية.</div>'}
+  box.innerHTML=TR.length?TR.map(x=>{const left=Math.max(1,KEEP-Math.floor((now-x.at)/DAY)),img=(DEF[x.t]&&DEF[x.t].img)||x.img;return `<div class="tr">${img?`<img ${THI(img)} alt="">`:''}<div class="n">${es(x.n||nm(x.t))}<small>ضلّلها ${left} يوم</small></div><button type="button" data-r="${es(x.t)}">↺ رجّع</button></div>`}).join('')+'<div class="em">القطع اللي بالسلة بتنمسح لحالها بعد 30 يوم. اللي عالتابلو ما بيتأثر.</div>':'<div class="em">السلة فاضية.</div>'}
  box.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)restore(b.dataset.r)});
  function addBtn(){if($('#cattrash'))return apply();const b=document.createElement('button');b.id='cattrash';b.type='button';const a=$('#catadd');a?a.before(b):cl.appendChild(b);apply()}
  const _bc=buildCats;buildCats=function(){const r=_bc.apply(this,arguments);addBtn();return r};
@@ -2670,7 +2673,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.__fam.popen=popen;window.__fam.pclose=pclose;
   /* الكرت بالمكتبة: نفس الصورة بلا الرقم المطبوع (لأنو الأمبير بينختار بعدين) */
  FAMS.forEach(f=>{if(!f.print)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),P=f.print;c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const k=c.width/P.img[0];x.fillStyle=P.fill;x.fillRect(P.patch[0]*k,P.patch[1]*k,P.patch[2]*k,P.patch[3]*k);if(P.code){x.fillStyle=P.code.fill;x.fillRect(P.code.patch[0]*k,P.code.patch[1]*k,P.code.patch[2]*k,P.code.patch[3]*k)}
-  try{const u=c.toDataURL('image/png');DEF[f.part.id].img=u;document.querySelectorAll(`.chip[data-t="${f.part.id}"] img,#lrec [data-t="${f.part.id}"] img`).forEach(i=>i.src=u)}catch(e){}};im.src=f.part.src});
+  try{const u=c.toDataURL('image/png');DEF[f.part.id].img=u;document.querySelectorAll(`.chip[data-t="${f.part.id}"] img,#lrec [data-t="${f.part.id}"] img`).forEach(i=>{i.onerror=null;i.src=u})}catch(e){}};im.onerror=()=>{if(im.src.includes('/th/')){im.onerror=null;im.src=f.part.src}};im.src=TH(f.part.src)});
  render();
 })();
 </script>
