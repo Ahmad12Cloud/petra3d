@@ -2623,7 +2623,23 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
  body>*:not(#prt){display:none!important}
  #prt{display:block!important}
- #prt svg{display:block;width:100%;height:auto;max-height:277mm;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+ #prt .pg svg.plate{display:block;width:100%;height:auto;max-height:240mm;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+ #prt .pg{position:relative;height:280mm;box-sizing:border-box;padding:0 2mm;break-after:page;page-break-after:always;direction:rtl;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#1d232b;overflow:hidden}
+ #prt .pg:last-child{break-after:auto;page-break-after:auto}
+ #prt .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.2pt solid #1d232b;padding:2mm 0 2mm;margin-bottom:5mm;font-size:9pt;color:#5d6773}
+ #prt .ph b{font-size:14pt;color:#1d232b}
+ #prt .pf{position:absolute;bottom:0;left:2mm;right:2mm;display:flex;justify-content:space-between;border-top:.5pt solid #c9ced6;padding-top:1.5mm;font-size:8pt;color:#5d6773}
+ #prt table{width:100%;border-collapse:collapse;font-size:8.6pt}
+ #prt th{background:#eef2f7;font-weight:700;text-align:right}
+ #prt th,#prt td{border:.5pt solid #c9ced6;padding:1.4mm 1.8mm;text-align:right;vertical-align:middle}
+ #prt td.n{text-align:center;width:9mm}
+ #prt .sw{display:inline-block;width:3.2mm;height:3.2mm;border-radius:50%;border:.4pt solid #888;vertical-align:-0.6mm;margin-left:1.2mm}
+ #prt .note{border:.5pt solid #c9ced6;border-radius:2mm;padding:2.5mm 3mm;font-size:8.6pt;color:#374151;margin:4mm 0;background:#f8fafc}
+ #prt .cov h1{font-size:24pt;text-align:center;margin:28mm 0 2mm}
+ #prt .cov .sub{text-align:center;color:#5d6773;font-size:11pt;margin-bottom:16mm}
+ #prt .cov .box{border:.6pt solid #c9ced6;border-radius:3mm;padding:6mm 8mm;font-size:10.5pt;line-height:2}
+ #prt .cov .box h2{font-size:17pt;margin:0 0 2mm}
+ #prt .cov ol{font-size:11pt;line-height:2.1;margin-top:12mm}
 }
 </style>
 <div id="prt" aria-hidden="true"></div>
@@ -2633,9 +2649,41 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const b=document.createElement('button');b.id='pdfbtn';b.type='button';b.textContent='📄 PDF';b.title='تصدير اللوح PDF (الطباعة ← حفظ كـ PDF)';top0.appendChild(b);
  let keep=null;
  /* نسخة نضيفة من اللوح: بلا تحديد ولا خطوط قياس ولا إطار التعديل */
+ /* PDF المرحلة الأولى: الغلاف، الصاجة، قائمة القطع، جدول الأسلاك (كل شي من المشروع نفسو) */
+ const E=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const L=x=>`<bdi dir="ltr">${E(x)}</bdi>`;
+ const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r.length?r:[[]]};
+ function parts(){const g=new Map(),add=(k,o)=>{const x=g.get(k);if(x)x.n++;else g.set(k,Object.assign({n:1},o))};
+  items.forEach(it=>{if(it.type==='src')return;const d=DEF[it.type]||{};
+   if(it.type==='rail'){add('rail'+it.w,{name:'سكة DIN',model:`TS35 · ${Math.round(it.w)} mm`,at:'جوّا'});return}
+   if(it.type==='duct'||it.type==='vduct'){const z=it.dz||[25,40],len=Math.round(it.type==='duct'?it.w:it.h);add(it.type+z+len,{name:it.type==='duct'?'كشكبل مخرّم أفقي':'كشكبل مخرّم عمودي',model:`${z[0]}×${z[1]} · ${len} mm`,at:'جوّا'});return}
+   const name=it.name||d.sub||d.label||it.type,model=(d.label&&d.label!==name?d.label:'')+(it.amp?` · C${it.amp}`:'')+(it.v&&/^aux/.test(it.type)?'':'');
+   add(it.type+'|'+name+'|'+model,{name,model,at:'جوّا'})});
+  const r=[...g.values()];
+  if(window.__door&&__door.list)__door.list().forEach(d=>r.push({n:1,name:d.name,model:d.model+(d.ct?' · '+d.ct:''),at:'الباب',tag:d.tag}));
+  return r}
+ function wireRows(){const F=typeof feedDirs==='function'?feedDirs():{},tn=window.__tName||(x=>x),CN=window.__CN||{};
+  const r=wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b;return{num:w.num??'',a:tn(a),b:tn(b),col:w.color,cn:CN[String(w.color).toLowerCase()]||'',g:w.g?w.g+' mm²':'',dir:!!f}});
+  return r.sort((x,y)=>{const a=parseFloat(x.num),b=parseFloat(y.num);if(!isNaN(a)&&!isNaN(b)&&a!==b)return a-b;return String(x.num).localeCompare(String(y.num),'ar',{numeric:true})})}
  function build(){keep={sel,selW};sel=null;selW=null;if(window.__fam&&__fam.pclose)__fam.pclose();render();
-  const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');{const _V=VB();c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`)}c.setAttribute('preserveAspectRatio','xMidYMin meet');
-  c.querySelectorAll('[data-toggle]').forEach(e=>e.remove());P.innerHTML='';P.appendChild(c)}
+  /* الصاجة من جوّا: الباب مفتوح، بس الإطار عجسم الخزانة لحالو (بلا الفردة) */
+  const wo=CAB?CAB.open:null;let _V=VB();if(CAB){_V=(CAB.open=false,VB());CAB.open=true;layout();render()}
+  const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`);c.setAttribute('preserveAspectRatio','xMidYMin meet');c.setAttribute('class','plate');
+  if(CAB){CAB.open=wo;layout();render()}
+  c.querySelectorAll('[data-toggle],[data-cab="odoor"],[data-dsz],[data-vpdoc],#fing,#vpdocpill,#dszpill').forEach(e=>e.remove());
+  const nm=(document.getElementById('pname')||{}).value||'',pn=nm.trim()||'مشروع بلا اسم',dt=new Date(),ds=`${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}`;
+  const cab=CAB?`Rittal AX ${String(CAB.n).replace(/^AX\s*/,"")} · ${CAB.W}×${CAB.H}×${CAB.D} mm${CAB.ip?' · IP'+String(CAB.ip).replace(/^IP/,''):''}`:`${PW}×${PH} mm`;
+  const PR=parts(),WR=wireRows(),pc=chunk(PR,26),wc=chunk(WR,26),dn=PR.filter(x=>x.at==='الباب').length,np=PR.reduce((s,x)=>s+(x.at==='جوّا'?x.n:0),0);
+  const tot=2+pc.length+wc.length;let k=0;
+  const pg=(t,side,body)=>`<section class="pg"><div class="ph"><b>${t}</b><span>${side}</span></div>${body}<div class="pf"><span>${L(pn)}</span><span>${L(++k+' / '+tot)}</span></div></section>`;
+  let h=`<section class="pg cov"><h1>Petra Power Energy</h1><div class="sub">لوحة كهربائية — ملف المشروع</div><div class="box"><h2>مشروع: ${L(pn)}</h2>الزبون: ........................<br>التاريخ: ${L(ds)}<br>${CAB?'الخزانة':'الصاجة'}: ${L(cab)}<br>جوّا: ${L(np)} قطعة · ${L(wires.length)} سلك${dn?`<br>عالباب: ${L(dn)} قطعة`:''}</div>
+   <ol><li>الصاجة والأسلاك</li><li>قائمة القطع</li><li>جدول الأسلاك</li></ol><div class="pf"><span>${L(pn)}</span><span>${L(++k+' / '+tot)}</span></div></section>`;
+  const leg=`<div class="note">أرقام الأسلاك مكتوبة عطرفين كل سلك${window.WARR?'، والسهم لجوّا القطعة = دخول، ولبرّا = خروج':''}. التفاصيل بجدول الأسلاك.</div>`;
+  const tmp=document.createElement('div');tmp.appendChild(c);
+  h+=pg(CAB?'الصاجة من جوّا':'الصاجة',L(cab),tmp.innerHTML+leg);
+  pc.forEach((rows,i)=>{h+=pg('قائمة القطع'+(pc.length>1?` (${i+1})`:''),L(PR.length)+' بند',`<table><thead><tr><th class="n">#</th><th>القطعة</th><th>الموديل</th><th class="n">العدد</th><th>المكان</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td class="n">${i*26+j+1}</td><td>${r.tag?L(r.tag)+' · ':''}${E(r.name)}</td><td>${r.model?L(r.model):'—'}</td><td class="n">${r.n}</td><td>${r.at}</td></tr>`).join('')}</tbody></table>${i===pc.length-1?'<div class="note">الموديلات من المكتبة متل ما هي بالمشروع. بلا أسعار.</div>':''}`)});
+  wc.forEach((rows,i)=>{h+=pg('جدول الأسلاك'+(wc.length>1?` (${i+1})`:''),L(WR.length)+' سلك',`${i===0?'<div class="note">كل سلك إلو رقم، والرقم نفسو مكتوب عطرفيه. «من» = الطرف اللي بتطلع منو التغذية، و«لـ» = الطرف اللي بتفوت عليه.</div>':''}<table><thead><tr><th class="n">رقم</th><th>من</th><th>لـ</th><th>اللون</th><th>المقطع</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="n">${r.num!==''?L(r.num):'—'}</td><td>${E(r.a)}</td><td>${E(r.b)}</td><td><span class="sw" style="background:${E(r.col)}"></span>${E(r.cn)}</td><td>${r.g?L(r.g):'—'}</td></tr>`).join('')||'<tr><td colspan="5">ما في أسلاك.</td></tr>'}</tbody></table>`)});
+  P.innerHTML=h}
  function done(){if(keep){sel=keep.sel;selW=keep.selW;keep=null;render()}}
  window.addEventListener('beforeprint',()=>{if(!keep)build()});
  window.addEventListener('afterprint',done);
@@ -2907,7 +2955,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.__fing={get:()=>fing,draw:drawFing};
  const _r=render;render=function(){_r();drawFing();bA.style.display=CAB?'':'none';bM.style.display=CAB?'':'none';bM.classList.toggle('on',mark);if(!CAB)P.style.display='none';pad()};
  render();
- window.__door={devs,get sel(){return dsel},bad,add:i=>add(LIST[i]),setMark:v=>{mark=v;render()},step,nbs,select:id=>{dsel=id;render()}};
+ window.__door={list:()=>{const T=tags();return devs().map(d=>({tag:T[d.id],name:KIND[d.k].n+(d.c?' '+LN[d.c]:''),model:model(d),ct:KIND[d.k].ct||''}))},devs,get sel(){return dsel},bad,add:i=>add(LIST[i]),setMark:v=>{mark=v;render()},step,nbs,select:id=>{dsel=id;render()}};
 })();
 </script>
 <!-- WIRELAB: أرقام الأسلاك — مسكة ثانيتين عالرقم: ▲▼ على طول الشريط، A−/A+ للحجم، كتابة الرقم بالإيد، وترقيم تلقائي -->
@@ -2938,7 +2986,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const CN={'#222222':'أسود','#7b4a21':'بني','#d32f2f':'أحمر','#ef6c00':'برتقالي','#f2c500':'أصفر','#2e9d57':'أخضر','#1565c0':'أزرق','#6a1b9a':'بنفسجي','#8a8f96':'رمادي','#000000':'أسود','#ffffff':'أبيض','#444444':'رمادي غامق','#888888':'رمادي'};
  function tName(t){if(t[0]==='D'&&typeof doorTermName==='function')return doorTermName(t);const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1);if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (COM)':v<=8?' (NO)':' (NC)'}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
  function wInfo(w){const c=CN[String(w.color).toLowerCase()],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
- window.__wInfo=wInfo;
+ window.__wInfo=wInfo;window.__tName=tName;window.__CN=CN;
  function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
  function open(w){window.__wlab=w.id;if(selW!==w.id)selW=null;render();if(navigator.vibrate)navigator.vibrate(40)}
  function close(){window.__wlab=null;B.style.display='none';render()}
