@@ -486,6 +486,7 @@ function simulate(){
    if(ro==='K'||ro==='R'){const [a,b]=ks.includes('A1')?['A1','A2']:['13','14'];e=volt(tagsOf(c.id+':'+a),tagsOf(c.id+':'+b))>0}
    else if(ro==='VP')e=!!(c.on&&c.vclosed);
    else return;
+   if(ro==='K'&&c.hm==='I')e=true;else if(ro==='K'&&c.hm==='O')e=false;
    if(e!==en[c.id]){en[c.id]=e;ch=true}});
   res={tagsOf,en,tag,find,T};
   if(!ch){osc=false;break}osc=true;
@@ -726,6 +727,7 @@ function drawItem(it,bad,ghost){
   const dU=DEF[it.type],ui=dU&&dU.ui&&VPUI[dU.ui];
   if(ro==='VP'&&ui)g+=vpDraw(it,ui);
   if(ro==='MCB'||(ro==='VP'&&!ui)){const hd=ro==='MCB'&&dU&&dU.hdl,k=it.h/(dU?dU.h:it.h),ty=hd?it.y+(hd.y-(hd.inv?0:hd.d)-1)*k:it.y+it.h*0.3,th=hd?(hd.h+hd.d+2)*k:it.h*0.4;g+=`<rect data-toggle="${it.id}" x="${it.x}" y="${ty}" width="${it.w}" height="${th}" fill="transparent" style="cursor:pointer"/>`}
+  if(ro==='K'&&dU&&dU.fam&&dU.fam.hm3){const H=dU.fam.hm3,kx=it.w/dU.w,ky=it.h/dU.h,m=it.hm||'A',L=H.lab[m],cl={I:'#d32f2f',A:'#1565c0',O:'#2e7d32'}[m],bw=(m==='A'?4.6:3.2)*kx,bh=3*ky;g+=`<rect x="${it.x+L[0]*kx-bw/2}" y="${it.y+L[1]*ky-bh/2}" width="${bw}" height="${bh}" rx="${0.6*kx}" fill="${cl}" fill-opacity="0.16" stroke="${cl}" stroke-width="${0.35*kx}" pointer-events="none"/><rect data-toggle="${it.id}" x="${it.x+H.hit[0]*kx}" y="${it.y+H.hit[1]*ky}" width="${H.hit[2]*kx}" height="${H.hit[3]*ky}" fill="transparent" style="cursor:pointer"/>`}
   const dot=c=>`<circle cx="${it.x+it.w/2}" cy="${it.y+it.h*0.45+3.5}" r="${Math.min(3,it.w*0.12)}" fill="${c}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
   if((ro==='K'||ro==='R')&&SIM&&SIM.en[it.id])g+=dot('#e53935');
   if(ro==='VP'&&!ui){const o=!!(SIM&&SIM.en[it.id]);g+=bx(!it.on?'OFF':o?'ON':'NO V',!it.on?'#8a8f96':o?'#2e9d57':'#c62828')}
@@ -1049,7 +1051,7 @@ window.addEventListener('pointermove',e=>{
  if(drawMode||eraseMode)return;
  if(pinch){doPinch();return}
  if(pinchLock)return;
- if(mh){const dy=e.clientY-mh.y0;if(Math.abs(dy)>8){mh.moved=true;const on=dy<0;if(mh.it.on!==on){mh.it.on=on;animMcb(mh.it);render()}}return}
+ if(mh){const dy=e.clientY-mh.y0;if(Math.abs(dy)>8){if(hm3Of(mh.it)){if(!mh.moved){mh.moved=true;hmStep(mh.it,dy<0?-1:1)}}else{mh.moved=true;const on=dy<0;if(mh.it.on!==on){mh.it.on=on;animMcb(mh.it);render()}}}return}
  if(hd){
   const p=pt(e),it=hd.it,b=bounds();
   if(hd.side==='L'){const nx=Math.max(b.l,Math.min(it.x+it.w-60,Math.round(p.x)));it.w+=it.x-nx;it.x=nx}
@@ -1085,7 +1087,7 @@ window.addEventListener('pointercancel',e=>{endPtr(e);mh=null;hd=null;pan=null;k
 window.addEventListener('pointerup',e=>{
  clearTimeout(window.holdT);if(pinchLock){endPtr(e);return}
  endPtr(e);
- if(mh){if(!mh.moved){mh.it.on=!mh.it.on;animMcb(mh.it);render()}mh=null;return}
+ if(mh){if(!mh.moved){if(hm3Of(mh.it))hmStep(mh.it,0);else{mh.it.on=!mh.it.on;animMcb(mh.it);render()}}mh=null;return}
  if(hd){hd=null;return}
  if(pan){const mv=pan.moved;pan=null;if(!mv){sel=null;render()}return}
  if(kd){kd=null;return}
@@ -1832,6 +1834,11 @@ const BUILTIN=[{"name":"ملحق O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","nameE
 BUILTIN.forEach(reg);
 /* FAMILY: شباك الإشارة (win) مقاس من mcb.png نفسها: الشباك الأسود px ‏57–111 × 342–355 من 193×868 = 5.26/31.99/5.07/1.31 mm. */
 /* FAMILY: عيلة قواطع (موديل واحد + أمبيرات). القياس 17.8×81.2 والأطراف من كتالوج GEYA 2019 ص12؛ الأمبيرات مؤكدة من المهندس أحمد (19-12-2026) */
+/* الكونتاكتور ما إلو منحنى: 63A بدل C63. ومقبض CX³ بـ 3 وضعيات (I تشغيل إجباري · AUTO الملف · O إطفاء إجباري) */
+function famA(f,a){return f.curve?f.curve+a:a+'A'}
+function hm3Of(it){const d=it&&DEF[it.type];return d&&d.fam&&d.fam.hm3}
+function hmStep(it,s){const O=['I','A','O'],i=O.indexOf(it.hm||'A');it.hm=s?O[Math.max(0,Math.min(2,i+s))]:O[(i+1)%3];render()}
+window.famA=famA;window.hm3Of=hm3Of;window.hmStep=hmStep;
 const LGH={y:36.59,h:5.9,d:8.42,inv:1,lv:[4.21,48.0,8.61,2.81]};
 const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد – MCB 1P',nameEn:'Miniature Circuit Breaker 1P – GEYA GYM9 1P',model:'GEYA GYM9 1P',section:'',variant:'1P',kind:'mcb',w:17.8,h:81.2,rail:true,terms:[{k:'1',x:8.5,y:8.5},{k:'2',x:8.8,y:73.3}],src:'mcb.png',builtin:1,hdl:{...CATL[0].hdl,win:[5.26,31.99,5.07,1.31]}},
  ar:'قاطع كهربائي مفرد',en:'Miniature Circuit Breaker',code:'MCB 1P',model:'GEYA GYM9 1P',curve:'C',amps:[6,10,16,20,25,32,40,50,63],def:16,
@@ -1874,8 +1881,11 @@ const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد –
     الأطراف = مراكز البراغي: 1 / N فوق، 2 / N' تحت. المقبض متل TX³ (LGH بـ inv) بقياس هالصورة */
  {part:{id:'u_fam_lg_dx3_dpn',name:'قاطع كهربائي فاز ونيوترال – DPN 1P+N',nameEn:'Miniature Circuit Breaker 1P+N (DPN) – Legrand DX³ 1P+N',model:'Legrand DX³ 1P+N',section:'منتجات Legrand',variant:'1P+N',kind:'mcb',w:17.8,h:83,rail:true,terms:[{k:'1',x:4.26,y:12.21},{k:'N',x:12.49,y:12.21},{k:'2',x:4.63,y:76.4},{k:"N'",x:13.24,y:76.21}],src:'legrand_dx3_dpn.png',builtin:1,hdl:{y:37.9,h:6.36,d:8.14,inv:1,lv:[4.68,49.78,8.42,2.06]}},
  ar:'قاطع كهربائي فاز ونيوترال',en:'Miniature Circuit Breaker 1P+N (DPN)',code:'DPN 1P+N',model:'Legrand DX³ 1P+N',curve:'C',amps:[2,6,10,16,20,25,32,40],def:16,by:'Legrand',refs:{2:'4077 35',6:'4077 38',10:'4077 40',16:'4077 42',20:'4077 43',25:'4077 44',32:'4077 45',40:'4077 46'},
- print:{img:[190,887],patch:[33,622,72,36],fill:'rgb(202,203,203)',x:103,y:655,fs:43,sx:0.86,col:'rgb(78,80,86)',code:{patch:[170,599,17,58],fill:'rgb(199,200,200)',x:178,y:628,fs:16.8,sx:0.86,col:'rgb(93,95,100)'}}}];
-FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=`${f.curve}${f.amps[0]}–${f.curve}${f.amps[f.amps.length-1]}`;DEF[f.part.id].label=`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
+ print:{img:[190,887],patch:[33,622,72,36],fill:'rgb(202,203,203)',x:103,y:655,fs:43,sx:0.86,col:'rgb(78,80,86)',code:{patch:[170,599,17,58],fill:'rgb(199,200,200)',x:178,y:628,fs:16.8,sx:0.86,col:'rgb(93,95,100)'}}},
+ {part:{id:'u_fam_lg_cx3_412556',name:'كونتاكتور مودولار – CX³ 4NO 63A',nameEn:'Modular Contactor 4NO 63A – Legrand CX³',model:'Legrand CX³ 4NO',section:'منتجات Legrand',variant:'4P',kind:'cmod',w:53.4,h:79.26,rail:true,terms:[{k:'A1',x:26.57,y:8.1},{k:'A2',x:26.49,y:74.7},{k:'1',x:7.2,y:11.22},{k:'3',x:17.96,y:11.2},{k:'5',x:35.34,y:11.21},{k:'7',x:46.13,y:11.21},{k:'2',x:7.24,y:72.55},{k:'4',x:17.97,y:72.54},{k:'6',x:35.46,y:72.54},{k:'8',x:46.19,y:72.53}],src:'legrand_cx3_412556.png',builtin:1},
+ ar:'كونتاكتور مودولار',en:'Modular Contactor',code:'CX³ 4NO',model:'Legrand CX³ 4NO',curve:'',amps:[63],def:63,by:'Legrand',refs:{63:'4125 56'},lab:'Legrand CX³ · 4NO · 230V~',tt:'بيانات الكونتاكتور',
+ hm3:{hit:[4.9,38.6,14.2,14.9],lab:{I:[16.44,40.83],A:[16.46,44.79],O:[16.46,48.75]}}}];
+FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=f.amps.length>1?`${famA(f,f.amps[0])}–${famA(f,f.amps[f.amps.length-1])}`:famA(f,f.amps[0]);DEF[f.part.id].label=f.lab||`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
 items.forEach(i=>{delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
 })();
@@ -2510,10 +2520,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 (function(){
  const $q=s=>document.querySelector(s),FS=$q('#fms');
  const FAMS=window.__FAMS||[];
- const famName=(f,a)=>({ar:`${f.ar} – ${f.code} · ${f.curve}${a}`,en:`${f.en} – ${f.model} · ${f.curve}${a}`+(f.refs&&f.refs[a]?` · Ref. ${f.refs[a]}`:'')});
+ const famName=(f,a)=>({ar:`${f.ar} – ${f.code} · ${famA(f,a)}`,en:`${f.en} – ${f.model} · ${famA(f,a)}`+(f.refs&&f.refs[a]?` · Ref. ${f.refs[a]}`:'')});
  window.famName=famName;
  /* الرقم كنص SVG حقيقي: رقعة بلون القاطع فوق الطباعة الأصلية، والرقم الجديد بنفس المكان (الخط Arial مؤقتاً) */
- window.famPrint=function(it,f){
+ window.famPrint=function(it,f){if(!f.print)return '';
   const P=f.print,a=it.amp||f.def,sx=it.w/P.img[0],sy=it.h/P.img[1],[px,py,pw,ph]=P.patch;
   return `<rect x="${it.x+px*sx}" y="${it.y+py*sy}" width="${pw*sx}" height="${ph*sy}" fill="${P.fill}" pointer-events="none"/><text class="famtx" direction="ltr" ${P.sx?`x="0" y="0" transform="translate(${it.x+P.x*sx},${it.y+P.y*sy}) scale(${P.sx},1)"`:`x="${it.x+P.x*sx}" y="${it.y+P.y*sy}"`} text-anchor="end" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-size="${P.fs*sy}" fill="${P.col}" pointer-events="none">${f.curve}${a}</text>`+(P.code&&f.refs&&f.refs[a]?(C=>`<rect x="${it.x+C.patch[0]*sx}" y="${it.y+C.patch[1]*sy}" width="${C.patch[2]*sx}" height="${C.patch[3]*sy}" fill="${C.fill}" pointer-events="none"/><text class="famtx" direction="ltr" x="0" y="0" transform="translate(${it.x+C.x*sx},${it.y+C.y*sy}) rotate(-90) scale(${C.sx||1},1)" text-anchor="middle" dominant-baseline="central" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-size="${C.fs*sy}" fill="${C.col}" pointer-events="none">${f.refs[a]}</text>`)(P.code):'')+(window.__famPI===it.id?`<rect x="${it.x-0.8}" y="${it.y-0.8}" width="${it.w+1.6}" height="${it.h+1.6}" rx="1" fill="none" stroke="#0b63c5" stroke-width="0.8" stroke-dasharray="2 1.2" pointer-events="none"/>`:'')};
  const CUR={};FAMS.forEach(f=>CUR[f.part.id]=f.def);
@@ -2543,7 +2553,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   u_fam_lg_tx3_2p:{ph:'ds/lg_tx3_photo_2p.jpg',dim:'ds/lg_tx3_dim.png',pt:'Legrand TX³ 6000 · 2P',src:'داتاشيت Legrand F01569EN/02 + كتالوج ex223001 ص55',r:[['الأقطاب','2P (2 modules)'],['الفولت','230/400V~ · 50/60Hz'],['قدرة القطع (Icn)','10000A (230V) · 6000A (400V)'],['القياس','35.4 × 83 mm · العمق 77.8 mm'],['مقطع السلك','≤25A: حتى 25mm² صلب / 16mm² مرن · 32–63A: حتى 35mm² صلب / 25mm² مرن'],['شد البراغي','2.5 Nm']]},
   u_fam_lg_tx3_3p:{ph:'ds/lg_tx3_photo_3p.jpg',dim:'ds/lg_tx3_dim.png',pt:'Legrand TX³ 6000 · 3P',src:'داتاشيت Legrand F01569EN/02 + كتالوج ex223001 ص55',r:[['الأقطاب','3P (3 modules)'],['الفولت','400V~ · 50/60Hz'],['قدرة القطع (Icn)','10000A (230V) · 6000A (400V)'],['القياس','53.1 × 83 mm · العمق 77.8 mm'],['مقطع السلك','≤25A: حتى 25mm² صلب / 16mm² مرن · 32–63A: حتى 35mm² صلب / 25mm² مرن'],['شد البراغي','2.5 Nm']]},
   u_fam_lg_tx3_4p:{ph:'ds/lg_tx3_photo_4p.jpg',dim:'ds/lg_tx3_dim.png',pt:'Legrand TX³ 6000 · 4P',src:'داتاشيت Legrand F01569EN/02 + كتالوج ex223001 ص55',r:[['الأقطاب','4P (4 modules)'],['الفولت','400V~ · 50/60Hz'],['قدرة القطع (Icn)','10000A (230V) · 6000A (400V)'],['القياس','70.8 × 83 mm · العمق 77.8 mm'],['مقطع السلك','≤25A: حتى 25mm² صلب / 16mm² مرن · 32–63A: حتى 35mm² صلب / 25mm² مرن'],['شد البراغي','2.5 Nm']]},
-  u_fam_lg_dx3_dpn:{ph:'ds/lg_dx3_photo_dpn.jpg',pt:'Legrand DX³ 6000 · 10kA · 1P+N',src:'كتالوج Legrand ex223001 ص65',r:[['الأقطاب','1P+N (1 module) · النيوترال عاليمين'],['الفولت','230V~'],['قدرة القطع','6000A (IEC 60898-1) · 10kA (IEC 60947-2)'],['القياس','17.8 × 83 mm §']]}};
+  u_fam_lg_dx3_dpn:{ph:'ds/lg_dx3_photo_dpn.jpg',pt:'Legrand DX³ 6000 · 10kA · 1P+N',src:'كتالوج Legrand ex223001 ص65',r:[['الأقطاب','1P+N (1 module) · النيوترال عاليمين'],['الفولت','230V~'],['قدرة القطع','6000A (IEC 60898-1) · 10kA (IEC 60947-2)'],['القياس','17.8 × 83 mm §']]},
+  u_fam_lg_cx3_412556:{ph:'ds/lg_cx3_photo_412556.jpg',pt:'Legrand CX³ · 4NO · 63A · 230V~',src:'كتالوج Legrand ex223001 ص93 + ص95',r:[['التلامسات','4 NO (3 modules)'],['ملف التشغيل','230V~ 50/60Hz · Holding 30 mA · Inrush 200 mA'],['الفولت (Ue)','400V~'],['قصر الدارة (Iq)','3 kA · الحماية: قاطع أو فيوز gG لحد 63A'],['مقطع السلك','حتى 25mm²، أو سلكين 10mm²'],['المقبض','I تشغيل إجباري · AUTO حسب الملف · O إطفاء إجباري §'],['القياس','53.4 × 79.3 mm §']]}};
  window.__DSI=DSI;
  /* مقبض Legrand: الصورة ON. لما يطفى (q = 1−hp) المقبض بينزل d، فوقو بيبيّن الشق (من تحت المقبض بالصورة)، و«O . Off» أخضر مكان «I . On» */
  window.lgHdl=function(it,d,hp,k,im){const H=d.hdl,q=1-hp;if(q<=0.001)return '';const kx=it.w/d.w,y0=it.y+H.y*k,bh=H.h*k,dd=H.d*k*q,np=parseInt(d.variant)||1,pw=d.w/np,L=H.lv,id=it.id;
@@ -2551,10 +2562,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(q>0.5)for(let i=0;i<np;i++){const x=it.x+(i*pw+L[0])*kx,y=it.y+L[1]*k-bh,w=L[2]*kx,h=L[3]*k;g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2f9a4e" pointer-events="none"/><text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central" font-family="Arial,'Liberation Sans',sans-serif" font-weight="700" font-size="${h*0.78}" fill="#fff" pointer-events="none">O . Off</text>`}
   return g};
  let TAB='ds',PTAB='ds';
- function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">📐 الصورة والأبعاد</button></div><div class="dsb">${tab==='ds'?`<table>${[['المنحنى',f.curve],...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgc"><div class="pgt">${lt(D.pt)}</div><img class="pgph" src="${D.ph}" alt="صورة القاطع الرسمية">${D.dim?`<div class="pgt">أبعاد التركيب (mm)</div><div class="pgw"><img src="${D.dim}" alt="أبعاد التركيب" data-zm></div>`:''}</div><div class="pgn">${D.dim?'كبسة عالرسمة لتكبّرها · ':''}الصورة والرسمة من ${f.by||'GEYA'} الرسمي · ${lt(D.src)}</div>`}</div>`:''}
+ function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">📐 الصورة والأبعاد</button></div><div class="dsb">${tab==='ds'?`<table>${[...(f.curve?[['المنحنى',f.curve]]:[]),...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgc"><div class="pgt">${lt(D.pt)}</div><img class="pgph" src="${D.ph}" alt="صورة القاطع الرسمية">${D.dim?`<div class="pgt">أبعاد التركيب (mm)</div><div class="pgw"><img src="${D.dim}" alt="أبعاد التركيب" data-zm></div>`:''}</div><div class="pgn">${D.dim?'كبسة عالرسمة لتكبّرها · ':''}الصورة والرسمة من ${f.by||'GEYA'} الرسمي · ${lt(D.src)}</div>`}</div>`:''}
  function draw(){const f=DEF[T].fam,a=CUR[T],n=famName(f,a),D=DSI[T];
   const tb=dsHTML(T,f,TAB);
-  FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${lt(n.ar)}</div><div class="en">${n.en}</div><button class="bk" data-x>‹ رجوع للمكتبة</button></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">اختار الأمبير:</div><div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}A</button>`).join('')}</div><button class="go" data-go>➕ ركّب <bdi dir="ltr">${f.curve}${a}</bdi> عالتابلو</button>${tb}`}
+  FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${lt(n.ar)}</div><div class="en">${n.en}</div><button class="bk" data-x>‹ رجوع للمكتبة</button></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">اختار الأمبير:</div><div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}A</button>`).join('')}</div><button class="go" data-go>➕ ركّب <bdi dir="ltr">${famA(f,a)}</bdi> عالتابلو</button>${tb}`}
  function open(t){T=t;draw();FS.classList.add('on');FS._t0=Date.now()}
  /* الكبسة اللي فتحت الشيت ما لازم تختار أمبير بالغلط (click وهمي بعد اللمس) */
  FS.addEventListener('click',e=>{if(Date.now()-(FS._t0||0)<450){e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -2573,10 +2584,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* لوحة الخصائص (Properties) متل EPLAN: كبسة على قاطع من العيلة عاللوح بتفتحها، وبتغيّر الأمبير بلا ما تشيلو */
  const PP=$q('#fmp');let PI=null;
  function pdraw(){const it=items.find(i=>i.id===PI),d=it&&DEF[it.type];if(!d||!d.fam)return pclose();const f=d.fam,a=it.amp||f.def,n=famName(f,a),k=f.amps.indexOf(a);
-  const H=`<div class="gb"></div><div class="tt">بيانات القاطع<button class="x" data-x aria-label="سكّر">✕</button></div>
+  const H=`<div class="gb"></div><div class="tt">${f.tt||'بيانات القاطع'}<button class="x" data-x aria-label="سكّر">✕</button></div>
   <div class="r"><span>الاسم</span><span class="v">${n.ar}<br><bdi dir="ltr" style="color:var(--mut)">${n.en}</bdi></span></div>
-  <div class="r"><span>الموديل</span><bdi class="v" dir="ltr">${f.model} · 6kA · ${f.curve}</bdi></div>${f.refs&&f.refs[a]?`<div class="r"><span>كود ${f.by}</span><bdi class="v" dir="ltr">${f.refs[a]}</bdi></div>`:''}
-  <div class="r" style="border:0"><span>الأمبير</span><div class="st"><button data-s="-1" ${k<=0?'disabled style="opacity:.35"':''} aria-label="أقل">−</button><b>${f.curve}${a}</b><button data-s="1" ${k>=f.amps.length-1?'disabled style="opacity:.35"':''} aria-label="أكتر">+</button></div></div>
+  <div class="r"><span>الموديل</span><bdi class="v" dir="ltr">${f.lab||f.model+' · 6kA · '+f.curve}</bdi></div>${f.hm3?`<div class="r"><span>المقبض</span><div class="am" style="margin:0">${['I','A','O'].map(m=>`<button data-hm="${m}" class="${(it.hm||'A')===m?'on':''}">${m==='A'?'AUTO':m}</button>`).join('')}</div></div>`:''}${f.refs&&f.refs[a]?`<div class="r"><span>كود ${f.by}</span><bdi class="v" dir="ltr">${f.refs[a]}</bdi></div>`:''}
+  <div class="r" style="border:0"><span>الأمبير</span><div class="st"><button data-s="-1" ${k<=0?'disabled style="opacity:.35"':''} aria-label="أقل">−</button><b>${famA(f,a)}</b><button data-s="1" ${k>=f.amps.length-1?'disabled style="opacity:.35"':''} aria-label="أكتر">+</button></div></div>
   <div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}</button>`).join('')}</div>
   <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>${dsHTML(it.type,f,PTAB)}`;
   /* ما منعيد الكتابة إلا إذا تغيّر شي (الساعة بتعمل render كل 250ms، وإعادة الكتابة كانت تمحي الصور وترجّع اللوحة لفوق) */
@@ -2586,6 +2597,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function setAmp(v){const it=items.find(i=>i.id===PI);if(!it)return;it.amp=v;CUR[it.type]=v;render();pdraw()}
  PP.addEventListener('click',e=>{const z=e.target.closest('[data-zm]');if(z){z.parentNode.classList.toggle('zm');return}const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.x!==undefined)return pclose();
+  if(b.dataset.hm){const it=items.find(i=>i.id===PI);if(it){it.hm=b.dataset.hm;render()}return}
   if(b.dataset.a)return setAmp(+b.dataset.a);
   if(b.dataset.tab){PTAB=b.dataset.tab;return pdraw()}
   if(b.dataset.s){const it=items.find(i=>i.id===PI),f=it&&DEF[it.type].fam;if(!f)return;const k=f.amps.indexOf(it.amp||f.def)+(+b.dataset.s);if(f.amps[k])setAmp(f.amps[k])}});
@@ -2609,7 +2621,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const _rp=render;render=function(){_rp();if(PI!==null){const it=items.find(i=>i.id===PI);if(!it||sel!==PI)pclose();else pdraw()}tip()};
  window.__fam.popen=popen;window.__fam.pclose=pclose;
   /* الكرت بالمكتبة: نفس الصورة بلا الرقم المطبوع (لأنو الأمبير بينختار بعدين) */
- FAMS.forEach(f=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),P=f.print;c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const k=c.width/P.img[0];x.fillStyle=P.fill;x.fillRect(P.patch[0]*k,P.patch[1]*k,P.patch[2]*k,P.patch[3]*k);if(P.code){x.fillStyle=P.code.fill;x.fillRect(P.code.patch[0]*k,P.code.patch[1]*k,P.code.patch[2]*k,P.code.patch[3]*k)}
+ FAMS.forEach(f=>{if(!f.print)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),P=f.print;c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const k=c.width/P.img[0];x.fillStyle=P.fill;x.fillRect(P.patch[0]*k,P.patch[1]*k,P.patch[2]*k,P.patch[3]*k);if(P.code){x.fillStyle=P.code.fill;x.fillRect(P.code.patch[0]*k,P.code.patch[1]*k,P.code.patch[2]*k,P.code.patch[3]*k)}
   try{const u=c.toDataURL('image/png');DEF[f.part.id].img=u;document.querySelectorAll(`.chip[data-t="${f.part.id}"] img,#lrec [data-t="${f.part.id}"] img`).forEach(i=>i.src=u)}catch(e){}};im.src=f.part.src});
  render();
 })();
@@ -2657,7 +2669,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   items.forEach(it=>{if(it.type==='src')return;const d=DEF[it.type]||{};
    if(it.type==='rail'){add('rail'+it.w,{name:'سكة DIN',model:`TS35 · ${Math.round(it.w)} mm`,at:'جوّا'});return}
    if(it.type==='duct'||it.type==='vduct'){const z=it.dz||[25,40],len=Math.round(it.type==='duct'?it.w:it.h);add(it.type+z+len,{name:it.type==='duct'?'كشكبل مخرّم أفقي':'كشكبل مخرّم عمودي',model:`${z[0]}×${z[1]} · ${len} mm`,at:'جوّا'});return}
-   const name=it.name||d.sub||d.label||it.type,model=(d.label&&d.label!==name?d.label:'')+(it.amp?` · C${it.amp}`:'')+(it.v&&/^aux/.test(it.type)?'':'');
+   const name=it.name||d.sub||d.label||it.type,model=(d.label&&d.label!==name?d.label:'')+(it.amp?` · ${d.fam&&window.famA?famA(d.fam,it.amp):'C'+it.amp}`:'')+(it.v&&/^aux/.test(it.type)?'':'');
    add(it.type+'|'+name+'|'+model,{name,model,at:'جوّا'})});
   const r=[...g.values()];
   if(window.__door&&__door.list)__door.list().forEach(d=>r.push({n:1,name:d.name,model:d.model+(d.ct?' · '+d.ct:''),at:'الباب',tag:d.tag}));
