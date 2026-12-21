@@ -117,6 +117,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   
   <button class="tb" data-pane="set">⚙ ضبط</button>
   <button class="tb" data-pane="wire">〰 سلك ورسم</button>
+  <button id="rulr">📏 مسطرة</button>
   <button class="tb" data-pane="feed">⚡ تغذية</button>
   <button class="tb" data-pane="stk">🏷 ستيكرات</button>
   <button id="wm">〰 توصيل</button>
@@ -742,10 +743,12 @@ const DC='#7a8494',DCOK='#2e7d32';
 // خطوط المسافات: ستايل ناعم، رقم بس (بلا كتابات)، وأخضر لما الجهتين متساويين (بالنص)
 function dline(v,c,a,b,t,col){
  const h=(Math.abs(b-a));if(h<0.01)return '';col=col||DC;
- const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="0.6" opacity=".9"/>`;
- const T=(x,y,an)=>`<text x="${x}" y="${y}" font-size="7" font-weight="600" ${an?'text-anchor="middle"':''} fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:2.5px;pointer-events:none">${t}</text>`;
- if(v)return L(c,a,c,b)+L(c-2,a,c+2,a)+L(c-2,b,c+2,b)+T(c+3,(a+b)/2+2.5,0);
- return L(a,c,b,c)+L(a,c-2,a,c+2)+L(b,c-2,b,c+2)+T((a+b)/2,c-2.5,1);
+ /* __dimK>1: مسكة ثانيتين عالسكة/الكشكبل ← قياسات كبيرة مع «mm» */
+ const k=window.__dimK||1,big=k>1,tt=big?t+' mm':t;
+ const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${0.6*k}" opacity=".9"/>`;
+ const T=(x,y,an)=>`<text x="${x}" y="${y}" font-size="${7*k}" font-weight="${big?700:600}" ${an?'text-anchor="middle"':''}${big?' direction="ltr"':''} fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:${2.5*k}px;pointer-events:none">${tt}</text>`;
+ if(v)return L(c,a,c,b)+L(c-2*k,a,c+2*k,a)+L(c-2*k,b,c+2*k,b)+T(c+3*k,(a+b)/2+2.5*k,0);
+ return L(a,c,b,c)+L(a,c-2*k,a,c+2*k)+L(b,c-2*k,b,c+2*k)+T((a+b)/2,c-2.5*k,1);
 }
 function gapsOf(ref){
  // المسافات حوالين القطعة: للسكة/الكشكبل فوق وتحت، وللقطعة عالسكة يمين وشمال
@@ -766,18 +769,23 @@ function partDuct(ref){
  const R=n=>Math.round(n*10)/10;let g='';
  const dk=items.filter(i=>i.type==='duct'&&i.x<ref.x+ref.w&&i.x+i.w>ref.x);
  const up=dk.filter(i=>i.y+i.h<=ref.y+0.01).sort((p,q)=>(q.y+q.h)-(p.y+p.h))[0],dn=dk.filter(i=>i.y>=ref.y+ref.h-0.01).sort((p,q)=>p.y-q.y)[0];
- const u=up?ref.y-up.y-up.h:null,d=dn?dn.y-ref.y-ref.h:null,vc=u!=null&&d!=null&&Math.abs(u-d)<0.5&&u>0.5?DCOK:DC,vx=ref.x+ref.w/2;
+ const u=up?ref.y-up.y-up.h:null,d=dn?dn.y-ref.y-ref.h:null,vc=u!=null&&d!=null&&Math.abs(u-d)<0.5&&u>0.5?DCOK:((window.__dimK||1)>1?'#ea580c':DC),vx=ref.x+ref.w/2;
  if(up)g+=dline(true,vx,up.y+up.h,ref.y,R(u),vc);if(dn)g+=dline(true,vx,ref.y+ref.h,dn.y,R(d),vc);
  return g;
 }
+/* اسم الشي اللي رح ينحذف، لرسالة «متأكد تحذف …؟» */
+function delName(it){if(!it)return 'القطعة';if(it.type==='rail')return 'السكة';if(it.type==='duct'||it.type==='vduct')return 'الكشكبل';const d=DEF[it.type]||{};return '«'+(it.name||d.sub||d.label||'القطعة')+'»'}
 function dimsSvg(ref){
  const R=n=>Math.round(n*10)/10;
  if(ref.type==='vduct')return '';
  const G=gapsOf(ref);if(!G)return '';
  const g1=G.a1-G.a0,g2=G.b1-G.b0,col=Math.abs(g1-g2)<0.5&&g1>0.5?DCOK:DC;
- if(G.v){const x=ref.x+Math.min(ref.w*0.5,ref.w-30);let g=dline(true,x,G.a0,G.a1,R(g1),col)+dline(true,x,G.b0,G.b1,R(g2),col);
+ if(G.v){const x=(window.__dimK||1)>1?ref.x+ref.w*0.75:ref.x+Math.min(ref.w*0.5,ref.w-30);let g=dline(true,x,G.a0,G.a1,R(g1),col)+dline(true,x,G.b0,G.b1,R(g2),col);
   // السكة: كمان مسافة أطول قطعة عليها (القاطع مثلاً) لحد الكشكبل فوق وتحت، لتشوف من ميلة القاطع كمان
-  if(ref.type==='rail'){const tp=items.filter(i=>i.rail===ref.id).sort((p,q)=>q.h-p.h||p.x-q.x)[0];if(tp)g+=partDuct(tp)}
+  if(ref.type==='rail'){const tp=items.filter(i=>i.rail===ref.id).sort((p,q)=>q.h-p.h||p.x-q.x)[0];if(tp)g+=partDuct(tp);
+   /* القياسات الكبيرة: كمان من الكشكبل العمودي لأول قطعة ومن آخر قطعة للكشكبل التاني */
+   const ds=items.filter(i=>i.rail===ref.id).sort((p,q)=>p.x-q.x);if((window.__dimK||1)>1&&ds.length){const B=bounds(),yy=Math.max(ref.y+ref.h,...ds.map(i=>i.y+i.h))+9*(window.__dimK||1),l=ds[0],r=ds[ds.length-1];
+    if(l.x-B.l>0.5)g+=dline(false,yy,B.l,l.x,R(l.x-B.l),DC);if(B.r-(r.x+r.w)>0.5)g+=dline(false,yy,r.x+r.w,B.r,R(B.r-r.x-r.w),DC)}}
   return g}
  const y=ref.y-5;let g=dline(false,y,G.a0,G.a1,R(g1),col)+dline(false,y,G.b0,G.b1,R(g2),col);
  return g+partDuct(ref);
@@ -811,9 +819,9 @@ function render(){
   const sr=byId(sel);
   if(sr&&sr.type==='rail'){[['L',sr.x],['R',sr.x+sr.w]].forEach(([k,x])=>{s+=`<g data-handle="${k}" style="cursor:ew-resize"><rect x="${x-10}" y="${sr.y-6}" width="20" height="${sr.h+12}" fill="transparent"/><rect x="${x-3}" y="${sr.y-3}" width="6" height="${sr.h+6}" rx="2" fill="var(--acc)"/><rect x="${x-0.6}" y="${sr.y+8}" width="1.2" height="${sr.h-16}" fill="#fff"/></g>`})}
   if(sr&&(sr.type==='rail'||sr.type==='duct')&&!preview){[[-1,-1],[1,1]].forEach(([d,k])=>{const cx=sr.x+sr.w/2+k*15,cy=sr.y+sr.h/2,t=d<0?`${cx-4.5},${cy+3} ${cx+4.5},${cy+3} ${cx},${cy-4}`:`${cx-4.5},${cy-3} ${cx+4.5},${cy-3} ${cx},${cy+4}`;s+=`<g data-arrow="${d}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="8" fill="var(--acc)" stroke="#fff" stroke-width="1"/><polygon points="${t}" fill="#fff"/></g>`})}
-  if(sr&&!preview&&delFor===sr.id){const inD=sr.type==='rail'||sr.type==='duct'||sr.type==='vduct',dx=inD?(sr.type==='vduct'?sr.x+sr.w/2:sr.x+sr.w/2+45):Math.min(PW-8,sr.x+sr.w+2),dy=inD?sr.y+sr.h/2:Math.max(8,sr.y-2);if(confirmDel===sr.id){s+=`<g data-del="1" style="cursor:pointer"><rect x="${dx-32}" y="${dy-8}" width="36" height="16" rx="4" fill="#c62828" stroke="#fff" stroke-width="1"/><text x="${dx-14}" y="${dy+3.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">حذف</text></g><g data-delx="1" style="cursor:pointer"><circle cx="${dx+14}" cy="${dy}" r="8" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${dx+11},${dy-3} L${dx+17},${dy+3} M${dx+17},${dy-3} L${dx+11},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}else s+=`<g data-del="1" style="cursor:pointer"><circle cx="${dx}" cy="${dy}" r="8" fill="#c62828" stroke="#fff" stroke-width="1"/><path d="M${dx-3},${dy-3} L${dx+3},${dy+3} M${dx+3},${dy-3} L${dx-3},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}
+  if(sr&&!preview&&delFor===sr.id){const inD=sr.type==='rail'||sr.type==='duct'||sr.type==='vduct',dx=inD?(sr.type==='vduct'?sr.x+sr.w/2:sr.x+sr.w/2+45):Math.min(PW-8,sr.x+sr.w+2),dy=inD?sr.y+sr.h/2:Math.max(8,sr.y-2);if(confirmDel===sr.id){const qn=`متأكد تحذف ${delName(sr)}؟`,qw=qn.length*4.3+10;s+=`<g data-del="1" style="cursor:pointer"><rect x="${dx-6-qw}" y="${dy-8}" width="${qw}" height="16" rx="4" fill="#c62828" stroke="#fff" stroke-width="1"/><text x="${dx-6-qw/2}" y="${dy+3}" font-size="8" font-weight="700" text-anchor="middle" direction="rtl" fill="#fff">${qn}</text></g><g data-delx="1" style="cursor:pointer"><circle cx="${dx+14}" cy="${dy}" r="8" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${dx+11},${dy-3} L${dx+17},${dy+3} M${dx+17},${dy-3} L${dx+11},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}else s+=`<g data-del="1" style="cursor:pointer"><circle cx="${dx}" cy="${dy}" r="8" fill="#c62828" stroke="#fff" stroke-width="1"/><path d="M${dx-3},${dy-3} L${dx+3},${dy+3} M${dx+3},${dy-3} L${dx-3},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}
   const ref=preview?Object.assign({},preview.it,preview.res):byId(sel);
-  if(ref)s+=dimsSvg(ref);
+  if(ref){window.__dimK=window.__pillArm===ref.id?1.7:1;s+=dimsSvg(ref);window.__dimK=1}
  }
  if(!items.length)s+=`<text x="${PW/2}" y="${PH/2}" font-size="16" text-anchor="middle" fill="var(--mut)">اضغط «كشكبل عمودي» مرتين ثم «سكة» من المكتبة تحت</text>`;
  if(CAB&&typeof cabOver==='function')s+=cabOver();
@@ -1037,7 +1045,7 @@ $('#frame').addEventListener('pointerdown',e=>{
   if(sel!==it.id)window.__pillArm=null;sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);
   /* السكة والكشكبل: كبسة = ▲▼ وتحريك؛ مسكة ثانيتين بلا تحريك ← «🗑 حذف» و«📐 القياس / ↔ الطول» */
-  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render()}},2000)}
+  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render();if(it.type!=='vduct')toast('📐 القياسات بالـ mm: للكشكبل فوق وتحت، والبرتقاني لحرف القاطع. بتضل وانت عم تحرّك، وبتروح لما تكبس برّا.')}},2000)}
   /* القطع عالسكة: مسكة ثانيتين عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
   if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=e.pointerType==='touch'&&window.__arm!==it.id;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.wait=false;D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
   else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
@@ -1437,6 +1445,14 @@ function wNet(t){const S=new Set([t]),Q=[t],W=[];while(Q.length){const x=Q.pop()
 function netNum(a,b){for(const t of [a,b]){if(!t)continue;const w=wNet(t).find(w=>w.num!==''&&w.num!=null);if(w)return String(w.num)}return null}
 function nextNum(nums,a,b){const el=$('#wnext'),v=(el.value||'').trim();if(v){const n=parseInt(v);el.value=String(v)===String(n)?String(n+1):'';return v}if(window.WAUTO===false)return '';const p=netNum(a,b);if(p!=null)return p;return String((nums.length?Math.max(...nums):0)+1)}
 $('#wgau').innerHTML=GAUGES.map(g=>`<button data-g="${g}">${g} mm²</button>`).join('');
+/* شريط السلك الصغير: [سلك][رسم][محاة] [المقاس ▾] [✕]؛ ▾ بتفتح الألوان والسماكات والشرح، وبتتسكّر لحالها بعد اختيار السماكة */
+(function(){const pw=$('#p-wire'),wm=$('#wmode');if(!pw||!wm)return;
+ const sm=document.createElement('button'),mx=document.createElement('button');sm.id='wsum';sm.type='button';mx.id='wx';mx.type='button';mx.textContent='✕';mx.setAttribute('aria-label','سكّر');wm.append(sm,mx);
+ const up=()=>{const g=pw.querySelector('#wgau button.on'),c=pw.querySelector('#pal button.on');sm.innerHTML=(c?`<i style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-inline-end:4px;background:${c.style.background||c.dataset.c||'#888'}"></i>`:'')+(g?g.textContent:'mm²')+(pw.classList.contains('wmore')?' ▴':' ▾')};
+ sm.onclick=()=>{pw.classList.toggle('wmore');up()};
+ mx.onclick=()=>{pw.classList.remove('wmore');openPane('wire')};
+ $('#wgau').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{pw.classList.remove('wmore');up()},0)});
+ new MutationObserver(up).observe(pw,{attributes:true,subtree:true,attributeFilter:['class']});up()})();
 $('#wgau').onclick=e=>{const b=e.target.closest('button');if(!b)return;curGauge=+b.dataset.g;const w=wires.find(x=>x.id===selW);if(w)w.g=curGauge;else toast('السماكة '+curGauge+' mm² للأسلاك والرسم الجاي. لتغيّر سلك موجود، اضغط عليه أول.');wpSave();render()};
 $('#pal').addEventListener('click',wpSave);$('#dpal').addEventListener('click',wpSave);
 $('#wmode').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.m)return;$(b.dataset.m==='w'?'#wm':'#dtog').click();render()};
@@ -2041,18 +2057,27 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 #top{display:block!important;overflow:visible!important;padding:4px 6px!important;white-space:nowrap}
 #top .tbr{display:flex;gap:5px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #top .tbr::-webkit-scrollbar{display:none}#top .tbr>*{flex:0 0 auto}#top .tbr+.tbr{margin-top:3px}
+#rulr.on{background:var(--acc);color:#fff;border-color:var(--acc)}#rulr .rx{display:inline-block;background:#dc2626;color:#fff;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;font-size:11px;margin-inline-start:4px}
+#tbr2{display:none!important}#tbplus{border-style:dashed!important;font-weight:800;min-width:40px}
+#tbadd{position:fixed;z-index:71;left:8px;right:8px;top:56px;max-height:70vh;overflow:auto;background:#fff;color:#111;border-radius:14px;box-shadow:0 10px 34px #0006;padding:8px;display:none;direction:rtl;font-size:14px}
+#tbadd.on{display:block}#tbadd .hd{display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:4px 6px 8px}
+#tbadd .hd button{border:0;background:#eef1f4;border-radius:50%;width:32px;height:32px;font-size:16px}
+#tbadd .ar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 8px;border-top:1px solid #eef2f7}
+#tbadd .ar span{flex:1;cursor:pointer}#tbadd .ar b{color:#1d4ed8;cursor:pointer;white-space:nowrap}#tbadd .nt{color:#64748b;font-size:12px;padding:8px}
 #top .tbr button.tbhold{outline:2px solid #D6A01A;outline-offset:1px}
 #tbm{position:fixed;z-index:70;background:#1C1D21;color:#fff;border-radius:12px;padding:6px;box-shadow:0 8px 24px #0006;font-size:14px;min-width:190px;display:none;direction:rtl}
 #tbm>div{padding:9px 10px;border-radius:8px;cursor:pointer}#tbm>div+div{border-top:1px solid #333}#tbm>div:active{background:#333}
 #tbm .h{color:#D6A01A;font-weight:700;cursor:default}#tbm input{width:120px;font-size:14px;padding:4px 6px;border-radius:6px;border:0}#tbm .ok{background:#D6A01A;color:#1C1D21;border:0;border-radius:6px;padding:4px 10px;font-weight:700;margin-inline-start:6px}
 </style>
-<div id="tbm" role="menu"></div>
+<div id="tbm" role="menu"></div><div id="tbadd" role="dialog"></div>
 <script>
 (function(){
  const top=document.getElementById('top');if(!top)return;
- const KEY='petra-toolbar',R1=['p:lib','p:wire','p:feed','#mtog','#undo','#redo','p:stk'];
+ const KEY='petra-toolbar',R1=['p:lib','p:wire','#rulr','p:feed','#mtog','#undo','#redo'];
  const key=e=>e.id?'#'+e.id:e.dataset&&e.dataset.pane?'p:'+e.dataset.pane:'t:'+e.textContent.trim();
  let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ /* «📏 مسطرة» جديدة: إذا الترتيب محفوظ من قبل، حطها جنب «سلك ورسم» */
+ if(st.r1&&!st.r1.includes('#rulr')&&!(st.r2||[]).includes('#rulr')){const i=st.r1.indexOf('p:wire');st.r1.splice(i<0?st.r1.length:i+1,0,'#rulr')}
  const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='tbr';r1.id='tbr1';r2.id='tbr2';
  const ttl=top.querySelector('.ttl'),kids=[...top.children].filter(e=>e!==ttl);
  const map=new Map();kids.forEach(e=>{if(e.classList.contains('sp')){e.remove();return}map.set(key(e),e)});
@@ -2060,11 +2085,15 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  if(st.r1||st.r2){place(st.r1,r1);place(st.r2,r2)}else place(R1,r1);
  [...map.values()].forEach(e=>r2.appendChild(e));
  if(ttl)r1.prepend(ttl);top.appendChild(r1);top.appendChild(r2);
+ /* سطر واحد بس (متل «Quick Access Toolbar» بأوتوكاد): الأدوات التانية بـ«＋»، ومنها «📌 زيد» عالشريط */
+ const plus=document.createElement('button');plus.id='tbplus';plus.type='button';plus.textContent='＋';plus.title='زيد اختصار عالشريط';r1.appendChild(plus);
+ /* «＋» بيضل آخر واحد حتى لو زادت قطعة تانية زر عالشريط */
+ new MutationObserver(()=>{if(r1.lastElementChild!==plus){[...r1.children].filter(e=>e!==plus&&plus.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING).forEach(e=>{if(!e.dataset.tbk)e.dataset.tbk=key(e);r1.insertBefore(e,plus)})}}).observe(r1,{childList:true});
  const names=st.names||{};
  // اسم الزر بينحفظ على مفتاحو الأصلي
  [r1,r2].forEach(r=>[...r.children].forEach(e=>{e.dataset.tbk=key(e)}));
  const K=e=>e.dataset.tbk||key(e);
- const keysOf=r=>[...r.children].filter(e=>e!==ttl).map(K);
+ const keysOf=r=>[...r.children].filter(e=>e!==ttl&&e!==plus).map(K);
  const save=()=>{st={r1:keysOf(r1),r2:keysOf(r2),names};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const setName=(b,n)=>{if(b.textContent.trim()===n)return;const ic=b.querySelector('svg');b.textContent=n;if(ic)b.prepend(ic)};
  const applyNames=()=>[r1,r2].forEach(r=>[...r.children].forEach(e=>{const n=names[K(e)];if(n&&e.tagName==='BUTTON')setName(e,n)}));
@@ -2076,7 +2105,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  const close=()=>{menu.style.display='none';if(cur)cur.classList.remove('tbhold');cur=null};
  function open(b){
   cur=b;b.classList.add('tbhold');const inR1=b.parentNode===r1,lab=b.textContent.trim();
-  const items=[['h',lab],[inR1?'down':'up',inR1?'⬇ انقل للشريط التحتاني':'⬆ انقل للشريط الفوقاني'],['fwd','▶ قدّم'],['back','◀ أخّر'],['ren','✎ غيّر الاسم'],['reset','↺ رجّع الترتيب الأصلي']];
+  const items=[['h',lab],[inR1?'down':'up',inR1?'✕ شيل من الشريط':'📌 زيد عالشريط'],['fwd','▶ قدّم'],['back','◀ أخّر'],['ren','✎ غيّر الاسم'],['reset','↺ رجّع الترتيب الأصلي']];
   menu.innerHTML=items.map(([k,t])=>`<div data-a="${k}" class="${k==='h'?'h':''}">${t.replace(/</g,'&lt;')}</div>`).join('');
   menu.style.display='block';const r=b.getBoundingClientRect(),mw=menu.offsetWidth;
   menu.style.top=Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)+'px';menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';
@@ -2087,14 +2116,26 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
   if(a==='ren'){d.innerHTML='<input id="tbmi"><button class="ok" id="tbmo">حفظ</button>';const i=document.getElementById('tbmi');i.value=b.textContent.trim();i.focus();i.select();
    const ok=()=>{const v=i.value.trim();if(v){names[K(b)]=v;setName(b,v);save()}close()};document.getElementById('tbmo').onclick=ev=>{ev.stopPropagation();ok()};i.onkeydown=ev=>{if(ev.key==='Enter')ok()};i.onclick=ev=>ev.stopPropagation();return}
   if(a==='reset'){try{localStorage.removeItem(KEY)}catch(x){}location.reload();return}
-  if(a==='down')r2.prepend(b);else if(a==='up')r1.appendChild(b);
+  if(a==='down'){r2.prepend(b);toast('انشال من الشريط. بترجّعو من «＋».')}else if(a==='up')r1.insertBefore(b,plus);
   else if(a==='fwd'){let p=b.previousElementSibling;while(p&&(p===ttl||getComputedStyle(p).display==='none'))p=p.previousElementSibling;if(p)row.insertBefore(b,p)}
-  else if(a==='back'){let n=b.nextElementSibling;while(n&&getComputedStyle(n).display==='none')n=n.nextElementSibling;if(n)row.insertBefore(n,b)}
+  else if(a==='back'){let n=b.nextElementSibling;while(n&&getComputedStyle(n).display==='none')n=n.nextElementSibling;if(n&&n!==plus)row.insertBefore(n,b)}
   save();b.scrollIntoView({block:'nearest',inline:'nearest'});
   if(a==='fwd'||a==='back'){const keep=b;close();open(keep)}else close();
  });
  document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))close()},true);
- top.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},2000)});
+ const pan=document.getElementById('tbadd'),vis=b=>b.tagName==='BUTTON'&&b.style.display!=='none'&&b.id!=='catbtn';
+ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function list(){const L=[...r2.children].filter(vis);
+  pan.innerHTML='<div class="hd"><span>＋ زيد اختصار عالشريط</span><button type="button" data-x="1" aria-label="إغلاق">✕</button></div>'+
+   (L.length?L.map((b,i)=>`<div class="ar"><span data-run="${i}">${esc(({zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة'})[b.id]||b.textContent.trim())}</span><b data-pin="${i}">📌 زيد</b></div>`).join(''):'<div class="nt">كل الأدوات صارت عالشريط.</div>')+
+   '<div class="nt">كبسة عالاسم بتشغّل الأداة مرّة. «📌 زيد» بتحطها عالشريط. مسكة ثانيتين على أي اختصار بالشريط ← «✕ شيل من الشريط».</div>';pan._L=L}
+ plus.onclick=()=>{if(pan.classList.contains('on')){pan.classList.remove('on');return}list();pan.classList.add('on')};
+ pan.addEventListener('click',e=>{if(e.target.closest('[data-x]')){pan.classList.remove('on');return}
+  const r=e.target.closest('[data-run]'),p=e.target.closest('[data-pin]');
+  if(r){const b=pan._L[+r.dataset.run];pan.classList.remove('on');if(b)b.click();return}
+  if(p){const b=pan._L[+p.dataset.pin];if(b){r1.insertBefore(b,plus);save();toast('انزاد «'+b.textContent.trim()+'» عالشريط.');list()}}});
+ document.addEventListener('pointerdown',e=>{if(pan.classList.contains('on')&&!pan.contains(e.target)&&e.target!==plus)pan.classList.remove('on')},true);
+ top.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b||b===plus)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},2000)});
  const cancel=e=>{if(T&&P&&e&&e.type==='pointermove'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<8)return;clearTimeout(T);T=null};
  top.addEventListener('pointermove',cancel);top.addEventListener('pointerup',()=>cancel());top.addEventListener('pointercancel',()=>cancel());
  [r1,r2].forEach(r=>r.addEventListener('scroll',()=>cancel(),{passive:true}));
@@ -2108,6 +2149,11 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 #side.open[data-p="lib"]{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;height:var(--lsh,46dvh);max-height:none!important;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0003;padding:0 10px calc(8px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
 #lshd{display:none;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0 4px;margin:0 -10px 2px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 #side.open[data-p="lib"] #lshd{display:block}
+/* سلك ورسم بالتلفون: شريط صغير تحت بدل نص الشاشة؛ ▾ بتفتح الباقي */
+#side.open[data-p="wire"]{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-height:62dvh!important;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0003;padding:6px 8px calc(6px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
+#p-wire:not(.wmore)>*:not(#wmode){display:none!important}
+#p-wire #wmode{flex-wrap:nowrap!important;overflow-x:auto;align-items:center;gap:5px;margin:0 0 4px!important;scrollbar-width:none}#p-wire #wmode>*{flex:0 0 auto}
+#p-wire #wsum{font-weight:700;direction:ltr}#p-wire #wx{margin-inline-start:auto;background:#eef1f4;border-radius:50%;width:34px;height:34px;padding:0}
 #lshd .gb{width:42px;height:5px;border-radius:3px;background:#c9ced6;margin:0 auto 4px}
 #lshd .tt{display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-weight:700;font-size:15px}
 #lshd button{border:0;background:#eef0f3;color:#1C1D21;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:30px;padding:0;cursor:pointer}
@@ -2678,7 +2724,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.hmClose=function(){HM.classList.remove('on');HI=null};
  HM.addEventListener('pointerdown',e=>e.stopPropagation());
  HM.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=items.find(i=>i.id===HI);hmClose();if(!it)return;
-  if(b.dataset.m==='del'){sel=it.id;delFor=it.id;confirmDel=it.id;render();toast('اكبس «حذف» الأحمر للتأكيد، أو ✕ لتلغي.')}
+  if(b.dataset.m==='del'){sel=it.id;delFor=it.id;confirmDel=it.id;render();toast(`متأكد بدك تحذف ${delName(it)}؟ اكبس الأحمر للتأكيد، أو ✕ لتلغي.`)}
   else if(b.dataset.m==='mv'){window.__arm=it.id;sel=it.id;render();toast('هلق اسحب القطعة بإصبعك لأي سكة، أو فوق قطعة تانية لتبدّلهن.');clearTimeout(window.__armT);window.__armT=setTimeout(()=>{if(window.__arm===it.id)window.__arm=null},10000)}
   else if(b.dataset.m==='info')lpOpen(it)});
  window.addEventListener('pointerdown',e=>{if(HI!=null&&!e.target.closest('#hm'))hmClose()},true);
@@ -3469,7 +3515,12 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.addEventListener('pointercancel',e=>{if(fdrag&&e.pointerId===fdrag.id){clearTimeout(fdrag.T);fdrag=null;drawFing()}});
  svgEl.addEventListener('pointerup',e=>{const F=f0;f0=null;if(!F||F.id!==e.pointerId||Date.now()-F.t>450||Math.hypot(e.clientX-F.x,e.clientY-F.y)>6||wireMode)return;
   if(e.target.closest&&e.target.closest('[data-fing],[data-id],[data-term],[data-dd],[data-ddx],[data-wlab],[data-wire],[data-wdel],[data-cab="lock"],[data-cab="odoor"],[data-handle],[data-arrow],[data-del],[data-vpb]'))return;
-  const p=pt(e),r=regAt(p);setF(r?fAt(p,r):null)});
+  if(!rulOn)return;const p=pt(e),r=regAt(p);setF(r?fAt(p,r):null)});
+ /* «📏 مسطرة»: العلامة الزرقا ما بتطلع إلا والزر مضوّي. ✕ (كبسة تانية) بتطفيه وبتمسح العلامة */
+ let rulOn=false;const bR=document.getElementById('rulr');
+ const upR=()=>{if(!bR)return;bR.classList.toggle('on',rulOn);bR.innerHTML=rulOn?'📏 مسطرة <span class="rx">✕</span>':'📏 مسطرة'};
+ if(bR)bR.onclick=()=>{rulOn=!rulOn;if(!rulOn){fing=null;drawFing()}upR();toast(rulOn?'📏 المسطرة شغّالة: اكبس عالصاجة أو الباب لتشوف المسافة من الحفّة. ✕ لتطفيها.':'سكّرت المسطرة.')};upR();
+ window.__rulr={get on(){return rulOn},set(v){rulOn=!!v;if(!rulOn){fing=null;drawFing()}upR()}};
  function drawFing(){const o=document.getElementById('fing');if(o)o.remove();if(fing&&(fing.o!==!!(CAB&&CAB.open)||fing.d!==(CAB?CAB.doors:0)))fing=null;if(!fing)return;const f=fing,k=CAB?Math.max(1,CAB.W/600):1,c='#2e7d32',fz=12*k,on=!!(fdrag&&fdrag.on),rc=on?'#f59e0b':'#2563eb';
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='fing';
   const tw=f.t.length*fz*0.5+14*k,by=f.y+(f.y>(CAB?geoD().y0+CAB.H*0.85:PH*0.85)?-36*k:14*k);
@@ -3626,7 +3677,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const pname=i=>{const d=DEF[i.type]||{},same=items.filter(x=>x.type===i.type),n=same.length>1?' '+(same.indexOf(i)+1):'';return '«'+(i.name||d.sub||d.label||i.type)+n+'»'};
  const plist=a=>a.slice(0,4).map(pname).join('، ')+(a.length>4?` و${a.length-4} غيرهن`:'');
  const selR=()=>{const it=byId(sel);return it&&(it.type==='duct'||it.type==='vduct'||it.type==='rail')?it:null};
- const btn=(x,y,w,a,t,c,rtl)=>{w*=1.4;return `<g data-dsz="${a}" style="cursor:pointer"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="${c}" stroke="#fff" stroke-width="1.2"/><text x="${x}" y="${y+4.2}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="${rtl?'rtl':'ltr'}" unicode-bidi="embed">${t}</text></g>`};
+ const btn=(x,y,w,a,t,c,rtl,sm)=>{const q=sm?0.78:1;w*=1.4*q;return `<g data-dsz="${a}" style="cursor:pointer"><rect x="${x-w/2}" y="${y-11*q}" width="${w}" height="${22*q}" rx="${11*q}" fill="${c}" stroke="#fff" stroke-width="1.2"/><text x="${x}" y="${y+4.2*q}" font-size="${12*q}" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="${rtl?'rtl':'ltr'}" unicode-bidi="embed">${t}</text></g>`};
  function pill(){const o=document.getElementById('dszpill');if(o)o.remove();const ov=document.getElementById('dfitov');if(ov)ov.remove();
   if(FX){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dfitov';g.setAttribute('pointer-events','none');
    g.innerHTML=FX.ghost.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#1565c0" fill-opacity=".18" stroke="#1565c0" stroke-width="1.4" stroke-dasharray="5 3"/>`).join('')+FX.red.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#ef4444" fill-opacity=".35" stroke="#dc2626" stroke-width="1.6"/>`).join('');svg.appendChild(g)}
@@ -3634,9 +3685,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const R=it.type==='rail',V=it.type==='vduct',z=R?null:dzOf(it);
   const cx=it.x+it.w/2,cy=V?it.y+it.h/2-40:(it.y>26?it.y-16:it.y+it.h+16);/* الأفقي فوقو (أو تحتو إذا عالحفّة) لحتى ما يغطّي ▲▼ */
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dszpill';
-  const del=dconf===it.id?'🗑 أكيد؟':'🗑 حذف';
-  if(V){g.innerHTML=btn(cx+48,cy,62,'sz',`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a')+btn(cx-48,cy,58,'del',del,'#c62828',1);g.setAttribute('transform',`rotate(${VROT} ${cx} ${cy})`)}
-  else g.innerHTML=btn(cx+48,cy,62,R?'len':'sz',R?'↔ الطول':`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a',R)+btn(cx-48,cy,58,'del',del,'#c62828',1);
+  /* 🗑 حذف: أصغر وبعيد عن الزر التاني؛ الكبسة الأولى بتسأل «متأكد تحذف …؟» */
+  const nm=R?'السكة':'الكشكبل',ask=dconf===it.id,del=ask?`🗑 متأكد تحذف ${nm}؟`:'🗑 حذف',dw=ask?del.length*5.4+10:46;
+  const L=V?it.h:it.w,far=Math.min(L/2-dw*0.55-6,140),dX=cx-Math.max(far,88+dw*0.55);
+  if(V){g.innerHTML=btn(cx+48,cy,62,'sz',`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a')+btn(dX,cy,dw,'del',del,'#c62828',1,1);g.setAttribute('transform',`rotate(${VROT} ${cx} ${cy})`)}
+  else g.innerHTML=btn(cx+48,cy,62,R?'len':'sz',R?'↔ الطول':`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a',R)+btn(dX,cy,dw,'del',del,'#c62828',1,1);
   svg.appendChild(g)}
  /* فحص التصادم قبل ما يتغيّر المقاس (Collision check). ما في شي بيتحرّك لحالو: بس بزر «اعمل محل» */
  const fit=document.createElement('div');fit.id='dfit';document.body.appendChild(fit);
@@ -3674,7 +3727,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  document.getElementById('frame').addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-dsz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.dsz,it=selR();if(!it)return;
   if(a==='sz')openDsz('item');
   else if(a==='len')toast('اسحب المسكات الزرقا على طرفي السكة لتقصّرها أو تطوّلها، أو «↔ مدّ السكة بين الكشكبلين».');
-  else if(a==='del'){if(dconf!==it.id){dconf=it.id;const n=it.type==='rail'?onR(it).length:0;toast(n?`السكة عليها ${n} ${n>10||n<3?'قطعة':'قطع'} وبينحذفوا معها. اكبس «أكيد؟» للتأكيد.`:'اكبس «🗑 أكيد؟» للتأكيد.');render()}
+  else if(a==='del'){if(dconf!==it.id){dconf=it.id;const n=it.type==='rail'?onR(it).length:0;const nm=it.type==='rail'?'السكة':'الكشكبل';toast(n?`متأكد بدك تحذف ${nm}؟ عليها ${n} ${n>10||n<3?'قطعة':'قطع'} وبينحذفوا معها. اكبس «🗑 متأكد…» مرة تانية، أو كبّس برّا لتلغي.`:`متأكد بدك تحذف ${nm}؟ اكبس «🗑 متأكد…» مرة تانية، أو كبّس برّا لتلغي.`);render()}
    else{const t=it.type==='rail'?'السكة':'الكشكبل';dconf=null;removeItem(it.id);sel=null;render();if(typeof persist==='function')persist();toast(`انحذف ${t}. بتقدر تحط غيرو من المكتبة («كشكبلات»)، أو «↶ رجوع».`)}}},true);
  const _r=render;render=function(){if(FX&&!fit.classList.contains('on'))FX=null;_r.apply(this,arguments);pill();bC.style.display=items.some(i=>i.type==='duct'||i.type==='vduct')?'':'none';bC.textContent=DCOV?'▭ شيل الغطا':'▭ غطا'};
  render();
