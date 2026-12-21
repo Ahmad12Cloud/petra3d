@@ -979,7 +979,7 @@ function showCat(i){
   if(vis.some(c=>DEF[c.dataset.t].variant)){const g=new Map();vis.sort((a,b)=>vo(DEF[a.dataset.t].variant)-vo(DEF[b.dataset.t].variant)||String(DEF[a.dataset.t].variant).localeCompare(String(DEF[b.dataset.t].variant))||am(a.dataset.t)-am(b.dataset.t)).forEach(c=>{const v=DEF[c.dataset.t].variant||'—';if(!g.has(v))g.set(v,[]);g.get(v).push(c)});
    g.forEach((cs,v)=>{const h=document.createElement('div');h.className='shelfh';h.textContent=v;tray.appendChild(h);cs.forEach(c=>tray.appendChild(c))})}}
  $('#catlist').classList.remove('open');
- document.querySelectorAll('#catlist button').forEach((b,k)=>b.classList.toggle('on',k===i));
+ document.querySelectorAll('#catlist button[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
 }
 $('#libx').onclick=()=>{$('#catlist').classList.remove('open');const sd=$('#side');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib')};
 $('#catlist').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='catadd'){openCatNew();return}if(b){const pl=$('#p-lib');if(pl.classList.contains('picked')&&b.classList.contains('on')){pl.classList.remove('picked');b.classList.remove('on');return}showCat(+b.dataset.i);$('#catlist').classList.add('open');pl.classList.add('picked')}};
@@ -1966,6 +1966,12 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 #lrec button.armed{background:var(--acc);border-color:var(--acc)}
 #lres{display:none;font-size:11px;color:var(--mut);margin-top:3px}#lres.on{display:block}
 .chip.hid2{display:none!important}.shelfh.hid2{display:none!important}
+#catlist #catrec{font-weight:700}#catlist #catrec.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#p-lib:not(.picked) #dszbar{display:none!important}
+#side[data-p="lib"] #p-lib:not(.picked) #tray{display:none!important}
+#p-lib:not(.picked) #cabp,#p-lib:not(.picked) #lsub{display:none!important}
+#p-lib:not(.picked) #catlist button[data-i].on{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#lrec .lnone{align-self:center;font-size:11.5px;color:var(--mut)}
 </style>
 <script>
 (function(){
@@ -2005,9 +2011,17 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  // «استعملتها مؤخراً»
  const RK='petra-recent';let R=[];try{R=JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){}
  function push(t){if(!DEF[t])return;R=[t,...R.filter(x=>x!==t)].slice(0,8);try{localStorage.setItem(RK,JSON.stringify(R))}catch(e){}upRec()}
- function upRec(){const list=R.filter(t=>DEF[t]&&tray.querySelector(`.chip[data-t="${CSS.escape(t)}"]:not(.tdel)`));const show=list.length&&!pl.classList.contains('picked')&&!q.value.trim();
+ /* «🕘 مستعملة مؤخراً»: زر أول واحد عاليمين بالأقسام. مخفي إلا إذا ضغطت عليه */
+ let RON=false;
+ function recBtn(){let b=document.getElementById('catrec');if(!b){b=document.createElement('button');b.id='catrec';b.type='button';b.textContent='🕘 مستعملة مؤخراً';cl.prepend(b)}b.classList.toggle('on',RON)}
+ const _bcR=buildCats;buildCats=function(){const r=_bcR.apply(this,arguments);recBtn();return r};recBtn();
+ cl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='catrec'){e.stopImmediatePropagation();RON=!RON;if(RON){pl.classList.remove('picked','trashv');const tb=document.getElementById('cattrash');if(tb)tb.classList.remove('on');cl.querySelectorAll('button[data-i]').forEach(x=>x.classList.remove('on'));if(q.value){q.value='';doSearch()}}recBtn();upRec();return}
+  if(b.dataset.i!==undefined&&RON){RON=false;recBtn()}},true);
+ function upRec(){const list=R.filter(t=>DEF[t]&&tray.querySelector(`.chip[data-t="${CSS.escape(t)}"]:not(.tdel)`));if(RON&&pl.classList.contains('picked')){RON=false;recBtn()}const show=RON&&!q.value.trim();
   rec.classList.toggle('on',!!show);if(!show)return;
-  rec.innerHTML='<span class="lh">🕘 استعملتها مؤخراً</span>'+list.map(t=>{const d=DEF[t];return `<button data-t="${esc2(t)}" title="${esc2(d.sub+' '+d.label)}">${d.img?`<img ${THI(d.img)} alt="">`:esc2(d.sub)}</button>`}).join('')}
+  if(!list.length){rec.innerHTML='<span class="lnone">لسا ما ضفت ولا قطعة.</span>';return}
+  rec.innerHTML=list.map(t=>{const d=DEF[t];return `<button data-t="${esc2(t)}" title="${esc2(d.sub+' '+d.label)}">${d.img?`<img ${THI(d.img)} alt="">`:esc2(d.sub)}</button>`}).join('')}
  let inAuto=0;
  const _aa=autoAdd;autoAdd=function(t){inAuto++;const n=nid;try{return _aa.apply(this,arguments)}finally{inAuto--;if(nid>n)push(t)}};
  const _ad=addItem;addItem=function(t){const n=nid,r=_ad.apply(this,arguments);if(!inAuto&&nid>n)push(t);return r};
@@ -2770,15 +2784,17 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #sdm .ft button{flex:1;padding:10px;border-radius:10px;font-size:15px}
 #sdm .ft .go{background:var(--acc,#0b63c5);color:#fff;border-color:var(--acc,#0b63c5);font-weight:700}
 #sdm .cl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:12.5px}#sdm .cl label{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line,#d5dae0);border-radius:8px;padding:4px 2px}#sdm .cl input{width:38px;height:26px;border:0;padding:0;background:none}
+#sdm .shk{display:flex;flex-direction:column;gap:4px;font-size:13.5px}#sdm .shk label{display:flex;gap:8px;align-items:center}#sdm .shk input{width:18px;height:18px}
 #sdm .nt{font-size:12px;color:var(--mut,#5d6773);margin-top:8px;line-height:1.6}
 @media print{#sdm{display:none!important}#prt .sdp{break-after:page;page-break-after:always;overflow:hidden;margin:0;padding:0}#prt .sdp:last-child{break-after:auto;page-break-after:auto}#prt .sdp svg{display:block;width:100%;height:100%}}
 </style>
 <div id="sdm" aria-hidden="true"><div class="bx">
- <h3>📄 تصدير PDF</h3>
+ <h3>📄 تصدير</h3>
  <div class="lb">شو بدك تصدّر؟</div>
- <div class="seg" id="sdtype"><button type="button" data-v="file">📄 ملف المشروع</button><button type="button" data-v="sd">📐 رسومات تنفيذ<br><small>Shop Drawing</small></button></div>
- <div class="lb">مقاس الورقة</div>
- <div class="seg" id="sdpaper"><button type="button" data-v="A4">A4</button><button type="button" data-v="A3">A3</button></div>
+ <div class="seg" id="sdtype"><button type="button" data-v="sd">📐 رسومات تنفيذ PDF<br><small>Shop Drawing · للطباعة</small></button><button type="button" data-v="dxf">✏️ أوتوكاد DXF<br><small>بينفتح ويتعدّل بالأوتوكاد</small></button><button type="button" data-v="xls">📊 Excel<br><small>جدول الكميات والأسلاك</small></button><button type="button" data-v="file">📄 ملف المشروع<br><small>PDF البسيط</small></button></div>
+ <div id="sdshw"><div class="lb">اللوحات</div><div class="shk" id="sdsh"></div></div>
+ <div id="sdpw"><div class="lb">مقاس الورقة</div>
+ <div class="seg" id="sdpaper"><button type="button" data-v="A4">A4</button><button type="button" data-v="A3">A3</button></div></div>
  <div id="sdmeta"><div class="lb">معلومات الرسمة (بتنحفظ لهالجهاز)</div>
   <div class="fl">
    <span>المشروع · Project</span><input id="sd_proj" dir="auto">
@@ -2787,7 +2803,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    <span>المصمّم · Designer</span><input id="sd_dsg" dir="auto">
    <span>التدقيق · Checked</span><input id="sd_chk" dir="auto">
   </div>
-  <div class="lb">ألوان الخطوط بالمخطط الكهربائي (كل بلد إلو ألوانو)</div>
+  <div id="sdcolw"><div class="lb">ألوان الخطوط بالمخطط الكهربائي (كل بلد إلو ألوانو)</div>
   <select id="sd_cpre" style="width:100%;padding:7px;border-radius:8px;font-size:14px">
    <option value="petra">رسومات الشركة: الفاز أحمر، النيوترال أزرق</option>
    <option value="iec">IEC 60445 (أوروبا وبريطانيا الجديد): L1 بني، L2 أسود، L3 رمادي، N أزرق</option>
@@ -2795,8 +2811,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    <option value="us">أميركا (NEC): L1 أسود، L2 أحمر، L3 أزرق، N أبيض</option>
    <option value="custom">مخصّص (بإيدي)</option>
   </select>
-  <div class="cl" id="sdcols"></div>
-  <div class="nt">الرسومات بالإنكليزي والعربي. اللوحات: الفهرس، المخطط الكهربائي (رموز IEC)، مخطط التركيب (Layout)، جدول الكميات (BOQ)، جدول الأسلاك.</div>
+  <div class="cl" id="sdcols"></div></div>
+  <div class="nt" id="sdnt"></div>
  </div>
  <div class="ft"><button type="button" class="go" id="sdgo">تصدير</button><button type="button" id="sdx">إلغاء</button></div>
 </div></div>
@@ -2804,10 +2820,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 (function(){
  const M=document.getElementById('sdm'),P=document.getElementById('prt');if(!M||!P||!window.__pdf)return;
  const KEY='petra-sd-meta';let meta={};try{meta=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){meta={}}
- let opt={type:meta.type==='file'?'file':'sd',paper:meta.paper==='A3'?'A3':'A4'};
+ const SHK=[['toc','الفهرس'],['sch','المخطط الكهربائي (IEC)'],['lay','مخطط التركيب (Layout)'],['boq','جدول الكميات (BOQ)'],['wire','جدول الأسلاك']];
+ let opt={type:['file','sd','dxf','xls'].includes(meta.type)?meta.type:'sd',paper:meta.paper==='A3'?'A3':'A4',sheets:Array.isArray(meta.sheets)&&meta.sheets.length?meta.sheets:SHK.map(x=>x[0])};
  const $i=id=>document.getElementById(id),F=['proj','cli','des','dsg','chk'];
  function seg(id,k){M.querySelectorAll('#'+id+' button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt[k]);b.onclick=()=>{opt[k]=b.dataset.v;sync()}})}
- function sync(){seg('sdtype','type');seg('sdpaper','paper');$i('sdmeta').style.display=opt.type==='sd'?'':'none'}
+ const NT={sd:'PDF للطباعة والإرسال، بالإنكليزي والعربي، بإطار الشركة واللوغو.',dxf:'ملف DXF لكل لوحة (وإذا أكتر من وحدة: ZIP). بتفتحو بـ AutoCAD أو AutoCAD LT، ومنو بتحفظو DWG. القياسات بالمليمتر، ومخطط التركيب بقياسو الحقيقي 1:1. كل نوع بطبقة (Layer) لحالو. الكتابة بالإنكليزي بس، لأنو الأوتوكاد بيقطّع الحروف العربية.',xls:'ملف Excel فيه 3 صفحات: جدول الكميات (BOQ)، جدول الأسلاك، ومعلومات المشروع.',file:'الـ PDF البسيط: صورة اللوحة مع جدول الأسلاك وقائمة القطع.'};
+ function sync(){seg('sdtype','type');seg('sdpaper','paper');const t=opt.type;$i('sdmeta').style.display=t==='file'?'none':'';$i('sdcolw').style.display=t==='sd'||t==='dxf'?'':'none';$i('sdpw').style.display=t==='xls'?'none':'';$i('sdshw').style.display=t==='sd'||t==='dxf'?'':'none';$i('sdnt').textContent=NT[t]||'';
+  const bx=$i('sdsh');bx.innerHTML=SHK.map(([k,n])=>`<label><input type="checkbox" data-k="${k}"${opt.sheets.includes(k)?' checked':''}>${n}</label>`).join('');bx.onchange=()=>{opt.sheets=[...bx.querySelectorAll('input:checked')].map(c=>c.dataset.k)};
+  $i('sdgo').textContent=t==='dxf'?'تصدير DXF':t==='xls'?'تصدير Excel':'تصدير'}
  const CK=[['L','الفاز L'],['L1','L1'],['L2','L2'],['L3','L3'],['N','النيوترال N'],['PE','الأرضي PE'],['C','التحكّم']];
  function cfill(c){CK.forEach(([k])=>{const el=$i('sdc_'+k);if(el&&c[k])el.value=c[k]})}
  function cinit(){const box=$i('sdcols');if(!box||box.dataset.ok)return;box.dataset.ok=1;box.innerHTML=CK.map(([k,n])=>`<label>${n}<input type="color" id="sdc_${k}"></label>`).join('');
@@ -2876,7 +2896,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   s+=T(361,y0+6,'DATE',2.3,BL)+TA(404,y0+6,'التاريخ',2.2,BL,'r')+T(361,y0+11.5,o.date,2.8,K)+L(358,y0+14,406,y0+14,Y,.25);
   s+=T(361,y0+20,'FOLIO',2.3,BL)+TA(404,y0+20,'رقم اللوحة',2.2,BL,'r')+T(382,y0+30,`${folio} / ${n}`,5,K,'middle','bold');
   return s}
- const sheet=(o,body,ti,ta,f,n)=>`<section class="sdp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" preserveAspectRatio="xMidYMid meet" direction="ltr" style="direction:ltr;unicode-bidi:isolate">${frame(o,ti,ta,f,n)}${body}</svg></section>`;
+ const sheet=(o,body,ti,ta,f,n,k)=>`<section class="sdp" data-k="${k||''}" data-t="${E(ti)}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" preserveAspectRatio="xMidYMid meet" direction="ltr" style="direction:ltr;unicode-bidi:isolate"><g data-l="FRAME">${frame(o,ti,ta,f,n)}</g>${body}</svg></section>`;
  /* رسمة القطعة 2D (خطوط بس) من مقاساتها الحقيقية */
  function part(it,x,y,sc,tag){const w=it.w*sc,h=it.h*sc,t=it.type,d=DEF[t]||{};let s='';
   if(t==='vduct'||t==='duct'){s+=RC(x,y,w,h,K,.22);const v=t==='vduct',len=v?h:w;for(let k=2;k<len-1;k+=2.2)s+=v?L(x,y+k,x+Math.min(1.6,w*.25),y+k,K,.12)+L(x+w-Math.min(1.6,w*.25),y+k,x+w,y+k,K,.12):L(x+k,y,x+k,y+Math.min(1.6,h*.25),K,.12)+L(x+k,y+h-Math.min(1.6,h*.25),x+k,y+h,K,.12);return s}
@@ -2888,13 +2908,13 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   try{if(t!=='rail'&&!/duct/.test(t))terms(it).forEach(q=>{s+=`<circle cx="${r1(q.x*sc+x-it.x*sc)}" cy="${r1(q.y*sc+y-it.y*sc)}" r="${r1(Math.max(.4,Math.min(.9,w/12)))}" fill="none" stroke="${K}" stroke-width=".12"/>`})}catch(e){}
   if(tag&&!/^src/.test(t))s+=T(x+w/2,y-1,tag,2.2,C,'middle','bold');
   return s}
- function dimH(x1,x2,y,txt){return L(x1,y,x2,y,K,.18)+L(x1,y-2,x1,y+2,K,.18)+L(x2,y-2,x2,y+2,K,.18)+`<path d="M${r1(x1)},${r1(y)} l2,-.7 v1.4z M${r1(x2)},${r1(y)} l-2,-.7 v1.4z" fill="${K}"/>`+T((x1+x2)/2,y-1,txt,2.5,K,'middle')}
- function dimV(y1,y2,x,txt){return L(x,y1,x,y2,K,.18)+L(x-2,y1,x+2,y1,K,.18)+L(x-2,y2,x+2,y2,K,.18)+`<path d="M${r1(x)},${r1(y1)} l-.7,2 h1.4z M${r1(x)},${r1(y2)} l-.7,-2 h1.4z" fill="${K}"/>`+`<text x="${r1(x+1.4)}" y="${r1((y1+y2)/2)}" font-size="2.5" font-family="${FE}" fill="${K}" text-anchor="middle" transform="rotate(-90 ${r1(x+1.4)} ${r1((y1+y2)/2)})">${E(txt)}</text>`}
+ function dimH(x1,x2,y,txt){return '<g data-l="DIM">'+L(x1,y,x2,y,K,.18)+L(x1,y-2,x1,y+2,K,.18)+L(x2,y-2,x2,y+2,K,.18)+`<path d="M${r1(x1)},${r1(y)} l2,-.7 v1.4z M${r1(x2)},${r1(y)} l-2,-.7 v1.4z" fill="${K}"/>`+T((x1+x2)/2,y-1,txt,2.5,K,'middle')+'</g>'}
+ function dimV(y1,y2,x,txt){return '<g data-l="DIM">'+L(x,y1,x,y2,K,.18)+L(x-2,y1,x+2,y1,K,.18)+L(x-2,y2,x+2,y2,K,.18)+`<path d="M${r1(x)},${r1(y1)} l-.7,2 h1.4z M${r1(x)},${r1(y2)} l-.7,-2 h1.4z" fill="${K}"/>`+`<text x="${r1(x+1.4)}" y="${r1((y1+y2)/2)}" font-size="2.5" font-family="${FE}" fill="${K}" text-anchor="middle" transform="rotate(-90 ${r1(x+1.4)} ${r1((y1+y2)/2)})">${E(txt)}</text></g>`}
  function layoutSheet(TG){let s='';const two=!!CAB,boxW=two?175:300,boxH=192,top=40;
   const sc=Math.min(boxW/PW,boxH/PH),W=PW*sc,H=PH*sc,ox=two?30+(boxW-W)/2:60+(boxW-W)/2,oy=top+(boxH-H)/2;
   s+=T(ox+W/2,20,'INSIDE VIEW',4,G,'middle','bold')+TA(ox+W/2,26,'المنظر من جوّا (الصاجة)',2.8,G,'m');
   s+=RC(ox,oy,W,H,K,.35);
-  items.forEach(it=>{s+=part(it,ox+it.x*sc,oy+it.y*sc,sc,TG[it.id])});
+  window.__sdLSC=sc;items.forEach(it=>{s+=`<g data-l="${/duct/.test(it.type)?'DUCT':it.type==='rail'?'RAIL':'DEVICE'}">`+part(it,ox+it.x*sc,oy+it.y*sc,sc,TG[it.id])+'</g>'});
   s+=dimH(ox,ox+W,oy-4,`${Math.round(PW)} mm`)+dimV(oy,oy+H,ox+W+5,`${Math.round(PH)} mm`);
   s+=T(ox,oy+H+5,`MOUNTING PLATE ${Math.round(PW)}x${Math.round(PH)} mm`,2.3,K)+TA(ox+W,oy+H+5,'صاجة التركيب',2.3,GR,'r');
   if(two){const cs=Math.min(150/CAB.W,boxH/CAB.H),cW=CAB.W*cs,cH=CAB.H*cs,cx=225+(165-cW)/2,cy=top+(boxH-cH)/2;
@@ -2970,7 +2990,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   /* لون كل شبكة: فاز/نيوترال إذا وصلتلها التغذية عبر قاطع/حماية/قطب كونتاكتور، وإلا خط تحكّم */
   const cls={};PH.forEach(k=>{cls[railNet[k]]=k});
   let ch=true;while(ch){ch=false;E.forEach(e=>{if(!e.pass)return;const a=F(e.ta),b=F(e.tb);if(cls[a]&&!cls[b]){cls[b]=cls[a];ch=true}else if(cls[b]&&!cls[a]){cls[a]=cls[b];ch=true}})}
-  const COL=Object.assign({},CPRE.petra,(meta.col&&typeof meta.col==='object')?meta.col:{}),colOf=n=>COL[cls[n]||'C']||COL.C;
+  const COL=Object.assign({},CPRE.petra,(meta.col&&typeof meta.col==='object')?meta.col:{});window.__sdCOL=COL;const colOf=n=>COL[cls[n]||'C']||COL.C;
   /* تقسيم لدوائر: كل مرّة منلاقي أقصر طريق من شبكة مرسومة لشبكة مرسومة تانية (أولها النيوترال) عبر عناصر مش مرسومة */
   const adj={};E.forEach((e,i)=>{e.i=i;const a=F(e.ta),b=F(e.tb);e.na=a;e.nb=b;(adj[a]=adj[a]||[]).push(i);(adj[b]=adj[b]||[]).push(i)});
   const done=new Set(),drawn=new Set(PH.map(k=>railNet[k])),branches=[];
@@ -3061,13 +3081,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function sdBuild(o2){const o=Object.assign({},meta,o2||{});const dt=new Date();o.date=`${String(dt.getDate()).padStart(2,'0')}-${String(dt.getMonth()+1).padStart(2,'0')}-${dt.getFullYear()}`;
   __pdf.build();
   const TG=tagsOf(),B=boq(TG),W=wlist(TG),bs=boqSheets(o,B),ws=wireSheetsReal(W);
-  const list=[['TABLE OF CONTENTS','الفهرس',null]],SC=schSheets(TG);SC.forEach((b,i)=>list.push(['POWER & CONTROL DIAGRAM'+(SC.length>1?` (${i+1})`:''),'المخطط الكهربائي',b]));list.push(['LAYOUT','مخطط التركيب',layoutSheet(TG)]);
-  bs.forEach((b,i)=>list.push(['BOQ'+(bs.length>1?` (${i+1})`:''),'جدول الكميات',b]));
-  ws.forEach((b,i)=>list.push(['WIRE LIST'+(ws.length>1?` (${i+1})`:''),'جدول الأسلاك',b]));
+  let list=[['TABLE OF CONTENTS','الفهرس',null,'toc']],SC=schSheets(TG);SC.forEach((b,i)=>list.push(['POWER & CONTROL DIAGRAM'+(SC.length>1?` (${i+1})`:''),'المخطط الكهربائي',b,'sch']));list.push(['LAYOUT','مخطط التركيب',layoutSheet(TG),'lay']);
+  bs.forEach((b,i)=>list.push(['BOQ'+(bs.length>1?` (${i+1})`:''),'جدول الكميات',b,'boq']));
+  ws.forEach((b,i)=>list.push(['WIRE LIST'+(ws.length>1?` (${i+1})`:''),'جدول الأسلاك',b,'wire']));
+  const SEL=Array.isArray(o.sheets)&&o.sheets.length?o.sheets:['toc','sch','lay','boq','wire'],fl=list.filter(r=>SEL.includes(r[3]));if(fl.length)list=fl;
   const n=list.length;
   const cols=[40,190,250,300,380];
-  list[0][2]=table(40,30,cols,[['TITLE OF DRAWING','عنوان الرسمة'],['SHEET No','رقم اللوحة'],['DATE','التاريخ'],['STATUS','الحالة']],list,13,(r,y,k)=>T(43,y+6,r[0],3,K)+TA(188,y+10.6,r[1],2.6,GR,'r')+T(220,y+8.2,k+1,3,K,'middle')+T(275,y+8.2,o.date,2.8,K,'middle')+T(340,y+6,'SHOP DRAWING',2.6,K,'middle')+TA(340,y+10.6,'رسومات تنفيذ',2.3,GR,'m'));
-  P.innerHTML=list.map((r,i)=>sheet(o,r[2],r[0],r[1],i+1,n)).join('');
+  if(list[0][3]==='toc')list[0][2]=table(40,30,cols,[['TITLE OF DRAWING','عنوان الرسمة'],['SHEET No','رقم اللوحة'],['DATE','التاريخ'],['STATUS','الحالة']],list,13,(r,y,k)=>T(43,y+6,r[0],3,K)+TA(188,y+10.6,r[1],2.6,GR,'r')+T(220,y+8.2,k+1,3,K,'middle')+T(275,y+8.2,o.date,2.8,K,'middle')+T(340,y+6,'SHOP DRAWING',2.6,K,'middle')+TA(340,y+10.6,'رسومات تنفيذ',2.3,GR,'m'));
+  P.innerHTML=list.map((r,i)=>sheet(o,r[2],r[0],r[1],i+1,n,r[3])).join('');
   return n}
  function wireSheetsReal(W){const per=20,ch=[];for(let i=0;i<W.length;i+=per)ch.push(W.slice(i,i+per));if(!ch.length)ch.push([]);
   const cols=[40,80,170,260,340,380];
@@ -3085,8 +3106,110 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.__sd.style=pageStyle;window.__sd.clean=clean;
  window.addEventListener('afterprint',clean);
  $i('sdx').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close()});
- $i('sdgo').onclick=()=>{F.forEach(f=>{meta[f]=$i('sd_'+f).value.trim()});meta.cpre=$i('sd_cpre').value;meta.col={};CK.forEach(([k])=>{meta.col[k]=$i('sdc_'+k).value});meta.type=opt.type;meta.paper=opt.paper;try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}
-  close();pageStyle();if(opt.type==='sd')sdBuild();else __pdf.build();setTimeout(()=>window.print(),120)};
+ $i('sdgo').onclick=()=>{F.forEach(f=>{meta[f]=$i('sd_'+f).value.trim()});meta.cpre=$i('sd_cpre').value;meta.col={};CK.forEach(([k])=>{meta.col[k]=$i('sdc_'+k).value});meta.type=opt.type;meta.paper=opt.paper;meta.sheets=opt.sheets.slice();try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}
+  if((opt.type==='sd'||opt.type==='dxf')&&!opt.sheets.length){toast('اختار لوحة وحدة عالأقل.');return}
+  close();
+  if(opt.type==='dxf'&&window.__cadx){try{sdBuild();const n=__cadx.exportDXF(meta);toast(n>1?`انحفظ ملف ZIP فيه ${n} ملفات DXF.`:'انحفظ ملف DXF.')}catch(e){toast('ما زبط تصدير DXF: '+e.message)}finally{P.innerHTML='';__pdf.done()}return}
+  if(opt.type==='xls'&&window.__cadx){try{const TG=tagsOf(),r=__cadx.exportXLSX(meta,boq(TG),wlist(TG));toast(`انحفظ ملف Excel: ${r.boq} بند و${r.wires} سلك.`)}catch(e){toast('ما زبط تصدير Excel: '+e.message)}return}
+  pageStyle();if(opt.type==='sd')sdBuild();else __pdf.build();setTimeout(()=>window.print(),120)};
+})();
+</script>
+<!-- CADEXPORT: تصدير DXF (بينفتح ويتعدّل بالأوتوكاد: mm، طبقات، ألوان الخطوط، كتابة إنكليزي) وExcel (جدول الكميات وجدول الأسلاك) — متل AutoCAD Electrical / EPLAN -->
+<script>
+(function(){
+ /* ZIP بلا ضغط (STORE) */
+ const CRT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+ const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+ function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,c=crc(d);
+   const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+   parts.push(new Uint8Array(h.buffer),nm,d);
+   const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+   cd.push(new Uint8Array(e.buffer),nm);off+=30+nm.length+d.length});
+  const cs=cd.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type:'application/zip'})}
+ function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+ const safe=s=>String(s||'').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'PANEL';
+ /* ألوان AutoCAD (ACI): أقرب لون */
+ const ACI=[[1,255,0,0],[2,255,255,0],[3,0,255,0],[4,0,255,255],[5,0,0,255],[6,255,0,255],[7,0,0,0],[8,128,128,128],[9,192,192,192],[30,255,127,0],[32,165,82,0],[34,127,63,0],[40,255,191,0],[94,0,127,0],[130,0,165,165],[150,0,127,255],[160,0,63,127],[200,191,0,255],[210,255,0,191],[11,255,127,127],[250,51,51,51]];
+ function aci(rgb){const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(rgb||'');if(!m)return 7;const r=+m[1],g=+m[2],b=+m[3];if(r+g+b<120||r+g+b>720)return 7;let best=7,bd=1e9;ACI.forEach(([i,R,G,B])=>{const d=(R-r)**2+(G-g)**2+(B-b)**2;if(d<bd){bd=d;best=i}});return best}
+ /* الكتابة: إنكليزي بس (الأوتوكاد بيقطّع الحروف العربية) */
+ const AR=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+ const dtxt=s=>String(s).replace(/[\u2066-\u2069\u200e\u200f\u202a-\u202e]/g,'').replace(/°/g,'%%d').replace(/[^\x20-\x7e%]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+ const isRGB=(s,hex)=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(s||'');if(!m)return false;const h=hex.replace('#','');return +m[1]===parseInt(h.slice(0,2),16)&&+m[2]===parseInt(h.slice(2,4),16)&&+m[3]===parseInt(h.slice(4,6),16)};
+ /* لوحة SVG ← DXF (R12: بينفتح بكل نسخ الأوتوكاد) */
+ function sheetDXF(svg,k,PH0,phase){const E=[],LY=new Set(['0']),inv=svg.getScreenCTM().inverse(),fx=(x,y)=>[x*k,(PH0-y)*k];
+  const n=v=>(Math.round(v*1000)/1000).toString();
+  const layerOf=(el,col,isT)=>{const g=el.closest('[data-l]');if(g)return g.dataset.l;if(isRGB(col,'#c026d3'))return 'WIRE-NO';if(isRGB(col,'#0891b2'))return 'TAG';if(isT)return isRGB(col,'#16a34a')||isRGB(col,'#2e9d57')?'TERMINAL':'TEXT';if(phase.some(p=>isRGB(col,p)))return 'WIRE';return 'DEVICE'};
+  const line=(a,b,c,ly,lt)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6)return;E.push(`0\nLINE\n8\n${ly}\n${lt?'6\nDASHED\n':''}62\n${c}\n10\n${n(a[0])}\n20\n${n(a[1])}\n30\n0\n11\n${n(b[0])}\n21\n${n(b[1])}\n31\n0`)};
+  const all=[...svg.querySelectorAll('line,rect,circle,ellipse,polyline,polygon,path,text')];
+  all.forEach(el=>{if(el.closest('defs,clipPath,mask'))return;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return;
+   const M=inv.multiply(el.getScreenCTM()),P=(x,y)=>{const q=new DOMPoint(x,y).matrixTransform(M);return fx(q.x,q.y)};
+   if(el.tagName==='text'){const raw=(el.textContent||'').trim();if(!raw||AR.test(raw))return;const col=cs.fill,ly=layerOf(el,col,1);LY.add(ly);
+    const fs=parseFloat(cs.fontSize)||parseFloat(el.getAttribute('font-size'))||2.5,x=+(el.getAttribute('x')||0),y=+(el.getAttribute('y')||0),db=el.getAttribute('dominant-baseline')||cs.dominantBaseline;
+    const yb=/central|middle/.test(db||'')?y+fs*.35:y,p=P(x,yb),sc=Math.hypot(M.a,M.b),rot=-Math.atan2(M.b,M.a)*180/Math.PI,h=fs*sc*k*.7;
+    const an=el.getAttribute('text-anchor')||cs.textAnchor,al=an==='middle'?1:an==='end'?2:0;
+    E.push(`0\nTEXT\n8\n${ly}\n62\n${aci(col)}\n10\n${n(p[0])}\n20\n${n(p[1])}\n30\n0\n40\n${n(h)}\n1\n${dtxt(raw)}\n${Math.abs(rot)>.01?`50\n${n(rot)}\n`:''}7\nSTANDARD${al?`\n72\n${al}\n11\n${n(p[0])}\n21\n${n(p[1])}\n31\n0`:''}`);return}
+   let col=cs.stroke;const sw=parseFloat(cs.strokeWidth);if(col==='none'||!col||sw===0){col=cs.fill;if(!col||col==='none'||/255,\s*255,\s*255/.test(col)||/rgba\(.*,\s*0\)/.test(col))return}
+   const c=aci(col),ly=layerOf(el,col,0),lt=cs.strokeDasharray&&cs.strokeDasharray!=='none';LY.add(ly);
+   const poly=(pts,closed)=>{for(let i=1;i<pts.length;i++)line(pts[i-1],pts[i],c,ly,lt);if(closed&&pts.length>2)line(pts[pts.length-1],pts[0],c,ly,lt)};
+   const t=el.tagName,A=a=>+(el.getAttribute(a)||0);
+   if(t==='line')line(P(A('x1'),A('y1')),P(A('x2'),A('y2')),c,ly,lt);
+   else if(t==='rect'){const x=A('x'),y=A('y'),w=A('width'),h=A('height');if(w<=0||h<=0)return;poly([P(x,y),P(x+w,y),P(x+w,y+h),P(x,y+h)],1)}
+   else if(t==='circle'||t==='ellipse'){const cx=A('cx'),cy=A('cy'),rx=t==='circle'?A('r'):A('rx'),ry=t==='circle'?A('r'):A('ry');if(rx<=0)return;
+    if(t==='circle'&&Math.abs(Math.hypot(M.a,M.b)-Math.hypot(M.c,M.d))<1e-6){const p=P(cx,cy);E.push(`0\nCIRCLE\n8\n${ly}\n${lt?'6\nDASHED\n':''}62\n${c}\n10\n${n(p[0])}\n20\n${n(p[1])}\n30\n0\n40\n${n(rx*Math.hypot(M.a,M.b)*k)}`)}
+    else{const pts=[];for(let i=0;i<=48;i++){const a=i/48*2*Math.PI;pts.push(P(cx+rx*Math.cos(a),cy+ry*Math.sin(a)))}poly(pts,0)}}
+   else if(t==='polyline'||t==='polygon'){const v=(el.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number),pts=[];for(let i=0;i+1<v.length;i+=2)pts.push(P(v[i],v[i+1]));poly(pts,t==='polygon')}
+   else if(t==='path')pathDXF(el.getAttribute('d')||'',P,(a,b)=>line(a,b,c,ly,lt))});
+  return {E,LY}}
+ /* مسار SVG: M/L/H/V/Z مباشرة، والمنحنيات (A/C/Q/S/T) بنقاط */
+ const TP=document.createElementNS('http://www.w3.org/2000/svg','path');
+ function pathDXF(d,P,seg){const tk=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g)||[];let i=0,cx=0,cy=0,sx=0,sy=0,cmd='';
+  const num=()=>+tk[i++],more=()=>i<tk.length&&!/[a-zA-Z]/.test(tk[i]);
+  const to=(x,y)=>{seg(P(cx,cy),P(x,y));cx=x;cy=y};
+  const NA={A:7,C:6,Q:4,S:4,T:2};
+  while(i<tk.length){if(/[a-zA-Z]/.test(tk[i]))cmd=tk[i++];const rel=cmd===cmd.toLowerCase(),U=cmd.toUpperCase();
+   if(U==='Z'){to(sx,sy);continue}
+   if(U==='M'){const x=num(),y=num();cx=rel?cx+x:x;cy=rel?cy+y:y;sx=cx;sy=cy;cmd=rel?'l':'L';continue}
+   if(U==='L'){const x=num(),y=num();to(rel?cx+x:x,rel?cy+y:y);continue}
+   if(U==='H'){const x=num();to(rel?cx+x:x,cy);continue}
+   if(U==='V'){const y=num();to(cx,rel?cy+y:y);continue}
+   if(NA[U]){const a=[];for(let k=0;k<NA[U];k++)a.push(num());TP.setAttribute('d',`M${cx},${cy} ${cmd}${a.join(' ')}`);let L=0;try{L=TP.getTotalLength()}catch(e){}
+    const N=Math.max(2,Math.min(32,Math.ceil(L/0.5)));let px=cx,py=cy;for(let k=1;k<=N;k++){const q=TP.getPointAtLength(L*k/N);seg(P(px,py),P(q.x,q.y));px=q.x;py=q.y}
+    const e2=a.slice(-2);cx=rel?cx+e2[0]:e2[0];cy=rel?cy+e2[1]:e2[1];continue}
+   i++}}
+ function dxfFile(r,W,H){const LT='0\nTABLE\n2\nLTYPE\n70\n2\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nLTYPE\n2\nDASHED\n70\n0\n3\n__ __ __\n72\n65\n73\n2\n40\n2.0\n49\n1.25\n49\n-0.75\n0\nENDTAB';
+  const COLS={FRAME:8,TITLE:8,DUCT:9,RAIL:8,DEVICE:7,WIRE:1,'WIRE-NO':6,TAG:4,TERMINAL:3,TEXT:7,DIM:8,'0':7};
+  const L=[...r.LY].map(l=>`0\nLAYER\n2\n${l}\n70\n0\n62\n${COLS[l]||7}\n6\nCONTINUOUS`).join('\n');
+  return ['0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSBASE\n10\n0\n20\n0\n30\n0\n9\n$EXTMIN\n10\n0\n20\n0\n30\n0\n9\n$EXTMAX\n10\n'+W.toFixed(2)+'\n20\n'+H.toFixed(2)+'\n30\n0\n9\n$LIMMIN\n10\n0\n20\n0\n9\n$LIMMAX\n10\n'+W.toFixed(2)+'\n20\n'+H.toFixed(2)+'\n9\n$LTSCALE\n40\n1.0\n0\nENDSEC',
+   '0\nSECTION\n2\nTABLES\n'+LT+'\n0\nTABLE\n2\nLAYER\n70\n'+r.LY.size+'\n'+L+'\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n70\n1\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n2.5\n3\ntxt\n4\n\n0\nENDTAB\n0\nENDSEC',
+   '0\nSECTION\n2\nENTITIES\n'+r.E.join('\n')+'\n0\nENDSEC\n0\nEOF\n'].join('\n').replace(/\n/g,'\r\n')}
+ /* كل لوحات رسومات التنفيذ ← DXF (لوحة وحدة = ملف، أكتر = ZIP) */
+ function exportDXF(meta){const P=document.getElementById('prt'),old=P.getAttribute('style');P.setAttribute('style','display:block!important;position:fixed;left:-20000px;top:0;width:1600px;visibility:visible');
+  try{const secs=[...P.querySelectorAll('.sdp svg')],a4=meta.paper==='A4',kp=a4?297/420:1,ph=Object.values(window.__sdCOL||{}).filter(Boolean),out=[];
+   secs.forEach((svg,i)=>{const lay=svg.closest('.sdp').dataset.k==='lay'&&window.__sdLSC?1/window.__sdLSC:kp;const r=sheetDXF(svg,lay,297,ph);
+    const ti=(svg.closest('.sdp').dataset.t||'SHEET');out.push({name:`${String(i+1).padStart(2,'0')}_${safe(ti)}.dxf`,data:dxfFile(r,420*lay,297*lay)})});
+   const base=safe(meta.des||'PANEL-01');
+   if(out.length===1)save(new Blob([out[0].data],{type:'application/dxf'}),base+'_'+out[0].name);else save(zip(out.map(o=>({name:base+'_'+o.name,data:o.data}))),base+'_DXF.zip');
+   return out.length}finally{if(old===null)P.removeAttribute('style');else P.setAttribute('style',old)}}
+ /* Excel (xlsx): جدول الكميات وجدول الأسلاك */
+ const X=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u2066-\u2069]/g,'');
+ const colL=i=>String.fromCharCode(65+i);
+ function sheetXML(rows,widths){const r=rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{const ref=colL(ci)+(ri+1),st=ri===0?' s="1"':'';return typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData></worksheet>`}
+ function exportXLSX(meta,B,W){
+  const b=[['No','Tag','Description','الوصف','Brand','Catalogue No','Qty']].concat(B.map((x,i)=>[i+1,(x.tags||[]).join(', '),x.en,x.ar,x.b,x.code,x.n]));
+  const w=[['Wire No','From','To','Colour','اللون','Section']].concat(W.map(x=>[x.num===''?'—':(isNaN(+x.num)?String(x.num):+x.num),x.a,x.b,x.ce||'',x.ca||'',x.g]));
+  const info=[['Field','Value'],['Project',meta.proj||''],['Client',meta.cli||''],['Designation',meta.des||'PANEL-01'],['Designer',meta.dsg||''],['Checked',meta.chk||''],['Date',new Date().toISOString().slice(0,10)],['Company','PETRA POWER ENERGY']];
+  const S=[['BOQ',b,[6,14,46,30,12,18,7]],['Wire List',w,[10,22,22,12,12,12]],['Info',info,[14,40]]];
+  const f=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${S.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+   {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+   {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${S.map((s,i)=>`<sheet name="${s[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+   {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${S.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${S.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+   {name:'xl/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}];
+  S.forEach((s,i)=>f.push({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXML(s[1],s[2])}));
+  const blob=zip(f);save(new Blob([blob],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),safe(meta.des||'PANEL-01')+'_BOQ_WIRES.xlsx');return {boq:B.length,wires:W.length}}
+ window.__cadx={exportDXF,exportXLSX,zip,sheetDXF,dxfFile};
 })();
 </script>
 <!-- CABINET: قسم «🗄 خزانة حديد» (Rittal AX صاج): اختيار المقاس وجهة المفصلات، الخزانة مع الباب والقفل والصاجة، فتح/تسكير الباب -->
