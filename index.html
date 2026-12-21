@@ -77,6 +77,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 #frame{touch-action:none;flex:1;min-width:0;height:auto!important;border-radius:0!important;border-width:0!important}
 #tray{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;overflow:visible}
 .chip{flex:none!important}
+.chip{touch-action:pan-x pan-y}/* التمرير بالإصبع فوق الكروت: المتصفح بيمرّر لحالو (بالطول وبالعرض) */
 #msg{position:sticky;bottom:6px;left:6px;width:fit-content;max-width:90%;background:#fff;border:1px solid #d5dae0;border-radius:8px;padding:2px 8px;color:#b26a00;font-size:13px;direction:rtl;z-index:3}
 #msg:empty{display:none}
 #pal{display:none!important}#pal button{width:30px;height:30px;padding:0;border-radius:50%;color:#fff;font-weight:700;border:2px solid transparent}#pal button.on{border-color:var(--acc);box-shadow:0 0 0 2px #fff inset}
@@ -984,7 +985,7 @@ buildCats();
 const ghost=$('#ghost');let tdrag=null,lastTap={t:null,at:0};
 tray.addEventListener('pointerdown',e=>{
  const c=e.target.closest('.chip');if(!c)return;e.preventDefault();
- tdrag={type:c.dataset.t,x0:e.clientX,y0:e.clientY,moved:false};if(e.pointerType!=='touch'){ghost.textContent=DEF[tdrag.type].label;ghost.style.display='block';moveGhost(e)}
+ tdrag={type:c.dataset.t,x0:e.clientX,y0:e.clientY,moved:false,pt:e.pointerType};if(e.pointerType!=='touch'){ghost.textContent=DEF[tdrag.type].label;ghost.style.display='block';moveGhost(e)}
 });
 function moveGhost(e){ghost.style.left=(e.clientX+8)+'px';ghost.style.top=(e.clientY-30)+'px'}
 /* svg drag */
@@ -1069,7 +1070,7 @@ window.addEventListener('pointermove',e=>{
  }
  if(kd){knobTo(e);render();return}
  if(tdrag){
-  if(e.pointerType==='touch'){const dx=e.clientX-(tdrag.lx??tdrag.x0);tdrag.lx=e.clientX;if(Math.abs(e.clientY-tdrag.y0)>8||Math.abs(e.clientX-tdrag.x0)>8)tdrag.moved=true;tray.scrollLeft-=dx;ghost.style.display='none';return}
+  if(e.pointerType==='touch'){const dx=e.clientX-(tdrag.lx??tdrag.x0);tdrag.lx=e.clientX;if(Math.abs(e.clientY-tdrag.y0)>8||Math.abs(e.clientX-tdrag.x0)>8)tdrag.moved=true;if(getComputedStyle(e.target.closest('.chip')||tray).touchAction==='none')tray.scrollLeft-=dx;ghost.style.display='none';return}
   moveGhost(e);return}
  if(drag){
   if(drag.wait){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>10){clearTimeout(window.grabT);drag=null}return}
@@ -1119,7 +1120,7 @@ window.addEventListener('pointerup',e=>{
 });
 svg.addEventListener('touchstart',e=>{if(e.target.closest('[data-id],[data-arrow],[data-del],[data-handle],[data-term],[data-wire],[data-toggle],[data-vpb]'))e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#cv,.chip'))e.preventDefault()});
-window.addEventListener('touchmove',e=>{if(drag||tdrag||kd||hd||(typeof fdg!=='undefined'&&fdg)||(typeof sdg!=='undefined'&&sdg))e.preventDefault()},{passive:false});
+window.addEventListener('touchmove',e=>{if(drag||(tdrag&&tdrag.pt!=='touch')||kd||hd||(typeof fdg!=='undefined'&&fdg)||(typeof sdg!=='undefined'&&sdg))e.preventDefault()},{passive:false});
 window.addEventListener('resize',layout);
 /* buttons */
 $('#ztog').onclick=()=>{zoomOn=!zoomOn;const b=$('#ztog');b.textContent=zoomOn?'🔍 زووم: شغال':'🔍 زووم: مقفل';b.classList.toggle('on',zoomOn);toast(zoomOn?'الزووم شغال (＋ － وبإصبعين).':'الزووم مقفل.')};
