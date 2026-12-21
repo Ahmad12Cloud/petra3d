@@ -111,7 +111,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 <div id="top">
   <b class="ttl">محاكاة لوحة التوزيع</b>
   <button class="tb" data-pane="lib">☰ المكتبة</button>
-  <button id="cabdoor" style="display:none">🚪 افتح الباب</button><button id="cabhinge" style="display:none">↔ شمال</button><button id="cabadd" style="display:none">➕ عالباب</button><button id="cabmark" style="display:none">📏 علّم</button>
+  <button id="cabdoor" style="display:none">🚪 افتح الباب</button><button id="cabhinge" style="display:none">↔ شمال</button><button id="cabadd" style="display:none">➕ عالباب</button><button id="cabmark" style="display:none">📏 علّم</button><button id="dcov" style="display:none">▭ غطا</button>
   <button id="catbtn"></button>
   
   <button class="tb" data-pane="set">⚙ ضبط</button>
@@ -214,6 +214,24 @@ function setCab(c){const oh=PH;CAB=c||null;if(CAB){PW=CAB.mw;PH=CAB.mh}else{PW=5
 const DOORGAP=30; /* الباب المفتوح عالآخر (180°): بينرسم جنب الخزانة بقياسو، وبينو وبين الخزانة 30 mm */
 function VB(){if(!CAB)return{x:-20,y:-20,w:589,h:810};const ox=(CAB.W-CAB.mw)/2,oy=(CAB.H-CAB.mh)/2,m=60,two=CAB.doors>1,ex=CAB.open?(two?CAB.W/2:CAB.W)+DOORGAP:0,l=CAB.open&&(two||CAB.hinge!=='R')?ex:0,r=CAB.open&&(two||CAB.hinge==='R')?ex:0;return{x:-ox-m-l,y:-oy-m,w:CAB.W+2*m+l+r,h:CAB.H+2*m+16+(CAB.open?80*Math.max(1,CAB.W/600):0)}}
 function applyVB(){const v=VB(),c=document.getElementById('cv');if(c)c.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`)}
+/* ===== الكشكبل المخرّم الموحّد (بلا ماركة) =====
+   المقاسات = جدول الكشكبل المخرّم العريض الرسمي بالملّي (HelaDuct HTWD-PW، كتالوج HellermannTyton 2022 ص371): العرض W × العلو H.
+   شق W2 = 8 وسن W3 = 12 (لعرض 15: شق 5 وسن 7.5). ثقب القاع 6.5×14 (DIN EN 50085). سماكة الحيط وتوزيع الثقوب تقريبي (مش مطبوع). */
+const DSIZES=[[15,18],[15,30],[15,40],[15,60],[25,30],[25,40],[25,60],[25,80],[25,100],[40,40],[40,60],[40,80],[40,100],[60,40],[60,60],[60,80],[60,100],[80,40],[80,60],[80,80],[80,100],[100,40],[100,60],[100,80],[100,100],[120,60],[120,80],[150,100]];
+let DSZ=[25,40];try{const v=JSON.parse(localStorage.getItem('petra-ductsz')||'null');if(v&&DSIZES.some(z=>z[0]===v[0]&&z[1]===v[1]))DSZ=v}catch(e){}
+let DCOV=localStorage.getItem('petra-ductcov')==='1';
+function dzOf(it){return it.dz||[it.type==='vduct'?it.w:it.h,40]}
+function ductSvg(it,stroke,sw){const V=it.type==='vduct',L=V?it.h:it.w,W=V?it.w:it.h,[,H]=dzOf(it),w2=W<20?5:8,w3=W<20?7.5:12,p=w2+w3,t=Math.min(3,W*0.12);
+ let g=`<rect x="0" y="0" width="${L}" height="${W}" fill="#b9c0c8" stroke="${stroke}" stroke-width="${sw}"/>`;
+ if(DCOV){g+=`<line x1="0" y1="${1.4}" x2="${L}" y2="${1.4}" stroke="#9aa3ab" stroke-width=".6"/><line x1="0" y1="${W-1.4}" x2="${L}" y2="${W-1.4}" stroke="#9aa3ab" stroke-width=".6"/>`}
+ else{g+=`<rect x="0" y="${t}" width="${L}" height="${W-2*t}" fill="#a9b1b9"/>`;
+  const rows=W<40?1:W<80?2:3,yc=W/2;
+  for(let x=25;x<=L-14;x+=50)for(let r=0;r<rows;r++){const y=yc+(r-(rows-1)/2)*25;g+=`<rect x="${x-7}" y="${y-3.25}" width="14" height="6.5" rx="3.25" fill="#7d8791"/>`}
+  let f='';for(let x=0;x<L-0.5;x+=p){const fw=Math.min(w3,L-x);f+=`M${x} 0h${fw}v${t}h${-fw}z M${x} ${W-t}h${fw}v${t}h${-fw}z `}
+  g+=`<path d="${f}" fill="#d0d5da" stroke="#7d8791" stroke-width=".4"/>`}
+ const fz=Math.max(4,Math.min(9,W*0.36));
+ g+=`<text x="${Math.min(L/2,Math.max(30,L*0.2))}" y="${W/2+fz*0.35}" font-size="${fz}" text-anchor="middle" fill="#2b3138" style="paint-order:stroke;stroke:#b9c0c8;stroke-width:${fz*0.35}px">${W}×${H}</text>`;
+ return V?`<g transform="translate(${it.x+it.w},${it.y}) rotate(90)">${g}</g>`:`<g transform="translate(${it.x},${it.y})">${g}</g>`}
 const DEF={
  duct:{w:500,h:25,label:'Duct 25×40',sub:'كشكبل أفقي',dim:'25×40'},
  vduct:{w:25,h:750,label:'Duct 25×40',sub:'كشكبل عمودي',dim:'25×40'},
@@ -379,6 +397,7 @@ function addItem(type,cx,cy){
  if(type==='timer'){it.rng=1;it.pct=100}
  const r=snap(it,cx,cy);
  if(!r){toast(DEF[type].img||type==='aux'?'حطها قريب من سكة. ضيف سكة أول.':(type==='vduct'?'هالجهة فيها كشكبل.':'ما انحطت.'));nid--;return}
+ if(it.type==='duct'||it.type==='vduct')it.dz=DSZ.slice();
  items.push(it);commit(it,r);
  if(isAux(it)&&!it.attach)toast('O+F انحطت لحالها على السكة (بدون كونتاكتور).');
  sel=it.id;render();
@@ -595,14 +614,8 @@ function drawItem(it,bad,ghost){
  const op=ghost?0.45:1,stroke=bad.has(it.id)?'var(--bad)':'#00000055',sw=bad.has(it.id)?2.4:0.8;
  let g=`<g data-id="${it.id}" opacity="${op}">`;
  if(it.type==='stk')return g+stkSvg(it,stroke,sw)+'</g>';
- if(it.type==='duct'){
-  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#b9c0c8" stroke="${stroke}" stroke-width="${sw}"/>`;
-  for(let x=it.x+8;x<it.x+it.w-8;x+=10)g+=`<line x1="${x}" y1="${it.y+4}" x2="${x}" y2="${it.y+it.h-4}" stroke="#7d8791" stroke-width="2.5"/>`;
-  g+=`<text x="${it.x+it.w/2}" y="${it.y+it.h/2+3}" font-size="9" text-anchor="middle" fill="#2b3138" style="paint-order:stroke;stroke:#b9c0c8;stroke-width:3px">Duct 25×40</text>`;
- }else if(it.type==='vduct'){
-  g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#b9c0c8" stroke="${stroke}" stroke-width="${sw}"/>`;
-  for(let y=it.y+8;y<it.y+it.h-8;y+=10)g+=`<line x1="${it.x+4}" y1="${y}" x2="${it.x+it.w-4}" y2="${y}" stroke="#7d8791" stroke-width="2.5"/>`;
-  g+=`<text transform="translate(${it.x+it.w/2+3},${it.y+it.h/2}) rotate(-90)" font-size="9" text-anchor="middle" fill="#2b3138" style="paint-order:stroke;stroke:#b9c0c8;stroke-width:3px">Duct 25×40</text>`;
+ if(it.type==='duct'||it.type==='vduct'){
+  g+=ductSvg(it,stroke,sw);
  }else if(it.type==='rail'){
   g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#d9dde2" stroke="${stroke}" stroke-width="${sw}"/>`;
   g+=`<rect x="${it.x}" y="${it.y+12.5}" width="${it.w}" height="10" fill="#8f98a2"/>`;
@@ -885,6 +898,9 @@ function addChip(t){
  const d=DEF[t],c=document.createElement('div');c.className='chip';c.dataset.t=t;if(isU(t))c.classList.add('uchip');
  c.innerHTML=`${d.img?`<img class="${t.startsWith('aux')?'of':t==='relay'?'rl':''}" src="${d.img}" alt="" draggable="false">`:''}${d.sub}<small>${d.label}</small><bdi dir="ltr" style="font-size:11px;color:var(--mut)">${d.dim}</bdi>`;tray.appendChild(c);return c;
 }
+function applyDSZ(){const z=DSZ.join('×');DEF.duct.h=DSZ[0];DEF.vduct.w=DSZ[0];DEF.duct.label=DEF.vduct.label='كشكبل مخرّم';DEF.duct.dim=DEF.vduct.dim=z;
+ document.querySelectorAll('.chip[data-t="duct"],.chip[data-t="vduct"]').forEach(c=>{const b=c.querySelector('bdi');if(b)b.textContent=z})}
+applyDSZ();
 ['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','relay','src1','src3','lamp'].forEach(addChip);
 const CAT0=[['🗄 خزانة حديد',['cab']],['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
@@ -2907,6 +2923,65 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  check();
  document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
  setInterval(check,10*60*1000);
+})();
+</script>
+<!-- DUCTSZ: مقاسات الكشكبل المخرّم (28 مقاس رسمي) — نافذة الاختيار، زر «📐» عالكشكبل المحدّد، زر «▭ غطا» -->
+<style>
+#dszpop{position:fixed;inset:auto 0 0 0;z-index:60;background:var(--card,#fff);color:var(--ink,#0f172a);border-top:1px solid var(--line,#cbd5e1);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.25);padding:12px 12px 16px;max-height:72vh;overflow:auto;display:none}
+#dszpop.on{display:block}
+#dszpop .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#dszpop .hd b{flex:1;font-size:16px}
+#dszpop .x{background:#c62828;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:18px}
+#dszpop .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+#dszpop .g button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:88px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc);color:inherit;padding:4px}
+#dszpop .g button.on{border:2px solid var(--acc,#2563eb);background:rgba(37,99,235,.12)}
+#dszpop .g bdi{font-weight:700;font-size:14px}
+#dszpop .cv{display:flex;gap:8px;margin:10px 0 0}#dszpop .cv button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--bg,#f8fafc);color:inherit}
+#dszpop .cv button.on{border:2px solid var(--acc,#2563eb);font-weight:700}
+#dszpop .nt{font-size:12px;color:var(--mut,#64748b);margin-top:8px}
+#dszbar{display:none;grid-column:1/-1;gap:6px;margin-top:8px}#dszbar.on{display:flex}#dszbar button{flex:1;padding:8px;border-radius:10px}
+</style>
+<div id="dszpop" role="dialog"><div class="hd"><b>📐 مقاس الكشكبل المخرّم <small style="font-weight:400">(العرض × العلو mm)</small></b><button class="x" type="button" aria-label="إغلاق">✕</button></div><div class="g"></div>
+<div class="cv"><button type="button" data-cov="0">بلا غطا</button><button type="button" data-cov="1">مع غطا</button></div>
+<div class="nt">نفس الشكل لكل المقاسات: شق 8 وسن 12 mm (بعرض 15: شق 5 وسن 7.5)، ثقوب القاع 6.5×14. سماكة الحيط وتوزيع الثقوب تقريبي.</div></div>
+<script>
+(function(){
+ const pop=document.getElementById('dszpop'),G=pop.querySelector('.g');let mode='lib';
+ const prof=(w,h)=>{const k=0.42,W=w*k,H=h*k;return `<svg width="${W+6}" height="${H+6}" viewBox="${-3} ${-3} ${W+6} ${H+6}"><path d="M0 0V${H}H${W}V0" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="-1.5" y="-2.5" width="${W+3}" height="2.5" fill="currentColor" opacity=".55"/></svg>`};
+ G.innerHTML=DSIZES.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${prof(w,h)}<bdi dir="ltr">${w}×${h}</bdi></button>`).join('');
+ const selD=()=>{const it=byId(sel);return it&&(it.type==='duct'||it.type==='vduct')?it:null};
+ function mark(){const z=mode==='item'&&selD()?dzOf(selD()):DSZ;G.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.w===z[0]&&+b.dataset.h===z[1]));pop.querySelectorAll('[data-cov]').forEach(b=>b.classList.toggle('on',(b.dataset.cov==='1')===DCOV))}
+ window.openDsz=m=>{mode=m;mark();pop.classList.add('on');const o=G.querySelector('.on');if(o)o.scrollIntoView({block:'nearest'})};
+ const close=()=>pop.classList.remove('on');pop.querySelector('.x').onclick=close;
+ function resize(it,w,h){const V=it.type==='vduct';it.dz=[w,h];
+  if(V){const left=it.x+it.w/2<PW/2;it.w=w;it.x=left?10:PW-10-w}else{const c=it.y+it.h/2;it.h=w;it.y=Math.max(0,Math.min(PH-w,Math.round(c-w/2)))}
+  if(typeof fitRails==='function')fitRails()}
+ G.onclick=e=>{const b=e.target.closest('button[data-w]');if(!b)return;const w=+b.dataset.w,h=+b.dataset.h;
+  DSZ=[w,h];try{localStorage.setItem('petra-ductsz',JSON.stringify(DSZ))}catch(_){}applyDSZ();
+  const it=mode==='item'?selD():null;if(it)resize(it,w,h);
+  render();if(typeof persist==='function')persist();upBar();close();
+  toast(it?`صار الكشكبل \u2066${w}×${h} mm\u2069.`:`الكشكبل الجاي بينحط \u2066${w}×${h} mm\u2069.`)};
+ pop.querySelectorAll('[data-cov]').forEach(b=>b.onclick=()=>{setCov(b.dataset.cov==='1');mark()});
+ function setCov(v){DCOV=v;try{localStorage.setItem('petra-ductcov',v?'1':'0')}catch(_){}render();upBar()}
+ /* زر «▭ غطا» بالشريط */
+ const bC=document.getElementById('dcov');bC.onclick=()=>{setCov(!DCOV);toast(DCOV?'سكّرت غطا الكشكبلات.':'فتحت غطا الكشكبلات.')};
+ /* شريط المقاس بالمكتبة (قسم الكشكبلات) */
+ const tr=document.getElementById('tray'),bar=document.createElement('div');bar.id='dszbar';
+ bar.innerHTML='<button type="button" data-a="sz"></button><button type="button" data-a="cv"></button>';tr.parentNode.insertBefore(bar,tr);
+ bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='sz')openDsz('lib');else setCov(!DCOV)};
+ function upBar(){bar.querySelector('[data-a="sz"]').innerHTML=`📐 المقاس: <bdi dir="ltr">${DSZ[0]}×${DSZ[1]}</bdi> ▾`;bar.querySelector('[data-a="cv"]').textContent=DCOV?'▭ مع غطا':'▭ بلا غطا'}
+ upBar();
+ const _sc=showCat;showCat=function(i){_sc.apply(this,arguments);const ts=CATS[i]&&CATS[i][1];bar.classList.toggle('on',Array.isArray(ts)&&ts.includes('vduct'))};
+ try{showCat(curCat)}catch(_){}
+ /* زر «📐 مقاس» عالكشكبل المحدّد */
+ const svg=document.getElementById('cv');
+ function pill(){const o=document.getElementById('dszpill');if(o)o.remove();const it=selD();if(!it)return;
+  const V=it.type==='vduct',z=dzOf(it),cx=V?it.x+it.w/2:it.x+it.w/2-62,cy=V?it.y+it.h/2-40:it.y+it.h/2;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dszpill';g.setAttribute('data-dsz','1');g.style.cursor='pointer';
+  g.innerHTML=`<rect x="${cx-31}" y="${cy-8}" width="62" height="16" rx="8" fill="#1e3a8a" stroke="#fff" stroke-width="1"/><text x="${cx}" y="${cy+3.3}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">📐 ${z[0]}×${z[1]} ▾</text>`;svg.appendChild(g)}
+ document.getElementById('frame').addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('[data-dsz]')))return;e.preventDefault();e.stopImmediatePropagation();openDsz('item')},true);
+ const _r=render;render=function(){_r.apply(this,arguments);pill();bC.style.display=items.some(i=>i.type==='duct'||i.type==='vduct')?'':'none';bC.textContent=DCOV?'▭ شيل الغطا':'▭ غطا'};
+ render();
+ window.__dsz={open:openDsz,resize,get sz(){return DSZ},get cov(){return DCOV}};
 })();
 </script>
 </body>
