@@ -96,13 +96,17 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 #p-lib .note{white-space:nowrap;overflow-x:auto;font-size:10px}
 #top #catbtn{width:auto;margin:0;white-space:nowrap;font-size:13px;padding:5px 9px;flex:0 0 auto}
 #catlist.open{flex-direction:row;overflow-x:auto}
-#dpal{display:none;flex:0 0 auto;gap:4px;padding:5px 6px;overflow-x:auto;white-space:nowrap;background:var(--card);border-bottom:1px solid var(--line);direction:ltr}
-#dpal.show{display:flex}
-#dpal button{flex:0 0 auto;width:28px;height:28px;padding:0;font-size:10px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
-#dpal button.on{box-shadow:0 0 0 3px var(--acc)}
+/* 🎨 اللون و mm² السماكة: شريط رفيع بسطر واحد جنب الشريط اللي فيه الزر، بياخد محلو وما بيغطّي التابلو. بيطلع بكبسة وبيسكّر لما تختار */
+#dpal,#gpop{display:none;flex:0 0 auto;gap:6px;align-items:center;padding:6px 8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;background:var(--card);border-bottom:1px solid var(--line);direction:ltr;touch-action:pan-x}
+#dpal::-webkit-scrollbar,#gpop::-webkit-scrollbar{display:none}#dpal.show,#gpop.show{display:flex}#dpal.bt,#gpop.bt{border-bottom:0;border-top:1px solid var(--line)}
+#dcur{display:none!important}
+#dpal button{flex:0 0 auto;width:34px;height:34px;padding:0;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+#dpal button.on{box-shadow:0 0 0 3px var(--acc)}#gpop button{flex:0 0 auto;padding:7px 12px;font-size:14px;font-weight:700}#gpop button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tw.on,#td.on,#te.on{background:var(--acc);color:#fff;border-color:var(--acc)}#tcd{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;border:1px solid #fff;box-shadow:0 0 0 1px var(--line)}
+#modex{display:none;position:fixed;left:8px;z-index:39;background:var(--acc);color:#fff;border-color:#fff;border-radius:18px;font-size:14px;font-weight:700;padding:6px 12px;box-shadow:0 3px 12px #0005;direction:rtl}
 #ghost.sm{padding:2px 8px;font-size:11px;border-radius:10px;transform:translate(-50%,-100%);opacity:.85}#fhl{position:fixed;z-index:8;pointer-events:none;display:none;border:2px dashed #2f80ff;background:rgba(64,150,255,.22);border-radius:3px}#fhl b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;background:#2f80ff;padding:1px 6px;border-radius:8px;margin-top:3px}
 .fchip{display:flex;gap:4px;align-items:center;padding:4px 6px;margin-top:4px;border:1px dashed var(--acc);border-radius:10px;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:12px}.fchip .sp{flex:1}.fchip button{padding:2px 8px;font-size:12px}
-#demo,#dclr,#wm,#feed,#feedb,#dtog{display:none!important}#wmode button.on,#wgau button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#wgau button{min-width:42px;direction:ltr}#wmidr button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#p-wire .row:has(#wsz),#p-wire .row:has(#wnum){display:none!important}
+#wm,#dtog{display:none!important}#wmode button.on,#wgau button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#wgau button{min-width:42px;direction:ltr}#wmidr button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#p-wire .row:has(#wsz),#p-wire .row:has(#wnum){display:none!important}
 .tb[data-pane="set"],#p-set>b,#nudge>b,#nudge>button[data-d],#nudge>.note{display:none!important}#nudge{margin:0!important}
 #p-lib>b,#p-lib>.note,#libx{display:none!important}
 #catbtn{display:none!important}#p-lib:not(.picked) #tray{display:none!important}
@@ -116,7 +120,12 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   <button id="catbtn"></button>
   
   <button class="tb" data-pane="set">⚙ ضبط</button>
-  <button class="tb" data-pane="wire">〰 سلك ورسم</button>
+  <button id="tw">〰 سلك</button>
+  <button id="td">✏ رسم</button>
+  <button id="te">🧽 محاة</button>
+  <button id="tc">🎨 لون <i id="tcd"></i></button>
+  <button id="tg" dir="ltr">1 mm²</button>
+  <button class="tb" data-pane="wire">⚙ إعدادات السلك</button>
   <button id="rulr">📏 مسطرة</button>
   <button class="tb" data-pane="feed">⚡ تغذية</button>
   <button class="tb" data-pane="stk">🏷 ستيكرات</button>
@@ -160,8 +169,8 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   </div>
 
     </div>
-    <div class="pane" id="p-wire"><b>سلك ورسم</b><div class="row" id="wmode" style="margin:6px 0"><button data-m="w">〰 سلك كهربا</button><button data-m="d">✏ رسم</button><button id="der">🧽 محاة</button></div>
-      <div class="note">«سلك كهربا»: اضغط طرف ثم طرف تاني. «رسم»: ارسم بإصبعك (إذا بلّشت وخلّصت على طرفين بيصير سلك). اضغط على السلك لتحديده وتغيير لونه أو سماكته أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div><div class="note" style="margin-top:6px">اللون</div>
+    <div class="pane" id="p-wire"><b>⚙ إعدادات السلك</b><div class="row" id="wmode" style="margin:6px 0"><button data-m="w">〰 سلك كهربا</button><button data-m="d">✏ رسم</button><button id="der">🧽 محاة</button></div>
+      <div class="note">«سلك كهربا»: اضغط طرف ثم طرف تاني. «رسم»: ارسم بإصبعك (إذا بلّشت وخلّصت على طرفين بيصير سلك). اضغط على السلك لتحديده وتغيير لونه أو سماكته أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div>
       <div id="pal" class="row" style="margin:6px 0"></div>
       <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wauto" checked style="width:20px;height:20px"> 🔢 ترقيم تلقائي للأسلاك الجديدة</label></div><div class="row" style="margin-top:6px"><span>الأرقام</span></div><div class="row" id="wmidr" style="margin:4px 0"><button data-v="0">أ · عالطرفين بس</button><button data-v="1">ب · عالطرفين + بالنص</button></div><div class="row" style="margin-top:4px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="warr" style="width:20px;height:20px"> ➤ أسهم اتجاه التغذية (دخول / خروج)</label></div><div class="note" style="margin-top:2px">لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانيتين.</div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
       <div class="row" style="margin-top:6px"><span>حجم الأرقام</span><input id="wsz" type="range" min="25" max="400" step="5" value="100" style="flex:1;min-width:80px;padding:0"><bdi dir="ltr" id="wszv">100%</bdi></div>
@@ -203,9 +212,10 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 
     </div>
   </aside>
-  <div id="dpal"></div>
   <div id="frame"><svg id="cv" viewBox="-20 -20 589 810" xmlns="http://www.w3.org/2000/svg"></svg><div id="msg"></div></div>
 </div>
+<div id="bbar"></div>
+<div id="dpal"></div><div id="gpop"></div><button id="modex" type="button"></button>
 <div id="ghost"></div>
 
 <script>
@@ -1310,7 +1320,6 @@ $('#dtog').onclick=()=>{drawMode=!drawMode;$('#dtog').classList.toggle('on',draw
 $('#dclr').onclick=()=>{marks=[];drawMarks()};
 window.DSW=1.6;
 (function(){const cs=[];for(let h=0;h<360;h+=10)cs.push('hsl('+h+',90%,45%)');for(let h=0;h<360;h+=60)cs.push('hsl('+h+',100%,75%)');['#000000','#444444','#888888','#ffffff','#7b4a21','#00e5ff'].forEach(c=>cs.push(c));const d=$('#dpal');d.innerHTML='<span id="dcur" style="flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px;border:1px solid var(--line);color:var(--ink)">اللون: -</span>'+cs.map((c,i)=>`<button data-c="${c}" data-n="${i+1}" style="background:${c}" aria-label="لون ${i+1}">${i+1}</button>`).join('');d.onclick=e=>{const b=e.target.closest('button');if(!b)return;curColor=b.dataset.c;$('#dcur').textContent='اللون: '+b.dataset.n;$('#dcur').style.background=b.dataset.c;$('#dcur').style.color=/^hsl\(\d+,100%/.test(b.dataset.c)||b.dataset.c==='#ffffff'||b.dataset.c==='#00e5ff'?'#000':'#fff';d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));syncWire();layout()};})();
-$('#dtog').addEventListener('click',()=>{$('#dpal').classList.toggle('show',drawMode);layout()});
 let eraseMode=false,erasing=false;
 function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
 function wEnd(s){const[id,k]=String(s).split(':'),it=byId(+id);const t=it&&terms(it).find(q=>q.k===k);return t?{x:t.x,y:t.y}:null}
@@ -1474,7 +1483,6 @@ $('#wgau').innerHTML=GAUGES.map(g=>`<button data-g="${g}">${g} mm²</button>`).j
  const up=()=>{const g=pw.querySelector('#wgau button.on'),c=pw.querySelector('#pal button.on');sm.innerHTML=(c?`<i style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-inline-end:4px;background:${c.style.background||c.dataset.c||'#888'}"></i>`:'')+(g?g.textContent:'mm²')+(pw.classList.contains('wmore')?' ▴':' ▾')};
  sm.onclick=()=>{pw.classList.toggle('wmore');up()};
  mx.onclick=()=>{pw.classList.remove('wmore');openPane('wire')};
- $('#wgau').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{pw.classList.remove('wmore');up()},0)});
  new MutationObserver(up).observe(pw,{attributes:true,subtree:true,attributeFilter:['class']});up()})();
 $('#wgau').onclick=e=>{const b=e.target.closest('button');if(!b)return;curGauge=+b.dataset.g;const w=wires.find(x=>x.id===selW);if(w)w.g=curGauge;else toast('السماكة '+curGauge+' mm² للأسلاك والرسم الجاي. لتغيّر سلك موجود، اضغط عليه أول.');wpSave();render()};
 $('#pal').addEventListener('click',wpSave);$('#dpal').addEventListener('click',wpSave);
@@ -2078,16 +2086,20 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 <!-- TOOLBAR: الشريط فوق بسطرين بيتسحبوا يمين/شمال، وضغطة ثانيتين على أي زر: لفوق/لتحت/قدّم/أخّر/غيّر الاسم (خيار ج، المرحلة 1) -->
 <style>
 #top{display:block!important;overflow:visible!important;padding:4px 6px!important;white-space:nowrap}
-#top .tbr{display:flex;gap:5px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#top .tbr::-webkit-scrollbar{display:none}#top .tbr>*{flex:0 0 auto}#top .tbr+.tbr{margin-top:3px}
+#top .tbr,#bbar .tbr{display:flex;gap:5px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#top .tbr::-webkit-scrollbar,#bbar .tbr::-webkit-scrollbar{display:none}#top .tbr>*,#bbar .tbr>*{flex:0 0 auto}#top .tbr+.tbr{margin-top:3px}
 #rulr.on{background:var(--acc);color:#fff;border-color:var(--acc)}#rulr .rx{display:inline-block;background:#dc2626;color:#fff;border-radius:50%;width:17px;height:17px;line-height:17px;text-align:center;font-size:11px;margin-inline-start:4px}
 #tbr2{display:none!important}#tbplus{border-style:dashed!important;font-weight:800;min-width:40px}
 #tbadd{position:fixed;z-index:71;left:8px;right:8px;top:56px;max-height:70vh;overflow:auto;background:#fff;color:#111;border-radius:14px;box-shadow:0 10px 34px #0006;padding:8px;display:none;direction:rtl;font-size:14px}
+#bbar{display:none;flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}#bbar.has{display:block}#bbar button{padding:7px 11px;font-size:13px}
+.updn{display:inline-flex;gap:6px;flex:0 0 auto}.updn i{font-style:normal;font-size:12.5px;padding:7px 9px;border-radius:9px;border:1px solid #cbd3dc;color:#64748b;cursor:pointer;white-space:nowrap}.updn i.on{background:#2e9d57;border-color:#2e9d57;color:#fff;font-weight:700}
+#ltools{display:none;margin-top:8px}#ltools.on{display:block}#ltools .ar{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--line);font-size:14px}#ltools .ar>span:first-child{flex:1;cursor:pointer;font-weight:600}#ltools .updn i{border-color:var(--line);color:var(--mut)}#ltools .updn i.on{color:#fff;border-color:#2e9d57}#ltools .nt{font-size:12px;color:var(--mut);padding:6px 2px}
+#catlist #cattools{font-weight:700}#catlist #cattools.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #tbadd.on{display:block}#tbadd .hd{display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:4px 6px 8px}
-#tbadd .hd button{border:0;background:#eef1f4;border-radius:50%;width:32px;height:32px;font-size:16px}
+#tbadd .hd button{border:0;background:#eef1f4;color:#1C1D21;border-radius:50%;width:32px;height:32px;font-size:16px}
 #tbadd .ar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 8px;border-top:1px solid #eef2f7}
 #tbadd .ar span{flex:1;cursor:pointer}#tbadd .ar b{color:#1d4ed8;cursor:pointer;white-space:nowrap}#tbadd .nt{color:#64748b;font-size:12px;padding:8px}
-#top .tbr button.tbhold{outline:2px solid #D6A01A;outline-offset:1px}
+#top .tbr button.tbhold,#bbar .tbr button.tbhold{outline:2px solid #D6A01A;outline-offset:1px}
 #tbm{position:fixed;z-index:70;background:#1C1D21;color:#fff;border-radius:12px;padding:6px;box-shadow:0 8px 24px #0006;font-size:14px;min-width:190px;display:none;direction:rtl}
 #tbm>div{padding:9px 10px;border-radius:8px;cursor:pointer}#tbm>div+div{border-top:1px solid #333}#tbm>div:active{background:#333}
 #tbm .h{color:#D6A01A;font-weight:700;cursor:default}#tbm input{width:120px;font-size:14px;padding:4px 6px;border-radius:6px;border:0}#tbm .ok{background:#D6A01A;color:#1C1D21;border:0;border-radius:6px;padding:4px 10px;font-weight:700;margin-inline-start:6px}
@@ -2096,16 +2108,18 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 <script>
 (function(){
  const top=document.getElementById('top');if(!top)return;
- const KEY='petra-toolbar',R1=['p:lib','p:wire','#rulr','p:feed','#mtog','#undo','#redo'];
+ const KEY='petra-toolbar',WT=['#tw','#td','#te','#tc','#tg'],R1=['p:lib',...WT,'#rulr','p:feed','#mtog','#undo','#redo'];
  const key=e=>e.id?'#'+e.id:e.dataset&&e.dataset.pane?'p:'+e.dataset.pane:'t:'+e.textContent.trim();
  let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
  /* «📏 مسطرة» جديدة: إذا الترتيب محفوظ من قبل، حطها جنب «سلك ورسم» */
  if(st.r1&&!st.r1.includes('#rulr')&&!(st.r2||[]).includes('#rulr')){const i=st.r1.indexOf('p:wire');st.r1.splice(i<0?st.r1.length:i+1,0,'#rulr')}
- const r1=document.createElement('div'),r2=document.createElement('div');r1.className=r2.className='tbr';r1.id='tbr1';r2.id='tbr2';
+ /* ترتيب محفوظ من قبل: «سلك ورسم» صار أزرار لحالها (سلك، رسم، محاة، لون، سماكة) */
+ if(st.r1&&!(st.r1.concat(st.r2||[],st.r3||[])).includes('#tw')){const i=st.r1.indexOf('p:wire');if(i>=0){st.r1.splice(i,1,...WT);(st.r2=st.r2||[]).push('p:wire')}else st.r2=[...WT,...(st.r2||[])]}
+ const r1=document.createElement('div'),r2=document.createElement('div'),r3=document.createElement('div'),bb=document.getElementById('bbar');r1.className=r2.className=r3.className='tbr';r1.id='tbr1';r2.id='tbr2';r3.id='tbr3';bb.appendChild(r3);
  const ttl=top.querySelector('.ttl'),kids=[...top.children].filter(e=>e!==ttl);
  const map=new Map();kids.forEach(e=>{if(e.classList.contains('sp')){e.remove();return}map.set(key(e),e)});
  const place=(list,row)=>(list||[]).forEach(k=>{const e=map.get(k);if(e){row.appendChild(e);map.delete(k)}});
- if(st.r1||st.r2){place(st.r1,r1);place(st.r2,r2)}else place(R1,r1);
+ if(st.r1||st.r2){place(st.r1,r1);place(st.r2,r2);place(st.r3,r3)}else place(R1,r1);
  [...map.values()].forEach(e=>r2.appendChild(e));
  if(ttl)r1.prepend(ttl);top.appendChild(r1);top.appendChild(r2);
  /* سطر واحد بس (متل «Quick Access Toolbar» بأوتوكاد): الأدوات التانية بـ«＋»، ومنها «📌 زيد» عالشريط */
@@ -2114,24 +2128,29 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  new MutationObserver(()=>{if(r1.lastElementChild!==plus){[...r1.children].filter(e=>e!==plus&&plus.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING).forEach(e=>{if(!e.dataset.tbk)e.dataset.tbk=key(e);r1.insertBefore(e,plus)})}}).observe(r1,{childList:true});
  const names=st.names||{};
  // اسم الزر بينحفظ على مفتاحو الأصلي
- [r1,r2].forEach(r=>[...r.children].forEach(e=>{e.dataset.tbk=key(e)}));
+ [r1,r2,r3].forEach(r=>[...r.children].forEach(e=>{e.dataset.tbk=key(e)}));
+ /* الشريط التحتاني بيبيّن بس إذا فيه أداة ظاهرة */
+ const syncB=()=>{const on=[...r3.children].some(e=>e.style.display!=='none');if(bb.classList.contains('has')!==on){bb.classList.toggle('has',on);if(typeof layout==='function')layout()}};
+ new MutationObserver(syncB).observe(r3,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});syncB();
  const K=e=>e.dataset.tbk||key(e);
  const keysOf=r=>[...r.children].filter(e=>e!==ttl&&e!==plus).map(K);
- const save=()=>{st={r1:keysOf(r1),r2:keysOf(r2),names};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
- const setName=(b,n)=>{if(b.textContent.trim()===n)return;const ic=b.querySelector('svg');b.textContent=n;if(ic)b.prepend(ic)};
- const applyNames=()=>[r1,r2].forEach(r=>[...r.children].forEach(e=>{const n=names[K(e)];if(n&&e.tagName==='BUTTON')setName(e,n)}));
+ const save=()=>{st={r1:keysOf(r1),r2:keysOf(r2),r3:keysOf(r3),names};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+ const setName=(b,n)=>{if(b.textContent.trim()===n)return;const ic=b.querySelector('svg,#tcd');b.textContent=n;if(ic)b.prepend(ic)};
+ const applyNames=()=>[r1,r2,r3].forEach(r=>[...r.children].forEach(e=>{const n=names[K(e)];if(n&&e.tagName==='BUTTON')setName(e,n)}));
  applyNames();
  // التطبيق بيغيّر نص بعض الأزرار لحالو (متل «القاطع»)؛ الاسم اللي اختاره المهندس أحمد بيرجع
- new MutationObserver(()=>applyNames()).observe(top,{subtree:true,childList:true,characterData:true});
- new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.parentNode===top&&!n.classList.contains('tbr')){n.dataset.tbk=key(n);r2.appendChild(n)}}))).observe(top,{childList:true});
+ [top,bb].forEach(x=>new MutationObserver(()=>applyNames()).observe(x,{subtree:true,childList:true,characterData:true}));
+ /* زر بينضاف متأخر (متل «ملاحظة»): بيرجع لمحلو المحفوظ */
+ const late=n=>{const k=n.dataset.tbk;for(const [l,row] of [[st.r1,r1],[st.r3,r3]]){const i=(l||[]).indexOf(k);if(i<0)continue;const nx=l.slice(i+1).map(q=>[...row.children].find(e=>K(e)===q)).find(Boolean);row.insertBefore(n,nx||(row===r1?plus:null));return}r2.appendChild(n)};
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.parentNode===top&&!n.classList.contains('tbr')){n.dataset.tbk=key(n);late(n)}}))).observe(top,{childList:true});
  const menu=document.getElementById('tbm');let cur=null,T=null,P=null,eat=false;
  const close=()=>{menu.style.display='none';if(cur)cur.classList.remove('tbhold');cur=null};
  function open(b){
-  cur=b;b.classList.add('tbhold');const inR1=b.parentNode===r1,lab=b.textContent.trim();
-  const items=[['h',lab],[inR1?'down':'up',inR1?'✕ شيل من الشريط':'📌 زيد عالشريط'],['fwd','▶ قدّم'],['back','◀ أخّر'],['ren','✎ غيّر الاسم'],['reset','↺ رجّع الترتيب الأصلي']];
+  cur=b;b.classList.add('tbhold');const inR1=b.parentNode===r1,lab=nm(b);
+  const items=[['h',lab],[inR1?'bot':'up',inR1?'⬇ حطّو بالشريط التحتاني':'⬆ حطّو بالشريط الفوقاني'],['down','✕ شيل من الشريط'],['fwd','▶ قدّم'],['back','◀ أخّر'],['ren','✎ غيّر الاسم'],['reset','↺ رجّع الترتيب الأصلي']];
   menu.innerHTML=items.map(([k,t])=>`<div data-a="${k}" class="${k==='h'?'h':''}">${t.replace(/</g,'&lt;')}</div>`).join('');
   menu.style.display='block';const r=b.getBoundingClientRect(),mw=menu.offsetWidth;
-  menu.style.top=Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)+'px';menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';
+  menu.style.top=(b.parentNode===r3?Math.max(8,r.top-menu.offsetHeight-10):Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6))+'px';menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left+r.width/2-mw/2))+'px';
   if(navigator.vibrate)navigator.vibrate(30);
  }
  menu.addEventListener('click',e=>{const d=e.target.closest('[data-a]');if(!d||!cur)return;const a=d.dataset.a,b=cur,row=b.parentNode;
@@ -2139,32 +2158,81 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
   if(a==='ren'){d.innerHTML='<input id="tbmi"><button class="ok" id="tbmo">حفظ</button>';const i=document.getElementById('tbmi');i.value=b.textContent.trim();i.focus();i.select();
    const ok=()=>{const v=i.value.trim();if(v){names[K(b)]=v;setName(b,v);save()}close()};document.getElementById('tbmo').onclick=ev=>{ev.stopPropagation();ok()};i.onkeydown=ev=>{if(ev.key==='Enter')ok()};i.onclick=ev=>ev.stopPropagation();return}
   if(a==='reset'){try{localStorage.removeItem(KEY)}catch(x){}location.reload();return}
-  if(a==='down'){r2.prepend(b);toast('انشال من الشريط. بترجّعو من «＋».')}else if(a==='up')r1.insertBefore(b,plus);
+  if(a==='down'){r2.prepend(b);toast('انشال من الشريط. بترجّعو من «المكتبة ← 🧰 أدوات» أو من «＋».')}else if(a==='bot')r3.appendChild(b);else if(a==='up')r1.insertBefore(b,plus);
   else if(a==='fwd'){let p=b.previousElementSibling;while(p&&(p===ttl||getComputedStyle(p).display==='none'))p=p.previousElementSibling;if(p)row.insertBefore(b,p)}
   else if(a==='back'){let n=b.nextElementSibling;while(n&&getComputedStyle(n).display==='none')n=n.nextElementSibling;if(n&&n!==plus)row.insertBefore(n,b)}
   save();b.scrollIntoView({block:'nearest',inline:'nearest'});
   if(a==='fwd'||a==='back'){const keep=b;close();open(keep)}else close();
  });
  document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))close()},true);
- const pan=document.getElementById('tbadd'),vis=b=>b.tagName==='BUTTON'&&b.style.display!=='none'&&b.id!=='catbtn';
+ const pan=document.getElementById('tbadd'),vis=b=>b.tagName==='BUTTON'&&b.style.display!=='none'&&b.id!=='catbtn'&&b.id!=='wm'&&b.id!=='dtog'&&b!==plus;
+ const NM={zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة',rulr:'📏 مسطرة',tw:'〰 سلك كهربا',tg:'📐 سماكة السلك (mm²)'},nm=b=>names[K(b)]||NM[b.id]||b.textContent.trim();
+ const updn=(b,i)=>`<span class="updn"><i data-up="${i}" class="${b.parentNode===r1?'on':''}">⬆ فوق</i><i data-dn="${i}" class="${b.parentNode===r3?'on':''}">⬇ تحت</i></span>`;
+ const put=(b,row)=>{if(b.parentNode===row)r2.prepend(b);else row.insertBefore(b,row===r1?plus:null);save()};
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function list(){const L=[...r2.children].filter(vis);
   pan.innerHTML='<div class="hd"><span>＋ زيد اختصار عالشريط</span><button type="button" data-x="1" aria-label="إغلاق">✕</button></div>'+
-   (L.length?L.map((b,i)=>`<div class="ar"><span data-run="${i}">${esc(({zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة'})[b.id]||b.textContent.trim())}</span><b data-pin="${i}">📌 زيد</b></div>`).join(''):'<div class="nt">كل الأدوات صارت عالشريط.</div>')+
-   '<div class="nt">كبسة عالاسم بتشغّل الأداة مرّة. «📌 زيد» بتحطها عالشريط. مسكة ثانيتين على أي اختصار بالشريط ← «✕ شيل من الشريط».</div>';pan._L=L}
+   (L.length?L.map((b,i)=>`<div class="ar"><span data-run="${i}">${esc(nm(b))}</span>${updn(b,i)}</div>`).join(''):'<div class="nt">كل الأدوات صارت عالشريط.</div>')+
+   '<div class="nt">كبسة عالاسم بتشغّل الأداة مرّة. «⬆ فوق» أو «⬇ تحت» بتحطها بالشريط. مسكة ثانيتين على أي اختصار ← «✕ شيل من الشريط».</div>';pan._L=L}
  plus.onclick=()=>{if(pan.classList.contains('on')){pan.classList.remove('on');return}list();pan.classList.add('on')};
  pan.addEventListener('click',e=>{if(e.target.closest('[data-x]')){pan.classList.remove('on');return}
-  const r=e.target.closest('[data-run]'),p=e.target.closest('[data-pin]');
+  const r=e.target.closest('[data-run]'),p=e.target.closest('[data-up],[data-dn]');
   if(r){const b=pan._L[+r.dataset.run];pan.classList.remove('on');if(b)b.click();return}
-  if(p){const b=pan._L[+p.dataset.pin];if(b){r1.insertBefore(b,plus);save();toast('انزاد «'+b.textContent.trim()+'» عالشريط.');list()}}});
+  if(p){const up=p.dataset.up!==undefined,b=pan._L[+(up?p.dataset.up:p.dataset.dn)];if(b){put(b,up?r1:r3);toast('انزاد «'+nm(b)+'» عالشريط '+(up?'الفوقاني':'التحتاني')+'.');list()}}});
+ window.__tb={rows:()=>[...r1.children,...r3.children,...r2.children].filter(b=>vis(b)&&b.dataset.pane!=='lib'),nm,updn,put,esc,r1,r2,r3};
  document.addEventListener('pointerdown',e=>{if(pan.classList.contains('on')&&!pan.contains(e.target)&&e.target!==plus)pan.classList.remove('on')},true);
- top.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b||b===plus)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},2000)});
+ [top,bb].forEach(bar=>{
+ bar.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b||b===plus)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},2000)});
  const cancel=e=>{if(T&&P&&e&&e.type==='pointermove'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<8)return;clearTimeout(T);T=null};
- top.addEventListener('pointermove',cancel);top.addEventListener('pointerup',()=>cancel());top.addEventListener('pointercancel',()=>cancel());
- [r1,r2].forEach(r=>r.addEventListener('scroll',()=>cancel(),{passive:true}));
- top.addEventListener('click',e=>{if(eat){e.preventDefault();e.stopImmediatePropagation();eat=false}},true);
- top.addEventListener('contextmenu',e=>{if(e.target.closest('.tbr'))e.preventDefault()});
+ bar.addEventListener('pointermove',cancel);bar.addEventListener('pointerup',()=>cancel());bar.addEventListener('pointercancel',()=>cancel());
+ [r1,r2,r3].forEach(r=>r.addEventListener('scroll',()=>cancel(),{passive:true}));
+ bar.addEventListener('click',e=>{if(eat){e.preventDefault();e.stopImmediatePropagation();eat=false}},true);
+ bar.addEventListener('contextmenu',e=>{if(e.target.closest('.tbr'))e.preventDefault()});
+ });
  if(typeof layout==='function')layout();
+})();
+</script>
+<!-- TOOLS: ما في شريط بيطلع لحالو. أدوات السلك والرسم أزرار لحالها، والمستخدم بيختار من «المكتبة ← 🧰 أدوات» شو بيطلع فوق وشو تحت (متل Quick Access Toolbar) -->
+<script>
+(function(){
+ const TB=window.__tb;if(!TB)return;const $i=id=>document.getElementById(id);
+ const tw=$i('tw'),td=$i('td'),te=$i('te'),tc=$i('tc'),tg=$i('tg'),dp=$i('dpal'),gp=$i('gpop'),mx=$i('modex');
+ const MODES=[[tw,()=>wireMode,'〰 سلك'],[td,()=>drawMode,'✏ رسم'],[te,()=>eraseMode,'🧽 محاة'],[$i('rulr'),()=>!!(window.__rulr&&__rulr.on),'📏 مسطرة']];
+ let lastG=null,mxB=null;
+ function sync(){MODES.slice(0,3).forEach(([b,f])=>b.classList.toggle('on',f()));
+  const cd=$i('tcd');if(cd)cd.style.background=curColor;if(lastG!==curGauge){lastG=curGauge;tg.textContent=curGauge+' mm²'}
+  /* أداة شغّالة وزرها مش ظاهر: ✕ صغيرة بالزاوية لتطفّيها */
+  const m=MODES.find(([b,f])=>f()&&b.parentNode===TB.r2);mxB=m?m[0]:null;mx.style.display=m?'block':'none';if(m){const t=m[2]+' ✕';if(mx.textContent!==t)mx.textContent=t;mx.style.top=$i('frame').getBoundingClientRect().top+8+'px'}}
+ const later=()=>setTimeout(sync,0);
+ tw.onclick=()=>$i('wm').click();td.onclick=()=>{$i('dtog').click();render()};te.onclick=()=>{$i('der').click();render()};
+ mx.onclick=()=>{if(mxB)mxB.click();later()};
+ [$i('wm'),$i('dtog'),$i('der'),$i('rulr')].forEach(b=>b.addEventListener('click',later));
+ const hide=()=>{const w=dp.classList.contains('show')||gp.classList.contains('show');dp.classList.remove('show');gp.classList.remove('show');if(w){layout();sync()}};
+ /* بيطلع لازق بالشريط اللي فيه الزر: تحت الفوقاني أو فوق التحتاني */
+ function show(p,b){const was=p.classList.contains('show');hide();if(was)return;const bt=b.parentNode===TB.r3;p.classList.toggle('bt',bt);if(bt)$i('bbar').before(p);else $i('top').after(p);p.classList.add('show');layout();sync();
+  const o=p.querySelector('button.on');if(o)p.scrollLeft=o.offsetLeft-p.offsetLeft-p.clientWidth/2+o.offsetWidth/2}
+ tc.onclick=()=>{dp.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===curColor));show(dp,tc)};
+ tg.onclick=()=>{gp.innerHTML=GAUGES.map(g=>`<button type="button" data-g="${g}" class="${g===curGauge?'on':''}">${g} mm²</button>`).join('');show(gp,tg)};
+ dp.addEventListener('click',e=>{if(e.target.closest('button')){hide();sync()}});
+ gp.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=document.querySelector(`#wgau button[data-g="${b.dataset.g}"]`);hide();if(q)q.click();sync()});
+ const _r=render;render=function(){_r.apply(this,arguments);sync()};
+ /* المكتبة ← 🧰 أدوات */
+ const pl=$i('p-lib'),cl=$i('catlist'),box=document.createElement('div');box.id='ltools';cl.after(box);let on=false,L=[];
+ function draw(){const b=$i('cattools');if(b)b.classList.toggle('on',on);box.classList.toggle('on',on);if(!on)return;
+  L=TB.rows();const O=[tw,td,te,tc,tg,$i('rulr')];L=[...O.filter(b=>L.includes(b)),...L.filter(b=>!O.includes(b))];
+  box.innerHTML='<div class="nt">الأخضر يعني ظاهرة بالشريط. كبسة تانية عليه بتخفيها. كبسة عالاسم بتشغّل الأداة.</div>'+L.map((b,i)=>`<div class="ar"><span data-run="${i}">${TB.esc(TB.nm(b))}</span>${TB.updn(b,i)}</div>`).join('')}
+ const set=v=>{on=v;draw()};
+ function add(){if($i('cattools'))return;const b=document.createElement('button');b.id='cattools';b.type='button';b.textContent='🧰 أدوات';const q=$i('catrec');q?q.after(b):cl.prepend(b);draw()}
+ const _bc=buildCats;buildCats=function(){const r=_bc.apply(this,arguments);add();return r};add();
+ cl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id!=='cattools'){if(on)set(false);return}
+  e.stopImmediatePropagation();const q=$i('catrec');if(q&&q.classList.contains('on'))q.click();const s=$i('lsq');if(s&&s.value){s.value='';s.dispatchEvent(new Event('input'))}
+  pl.classList.remove('picked','trashv');const t=$i('cattrash');if(t)t.classList.remove('on');cl.querySelectorAll('button[data-i]').forEach(x=>x.classList.remove('on'));set(!on)},true);
+ new MutationObserver(()=>{if(on&&(pl.classList.contains('picked')||pl.classList.contains('trashv')))set(false)}).observe(pl,{attributes:true,attributeFilter:['class']});
+ box.addEventListener('click',e=>{const r=e.target.closest('[data-run]'),u=e.target.closest('[data-up],[data-dn]');
+  if(r){const b=L[+r.dataset.run];if($i('side').classList.contains('open')&&$i('side').dataset.p==='lib')openPane('lib');if(b)b.click();later();return}
+  if(u){const up=u.dataset.up!==undefined,b=L[+(up?u.dataset.up:u.dataset.dn)];if(!b)return;TB.put(b,up?TB.r1:TB.r3);sync();
+   const sc=$i('side').scrollTop;draw();$i('side').scrollTop=sc}});
+ sync();
 })();
 </script>
 <!-- LIBSHEET: المكتبة بتطلع من تحت (Bottom sheet) وكروت أكبر بشبكة (خيار ج، المرحلة 2). بتنسحب لفوق/لتحت من المقبض، وبتتسكّر بـ ✕ -->
@@ -2172,11 +2240,11 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
 #side.open[data-p="lib"]{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;height:var(--lsh,46dvh);max-height:none!important;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0003;padding:0 10px calc(8px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
 #lshd{display:none;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0 4px;margin:0 -10px 2px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 #side.open[data-p="lib"] #lshd{display:block}
-/* سلك ورسم بالتلفون: شريط صغير تحت بدل نص الشاشة؛ ▾ بتفتح الباقي */
+/* إعدادات السلك (السماكة، الترقيم، الأسهم): نافذة من تحت، بتنفتح بس بكبستها */
 #side.open[data-p="wire"]{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;max-height:62dvh!important;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0003;padding:6px 8px calc(6px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
-#p-wire:not(.wmore)>*:not(#wmode){display:none!important}
+#p-wire #wmode>*:not(#wx){display:none!important}
 #p-wire #wmode{flex-wrap:nowrap!important;overflow-x:auto;align-items:center;gap:5px;margin:0 0 4px!important;scrollbar-width:none}#p-wire #wmode>*{flex:0 0 auto}
-#p-wire #wsum{font-weight:700;direction:ltr}#p-wire #wx{margin-inline-start:auto;background:#eef1f4;border-radius:50%;width:34px;height:34px;padding:0}
+#p-wire #wsum{font-weight:700;direction:ltr}#p-wire #wx{margin-inline-start:auto;background:#eef1f4;color:#1C1D21;border-radius:50%;width:34px;height:34px;padding:0}
 #lshd .gb{width:42px;height:5px;border-radius:3px;background:#c9ced6;margin:0 auto 4px}
 #lshd .tt{display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-weight:700;font-size:15px}
 #lshd button{border:0;background:#eef0f3;color:#1C1D21;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:30px;padding:0;cursor:pointer}
@@ -3365,7 +3433,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  bD.onclick=()=>door(!(CAB&&CAB.open));
  bH.onclick=()=>{if(!CAB||CAB.doors>1)return;CAB.hinge=CAB.hinge==='R'?'L':'R';layout();render();toast('المفصلات صارت '+(CAB.hinge==='R'?'يمين':'شمال')+'.')};
  /* الأزرار بالشريط: بيبيّنوا بس لما في خزانة؛ أول مرة بينحطّوا جنب «المكتبة» بالسطر الأول */
- try{const st=JSON.parse(localStorage.getItem('petra-toolbar')||'{}')||{},known=[...(st.r1||[]),...(st.r2||[])];const r1=document.getElementById('tbr1'),lb=r1&&r1.querySelector('[data-pane="lib"]');if(lb&&!known.includes('#cabdoor')){lb.after(bD);bD.after(bH)}}catch(e){}
+ try{const st=JSON.parse(localStorage.getItem('petra-toolbar')||'{}')||{},known=[...(st.r1||[]),...(st.r2||[]),...(st.r3||[])];const r1=document.getElementById('tbr1'),lb=r1&&r1.querySelector('[data-pane="lib"]');if(lb&&!known.includes('#cabdoor')){lb.after(bD);bD.after(bH)}}catch(e){}
  let lastN=items.length;
  const _r=render;render=function(){if(CAB&&!CAB.open&&items.length>lastN){CAB.open=true;layout()}lastN=items.length;_r();
   bD.style.display=CAB?'':'none';bH.style.display=CAB&&CAB.doors<2?'':'none';
@@ -3463,7 +3531,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const bA=document.getElementById('cabadd'),bM=document.getElementById('cabmark');
  bA.onclick=()=>{if(!CAB)return;P.style.display=P.style.display==='block'?'none':'block';pad()};
  bM.onclick=()=>{mark=!mark;if(CAB&&CAB.open){CAB.open=false;layout()}render();toast(mark?'📏 علّم: اختار قطعة لتشوف بعدها عن طرف الباب وعن جارتها (mm).':'سكّرت «علّم».')};
- try{const st=JSON.parse(localStorage.getItem('petra-toolbar')||'{}')||{},known=[...(st.r1||[]),...(st.r2||[])];const h=document.getElementById('cabhinge');if(h&&h.parentNode&&h.parentNode.id==='tbr1'&&!known.includes('#cabadd')){h.after(bA);bA.after(bM)}}catch(e){}
+ try{const st=JSON.parse(localStorage.getItem('petra-toolbar')||'{}')||{},known=[...(st.r1||[]),...(st.r2||[]),...(st.r3||[])];const h=document.getElementById('cabhinge');if(h&&h.parentNode&&h.parentNode.id==='tbr1'&&!known.includes('#cabadd')){h.after(bA);bA.after(bM)}}catch(e){}
  /* أسهم 1 mm للقطعة المختارة عالباب (كبسة مطوّلة = متواصل) */
  const PD=document.getElementById('ddn'),PT=document.getElementById('ddnt');let rep=null,rep0=null;
  function step(dx,dy){const d=devs().find(x=>x.id===dsel);if(!d||!CAB||CAB.open)return;const m=R+8;
