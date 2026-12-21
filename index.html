@@ -1033,9 +1033,11 @@ $('#frame').addEventListener('pointerdown',e=>{
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
   const it=byId(+g.dataset.id);
-  if((it.type==='duct'||it.type==='vduct')&&!it._ul){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch'};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه وفلّت.');render()}},2000);return}
-  sel=it.id;delFor=null;confirmDel=null;
+  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},2000);return}
+  if(sel!==it.id)window.__pillArm=null;sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);
+  /* السكة والكشكبل: كبسة = ▲▼ وتحريك؛ مسكة ثانيتين بلا تحريك ← «🗑 حذف» و«📐 القياس / ↔ الطول» */
+  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render()}},2000)}
   /* القطع عالسكة: مسكة ثانيتين عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
   if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=e.pointerType==='touch'&&window.__arm!==it.id;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.wait=false;D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
   else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
@@ -1093,7 +1095,7 @@ window.addEventListener('pointerup',e=>{
  endPtr(e);
  if(mh){if(!mh.moved){if(hm3Of(mh.it))hmStep(mh.it,0);else{mh.it.on=!mh.it.on;animMcb(mh.it);render()}}mh=null;return}
  if(hd){hd=null;return}
- if(pan){const mv=pan.moved;pan=null;if(!mv){sel=null;render()}return}
+ if(pan){const mv=pan.moved,du=pan.duct;pan=null;if(!mv){sel=du?du.id:null;delFor=null;confirmDel=null;render()}return}
  if(kd){kd=null;return}
  if(tdrag){
   ghost.style.display='none';
@@ -3628,9 +3630,9 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function pill(){const o=document.getElementById('dszpill');if(o)o.remove();const ov=document.getElementById('dfitov');if(ov)ov.remove();
   if(FX){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dfitov';g.setAttribute('pointer-events','none');
    g.innerHTML=FX.ghost.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#1565c0" fill-opacity=".18" stroke="#1565c0" stroke-width="1.4" stroke-dasharray="5 3"/>`).join('')+FX.red.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#ef4444" fill-opacity=".35" stroke="#dc2626" stroke-width="1.6"/>`).join('');svg.appendChild(g)}
-  const it=selR();if(!it){dconf=null;return}if(dconf!==it.id)dconf=null;
+  const it=selR();if(!it){dconf=null;window.__pillArm=null;return}if(dconf!==it.id)dconf=null;if(window.__pillArm!==it.id)return;
   const R=it.type==='rail',V=it.type==='vduct',z=R?null:dzOf(it);
-  const cx=V?it.x+it.w/2:it.x+it.w/2,cy=V?it.y+it.h/2-40:R?it.y-16:it.y+it.h/2;
+  const cx=it.x+it.w/2,cy=V?it.y+it.h/2-40:(it.y>26?it.y-16:it.y+it.h+16);/* الأفقي فوقو (أو تحتو إذا عالحفّة) لحتى ما يغطّي ▲▼ */
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dszpill';
   const del=dconf===it.id?'🗑 أكيد؟':'🗑 حذف';
   if(V){g.innerHTML=btn(cx+48,cy,62,'sz',`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a')+btn(cx-48,cy,58,'del',del,'#c62828',1);g.setAttribute('transform',`rotate(${VROT} ${cx} ${cy})`)}
