@@ -101,7 +101,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 #dpal button.on{box-shadow:0 0 0 3px var(--acc)}
 #ghost.sm{padding:2px 8px;font-size:11px;border-radius:10px;transform:translate(-50%,-100%);opacity:.85}#fhl{position:fixed;z-index:8;pointer-events:none;display:none;border:2px dashed #2f80ff;background:rgba(64,150,255,.22);border-radius:3px}#fhl b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;background:#2f80ff;padding:1px 6px;border-radius:8px;margin-top:3px}
 .fchip{display:flex;gap:4px;align-items:center;padding:4px 6px;margin-top:4px;border:1px dashed var(--acc);border-radius:10px;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:12px}.fchip .sp{flex:1}.fchip button{padding:2px 8px;font-size:12px}
-#demo,#dclr,#wm,#feed,#feedb,#dtog{display:none!important}#wmode button.on,#wgau button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#wgau button{min-width:42px;direction:ltr}#p-wire .row:has(#wsz),#p-wire .row:has(#wnum){display:none!important}
+#demo,#dclr,#wm,#feed,#feedb,#dtog{display:none!important}#wmode button.on,#wgau button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#wgau button{min-width:42px;direction:ltr}#wmidr button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#p-wire .row:has(#wsz),#p-wire .row:has(#wnum){display:none!important}
 .tb[data-pane="set"],#p-set>b,#nudge>b,#nudge>button[data-d],#nudge>.note{display:none!important}#nudge{margin:0!important}
 #p-lib>b,#p-lib>.note,#libx{display:none!important}
 #catbtn{display:none!important}#p-lib:not(.picked) #tray{display:none!important}
@@ -161,7 +161,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
     <div class="pane" id="p-wire"><b>سلك ورسم</b><div class="row" id="wmode" style="margin:6px 0"><button data-m="w">〰 سلك كهربا</button><button data-m="d">✏ رسم</button><button id="der">🧽 محاة</button></div>
       <div class="note">«سلك كهربا»: اضغط طرف ثم طرف تاني. «رسم»: ارسم بإصبعك (إذا بلّشت وخلّصت على طرفين بيصير سلك). اضغط على السلك لتحديده وتغيير لونه أو سماكته أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div><div class="note" style="margin-top:6px">اللون</div>
       <div id="pal" class="row" style="margin:6px 0"></div>
-      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wauto" checked style="width:20px;height:20px"> 🔢 ترقيم تلقائي للأسلاك الجديدة</label></div><div class="note" style="margin-top:2px">لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانيتين.</div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
+      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wauto" checked style="width:20px;height:20px"> 🔢 ترقيم تلقائي للأسلاك الجديدة</label></div><div class="row" style="margin-top:6px"><span>الأرقام</span></div><div class="row" id="wmidr" style="margin:4px 0"><button data-v="0">أ · عالطرفين بس</button><button data-v="1">ب · عالطرفين + بالنص</button></div><div class="row" style="margin-top:4px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="warr" style="width:20px;height:20px"> ➤ أسهم اتجاه التغذية (دخول / خروج)</label></div><div class="note" style="margin-top:2px">لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانيتين.</div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
       <div class="row" style="margin-top:6px"><span>حجم الأرقام</span><input id="wsz" type="range" min="25" max="400" step="5" value="100" style="flex:1;min-width:80px;padding:0"><bdi dir="ltr" id="wszv">100%</bdi></div>
       <div class="row" style="margin-top:6px"><button id="wdel">حذف السلك المحدد</button><button id="wclr">مسح كل الأسلاك</button></div>
     </div>
@@ -545,8 +545,30 @@ function cutDuct(P,DS){const out=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-
  if(tm!==null){if(tm>0)out.push([+(a[0]+(b[0]-a[0])*tm).toFixed(2),+(a[1]+(b[1]-a[1])*tm).toFixed(2)]);return out}
  out.push(b)}
  return P.slice(0,3)}
+/* اتجاه التغذية لكل سلك: أقصر طريق من المصدر (بالأسلاك والوصلات الداخلية للقطع، مهما كانت حالتها) */
+function feedDirs(){
+ const adj=new Map(),add=(a,b)=>{(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)};
+ wires.forEach(w=>add(w.a,w.b));
+ try{if(typeof doorClosed==='function')doorClosed().forEach(([a,b])=>add(a,b))}catch(e){}
+ const P=[['1','2'],['3','4'],['5','6'],['7','8']];
+ items.forEach(i=>{const I=k=>i.id+':'+k,ks=terms(i).map(t=>t.k),has=k=>ks.includes(k);
+  if(i.fd)(i.fd.map||[]).forEach(([a,b])=>add(I(a),i.fd.m+':'+b));
+  if(i.type==='src')return;
+  P.forEach(([a,b])=>{if(has(a)&&has(b)&&i.type!=='relay')add(I(a),I(b))});
+  /* الحمل (ملف، لمبة) ما منمرق منو: التغذية من الطرفين بتوصل لعندو */
+  const rl=i.type==='relay'||(isU(i.type)&&role(i.type)==='R'&&has('9')&&has('13'));
+  if(rl)[1,2,3,4].forEach(k=>{add(I(k),I(k+4));add(I(k),I(k+8))});
+  ks.forEach(k=>{if(has(k+"'"))add(I(k),I(k+"'"))});
+  if(isU(i.type)&&!rl)pairsByName(ks).forEach(([a,b])=>add(I(a),I(b)));
+  if(isAux(i))auxPairs(i).forEach(([a,b])=>add(I(a),I(b)));
+ });
+ const D=new Map(),q=[];
+ items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{const id=sx.id+':'+t.k;D.set(id,0);q.push(id)}));
+ for(let h=0;h<q.length;h++){const x=q[h],d=D.get(x);(adj.get(x)||[]).forEach(y=>{if(!D.has(y)){D.set(y,d+1);q.push(y)}})}
+ const r={};wires.forEach(w=>{const a=D.get(w.a),b=D.get(w.b);if(a!=null&&b!=null&&a!==b)r[w.id]=a<b?1:-1});return r;
+}
 function wiresSvg(){
- let g='',gf='';computeLanes();
+ let g='',gf='';computeLanes();const FDIR=window.WARR?feedDirs():{};
  wires.forEach(w=>{
   const q=wirePts(w);if(!q)return;
   const pts=q.pts.map(p=>p.join(',')).join(' ');
@@ -558,6 +580,18 @@ function wiresSvg(){
   g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
   if(selW===w.id){const bx=q.lx??(q.a.x+q.b.x)/2,by=q.my+5;gf+=`<g transform="translate(${bx} ${by}) scale(0.5) translate(${-bx} ${-by})"><g data-wdel="${w.id}" style="cursor:pointer"><rect x="${bx-44}" y="${by-14}" width="88" height="28" rx="14" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="${bx-29}" cy="${by}" r="8.5" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${bx+10}" y="${by+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">حذف ${String(w.num||w.id).replace(/</g,'')}</text></g><g data-wdelx="1" style="cursor:pointer"><circle cx="${bx+58}" cy="${by}" r="12" fill="#5d6773" stroke="#fff" stroke-width="1.5"/><path d="M${bx+53.5},${by-4.5} L${bx+62.5},${by+4.5} M${bx+62.5},${by-4.5} L${bx+53.5},${by+4.5}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></g>`}
   if(w.num!==''&&w.num!=null){
+   /* أرقام عالطرفين (متل حلقات الترقيم عالسلك الحقيقي): حلقة بيضا عالسلك قريبة من كل طرف */
+   const fe=2.6*wSize/100*((w.ls||100)/100),ns=String(w.num),P=q.pts,on=window.__wlab===w.id||selW===w.id,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':w.color,tw=ns.length*0.62*fe+fe*0.7,bh=fe*1.35;
+   const along=(Q,d)=>{for(let i=0;i<Q.length-1;i++){const dx=Q[i+1][0]-Q[i][0],dy=Q[i+1][1]-Q[i][1],L=Math.hypot(dx,dy);if(d<=L||i===Q.length-2){const f=L?Math.min(1,d/L):0;return[Q[i][0]+dx*f,Q[i][1]+dy*f]}d-=L}return Q[0]};
+   let T=0;for(let i=0;i<P.length-1;i++)T+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
+   const de0=Math.min(3.2+fe*0.9,T*0.3),isS=t=>{const it=/^\d/.test(t)?byId(+t.split(':')[0]):null;return it&&it.type==='src'},dA0=isS(w.a)?Math.min(de0+6,T*0.3):de0,dB0=isS(w.b)?Math.min(de0+6,T*0.3):de0;
+   const dir=FDIR[w.id];
+   if(dir)[[P,dir>0?-1:1,dA0],[P.slice().reverse(),dir>0?1:-1,dB0]].forEach(([Q,io,de])=>{const [x0,y0]=along(Q,de),[x1,y1]=along(Q,de+0.6);let ux=x1-x0,uy=y1-y0;const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;const vert=Math.abs(uy)>Math.abs(ux),gap=(vert?bh:tw)/2+bh/2+fe*0.25,dA=de+gap;if(dA+bh/2>T*0.45)return;
+    const [ax,ay]=along(Q,dA),[bx2,by2]=along(Q,dA+0.6);let vx=bx2-ax,vy=by2-ay;const vl=Math.hypot(vx,vy)||1;vx=vx/vl*-io;vy=vy/vl*-io;const k=bh*0.32,px=-vy,py=vx;
+    gf+=`<g data-wlab="${w.id}" data-wend="1" data-warr="${io<0?'out':'in'}" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${ax-bh/2}" y="${ay-bh/2}" width="${bh}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><path d="M${ax+vx*k},${ay+vy*k} L${ax-vx*k+px*k},${ay-vy*k+py*k} L${ax-vx*k-px*k},${ay-vy*k-py*k}Z" fill="#0b2a5b" pointer-events="none"/></g>`});
+   [along(P,dA0),along(P.slice().reverse(),dB0)].forEach(([x,y])=>{gf+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
+  }
+  if(w.num!==''&&w.num!=null&&window.WMID!==false){
    let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
    const R=(!w.path||!w.path.length)&&(RLN[w.id+'a']||RLN[w.id+'b']),ns=String(w.num),gt=R?'':w.g;
    if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
@@ -2921,15 +2955,20 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* المسكة عالرقم: كبسة قصيرة = اختيار السلك، ثانيتين = لوحة الرقم، وبعدها السحب بيمشّيه على طول السلك */
  const svgEl=document.getElementById('cv');
  window.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-wlab]');if(!g||!svgEl.contains(g))return;const w=wires.find(x=>x.id===+g.dataset.wlab);if(!w)return;
-  e.preventDefault();e.stopImmediatePropagation();const H={w,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:window.__wlab===w.id,mv:false};hold=H;
-  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast('🔢 حرّك الرقم بإصبعك على طول السلك، أو بالأسهم تحت. A−/A+ للحجم.')}},2000)},true);
+  e.preventDefault();e.stopImmediatePropagation();const H={w,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:window.__wlab===w.id,mv:false,end:!!g.dataset.wend};hold=H;
+  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast(H.end?'🔢 عدّل الرقم تحت. A−/A+ للحجم.':'🔢 حرّك الرقم بإصبعك على طول السلك، أو بالأسهم تحت. A−/A+ للحجم.')}},2000)},true);
  window.addEventListener('pointermove',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-H.x0,e.clientY-H.y0)>8)H.mv=true;
-  if(H.on&&H.mv){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
+  if(H.on&&H.mv&&!H.end){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
  window.addEventListener('pointerup',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.stopImmediatePropagation();clearTimeout(H.t);hold=null;
   if(!H.on&&!H.mv){selW=H.w.id;try{syncWire()}catch(er){}render();toast(wInfo(H.w))}},true);
  window.addEventListener('pointercancel',()=>{if(hold){clearTimeout(hold.t);hold=null}},true);
  /* ترقيم تلقائي (بينحفظ بالمتصفح) */
  const A=document.getElementById('wauto');try{window.WAUTO=localStorage.getItem('petra-wauto')!=='0'}catch(e){window.WAUTO=true}if(A){A.checked=window.WAUTO;A.onchange=()=>{window.WAUTO=A.checked;try{localStorage.setItem('petra-wauto',A.checked?'1':'0')}catch(e){}toast(A.checked?'🔢 الأسلاك الجديدة بتاخد رقم لحالها.':'الأسلاك الجديدة بلا رقم، إلا إذا كتبت «رقم السلك الجاي».')}}
+ /* الرقم اللي بالنص (ب) اختياري، والطرفين (أ) دايماً */
+ const MR=document.getElementById('wmidr');try{window.WMID=localStorage.getItem('petra-wmid')!=='0'}catch(e){window.WMID=true}
+ const mrSync=()=>MR&&MR.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===window.WMID));mrSync();
+ if(MR)MR.onclick=e=>{const b=e.target.closest('button');if(!b)return;window.WMID=b.dataset.v==='1';try{localStorage.setItem('petra-wmid',window.WMID?'1':'0')}catch(er){}mrSync();render();toast(window.WMID?'🔢 الرقم عالطرفين وبالنص.':'🔢 الرقم عالطرفين بس.')};
+ const AR=document.getElementById('warr');try{window.WARR=localStorage.getItem('petra-warr')==='1'}catch(e){window.WARR=false}if(AR){AR.checked=window.WARR;AR.onchange=()=>{window.WARR=AR.checked;try{localStorage.setItem('petra-warr',AR.checked?'1':'0')}catch(e){}render();toast(AR.checked?'➤ السهم لجوّا القطعة = دخول، ولبرّا = خروج.':'بلا أسهم.')}}
  const _r=render;render=function(){_r();if(window.__wlab!=null&&!W())window.__wlab=null;show()};
  window.__wlabT={open:id=>{const w=wires.find(x=>x.id===id);if(w)open(w)},step,size,setScope:v=>{scope=v;show()},close};
 })();
