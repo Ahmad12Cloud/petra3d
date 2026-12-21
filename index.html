@@ -3472,7 +3472,13 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='fing';
   const tw=f.t.length*fz*0.5+14*k,by=f.y+(f.y>(CAB?geoD().y0+CAB.H*0.85:PH*0.85)?-36*k:14*k);
   g.innerHTML=`<g pointer-events="none"><line x1="${f.ex}" y1="${f.y}" x2="${f.x}" y2="${f.y}" stroke="${c}" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/><line x1="${f.x}" y1="${f.ey}" x2="${f.x}" y2="${f.y}" stroke="${c}" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>${on?`<circle cx="${f.x}" cy="${f.y}" r="${16*k}" fill="${rc}" opacity=".18"/>`:''}<circle cx="${f.x}" cy="${f.y}" r="${(on?10:8)*k}" fill="none" stroke="${rc}" stroke-width="${2*k}"/><circle cx="${f.x}" cy="${f.y}" r="${2*k}" fill="${rc}"/><rect x="${f.x-tw/2}" y="${by}" width="${tw}" height="${21*k}" rx="${6*k}" fill="${on?'#92400e':'#1e293b'}"/><text x="${f.x}" y="${by+15*k}" font-size="${fz}" text-anchor="middle" fill="#fff" font-family="system-ui,Arial" style="direction:rtl">${f.t}</text></g><circle data-fing="1" cx="${f.x}" cy="${f.y}" r="${18*k}" fill="transparent" style="cursor:move;touch-action:none"/>`;
-  svgEl.appendChild(g)}
+  svgEl.appendChild(g);
+  /* الكتابة ما تطلع برّا الشاشة: قيس عرضها الحقيقي وزيحها لجوّا */
+  try{const tx=g.querySelector('text'),rc0=g.querySelector('rect'),w=tx.getComputedTextLength()+14*k,m=svgEl.getScreenCTM(),vb=svgEl.viewBox.baseVal,pad=4*k;
+   let L=vb&&vb.width?vb.x:-1e9,R=vb&&vb.width?vb.x+vb.width:1e9;
+   if(m&&m.a){const sr=svgEl.getBoundingClientRect(),fr=(document.getElementById('frame')||svgEl).getBoundingClientRect(),a=Math.max(0,sr.left,fr.left),b=Math.min(innerWidth,sr.right,fr.right);L=Math.max(L,(a-m.e)/m.a);R=Math.min(R,(b-m.e)/m.a)}
+   let cx=f.x;if(R-L>w+2*pad)cx=Math.max(L+pad+w/2,Math.min(R-pad-w/2,cx));
+   rc0.setAttribute('x',cx-w/2);rc0.setAttribute('width',w);tx.setAttribute('x',cx)}catch(_){}}
  window.__fing={get:()=>fing,draw:drawFing};
  const _r=render;render=function(){_r();drawFing();bA.style.display=CAB?'':'none';bM.style.display=CAB?'':'none';bM.classList.toggle('on',mark);if(!CAB)P.style.display='none';pad()};
  render();
