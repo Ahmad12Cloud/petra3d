@@ -3590,7 +3590,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  G.innerHTML=DSIZES.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${prof(w,h)}<bdi dir="ltr">${w}×${h}</bdi></button>`).join('');
  const selD=()=>{const it=byId(sel);return it&&(it.type==='duct'||it.type==='vduct')?it:null};
  function mark(){const z=mode==='item'&&selD()?dzOf(selD()):DSZ;G.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.w===z[0]&&+b.dataset.h===z[1]));pop.querySelectorAll('[data-cov]').forEach(b=>b.classList.toggle('on',(b.dataset.cov==='1')===DCOV))}
- window.openDsz=m=>{mode=m;mark();pop.classList.add('on');const o=G.querySelector('.on');if(o)o.scrollIntoView({block:'nearest'})};
+ /* الكبسة اللي فتحت اللستة (pointerdown عالزر) بتبعت «click» لما ترفع إصبعك، وبتوقع على خانة باللستة وبتختارها لحالها.
+    أي «click» ما قبلو لمسة جديدة جوّا اللستة منتجاهلها */
+ let dszAt=0,dszDown=false;pop.addEventListener('pointerdown',()=>{dszDown=true},true);
+ pop.addEventListener('click',e=>{if(!dszDown&&Date.now()-dszAt<2000){e.preventDefault();e.stopImmediatePropagation()}},true);
+ window.openDsz=m=>{mode=m;mark();dszAt=Date.now();dszDown=false;pop.classList.add('on');const o=G.querySelector('.on');if(o)o.scrollIntoView({block:'nearest'})};
  const close=()=>pop.classList.remove('on');pop.querySelector('.x').onclick=close;
  function resize(it,w,h){const V=it.type==='vduct';it.dz=[w,h];
   if(V){const left=it.x+it.w/2<PW/2;it.w=w;it.x=left?10:PW-10-w}else{const c=it.y+it.h/2;it.h=w;it.y=Math.max(0,Math.min(PH-w,Math.round(c-w/2)))}
