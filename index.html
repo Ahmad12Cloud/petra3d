@@ -739,7 +739,7 @@ function drawItem(it,bad,ghost){
  }
  return g+'</g>';
 }
-const DC='#7a8494',DCOK='#2e7d32';
+const DC='#7a8494',DCOK='#2e7d32',VDT='📐 القياسات بالـ mm: الفراغ بين الكشكبلين وطول الكشكبل وبعدو عن الحفّات، والبرتقاني لحد أول قطعة. بتروح لما تكبس برّا.';
 // خطوط المسافات: ستايل ناعم، رقم بس (بلا كتابات)، وأخضر لما الجهتين متساويين (بالنص)
 function dline(v,c,a,b,t,col){
  const h=(Math.abs(b-a));if(h<0.01)return '';col=col||DC;
@@ -775,9 +775,32 @@ function partDuct(ref){
 }
 /* اسم الشي اللي رح ينحذف، لرسالة «متأكد تحذف …؟» */
 function delName(it){if(!it)return 'القطعة';if(it.type==='rail')return 'السكة';if(it.type==='duct'||it.type==='vduct')return 'الكشكبل';const d=DEF[it.type]||{};return '«'+(it.name||d.sub||d.label||'القطعة')+'»'}
+/* الكشكبل العمودي (بمسكة ثانيتين): الفراغ الصافي لحد الكشكبل المقابل، والبرتقاني لأول قطعة بكل سكة، وطولو، وبعدو عن حفّات الصاجة */
+function vductDims(ref){
+ const R=n=>Math.round(n*10)/10,OR='#ea580c',lf=ref.x+ref.w/2<PW/2,s=lf?1:-1,xi=lf?ref.x+ref.w:ref.x,xo=lf?ref.x:ref.x+ref.w,edge=lf?0:PW;
+ const L=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1" pointer-events="none"/>`;
+ const T=(x,y,t,c,an,rot)=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" text-anchor="${an}" direction="ltr" fill="${c}" ${rot?`transform="rotate(-90 ${x} ${y})"`:''} style="paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none">${R(t)} mm</text>`;
+ const H=(a,b,y,c)=>L(a,y,b,y,c)+L(a,y-3.5,a,y+3.5,c)+L(b,y-3.5,b,y+3.5,c),V=(x,a,b,c)=>L(x,a,x,b,c)+L(x-3.5,a,x+3.5,a,c)+L(x-3.5,b,x+3.5,b,c);
+ const op=items.filter(i=>i.type==='vduct'&&i.id!==ref.id&&(i.x+i.w/2<PW/2)!==lf)[0],far=op?(lf?op.x:op.x+op.w):(lf?PW:0);
+ let g='';const busy=[];
+ items.filter(i=>i.type==='duct').forEach(d=>busy.push([d.y,d.y+d.h]));
+ items.filter(i=>i.type==='rail').forEach(r=>{
+  const ps=items.filter(i=>i.rail===r.id),bt=Math.max(r.y+r.h,...ps.map(i=>i.y+i.h)),tp=Math.min(r.y,...ps.map(i=>i.y));
+  const e=lf?Math.min(...(ps.length?ps:[r]).map(i=>i.x)):Math.max(...(ps.length?ps:[r]).map(i=>i.x+i.w)),d=(e-xi)*s,y=bt+9;busy.push([tp,bt+24]);
+  if(d>0.5){const c=ps.length?OR:DC;g+=H(xi,e,y,c)+(d>60?T((xi+e)/2,y-4,d,c,'middle'):T(e+s*4,y+4.5,d,c,lf?'start':'end'))}});
+ /* الفراغ الصافي: بأوسع محل فاضي بالطول */
+ busy.sort((a,b)=>a[0]-b[0]);let cur=ref.y,best=[ref.y,ref.y];busy.concat([[ref.y+ref.h,0]]).forEach(([a,b])=>{if(a-cur>best[1]-best[0])best=[cur,a];cur=Math.max(cur,b)});
+ const ym=(best[0]+best[1])/2;g+=H(xi,far,ym,DC)+T((xi+far)/2,ym-4,Math.abs(far-xi),DC,'middle');
+ /* الطول، والبعد عن حفّات الصاجة */
+ g+=V(xo-s*5,ref.y,ref.y+ref.h,DC)+T(xo-s*5+4.5,ref.y+ref.h*0.78,ref.h,DC,'middle',1);
+ const cx=ref.x+ref.w/2,bt=PH-ref.y-ref.h;
+ if(ref.y>0.5)g+=V(cx,0,ref.y,DC)+T(cx+s*7,ref.y/2+4.5,ref.y,DC,lf?'start':'end');
+ if(bt>0.5)g+=V(cx,PH-bt,PH,DC)+T(cx+s*7,PH-bt/2+4.5,bt,DC,lf?'start':'end');
+ const oe=Math.abs(xo-edge),ys=ref.y+ref.h*0.9;if(oe>0.5)g+=H(edge,xo,ys,DC)+T(cx+4.5,ys,oe,DC,'middle',1);
+ return g}
 function dimsSvg(ref){
  const R=n=>Math.round(n*10)/10;
- if(ref.type==='vduct')return '';
+ if(ref.type==='vduct')return (window.__dimK||1)>1?vductDims(ref):'';
  const G=gapsOf(ref);if(!G)return '';
  const g1=G.a1-G.a0,g2=G.b1-G.b0,col=Math.abs(g1-g2)<0.5&&g1>0.5?DCOK:DC;
  if(G.v){const x=(window.__dimK||1)>1?ref.x+ref.w*0.75:ref.x+Math.min(ref.w*0.5,ref.w-30);let g=dline(true,x,G.a0,G.a1,R(g1),col)+dline(true,x,G.b0,G.b1,R(g2),col);
@@ -1041,11 +1064,11 @@ $('#frame').addEventListener('pointerdown',e=>{
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
   const it=byId(+g.dataset.id);
-  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast('الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},2000);return}
+  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast(it.type==='vduct'?VDT:'الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},2000);return}
   if(sel!==it.id)window.__pillArm=null;sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);
   /* السكة والكشكبل: كبسة = ▲▼ وتحريك؛ مسكة ثانيتين بلا تحريك ← «🗑 حذف» و«📐 القياس / ↔ الطول» */
-  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render();if(it.type!=='vduct')toast('📐 القياسات بالـ mm: للكشكبل فوق وتحت، والبرتقاني لحرف القاطع. بتضل وانت عم تحرّك، وبتروح لما تكبس برّا.')}},2000)}
+  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render();toast(it.type==='vduct'?VDT:'📐 القياسات بالـ mm: للكشكبل فوق وتحت، والبرتقاني لحرف القاطع. بتضل وانت عم تحرّك، وبتروح لما تكبس برّا.')}},2000)}
   /* القطع عالسكة: مسكة ثانيتين عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
   if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=e.pointerType==='touch'&&window.__arm!==it.id;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.wait=false;D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
   else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
