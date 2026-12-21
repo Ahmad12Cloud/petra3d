@@ -2,7 +2,7 @@
    ملفات التطبيق: من الشبكة أول (لحتى كل تحديث يوصل)، وإذا ما في نت من النسخة المحفوظة.
    الخطوط من Google: من المحفوظ أول. */
 const CACHE = 'petra3d-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './brand/petra_power_logo.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

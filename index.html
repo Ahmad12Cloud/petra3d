@@ -1793,7 +1793,7 @@ function idb(){return new Promise(res=>{try{const r=indexedDB.open('petra-parts'
 function tx(mode,f){return new Promise(res=>{if(!db){res(null);return}try{const t=db.transaction('parts',mode),s=t.objectStore('parts'),q=f(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
 function reg(p){
  const nw=!DEF[p.id]||DEF[p.id].missing;
- DEF[p.id]={w:p.w,h:p.h,label:p.model||'',sub:String(p.name||'').split(' – ')[0],dim:`${p.w}×${p.h}`,img:p.src,src:p.src,rail:p.rail,terms:p.terms,section:p.section||'',kind:p.kind||'',variant:p.variant||'',ui:p.ui||'',hdl:(/^GEYA GYM9 [1-4]P C\d+$/.test(p.model||'')&&p.kind==='mcb'?CATL[0].hdl:p.hdl)};
+ DEF[p.id]={w:p.w,h:p.h,label:p.model||'',sub:String(p.name||'').split(' – ')[0],dim:`${p.w}×${p.h}`,img:p.src,src:p.src,rail:p.rail,terms:p.terms,section:p.section||'',nameEn:p.nameEn||'',kind:p.kind||'',variant:p.variant||'',ui:p.ui||'',hdl:(/^GEYA GYM9 [1-4]P C\d+$/.test(p.model||'')&&p.kind==='mcb'?CATL[0].hdl:p.hdl)};
  const old=document.querySelector(`.chip[data-t="${p.id}"]`);if(old)old.remove();addChip(p.id);if(!p.builtin)mem.set(p.id,p);
  buildCats();
 }
@@ -2725,8 +2725,343 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function done(){if(keep){sel=keep.sel;selW=keep.selW;keep=null;render()}}
  window.addEventListener('beforeprint',()=>{if(!keep)build()});
  window.addEventListener('afterprint',done);
- b.addEventListener('click',()=>{build();setTimeout(()=>{window.print()},50)});
+ b.addEventListener('click',()=>{if(window.__sd){__sd.open();return}build();setTimeout(()=>{window.print()},50)});
  window.__pdf={build,done};
+})();
+</script>
+<!-- SHOP DRAWING: «📄 PDF» بيفتح خيارات: ملف المشروع أو رسومات تنفيذ (Shop Drawing) بأسلوب رسومات الشركة، عربي + إنكليزي، ورق A4 أو A3 -->
+<style>
+#sdm{position:fixed;inset:0;background:#0007;z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
+#sdm.on{display:flex}
+#sdm .bx{background:var(--card,#fff);color:var(--ink,#1d232b);border-radius:14px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 40px #0005;direction:rtl}
+#sdm h3{margin:0 0 10px;font-size:17px}
+#sdm .lb{font-size:13px;color:var(--mut,#5d6773);margin:10px 0 5px}
+#sdm .seg{display:flex;gap:6px;flex-wrap:wrap}
+#sdm .seg button{flex:1;padding:8px 6px;border-radius:10px;font-size:13.5px;min-width:120px}
+#sdm .seg button.on{background:var(--acc,#0b63c5);color:#fff;border-color:var(--acc,#0b63c5)}
+#sdm .fl{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;font-size:13px}
+#sdm .fl input{padding:7px 8px;border-radius:8px;font-size:14px;min-width:0}
+#sdm .ft{display:flex;gap:8px;margin-top:14px}
+#sdm .ft button{flex:1;padding:10px;border-radius:10px;font-size:15px}
+#sdm .ft .go{background:var(--acc,#0b63c5);color:#fff;border-color:var(--acc,#0b63c5);font-weight:700}
+#sdm .cl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:12.5px}#sdm .cl label{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line,#d5dae0);border-radius:8px;padding:4px 2px}#sdm .cl input{width:38px;height:26px;border:0;padding:0;background:none}
+#sdm .nt{font-size:12px;color:var(--mut,#5d6773);margin-top:8px;line-height:1.6}
+@media print{#sdm{display:none!important}#prt .sdp{break-after:page;page-break-after:always;overflow:hidden;margin:0;padding:0}#prt .sdp:last-child{break-after:auto;page-break-after:auto}#prt .sdp svg{display:block;width:100%;height:100%}}
+</style>
+<div id="sdm" aria-hidden="true"><div class="bx">
+ <h3>📄 تصدير PDF</h3>
+ <div class="lb">شو بدك تصدّر؟</div>
+ <div class="seg" id="sdtype"><button type="button" data-v="file">📄 ملف المشروع</button><button type="button" data-v="sd">📐 رسومات تنفيذ<br><small>Shop Drawing</small></button></div>
+ <div class="lb">مقاس الورقة</div>
+ <div class="seg" id="sdpaper"><button type="button" data-v="A4">A4</button><button type="button" data-v="A3">A3</button></div>
+ <div id="sdmeta"><div class="lb">معلومات الرسمة (بتنحفظ لهالجهاز)</div>
+  <div class="fl">
+   <span>المشروع · Project</span><input id="sd_proj" dir="auto">
+   <span>الزبون · Client</span><input id="sd_cli" dir="auto">
+   <span>اسم اللوحة · Designation</span><input id="sd_des" dir="auto" placeholder="PANEL-01">
+   <span>المصمّم · Designer</span><input id="sd_dsg" dir="auto">
+   <span>التدقيق · Checked</span><input id="sd_chk" dir="auto">
+  </div>
+  <div class="lb">ألوان الخطوط بالمخطط الكهربائي (كل بلد إلو ألوانو)</div>
+  <select id="sd_cpre" style="width:100%;padding:7px;border-radius:8px;font-size:14px">
+   <option value="petra">رسومات الشركة: الفاز أحمر، النيوترال أزرق</option>
+   <option value="iec">IEC 60445 (أوروبا وبريطانيا الجديد): L1 بني، L2 أسود، L3 رمادي، N أزرق</option>
+   <option value="bs">النظام القديم (بريطاني/خليجي): L1 أحمر، L2 أصفر، L3 أزرق، N أسود</option>
+   <option value="us">أميركا (NEC): L1 أسود، L2 أحمر، L3 أزرق، N أبيض</option>
+   <option value="custom">مخصّص (بإيدي)</option>
+  </select>
+  <div class="cl" id="sdcols"></div>
+  <div class="nt">الرسومات بالإنكليزي والعربي. اللوحات: الفهرس، المخطط الكهربائي (رموز IEC)، مخطط التركيب (Layout)، جدول الكميات (BOQ)، جدول الأسلاك.</div>
+ </div>
+ <div class="ft"><button type="button" class="go" id="sdgo">تصدير</button><button type="button" id="sdx">إلغاء</button></div>
+</div></div>
+<script>
+(function(){
+ const M=document.getElementById('sdm'),P=document.getElementById('prt');if(!M||!P||!window.__pdf)return;
+ const KEY='petra-sd-meta';let meta={};try{meta=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){meta={}}
+ let opt={type:meta.type==='file'?'file':'sd',paper:meta.paper==='A3'?'A3':'A4'};
+ const $i=id=>document.getElementById(id),F=['proj','cli','des','dsg','chk'];
+ function seg(id,k){M.querySelectorAll('#'+id+' button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt[k]);b.onclick=()=>{opt[k]=b.dataset.v;sync()}})}
+ function sync(){seg('sdtype','type');seg('sdpaper','paper');$i('sdmeta').style.display=opt.type==='sd'?'':'none'}
+ const CK=[['L','الفاز L'],['L1','L1'],['L2','L2'],['L3','L3'],['N','النيوترال N'],['PE','الأرضي PE'],['C','التحكّم']];
+ function cfill(c){CK.forEach(([k])=>{const el=$i('sdc_'+k);if(el&&c[k])el.value=c[k]})}
+ function cinit(){const box=$i('sdcols');if(!box||box.dataset.ok)return;box.dataset.ok=1;box.innerHTML=CK.map(([k,n])=>`<label>${n}<input type="color" id="sdc_${k}"></label>`).join('');
+  $i('sd_cpre').onchange=e=>{const v=e.target.value;if(window.__sdCPRE&&__sdCPRE[v])cfill(__sdCPRE[v])};
+  CK.forEach(([k])=>{$i('sdc_'+k).oninput=()=>{$i('sd_cpre').value='custom'}})}
+ function open(){cinit();const PR=window.__sdCPRE||{};$i('sd_cpre').value=meta.cpre||'petra';cfill(Object.assign({},PR.petra||{},(meta.cpre&&meta.cpre!=='custom'&&PR[meta.cpre])||{},meta.cpre==='custom'?meta.col||{}:{}));const pn=(($i('pname')||{}).value||'').trim();F.forEach(f=>{$i('sd_'+f).value=meta[f]??''});if(!$i('sd_proj').value&&pn)$i('sd_proj').value=pn;sync();M.classList.add('on');M.setAttribute('aria-hidden','false')}
+ function close(){M.classList.remove('on');M.setAttribute('aria-hidden','true')}
+ /* اللوغو: بنحوّلو dataURL قبل الطباعة لحتى يطلع أكيد */
+ let LOGO='brand/petra_power_logo.png';
+ fetch(LOGO).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const f=new FileReader();f.onload=()=>{LOGO=f.result};f.readAsDataURL(b)}).catch(()=>{});
+ const E=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const R='#e53935',BL='#1e63d6',G='#16a34a',K='#111',C='#0891b2',Y='#c9a400',GR='#6b7280';
+ const FE="Consolas,'DejaVu Sans Mono','Courier New',monospace",FA="Tahoma,'Segoe UI','Noto Sans Arabic',Arial,sans-serif";
+ const r1=v=>Math.round(v*100)/100;
+ /* نص إنكليزي (LTR) */
+ const T=(x,y,s,sz=3,c=K,a='start',w='normal',st='')=>`<text x="${r1(x)}" y="${r1(y)}" font-size="${sz}" fill="${c}" text-anchor="${a}" font-weight="${w}" font-family="${FE}" ${st}>${E(s)}</text>`;
+ /* نص عربي (RTL): a = مكانو بالصفحة: l شمال، m نص، r يمين */
+ const TA=(x,y,s,sz=3,c=K,a='m',w='normal')=>`<text x="${r1(x)}" y="${r1(y)}" font-size="${sz}" fill="${c}" direction="rtl" unicode-bidi="embed" text-anchor="${a==='m'?'middle':a==='r'?'start':'end'}" font-weight="${w}" font-family="${FA}">${E(s)}</text>`;
+ const L=(x1,y1,x2,y2,c=K,w=.25,d='')=>`<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+ const RC=(x,y,w,h,c=K,sw=.25,f='none',ex='')=>`<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="${f}" stroke="${c}" stroke-width="${sw}" ${ex}/>`;
+ const fit=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
+ const BRANDS=['GEYA','Legrand','Rittal','CHINT','Schneider','ABB','Siemens','Hager'];
+ function brandOf(model){const m=String(model||'').trim(),w=m.split(/\s+/)[0];const b=BRANDS.find(x=>x.toLowerCase()===w.toLowerCase());if(b)return{b,code:m.slice(w.length).trim()||'—'};if(/^(GY|GR[0-9T])/.test(m))return{b:'GEYA',code:m};return{b:'—',code:m||'—'}}
+ /* التاغات: Q قواطع، K كونتاكتورات، KA ريليهات، KT تايمرات، VP حماية فولتاج، OF ملحقات، H لمبات، X0 المصدر */
+ function tagsOf(){const T={},cnt={},nx=p=>p+(cnt[p]=(cnt[p]||0)+1);
+  const doorH=(window.__door&&__door.list?__door.list():[]).filter(d=>/^H/.test(d.tag)).length;cnt.H=doorH;
+  const pre=it=>{const t=it.type,d=DEF[t]||{},k=d.kind||'';if(/^src/.test(t))return'X';if(t==='rail'||t==='duct'||t==='vduct')return'';if(t==='lamp')return'H';if(t==='timer'||k==='timer')return'KT';if(t==='relay'||k==='relay')return'KA';const r=role(t);if(r==='MCB')return'Q';if(r==='K')return'K';if(r==='OF'||/^aux/.test(t))return'OF';if(r==='VP')return'VP';return'A'};
+  [...items].sort((a,b)=>Math.abs(a.y-b.y)>20?a.y-b.y:a.x-b.x).forEach(it=>{const p=pre(it);if(p)T[it.id]='-'+(p==='X'?'X1':nx(p))});return T}
+ const EN={contactor:'CONTACTOR 4P',mcb:'MCB 4P',timer:'TIMER RELAY',relay:'RELAY 14 PIN + SOCKET',aux:'AUXILIARY CONTACT 2NC',auxno:'AUXILIARY CONTACT 2NO',auxmix:'AUXILIARY CONTACT 1NO+1NC',lamp:'PILOT LAMP Ø22'};
+ const DK={lamp:'PILOT LAMP',pbg:'PUSH BUTTON START (GREEN)',pbr:'PUSH BUTTON STOP (RED)',sel2:'SELECTOR SWITCH 0-1',sel3:'SELECTOR SWITCH 1-0-2'},LCE={W:'WHITE',G:'GREEN',R:'RED',Y:'YELLOW',B:'BLUE'};
+ const CNE={'أسود':'BLACK','بني':'BROWN','أحمر':'RED','برتقالي':'ORANGE','أصفر':'YELLOW','أخضر':'GREEN','أزرق':'BLUE','بنفسجي':'VIOLET','رمادي':'GREY','أبيض':'WHITE','رمادي غامق':'DARK GREY'};
+ function boq(TG){const g=new Map(),add=(key,o)=>{const x=g.get(key);if(x){x.n++;if(o.tag&&x.tags.indexOf(o.tag)<0)x.tags.push(o.tag)}else g.set(key,Object.assign({n:1,tags:o.tag?[o.tag]:[]},o))};
+  items.forEach(it=>{const t=it.type,d=DEF[t]||{};if(/^src/.test(t))return;
+   if(t==='rail'){add('rail'+Math.round(it.w),{en:`DIN RAIL TS35 · ${Math.round(it.w)} mm`,ar:'سكة DIN',b:'—',code:'TS35'});return}
+   if(t==='duct'||t==='vduct'){const z=it.dz||[25,40],len=Math.round(t==='duct'?it.w:it.h);add(t+z+len,{en:`SLOTTED WIRE DUCT ${z[0]}x${z[1]} · ${len} mm`,ar:t==='duct'?'كشكبل مخرّم أفقي':'كشكبل مخرّم عمودي',b:'—',code:`${z[0]}x${z[1]}`});return}
+   const en0=(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[t]||String(d.sub||t)).toUpperCase(),amp=it.amp?` · C${it.amp}`:'';
+   const ar=String(it.name||d.sub||d.label||t).split(' – ')[0],bc=brandOf(d.label);
+   add(t+'|'+(it.amp||''),{tag:TG[it.id],en:en0+amp,ar,b:bc.b,code:bc.code==='—'?'—':bc.code+(it.amp?' C'+it.amp:'')})});
+  const r=[...g.values()];
+  if(window.__door&&__door.list){const DV=__door.devs();__door.list().forEach((x,i)=>{const dv=DV[i]||{};r.push({n:1,tags:['-'+x.tag],en:(DK[dv.k]||'DOOR DEVICE')+(dv.c?' '+(LCE[dv.c]||dv.c):'')+(x.ct?' · '+x.ct:''),ar:x.name,b:'—',code:x.model,door:1})})}
+  if(CAB)r.push({n:1,tags:[],en:`STEEL ENCLOSURE ${CAB.W}x${CAB.H}x${CAB.D} mm`,ar:'خزانة حديد',b:'Rittal',code:'AX '+String(CAB.n).replace(/^AX\s*/,'')});
+  r.push({n:1,tags:[],en:`MOUNTING PLATE ${Math.round(PW)}x${Math.round(PH)} mm`,ar:'صاجة التركيب',b:'—',code:'—'});
+  return r}
+ function tn(t,TG,DT){if(t[0]==='D'){const m=/^D(\d+):(.+)$/.exec(t);return m?(DT[+m[1]]||'D'+m[1])+':'+m[2]:t}const i=t.indexOf(':'),it=byId(+t.slice(0,i));return it?(TG[it.id]||'?')+':'+t.slice(i+1):t}
+ function wlist(TG){const F=typeof feedDirs==='function'?feedDirs():{},CN=window.__CN||{},DT={};
+  if(window.__door&&__door.list){const DV=__door.devs();__door.list().forEach((x,i)=>{if(DV[i])DT[DV[i].id]='-'+x.tag})}
+  return wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b,ca=CN[String(w.color).toLowerCase()]||'';return{num:w.num??'',a:tn(a,TG,DT),b:tn(b,TG,DT),col:w.color,ca,ce:CNE[ca]||'',g:w.g?w.g+' mm²':'—'}})
+   .sort((x,y)=>{const a=parseFloat(x.num),b=parseFloat(y.num);if(!isNaN(a)&&!isNaN(b)&&a!==b)return a-b;return String(x.num).localeCompare(String(y.num),'en',{numeric:true})})}
+ /* إطار اللوحة: شبكة 0-9 / A-F، وجدول العنوان تحت متل رسومات الشركة */
+ function frame(o,ti,ta,folio,n){let s=RC(0,0,420,297,'none',0,'#fff');
+  [[6,6,1,1],[414,6,-1,1],[6,291,1,-1],[414,291,-1,-1]].forEach(([x,y,dx,dy])=>{s+=L(x,y,x+8*dx,y,K,.3)+L(x,y,x,y+8*dy,K,.3)});
+  s+=RC(14,11,392,276,K,.6,'none','rx="4"');const cw=39.2,rh=46;
+  for(let i=0;i<=10;i++){const x=14+i*cw;s+=L(x,6,x,11,K,.2)+L(x,287,x,292,K,.2);if(i<10)s+=T(x+cw/2,9.6,i,2.6,K,'middle')+T(x+cw/2,295.5,i,2.6,K,'middle')}
+  for(let j=0;j<=6;j++){const y=11+j*rh;s+=L(9,y,14,y,K,.2)+L(406,y,411,y,K,.2);if(j<6)s+=T(11.5,y+rh/2+1,'ABCDEF'[j],2.6,K,'middle')+T(408.5,y+rh/2+1,'ABCDEF'[j],2.6,K,'middle')}
+  const y0=251;s+=L(14,y0,406,y0,Y,.4);
+  for(let k=0;k<8;k++)s+=L(14,y0+k*4.5,170,y0+k*4.5,G,.2);
+  [24,120,150,170,222,300,358].forEach(x=>{s+=L(x,y0,x,287,Y,.3)});
+  'GFEDCBA'.split('').forEach((ch,k)=>{s+=T(16,y0+3.5+k*4.5,ch,2.3,G)});
+  s+=T(26,y0+3.5+6*4.5,'SHOP DRAWING',2.2)+TA(118,y0+3.5+6*4.5,'رسومات تنفيذ',2.1,GR,'r')+T(122,y0+3.5+6*4.5,o.date,2.2)+T(152,y0+3.5+6*4.5,fit(o.dsg||'—',9),2.1);
+  s+=T(17,y0+33.6,'Rev.',2,G)+T(70,y0+33.6,'Modifications',2.2,G,'end')+TA(74,y0+33.6,'التعديلات',2.1,G,'l')+T(135,y0+33.6,'Date',2.3,G,'middle')+T(160,y0+33.6,'Designer',2.2,G,'middle');
+  s+=RC(172,y0+2,48,32,K,.2,'#111','rx="1.2"')+`<image href="${E(LOGO)}" x="182" y="${y0+3}" width="28" height="${r1(28*572/600)}" preserveAspectRatio="xMidYMid meet"/>`;
+  s+=T(225,y0+6.5,'DESIGNATION:',2.8,BL)+TA(296,y0+6.5,'اسم اللوحة',2.5,BL,'r')+T(225,y0+12.5,fit(o.des||'PANEL-01',30),3,K,'start','normal','font-style="italic"');
+  s+=T(225,y0+20,'TITLE:',2.8,BL)+TA(296,y0+20,'عنوان الرسمة',2.5,BL,'r')+T(225,y0+26,ti,3,K,'start','bold')+TA(296,y0+32,ta,2.8,K,'r');
+  [['Project:','المشروع',o.proj],['Client:','الزبون',o.cli]].forEach(([l,la,v],k)=>{const yy=y0+2+k*12;s+=T(302,yy+4,l,2.8,BL)+TA(356,yy+4,la,2.5,BL,'r');const ar=/[\u0600-\u06FF]/.test(v||'');s+=ar?TA(356,yy+9.6,fit(v,30),2.9,K,'r'):T(304,yy+9.6,fit(v||'—',26),2.9,K,'start','normal','font-style="italic"');s+=L(300,yy+11.5,358,yy+11.5,Y,.25)});
+  s+=T(302,y0+29,'DES.: '+fit(o.dsg||'—',14),2.2,K)+T(302,y0+33.4,'CHK.: '+fit(o.chk||'—',14),2.2,K);
+  s+=T(361,y0+6,'DATE',2.3,BL)+TA(404,y0+6,'التاريخ',2.2,BL,'r')+T(361,y0+11.5,o.date,2.8,K)+L(358,y0+14,406,y0+14,Y,.25);
+  s+=T(361,y0+20,'FOLIO',2.3,BL)+TA(404,y0+20,'رقم اللوحة',2.2,BL,'r')+T(382,y0+30,`${folio} / ${n}`,5,K,'middle','bold');
+  return s}
+ const sheet=(o,body,ti,ta,f,n)=>`<section class="sdp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" preserveAspectRatio="xMidYMid meet" direction="ltr" style="direction:ltr;unicode-bidi:isolate">${frame(o,ti,ta,f,n)}${body}</svg></section>`;
+ /* رسمة القطعة 2D (خطوط بس) من مقاساتها الحقيقية */
+ function part(it,x,y,sc,tag){const w=it.w*sc,h=it.h*sc,t=it.type,d=DEF[t]||{};let s='';
+  if(t==='vduct'||t==='duct'){s+=RC(x,y,w,h,K,.22);const v=t==='vduct',len=v?h:w;for(let k=2;k<len-1;k+=2.2)s+=v?L(x,y+k,x+Math.min(1.6,w*.25),y+k,K,.12)+L(x+w-Math.min(1.6,w*.25),y+k,x+w,y+k,K,.12):L(x+k,y,x+k,y+Math.min(1.6,h*.25),K,.12)+L(x+k,y+h-Math.min(1.6,h*.25),x+k,y+h,K,.12);return s}
+  if(t==='rail'){s+=RC(x,y+h*.3,w,h*.4,K,.22);for(let k=3;k<w-2;k+=5)s+=RC(x+k,y+h*.45,2.2,h*.1,K,.1);return s}
+  if(/^src/.test(t)){s+=RC(x,y,w,h,K,.25,'none','stroke-dasharray="1 .8"')+T(x+w/2,y+h/2,'INCOMING',Math.min(2,w/6),K,'middle')+TA(x+w/2,y+h/2+2.6,'المصدر',Math.min(1.9,w/6),GR,'m')}
+  else if(t==='lamp'){const cx=x+w/2,cy=y+h/2;s+=`<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(w/2)}" fill="none" stroke="${K}" stroke-width=".25"/>`+L(cx-w/3,cy-w/3,cx+w/3,cy+w/3,K,.2)+L(cx+w/3,cy-w/3,cx-w/3,cy+w/3,K,.2)}
+  else{s+=RC(x,y,w,h,K,.3,'#fff');const n=Math.max(1,Math.round(it.w/17.5));for(let k=1;k<n;k++)s+=L(x+w*k/n,y+h*.12,x+w*k/n,y+h*.88,K,.1);
+   const ks=role(t)==='K'||t==='contactor';if(ks)s+=RC(x+w*.2,y+h*.4,w*.6,h*.2,K,.14);else if(role(t)==='MCB')for(let k=0;k<n;k++)s+=RC(x+w*(k+.5)/n-Math.min(1,w/n*.25),y+h*.42,Math.min(2,w/n*.5),h*.16,K,.14);}
+  try{if(t!=='rail'&&!/duct/.test(t))terms(it).forEach(q=>{s+=`<circle cx="${r1(q.x*sc+x-it.x*sc)}" cy="${r1(q.y*sc+y-it.y*sc)}" r="${r1(Math.max(.4,Math.min(.9,w/12)))}" fill="none" stroke="${K}" stroke-width=".12"/>`})}catch(e){}
+  if(tag&&!/^src/.test(t))s+=T(x+w/2,y-1,tag,2.2,C,'middle','bold');
+  return s}
+ function dimH(x1,x2,y,txt){return L(x1,y,x2,y,K,.18)+L(x1,y-2,x1,y+2,K,.18)+L(x2,y-2,x2,y+2,K,.18)+`<path d="M${r1(x1)},${r1(y)} l2,-.7 v1.4z M${r1(x2)},${r1(y)} l-2,-.7 v1.4z" fill="${K}"/>`+T((x1+x2)/2,y-1,txt,2.5,K,'middle')}
+ function dimV(y1,y2,x,txt){return L(x,y1,x,y2,K,.18)+L(x-2,y1,x+2,y1,K,.18)+L(x-2,y2,x+2,y2,K,.18)+`<path d="M${r1(x)},${r1(y1)} l-.7,2 h1.4z M${r1(x)},${r1(y2)} l-.7,-2 h1.4z" fill="${K}"/>`+`<text x="${r1(x+1.4)}" y="${r1((y1+y2)/2)}" font-size="2.5" font-family="${FE}" fill="${K}" text-anchor="middle" transform="rotate(-90 ${r1(x+1.4)} ${r1((y1+y2)/2)})">${E(txt)}</text>`}
+ function layoutSheet(TG){let s='';const two=!!CAB,boxW=two?175:300,boxH=192,top=40;
+  const sc=Math.min(boxW/PW,boxH/PH),W=PW*sc,H=PH*sc,ox=two?30+(boxW-W)/2:60+(boxW-W)/2,oy=top+(boxH-H)/2;
+  s+=T(ox+W/2,20,'INSIDE VIEW',4,G,'middle','bold')+TA(ox+W/2,26,'المنظر من جوّا (الصاجة)',2.8,G,'m');
+  s+=RC(ox,oy,W,H,K,.35);
+  items.forEach(it=>{s+=part(it,ox+it.x*sc,oy+it.y*sc,sc,TG[it.id])});
+  s+=dimH(ox,ox+W,oy-4,`${Math.round(PW)} mm`)+dimV(oy,oy+H,ox+W+5,`${Math.round(PH)} mm`);
+  s+=T(ox,oy+H+5,`MOUNTING PLATE ${Math.round(PW)}x${Math.round(PH)} mm`,2.3,K)+TA(ox+W,oy+H+5,'صاجة التركيب',2.3,GR,'r');
+  if(two){const cs=Math.min(150/CAB.W,boxH/CAB.H),cW=CAB.W*cs,cH=CAB.H*cs,cx=225+(165-cW)/2,cy=top+(boxH-cH)/2;
+   s+=T(cx+cW/2,20,'OUTSIDE VIEW (DOOR)',4,G,'middle','bold')+TA(cx+cW/2,26,'المنظر من برّا (الباب)',2.8,G,'m');
+   s+=RC(cx,cy,cW,cH,K,.4,'none','rx="1"')+RC(cx+2,cy+2,cW-4,cH-4,K,.15,'none','rx=".6"');
+   const lx=CAB.doors>1?CAB.W/2:(CAB.hinge==='R'?40:CAB.W-40);if(CAB.doors>1)s+=L(cx+cW/2,cy+2,cx+cW/2,cy+cH-2,K,.2);
+   s+=RC(cx+lx*cs-1,cy+cH/2-6,2,12,K,.2,'none','rx=".8"');
+   const LST=window.__door&&__door.list?__door.list():[],DV=window.__door&&__door.devs?__door.devs():[];
+   DV.forEach((d,i)=>{const px=cx+d.x*cs,py=cy+d.y*cs,r=Math.max(1.2,11*cs);s+=`<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(r)}" fill="none" stroke="${K}" stroke-width=".25"/><circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(r*.62)}" fill="none" stroke="${K}" stroke-width=".15"/>`;if(d.k==='lamp')s+=L(px-r*.45,py-r*.45,px+r*.45,py+r*.45,K,.15)+L(px+r*.45,py-r*.45,px-r*.45,py+r*.45,K,.15);s+=T(px,py-r-.8,(LST[i]||{}).tag?'-'+LST[i].tag:'',2,C,'middle','bold')});
+   s+=dimH(cx,cx+cW,cy-4,`${CAB.W} mm`)+dimV(cy,cy+cH,cx+cW+5,`${CAB.H} mm`);
+   s+=T(cx,cy+cH+5,`RITTAL AX ${String(CAB.n).replace(/^AX\s*/,'')} · D = ${CAB.D} mm`,2.3,K)+TA(cx+cW,cy+cH+5,'خزانة حديد',2.3,GR,'r');
+   if(!DV.length)s+=T(cx+cW/2,cy+cH/2,'NO DOOR DEVICES',2.4,GR,'middle')+TA(cx+cW/2,cy+cH/2+4,'ما في قطع عالباب',2.3,GR,'m')}
+  s+=T(330,246,'DIMENSIONS IN mm',2.2,GR,'end')+TA(392,246,'كل المقاسات بالملّيمتر',2.2,GR,'r');
+  return s}
+ function table(x0,y0,cols,hd,rows,rh,cell){let s='';const w=cols[cols.length-1]-cols[0],hH=11,tot=hH+rows.length*rh;
+  s+=RC(x0,y0,w,tot,K,.35)+RC(x0,y0,w,hH,K,.3,'#f1f5f1');cols.slice(1,-1).forEach(c=>{s+=L(c,y0,c,y0+tot,K,.25)});
+  hd.forEach(([en,ar],i)=>{const cx=(cols[i]+cols[i+1])/2;s+=T(cx,y0+5,en,2.8,G,'middle','bold')+TA(cx,y0+9.3,ar,2.4,G,'m')});
+  rows.forEach((r,k)=>{const y=y0+hH+k*rh;if(k)s+=L(x0,y,x0+w,y,K,.2);s+=cell(r,y,k)});return s}
+ function boqSheets(o,B){const per=16,ch=[];for(let i=0;i<B.length;i+=per)ch.push(B.slice(i,i+per));
+  const cols=[24,74,250,268,318,396];
+  return ch.map((rows,ci)=>table(24,16,cols,[['TAG NAMES','التاغ'],['DESCRIPTION','الوصف'],['QTY','العدد'],['BRAND','الماركة'],['ITEM CODE','الكود']],rows,13.6,(r,y,k)=>{
+   return T(26,y+6,fit(r.tags.join(', ')||'—',20),2.6,C,'start','bold')+T(76,y+5.8,fit(r.en,62),2.6,K)+TA(248,y+11,fit(r.ar,52),2.5,GR,'r')+T(259,y+8,r.n,3,K,'middle','bold')+T(293,y+8,r.b,2.7,K,'middle')+T(320,y+8,fit(r.code,40),2.5,K)}))}
+ /* المخطط الكهربائي (Schematic) على طريقة AutoCAD Electrical / EPLAN (IEC 60617 + IEC 81346):
+    خطوط التغذية فوق (L/L1/L2/L3) والنيوترال تحت، وكل دائرة نازلة بعامود. الألوان من نافذة التصدير. */
+ const SCS=1.6,EH=14*SCS,PITCH=20;
+ const sl=(a,b,c,d,w=.3,col=K,da='')=>L(a,b,c,d,col,w,da);
+ function elNO(x,top,bot,f){let s=sl(x,0,x,4)+sl(x,10,x,14)+sl(x,10,x-2.8,4.6);if(f==='K')s+=`<path d="M${x-1},4 a1,1 0 0 0 2,0" fill="none" stroke="${K}" stroke-width=".3"/>`;if(f==='Q')s+=sl(x-1,3,x+1,5)+sl(x+1,3,x-1,5);return s+T(x+1.1,1.7,top,1.9,G)+T(x+1.1,13.9,bot,1.9,G)}
+ function elNC(x,top,bot){return sl(x,0,x,4)+sl(x,4,x+2.2,4)+sl(x,10,x,14)+sl(x,10,x+2.6,3.2)+T(x-1.1,1.7,top,1.9,G,'end')+T(x-1.1,13.9,bot,1.9,G,'end')}
+ function elCoil(x,a,b,dl){let s=sl(x,0,x,3.5)+RC(x-3,3.5,6,7,K,.3,'#fff')+sl(x,10.5,x,14);if(dl)s+=`<rect x="${x-3}" y="3.5" width="2" height="7" fill="${K}"/>`;return s+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)}
+ function elLamp(x,a,b,col){return sl(x,0,x,3)+`<circle cx="${x}" cy="7" r="4" fill="#fff" stroke="${K}" stroke-width=".3"/>`+sl(x-2.8,4.2,x+2.8,9.8)+sl(x+2.8,4.2,x-2.8,9.8)+sl(x,11,x,14)+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)+(col?T(x+4.6,8,col,1.8,K):'')}
+ function elBox(x,a,b,txt){return sl(x,0,x,3.5)+RC(x-3,3.5,6,7,K,.3,'#fff')+sl(x,10.5,x,14)+(txt?T(x,8,txt,1.6,K,'middle'):'')+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)}
+ const ACT={push:x=>sl(x-6,7.4,x-6,5.6)+sl(x-6,7.4,x-6,9.2)+sl(x-6,5.6,x-5.2,5.6)+sl(x-6,9.2,x-5.2,9.2)+L(x-6,7.4,x-1.4,7.4,K,.22,'1 .8'),
+  turn:x=>sl(x-6.4,5.6,x-5.4,5.6)+sl(x-5.4,5.6,x-5.4,9.2)+sl(x-5.4,9.2,x-4.4,9.2)+L(x-5.4,7.4,x-1.4,7.4,K,.22,'1 .8')};
+ /* ألوان الخطوط: المستخدم بيتحكّم فيها (حسب البلد) */
+ const CPRE={petra:{L:'#d32f2f',L1:'#d32f2f',L2:'#d32f2f',L3:'#d32f2f',N:'#1565c0',PE:'#2e9d57',C:'#7b4a21'},
+  iec:{L:'#7b4a21',L1:'#7b4a21',L2:'#222222',L3:'#8a8f96',N:'#1565c0',PE:'#2e9d57',C:'#d32f2f'},
+  bs:{L:'#d32f2f',L1:'#d32f2f',L2:'#f2c500',L3:'#1565c0',N:'#222222',PE:'#2e9d57',C:'#d32f2f'},
+  us:{L:'#222222',L1:'#222222',L2:'#d32f2f',L3:'#1565c0',N:'#ffffff',PE:'#2e9d57',C:'#d32f2f'}};
+ window.__sdCPRE=CPRE;
+ const isLight=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(c));if(!m)return false;const n=parseInt(m[1],16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>200};
+ const WL=(x1,y1,x2,y2,c)=>isLight(c)?L(x1,y1,x2,y2,'#555',.55)+L(x1,y1,x2,y2,c,.3):L(x1,y1,x2,y2,c,.4);
+ /* عناصر كل قطعة: كل عنصر إلو طرفين (تماس، كويل، قطب قاطع، لمبة…) */
+ function schElems(TG){const E=[],DT={};const add=(dev,kind,a,b,o)=>E.push(Object.assign({dev,kind,a,b,ta:dev.ref(a),tb:dev.ref(b)},o||{}));
+  const devs=[];
+  items.forEach(it=>{const tg=TG[it.id];if(!tg||/^src/.test(it.type))return;const p=tg.replace(/^-|\d+$/g,''),d=DEF[it.type]||{};let tm=[];try{tm=terms(it)}catch(e){}
+   const tt=tm.map(q=>({k:String(q.k),up:q.up!=null?!!q.up:q.y<it.y+it.h/2,x:q.x})),ks=tt.map(q=>q.k),has=k=>ks.indexOf(k)>=0,used=new Set();
+   const dev={id:'I'+it.id,tag:tg,p,it,ref:k=>it.id+':'+k,amp:it.amp?'C'+it.amp:'',en:(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[it.type]||d.sub||'').toUpperCase(),code:d.label||''};devs.push(dev);
+   const pr=(a,b,kind,o)=>{used.add(a);used.add(b);add(dev,kind,a,b,o)};
+   if(p==='Q'){const tp=tt.filter(q=>q.up).sort((a,b)=>a.x-b.x),bt=tt.filter(q=>!q.up);tp.forEach(q=>{let b=null,bd=1e9;bt.forEach(z=>{const dd=Math.abs(z.x-q.x);if(!used.has(z.k)&&dd<bd){bd=dd;b=z}});if(b)pr(q.k,b.k,'no',{f:'Q',pass:1})})}
+   else if(p==='VP'){ks.filter(k=>!/'$/.test(k)&&has(k+"'")).forEach(k=>pr(k,k+"'",'box',{txt:'U',pass:1}))}
+   else if(p==='K'||p==='OF'){if(has('A1')&&has('A2'))pr('A1','A2','coil');ks.filter(k=>/^\d$/.test(k)&&+k%2===1&&has(String(+k+1))).forEach(k=>pr(k,String(+k+1),'no',{f:p==='K'?'K':'',pass:p==='K'?1:0}));
+    (it.type==='aux'||/^aux/.test(it.type)||p==='OF'?auxPairs(it):pairsByName(ks.filter(k=>!used.has(k)))).forEach(q=>{if(!used.has(q[0])&&!used.has(q[1])&&has(q[0])&&has(q[1]))pr(q[0],q[1],q[2]==='NC'?'nc':'no')})}
+   else if(p==='KA'){if(has('13'))pr('13','14','coil');for(let i=1;i<=4;i++){add(dev,'no',String(i),String(4+i));add(dev,'nc',String(i),String(8+i))}ks.forEach(k=>used.add(k))}
+   else if(p==='H'){if(has('X1')&&has('X2'))pr('X1','X2','lamp')}
+   const rest=tt.filter(q=>!used.has(q.k)),tp=rest.filter(q=>q.up),bt=rest.filter(q=>!q.up);
+   tp.forEach(q=>{let b=null,bd=1e9;bt.forEach(z=>{const dd=Math.abs(z.x-q.x);if(!used.has(z.k)&&dd<bd){bd=dd;b=z}});if(b){used.add(b.k);pr(q.k,b.k,'box',{txt:p==='VP'?'U':''})}})});
+  if(window.__door&&__door.list&&__door.devs){const DV=__door.devs();__door.list().forEach((x,i)=>{const dv=DV[i];if(!dv)return;const tg='-'+x.tag;DT[dv.id]=tg;
+   const dev={id:'D'+dv.id,tag:tg,p:x.tag.replace(/\d+$/,''),door:1,ref:k=>'D'+dv.id+':'+k,en:(DK[dv.k]||'DOOR DEVICE'),code:x.model,col:dv.k==='lamp'?({W:'WH',G:'GN',R:'RD',Y:'YE',B:'BU'})[dv.c]||'':''};devs.push(dev);
+   const ac=/^pb/.test(dv.k)?'push':'turn';
+   if(dv.k==='lamp')add(dev,'lamp','X1','X2');else if(dv.k==='pbr')add(dev,'nc','1','2',{act:ac});else if(dv.k==='sel3'){add(dev,'no','13','14',{act:ac});add(dev,'no','23','24',{act:ac})}else add(dev,'no','3','4',{act:ac})})}
+  return{E,devs,DT}}
+ function schSheets(TG){const {E,devs}=schElems(TG);
+  /* الشبكات (Nets): كل الأطراف اللي بيجمعها سلك */
+  const P={},F=x=>{while(P[x]!==undefined&&P[x]!==x)x=P[x];return x},U=(a,b)=>{a=F(a);b=F(b);if(a!==b)P[a]=b};
+  const wireAt={};wires.forEach(w=>{U(w.a,w.b);(wireAt[w.a]=wireAt[w.a]||[]).push(w);(wireAt[w.b]=wireAt[w.b]||[]).push(w)});
+  const SRC=items.filter(i=>/^src/.test(i.type)),sup={};
+  SRC.forEach(s=>{let tm=[];try{tm=terms(s)}catch(e){}tm.forEach(q=>{const id=s.id+':'+q.k;if(sup[q.k])U(id,sup[q.k]);else sup[q.k]=id;if(s.fd&&s.fd.map){const m=s.fd.map.find(p=>p[0]===q.k);if(m)U(id,s.fd.m+':'+m[1])}})});
+  const PH=['L','L1','L2','L3','N'].filter(k=>sup[k]),railNet={},railOf={};PH.forEach(k=>{railNet[k]=F(sup[k]);railOf[F(sup[k])]=k});const NN=sup.N?F(sup.N):null;
+  /* العناصر اللي ما عليها ولا سلك ما بتنرسم (بتبيّن بجدول تماسات الكويل) */
+  const live=t=>wireAt[t]||Object.values(sup).some(id=>F(id)===F(t)&&id!==t);
+  for(let i=E.length-1;i>=0;i--){const e=E[i];if(!live(e.ta)&&!live(e.tb)){(E.spare=E.spare||[]).push(e);E.splice(i,1)}}
+  if(!E.length)return[];
+  /* لون كل شبكة: فاز/نيوترال إذا وصلتلها التغذية عبر قاطع/حماية/قطب كونتاكتور، وإلا خط تحكّم */
+  const cls={};PH.forEach(k=>{cls[railNet[k]]=k});
+  let ch=true;while(ch){ch=false;E.forEach(e=>{if(!e.pass)return;const a=F(e.ta),b=F(e.tb);if(cls[a]&&!cls[b]){cls[b]=cls[a];ch=true}else if(cls[b]&&!cls[a]){cls[a]=cls[b];ch=true}})}
+  const COL=Object.assign({},CPRE.petra,(meta.col&&typeof meta.col==='object')?meta.col:{}),colOf=n=>COL[cls[n]||'C']||COL.C;
+  /* تقسيم لدوائر: كل مرّة منلاقي أقصر طريق من شبكة مرسومة لشبكة مرسومة تانية (أولها النيوترال) عبر عناصر مش مرسومة */
+  const adj={};E.forEach((e,i)=>{e.i=i;const a=F(e.ta),b=F(e.tb);e.na=a;e.nb=b;(adj[a]=adj[a]||[]).push(i);(adj[b]=adj[b]||[]).push(i)});
+  const done=new Set(),drawn=new Set(PH.map(k=>railNet[k])),branches=[];
+  const rails=new Set(drawn);
+  /* مرحلة الباور: الأقطاب (قواطع، حماية) اللي نازلة من خطوط التغذية */
+  {let q=[...rails],seen=new Set(q);while(q.length){const n=q.shift();(adj[n]||[]).forEach(i=>{const e=E[i];if(!e.pass||done.has(i)||e.f==='K')return;const o=e.na===n?e.nb:e.na;if(drawn.has(o))return;done.add(i);drawn.add(o);branches.push({s:n,path:[{i,to:o}],end:null,power:1});if(!seen.has(o)){seen.add(o);q.push(o)}})}}
+  /* خطوط النيوترال تحت: كل شبكة نيوترال طالعة من قاطع، وكمان N التغذية إذا في حمل عليها مباشرة */
+  const BOT=[];Object.keys(cls).forEach(n=>{if(cls[n]==='N'&&n!==NN&&drawn.has(n))BOT.push(n)});if(NN&&(adj[NN]||[]).some(i=>!done.has(i)))BOT.push(NN);
+  const botSet=new Set(BOT);
+  function bfs(starts){/* من كل شبكة مرسومة، عبر شبكات مش مرسومة */let best=null;
+   for(const s of starts){const prev={},q=[];(adj[s]||[]).forEach(i=>{if(done.has(i))return;const e=E[i],o=e.na===s?e.nb:e.na;if(o===s)return;if(prev[o]===undefined){prev[o]={i,from:s};q.push(o)}});
+    let hit=null,dead=null;while(q.length){const n=q.shift();if(drawn.has(n)){if(!hit||botSet.has(n)&&!botSet.has(hit))hit=n;if(botSet.has(n))break;continue}dead=dead||n;
+     (adj[n]||[]).forEach(i=>{if(done.has(i))return;const e=E[i],o=e.na===n?e.nb:e.na;if(o===n||prev[o]!==undefined||o===s)return;prev[o]={i,from:n};q.push(o)})}
+    const end=hit||null;let tail=end;if(!tail){/* طريق مسدود: لآخر شبكة وصلنالها */const ks=Object.keys(prev);tail=ks[ks.length-1]}
+    if(!tail)continue;const path=[];let n=tail;while(n!==s&&prev[n]){path.unshift({i:prev[n].i,to:n});n=prev[n].from}
+    const cand={s,path,end};if(!best||(botSet.has(end)&&!botSet.has(best.end))||(!!end&&!best.end))best=cand;if(botSet.has(end))break}
+   return best}
+  let guard=0;
+  while(done.size<E.length&&guard++<500){const order=[...PH.filter(k=>k!=='N').map(k=>railNet[k]),...[...drawn].filter(n=>!rails.has(n)&&!botSet.has(n)),...BOT,...(NN?[NN]:[])];let b=bfs(order);
+   if(!b||!b.path.length){/* جزيرة مش موصولة بالتغذية: منبلّش من أول عنصر باقي */const i=E.findIndex((e,j)=>!done.has(j));if(i<0)break;const e=E[i];drawn.add(e.na);b=bfs([e.na]);if(!b||!b.path.length){done.add(i);branches.push({s:e.na,path:[{i,to:e.nb}],end:null,island:1});drawn.add(e.nb);continue}b.island=1}
+   b.path.forEach(p=>{done.add(p.i);drawn.add(p.to)});branches.push(b)}
+  /* الرسم */
+  const X0=38,XM=392,YR0=34,YN=196,YBR=k=>YN-k*5,YS=YR0+PH.length*5+6,pages=[],pos={},epos={};let pg=null,cx=0;
+  let pwrN=0;const newPage=()=>{pwrN=0;pg={s:'',cols:[],first:{},lastX:X0};pages.push(pg);cx=X0+8};newPage();
+  const pi=()=>pages.length-1,colRef=x=>Math.max(0,Math.min(9,Math.floor((x-14)/39.2)));
+  const tagSeen={};
+  const wlab=(tid,x,y,up)=>{const ws=wireAt[tid]||[];if(!ws.length)return'';const t0=ws.map(w=>w.num).filter(n=>n!==''&&n!=null).map(n=>(pi()+2)+'-'+n);const t=t0.length>2?t0[0]+' +'+(t0.length-1):t0.join(',');return t?T(x+.9,y,t,2.2,'#c026d3','start','bold').replace('<text','<text stroke="#fff" stroke-width=".7" paint-order="stroke"'):''};
+  branches.forEach(br=>{const path=br.path;if(!path.length)return;
+   const need=PITCH;if(cx+need>XM){newPage()}const x=cx;cx+=PITCH;
+   const s=br.s,sp=pos[s];let y,c0=colOf(s);
+   if(rails.has(s)){const ry=YR0+PH.indexOf(railOf[s])*5;pg.s+=`<circle cx="${r1(x)}" cy="${ry}" r=".8" fill="${colOf(s)}"/>`;
+    /* خطوط التغذية اللي تحت: جسر صغير وين الخط بيقطع */
+    PH.forEach((k,j)=>{const yy=YR0+j*5;if(yy>ry)pg.s+=`<rect x="${r1(x-1.3)}" y="${yy-.5}" width="2.6" height="1" fill="#fff"/><path d="M${r1(x-1.3)},${yy} a1.3,1.3 0 0 1 2.6,0" fill="none" stroke="${colOf(railNet[k])}" stroke-width=".4"/>`});
+    pg.s+=WL(x,ry,x,YS,c0);y=YS}
+   else if(botSet.has(s)){y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+T(x+1.2,y-2.2,s===NN?'N':"N'",1.9,c0)}
+   else if(sp&&sp.p===pi()){pg.s+=WL(sp.x,sp.y,x,sp.y,c0)+`<circle cx="${r1(sp.x)}" cy="${r1(sp.y)}" r=".8" fill="${K}"/>`+WL(x,sp.y,x,sp.y+4,c0);y=sp.y+4}
+   else{const ref=sp?`/${sp.p+2}.${sp.c}`:'';y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+WL(x,y-1.4,x,y,c0)+(ref?T(x+1.2,y-2.2,ref,1.9,K):'')}
+   path.forEach((p,k)=>{const e=E[p.i],fromA=e.nb===p.to,top=fromA?e.a:e.b,bot=fromA?e.b:e.a,tTop=fromA?e.ta:e.tb,tBot=fromA?e.tb:e.ta;
+    pg.s+=wlab(tTop,x,y+2.6);
+    const sym=e.kind==='coil'?elCoil(0,top,bot,e.dev.p==='KT'):e.kind==='nc'?elNC(0,top,bot):e.kind==='lamp'?elLamp(0,top,bot,e.dev.col):e.kind==='box'?elBox(0,top,bot,e.txt||''):elNO(0,top,bot,e.f);
+    pg.s+=`<g transform="translate(${r1(x)} ${r1(y+3)}) scale(${SCS})">${sym}${e.act?ACT[e.act](0):''}</g>`;
+    if(y>YS-1&&k===0||true)pg.s+=WL(x,y,x,y+3,colOf(F(tTop)));
+    const lx=x-(e.act?11:e.kind==='lamp'?7.4:e.kind==='coil'||e.kind==='box'?5.8:4.2),my=y+3+EH/2;
+    pg.s+=T(lx,my,e.dev.tag,2.5,C,'end','bold');
+    epos[p.i]={p:pi(),c:colRef(x),x,y:y+3};
+    if(e.kind==='coil')pg.s+='';
+    if(e.dev.amp&&e.f==='Q')pg.s+=T(lx,my+3.2,e.dev.amp,1.9,K,'end');
+    if(e.dev.door)pg.s+=T(lx,my+(e.dev.amp?6:3.2),'DOOR',1.6,GR,'end');
+    if(!pg.first[e.dev.id]||e.kind==='coil')pg.first[e.dev.id]={x,dev:e.dev};
+    y=y+3+EH;const cN=colOf(p.to);pg.s+=wlab(tBot,x,y+2.6);
+    if(k<path.length-1){pg.s+=WL(x,y,x,y+5,cN);pos[p.to]={p:pi(),x,y:y+2.5,c:colRef(x)};y+=5}
+    else{const t=br.end;
+     if(botSet.has(t)){const ry=YBR(BOT.indexOf(t));pg.s+=WL(x,y,x,ry,cN)+`<circle cx="${r1(x)}" cy="${ry}" r=".8" fill="${cN}"/>`}
+     else if(t&&pos[t]&&pos[t].p===pi()&&pos[t].y>=y){pg.s+=WL(x,y,x,pos[t].y,cN)+WL(x,pos[t].y,pos[t].x,pos[t].y,cN)+`<circle cx="${r1(pos[t].x)}" cy="${r1(pos[t].y)}" r=".8" fill="${K}"/>`}
+     else if(t&&rails.has(t)&&t!==NN){pg.s+=WL(x,y,x,y+4,cN)+T(x+1,y+7,'→ '+railOf[t],2,cN)}
+     else if(t&&pos[t]){pg.s+=WL(x,y,x,y+3,cN)+`<path d="M${r1(x-1)},${r1(y+3)} l1,1.6 l1,-1.6" fill="none" stroke="${cN}" stroke-width=".35"/>`+T(x+1.2,y+6.5,`/${pos[t].p+2}.${pos[t].c}`,1.9,K)}
+     else if(br.power){const dy=4+(pwrN++%4)*3.2;pg.s+=WL(x,y,x,y+dy,cN);pos[p.to]=pos[p.to]||{p:pi(),x,y:y+dy,c:colRef(x)}}
+     else{pg.s+=WL(x,y,x,y+3,cN)+`<circle cx="${r1(x)}" cy="${r1(y+4)}" r="1" fill="#fff" stroke="${cN}" stroke-width=".3"/>`;pos[p.to]=pos[p.to]||{p:pi(),x,y:y+4,c:colRef(x)}}}});
+   pg.lastX=x});
+  /* ربط ميكانيكي (خط متقطع) بين أقطاب نفس القطعة اللي جنب بعض */
+  E.forEach((e,i)=>{const a=epos[i];if(!a||e.kind==='coil')return;E.forEach((f,j)=>{if(j<=i||f.dev!==e.dev||f.kind==='coil')return;const b=epos[j];if(!b||b.p!==a.p||Math.abs(b.y-a.y)>.1||Math.abs(b.x-a.x)>PITCH+.1)return;pages[a.p].s+=L(Math.min(a.x,b.x)+.4,a.y+7.4*SCS,Math.max(a.x,b.x)-4.5,a.y+7.4*SCS,K,.22,'1 .8')})});
+  /* تحت كل كويل: جدول تماساتو مع مكانها (/لوحة.عامود)، وجنب كل تماس: مكان الكويل */
+  E.forEach((e,i)=>{if(e.kind!=='coil')return;const cp=epos[i];if(!cp)return;const g=pages[cp.p];let yy=YN+4.5;const rows=[...E.map((f,j)=>({f,j})),...(E.spare||[]).map(f=>({f,j:-1}))].filter(z=>z.f.dev===e.dev&&z.f.kind!=='coil').sort((a,b)=>parseFloat(a.f.a)-parseFloat(b.f.a));
+   g.s+=L(cp.x-2,YN+1.6,cp.x+16,YN+1.6,K,.2);
+   rows.sort((a,b)=>(epos[b.j]?1:0)-(epos[a.j]?1:0)).slice(0,4).forEach(({f,j})=>{const q=epos[j],nc=f.kind==='nc';g.s+=nc?sl(cp.x-1,yy-2.4,cp.x-1,yy-1)+sl(cp.x-1,yy-1,cp.x+.6,yy-1)+sl(cp.x-1,yy+2,cp.x+.9,yy-1.6):sl(cp.x-1,yy-2.4,cp.x-1,yy-1.2)+sl(cp.x-1,yy-1.2,cp.x+1,yy+1.4)+sl(cp.x-1,yy+1.4,cp.x-1,yy+2.2);
+    g.s+=T(cp.x+2,yy+.7,`${f.a}-${f.b}`,1.8,G)+T(cp.x+9.5,yy+.7,q?`/${q.p+2}.${q.c}`:'—',1.8,q?K:GR);yy+=4});
+   rows.forEach(({j})=>{const q=epos[j];if(!q)return;pages[q.p].s+=T(q.x-4.2,q.y+EH/2+3.2,`/${cp.p+2}.${cp.c}`,1.9,K,'end')})});
+  /* خطوط التغذية والإطار لكل لوحة */
+  const out=[];
+  pages.forEach((g,k)=>{let s='';const xe=Math.max(g.lastX+8,X0+30),more=k<pages.length-1;
+   PH.forEach((ph,j)=>{const yy=YR0+j*5,c=colOf(railNet[ph]);s+=WL(X0-10,yy,xe,yy,c)+T(xe+(more?3:1.5),yy+.8,ph,2.4,c,'start','bold');if(more)s+=`<path d="M${xe},${yy-1.2} l2,1.2 l-2,1.2" fill="none" stroke="${c}" stroke-width=".35"/>`});
+   BOT.forEach((n,j)=>{const yy=YBR(j),c=colOf(n),nb=BOT.filter(z=>z!==NN),nm=n===NN?'N':(nb.length>1?"N'"+(nb.indexOf(n)+1):"N'");let x0=X0-10;
+    const pp=pos[n];if(n!==NN&&pp&&pp.p===k){x0=pp.x;s+=WL(pp.x,pp.y,pp.x,yy,c)}
+    if(n===NN&&k===0){const ty=YR0+PH.indexOf('N')*5;s+=WL(X0-10,ty,X0-10,yy,c)+`<circle cx="${X0-10}" cy="${ty}" r=".7" fill="${c}"/>`}
+    s+=WL(x0,yy,xe,yy,c)+`<circle cx="${r1(x0)}" cy="${yy}" r=".7" fill="${c}"/>`+T(xe+(more?3:1.5),yy+.8,nm,2.4,c,'start','bold');if(more)s+=`<path d="M${xe},${yy-1.2} l2,1.2 l-2,1.2" fill="none" stroke="${c}" stroke-width=".35"/>`});
+   if(k===0&&(PH.length||NN)){/* صف أطراف الدخول -X1 */const ks=[...PH],tg=(TG[SRC[0]&&SRC[0].id]||'-X1');
+    s+=T(18,24.6,tg,2.6,C,'start','bold');ks.forEach((kk,j)=>{const xx=X0-6+j*0,yy=kk==='N'?YN:YR0+PH.indexOf(kk)*5;});
+    ks.forEach((kk,j)=>{const xx=26+j*4.5;s+=RC(xx-1.3,26.5,2.6,2.6,K,.3,'#fff')+T(xx,25.6,String(j+1),1.6,G,'middle');const yy=YR0+PH.indexOf(kk)*5,c=colOf(railNet[kk]);s+=WL(xx,29.1,xx,yy,c)+`<circle cx="${xx}" cy="${yy}" r=".7" fill="${c}"/>`+WL(xx,yy,X0-10,yy,c)})}
+   if(!PH.length)s+=T(210,40,'NO SUPPLY IN PROJECT',2.6,R,'middle')+TA(210,45,'ما في مصدر كهربا بالمشروع',2.4,R,'m');
+   /* جدول Designation تحت (متل رسومات الشركة) */
+   const ty=223;s+=L(14,ty,406,ty,G,.35);['Designation','Type','Rating','Catalogue'].forEach((h,r)=>{s+=T(16,ty+4.6+r*6.6,h,2.3,G,'start','bold');if(r)s+=L(14,ty+r*6.6,406,ty+r*6.6,K,.15)});
+   const fs=Object.values(g.first).sort((a,b)=>a.x-b.x);let lastX=-99;fs.forEach(f=>{let xx=Math.max(f.x,lastX+PITCH);if(xx>400)return;lastX=xx;f={x:xx,dev:f.dev};const d=f.dev,v=[d.tag,fit(d.en,11),d.amp||(d.col||'—'),fit(String(d.code).replace(/^(GEYA|Legrand)\s+/i,'').replace(/\s*·.*$/,''),11)];v.forEach((t,r)=>{s+=T(f.x,ty+4.6+r*6.6,t,1.9,r?K:C,'middle',r?'normal':'bold')})});
+   s+=T(210,20,'POWER & CONTROL DIAGRAM',4,G,'middle','bold')+TA(210,26,'المخطط الكهربائي (IEC 60617)',2.8,G,'m');
+   s+=T(24,221,'/n.c = SHEET.COLUMN · WIRE No = SHEET-No',1.9,GR)+TA(396,221,'‎/n.c‎ = لوحة.عامود · رقم السلك = لوحة-رقم',1.9,GR,'r');
+   out.push(s+g.s)});
+  return out}
+ window.__sd={open,close,get opt(){return opt},build:sdBuild};
+ function sdBuild(o2){const o=Object.assign({},meta,o2||{});const dt=new Date();o.date=`${String(dt.getDate()).padStart(2,'0')}-${String(dt.getMonth()+1).padStart(2,'0')}-${dt.getFullYear()}`;
+  __pdf.build();
+  const TG=tagsOf(),B=boq(TG),W=wlist(TG),bs=boqSheets(o,B),ws=wireSheetsReal(W);
+  const list=[['TABLE OF CONTENTS','الفهرس',null]],SC=schSheets(TG);SC.forEach((b,i)=>list.push(['POWER & CONTROL DIAGRAM'+(SC.length>1?` (${i+1})`:''),'المخطط الكهربائي',b]));list.push(['LAYOUT','مخطط التركيب',layoutSheet(TG)]);
+  bs.forEach((b,i)=>list.push(['BOQ'+(bs.length>1?` (${i+1})`:''),'جدول الكميات',b]));
+  ws.forEach((b,i)=>list.push(['WIRE LIST'+(ws.length>1?` (${i+1})`:''),'جدول الأسلاك',b]));
+  const n=list.length;
+  const cols=[40,190,250,300,380];
+  list[0][2]=table(40,30,cols,[['TITLE OF DRAWING','عنوان الرسمة'],['SHEET No','رقم اللوحة'],['DATE','التاريخ'],['STATUS','الحالة']],list,13,(r,y,k)=>T(43,y+6,r[0],3,K)+TA(188,y+10.6,r[1],2.6,GR,'r')+T(220,y+8.2,k+1,3,K,'middle')+T(275,y+8.2,o.date,2.8,K,'middle')+T(340,y+6,'SHOP DRAWING',2.6,K,'middle')+TA(340,y+10.6,'رسومات تنفيذ',2.3,GR,'m'));
+  P.innerHTML=list.map((r,i)=>sheet(o,r[2],r[0],r[1],i+1,n)).join('');
+  return n}
+ function wireSheetsReal(W){const per=20,ch=[];for(let i=0;i<W.length;i+=per)ch.push(W.slice(i,i+per));if(!ch.length)ch.push([]);
+  const cols=[40,80,170,260,340,380];
+  return ch.map(rows=>{let s=table(40,16,cols,[['WIRE No','رقم السلك'],['FROM','من'],['TO','لـ'],['COLOR','اللون'],['SECTION','المقطع']],rows,10.5,()=>'');
+   rows.forEach((r,k)=>{const y=16+11+k*10.5;s+=T(60,y+7,r.num!==''?r.num:'—',3,'#c026d3','middle','bold')+T(84,y+7,r.a,2.9,K)+T(174,y+7,r.b,2.9,K)+`<circle cx="267" cy="${r1(y+5.6)}" r="1.8" fill="${E(r.col)}" stroke="#555" stroke-width=".15"/>`+T(271,y+5,r.ce||'—',2.4,K)+TA(337,y+9.2,r.ca,2.3,GR,'r')+T(360,y+7,r.g,2.6,K,'middle')});
+   if(!rows.length)s+=TA(210,36,'ما في أسلاك بالمشروع',3,GR,'m');
+   s+=T(40,246,'FROM = FEED SIDE · TO = LOAD SIDE',2.2,GR)+TA(380,246,'«من» = جهة التغذية · «لـ» = جهة الحمل',2.2,GR,'r');
+   return s})}
+ let ST=null;
+ function pageStyle(){if(ST)ST.remove();ST=document.createElement('style');ST.id='sdps';const a3=opt.paper==='A3';
+  if(opt.type==='sd'){const w=a3?420:297,h=a3?297:210;ST.textContent=`@media print{@page{size:${opt.paper} landscape;margin:0}#prt .sdp{width:${w}mm;height:${h}mm}}`}
+  else ST.textContent=a3?`@media print{@page{size:A3 portrait;margin:8mm}#prt .pg{height:403mm}#prt .pg svg.plate{max-height:350mm}#prt .pg{font-size:12pt}}`:'';
+  document.body.appendChild(ST)}
+ function clean(){if(ST){ST.remove();ST=null}}
+ window.__sd.style=pageStyle;window.__sd.clean=clean;
+ window.addEventListener('afterprint',clean);
+ $i('sdx').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close()});
+ $i('sdgo').onclick=()=>{F.forEach(f=>{meta[f]=$i('sd_'+f).value.trim()});meta.cpre=$i('sd_cpre').value;meta.col={};CK.forEach(([k])=>{meta.col[k]=$i('sdc_'+k).value});meta.type=opt.type;meta.paper=opt.paper;try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}
+  close();pageStyle();if(opt.type==='sd')sdBuild();else __pdf.build();setTimeout(()=>window.print(),120)};
 })();
 </script>
 <!-- CABINET: قسم «🗄 خزانة حديد» (Rittal AX صاج): اختيار المقاس وجهة المفصلات، الخزانة مع الباب والقفل والصاجة، فتح/تسكير الباب -->
