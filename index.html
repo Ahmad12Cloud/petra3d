@@ -3439,6 +3439,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 <style>
 #dszpop{position:fixed;inset:auto 0 0 0;z-index:60;background:var(--card,#fff);color:var(--ink,#0f172a);border-top:1px solid var(--line,#cbd5e1);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.25);padding:12px 12px 16px;max-height:72vh;overflow:auto;display:none}
 #dszpop.on{display:block}
+#dfit{position:fixed;left:10px;right:10px;bottom:14px;z-index:62;background:#1f2937;color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.4);direction:rtl;display:none}#dfit.on{display:block}#dfit b{color:#fbbf24}#dfit .bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#dfit button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700}#dfit .g{background:#2e9d57;color:#fff}#dfit .x{background:#374151;color:#e5e7eb}#dfit .s{font-size:12px;color:#cbd5e1;margin-top:6px}
 #dszpop .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#dszpop .hd b{flex:1;font-size:16px}
 #dszpop .x{background:#c62828;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:18px}
 #dszpop .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
@@ -3467,7 +3468,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(typeof fitRails==='function')fitRails()}
  G.onclick=e=>{const b=e.target.closest('button[data-w]');if(!b)return;const w=+b.dataset.w,h=+b.dataset.h;
   DSZ=[w,h];try{localStorage.setItem('petra-ductsz',JSON.stringify(DSZ))}catch(_){}applyDSZ();
-  const it=mode==='item'?selD():null;if(it)resize(it,w,h);
+  const it=mode==='item'?selD():null;if(it&&!fitCheck(it,w,h)){close();return}if(it)resize(it,w,h);
   render();if(typeof persist==='function')persist();upBar();close();
   toast(it?`صار الكشكبل \u2066${w}×${h} mm\u2069.`:`الكشكبل الجاي بينحط \u2066${w}×${h} mm\u2069.`)};
  pop.querySelectorAll('[data-cov]').forEach(b=>b.onclick=()=>{setCov(b.dataset.cov==='1');mark()});
@@ -3484,14 +3485,65 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  try{showCat(curCat)}catch(_){}
  /* زر «📐 مقاس» عالكشكبل المحدّد */
  const svg=document.getElementById('cv');
- function pill(){const o=document.getElementById('dszpill');if(o)o.remove();const it=selD();if(!it)return;
-  const V=it.type==='vduct',z=dzOf(it),cx=V?it.x+it.w/2:it.x+it.w/2-62,cy=V?it.y+it.h/2-40:it.y+it.h/2;
-  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dszpill';g.setAttribute('data-dsz','1');g.style.cursor='pointer';
-  g.innerHTML=`<rect x="${cx-31}" y="${cy-8}" width="62" height="16" rx="8" fill="#1e3a8a" stroke="#fff" stroke-width="1"/><text x="${cx}" y="${cy+3.3}" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">📐 ${z[0]}×${z[1]} ▾</text>`;svg.appendChild(g)}
- document.getElementById('frame').addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('[data-dsz]')))return;e.preventDefault();e.stopImmediatePropagation();openDsz('item')},true);
- const _r=render;render=function(){_r.apply(this,arguments);pill();bC.style.display=items.some(i=>i.type==='duct'||i.type==='vduct')?'':'none';bC.textContent=DCOV?'▭ شيل الغطا':'▭ غطا'};
+ /* شريط عالكشكبل/السكة المحدّدة: 📐 المقاس + 🗑 حذف (السكة: ↔ الطول + 🗑 حذف) — متل «استبدال القطعة» بـ EPLAN Pro Panel */
+ let dconf=null,FX=null;const VROT=-90;
+ /* اسم القطعة بالتنبيه: متل أسماء أطراف الأسلاك */
+ const pname=i=>{const d=DEF[i.type]||{},same=items.filter(x=>x.type===i.type),n=same.length>1?' '+(same.indexOf(i)+1):'';return '«'+(i.name||d.sub||d.label||i.type)+n+'»'};
+ const plist=a=>a.slice(0,4).map(pname).join('، ')+(a.length>4?` و${a.length-4} غيرهن`:'');
+ const selR=()=>{const it=byId(sel);return it&&(it.type==='duct'||it.type==='vduct'||it.type==='rail')?it:null};
+ const btn=(x,y,w,a,t,c,rtl)=>{w*=1.4;return `<g data-dsz="${a}" style="cursor:pointer"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="${c}" stroke="#fff" stroke-width="1.2"/><text x="${x}" y="${y+4.2}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="${rtl?'rtl':'ltr'}" unicode-bidi="embed">${t}</text></g>`};
+ function pill(){const o=document.getElementById('dszpill');if(o)o.remove();const ov=document.getElementById('dfitov');if(ov)ov.remove();
+  if(FX){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dfitov';g.setAttribute('pointer-events','none');
+   g.innerHTML=FX.ghost.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#1565c0" fill-opacity=".18" stroke="#1565c0" stroke-width="1.4" stroke-dasharray="5 3"/>`).join('')+FX.red.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#ef4444" fill-opacity=".35" stroke="#dc2626" stroke-width="1.6"/>`).join('');svg.appendChild(g)}
+  const it=selR();if(!it){dconf=null;return}if(dconf!==it.id)dconf=null;
+  const R=it.type==='rail',V=it.type==='vduct',z=R?null:dzOf(it);
+  const cx=V?it.x+it.w/2:it.x+it.w/2,cy=V?it.y+it.h/2-40:R?it.y-16:it.y+it.h/2;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='dszpill';
+  const del=dconf===it.id?'🗑 أكيد؟':'🗑 حذف';
+  if(V){g.innerHTML=btn(cx+48,cy,62,'sz',`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a')+btn(cx-48,cy,58,'del',del,'#c62828',1);g.setAttribute('transform',`rotate(${VROT} ${cx} ${cy})`)}
+  else g.innerHTML=btn(cx+48,cy,62,R?'len':'sz',R?'↔ الطول':`📐 ${z[0]}×${z[1]} ▾`,'#1e3a8a',R)+btn(cx-48,cy,58,'del',del,'#c62828',1);
+  svg.appendChild(g)}
+ /* فحص التصادم قبل ما يتغيّر المقاس (Collision check). ما في شي بيتحرّك لحالو: بس بزر «اعمل محل» */
+ const fit=document.createElement('div');fit.id='dfit';document.body.appendChild(fit);
+ const mm=v=>`\u2066${Math.round(v)}\u00a0mm\u2069`;
+ const band=r=>{let a=r.y,b=r.y+r.h;items.forEach(i=>{if(i.rail===r.id){a=Math.min(a,i.y);b=Math.max(b,i.y+i.h)}});return[a,b]};
+ const onR=r=>items.filter(i=>i.rail===r.id);
+ function showFit(html,acts){fit.innerHTML=html+`<div class="bt">${acts.map(a=>`<button class="${a[2]||'g'}" data-k="${a[0]}">${a[1]}</button>`).join('')}<button class="x" data-k="no">إلغاء</button></div>`;fit.classList.add('on');render();
+  fit.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=acts.find(q=>q[0]===b.dataset.k);fit.classList.remove('on');FX=null;if(a)a[3]();render()}}
+ function fitCheck(it,w,h){
+  if(it.type==='duct'){const c=it.y+it.h/2,ny=Math.max(0,Math.min(PH-w,Math.round(c-w/2))),nb=ny+w;
+   const obs=items.filter(i=>i.id!==it.id&&(i.type==='rail'||i.type==='duct')).map(i=>{const[a,b]=i.type==='rail'?band(i):[i.y,i.y+i.h];return{i,a,b}}).filter(o=>o.a<nb-0.5&&o.b>ny+0.5);
+   if(!obs.length)return true;
+   const all=items.filter(i=>i.id!==it.id&&(i.type==='rail'||i.type==='duct')).map(i=>{const[a,b]=i.type==='rail'?band(i):[i.y,i.y+i.h];return{i,a,b}});
+   const o=obs[0],down=o.a+o.b>ny+nb,d=down?nb-o.a:o.b-ny;
+   let room=false;if(obs.length===1&&o.i.type==='rail'){if(down){const nx=Math.min(PH,...all.filter(q=>q.a>=o.b-0.5).map(q=>q.a));room=o.b+d<=nx+0.01}else{const pv=Math.max(0,...all.filter(q=>q.b<=o.a+0.5).map(q=>q.b));room=o.a-d>=pv-0.01}}
+   FX={ghost:[{x:it.x,y:ny,w:it.w,h:w}],red:obs.map(q=>({x:q.i.type==='rail'?Math.min(q.i.x,...onR(q.i).map(p=>p.x)):q.i.x,y:q.a,w:q.i.w,h:q.b-q.a}))};
+   const hit=obs.flatMap(q=>q.i.type==='rail'?onR(q.i).filter(pp=>pp.y<nb-0.5&&pp.y+pp.h>ny+0.5):[]),D=Math.ceil(d),dir=down?'لتحت':'لفوق';
+   const what=hit.length?`بيتصادم مع ${plist(hit)}`:o.i.type==='rail'?'بيتصادم مع السكة':'بيتصادم مع كشكبل تاني';
+   showFit(`الكشكبل \u2066${w}×${h}\u2069 <b>ما بيساع هون</b>: بيدخل ${mm(d)} و${what}.<br>`+(o.i.type==='rail'?`لحتى يصير في فراغ للكشكبل، يرجى ${room?`تنزيل السكة مع قطعها ${dir} ${mm(D)}، أو `:''}إزاحة ${hit.length>1?'هالقطع':hit.length?'هالقطعة':'السكة'} أو حذف${hit.length>1?'ها':hit.length?'ها':'ها'}${room?'':'، أو تقصير السكة'}، أو تصغير الكشكبل.`:'يرجى تصغير الكشكبل، أو حذف الكشكبل التاني.'),
+    room?[['mv',`${down?'⬇ نزّل':'⬆ طلّع'} السكة ${mm(D)}`,'g',()=>{const k=down?D:-D;o.i.y+=k;onR(o.i).forEach(p=>p.y+=k);resize(it,w,h);sel=it.id;if(typeof persist==='function')persist();toast(`نزلت السكة وصار الكشكبل \u2066${w}×${h} mm\u2069.`.replace('نزلت',down?'نزلت':'طلعت'))}]]:[]);
+   return false}
+  if(it.type==='vduct'){const left=it.x+it.w/2<PW/2;let l=10,r=PW-10;items.filter(i=>i.type==='vduct').forEach(d=>{const dl=d.id===it.id?left:d.x+d.w/2<PW/2,dw=d.id===it.id?w:d.w,dx=d.id===it.id?(left?10:PW-10-w):d.x;if(dl)l=Math.max(l,dx+dw);else r=Math.min(r,dx)});
+   const plans=[],red=[];let bad=false;
+   items.filter(i=>i.type==='rail').forEach(R=>{let x0,x1;if(R.auto===false){x0=Math.max(R.x,l);x1=Math.min(R.x+R.w,r);if(x1-x0<60)x1=x0+60}else{x0=l+25;x1=x0+Math.max(60,r-l-50)}
+    const ps=onR(R).sort((a,b)=>a.x-b.x);const out=ps.filter(p=>p.x<x0-0.01||p.x+p.w>x1+0.01);if(!out.length)return;out.forEach(p=>red.push({x:p.x,y:p.y,w:p.w,h:p.h,it:p}));
+    const nx={};let cur=x0;ps.forEach(p=>{nx[p.id]=Math.max(p.x,cur);cur=nx[p.id]+p.w});cur=x1;[...ps].reverse().forEach(p=>{nx[p.id]=Math.min(nx[p.id],cur-p.w);cur=nx[p.id]});
+    if(ps.some(p=>nx[p.id]<x0-0.01))bad=true;else plans.push(()=>ps.forEach(p=>p.x=nx[p.id]))});
+   if(!red.length)return true;
+   FX={ghost:[{x:left?10:PW-10-w,y:it.y,w,h:it.h}],red};const n=red.length;
+   const outs=red.map(r=>r.it);
+   showFit(`الكشكبل العمودي \u2066${w}×${h}\u2069 بيقصّر السكة، و<b>بيتصادم مع ${plist(outs)}</b> (بالأحمر).<br>لحتى يصير في فراغ للكشكبل، يرجى إزاحة ${n>1?'هالقطع':'هالقطعة'} لجوّا السكة، أو حذف${n>1?'ها':'ها'}، أو نقل${n>1?'ها':'ها'} لسكة تانية${bad?' (السكة مليانة)':''}، أو تصغير الكشكبل.`,
+    bad?[]:[['mv','↔ زيح القطع لجوّا السكة','g',()=>{resize(it,w,h);plans.forEach(f=>f());sel=it.id;if(typeof persist==='function')persist();toast(`صار الكشكبل \u2066${w}×${h} mm\u2069 وانزاحت القطع.`)}]]);
+   return false}
+  return true}
+ document.getElementById('frame').addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-dsz]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.dsz,it=selR();if(!it)return;
+  if(a==='sz')openDsz('item');
+  else if(a==='len')toast('اسحب المسكات الزرقا على طرفي السكة لتقصّرها أو تطوّلها، أو «↔ مدّ السكة بين الكشكبلين».');
+  else if(a==='del'){if(dconf!==it.id){dconf=it.id;const n=it.type==='rail'?onR(it).length:0;toast(n?`السكة عليها ${n} ${n>10||n<3?'قطعة':'قطع'} وبينحذفوا معها. اكبس «أكيد؟» للتأكيد.`:'اكبس «🗑 أكيد؟» للتأكيد.');render()}
+   else{const t=it.type==='rail'?'السكة':'الكشكبل';dconf=null;removeItem(it.id);sel=null;render();if(typeof persist==='function')persist();toast(`انحذف ${t}. بتقدر تحط غيرو من المكتبة («كشكبلات»)، أو «↶ رجوع».`)}}},true);
+ const _r=render;render=function(){if(FX&&!fit.classList.contains('on'))FX=null;_r.apply(this,arguments);pill();bC.style.display=items.some(i=>i.type==='duct'||i.type==='vduct')?'':'none';bC.textContent=DCOV?'▭ شيل الغطا':'▭ غطا'};
  render();
- window.__dsz={open:openDsz,resize,get sz(){return DSZ},get cov(){return DCOV}};
+ window.__dsz={open:openDsz,resize,fitCheck,fit:()=>fit,get sz(){return DSZ},get cov(){return DCOV}};
 })();
 </script>
 <!-- VPDOC: صفحة «📄 البرمجة والداتاشيت» لساعة GPS8-03 (63A و80A) — من ورقة البيانات اللي بالعلبة -->
