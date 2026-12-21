@@ -2958,7 +2958,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const done=new Set(),drawn=new Set(PH.map(k=>railNet[k])),branches=[];
   const rails=new Set(drawn);
   /* مرحلة الباور: الأقطاب (قواطع، حماية) اللي نازلة من خطوط التغذية */
-  {let q=[...rails],seen=new Set(q);while(q.length){const n=q.shift();(adj[n]||[]).forEach(i=>{const e=E[i];if(!e.pass||done.has(i)||e.f==='K')return;const o=e.na===n?e.nb:e.na;if(drawn.has(o))return;done.add(i);drawn.add(o);branches.push({s:n,path:[{i,to:o}],end:null,power:1});if(!seen.has(o)){seen.add(o);q.push(o)}})}}
+  {let q=[...rails],seen=new Set(q);while(q.length){const n=q.shift();(adj[n]||[]).forEach(i=>{const e=E[i];if(!e.pass||done.has(i)||e.f==='K')return;const o=e.na===n?e.nb:e.na;if(drawn.has(o))return;done.add(i);drawn.add(o);const path=[{i,to:o}];let cur=o;/* قطب الكونتاكتور الرئيسي نازل تحت القاطع بنفس العامود */for(let g=0;g<4;g++){const kk=(adj[cur]||[]).find(j=>!done.has(j)&&E[j].f==='K'&&E[j].pass&&!drawn.has(E[j].na===cur?E[j].nb:E[j].na));if(kk===undefined)break;const o2=E[kk].na===cur?E[kk].nb:E[kk].na;done.add(kk);drawn.add(o2);path.push({i:kk,to:o2});cur=o2}branches.push({s:n,path,end:null,power:1});if(!seen.has(o)){seen.add(o);q.push(o)}})}}
   /* خطوط النيوترال تحت: كل شبكة نيوترال طالعة من قاطع، وكمان N التغذية إذا في حمل عليها مباشرة */
   const BOT=[];Object.keys(cls).forEach(n=>{if(cls[n]==='N'&&n!==NN&&drawn.has(n))BOT.push(n)});if(NN&&(adj[NN]||[]).some(i=>!done.has(i)))BOT.push(NN);
   const botSet=new Set(BOT);
@@ -2991,7 +2991,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    else if(sp&&sp.p===pi()){pg.s+=WL(sp.x,sp.y,x,sp.y,c0)+`<circle cx="${r1(sp.x)}" cy="${r1(sp.y)}" r=".8" fill="${K}"/>`+WL(x,sp.y,x,sp.y+4,c0);y=sp.y+4}
    else{const ref=sp?`/${sp.p+2}.${sp.c}`:'';y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+WL(x,y-1.4,x,y,c0)+(ref?T(x+1.2,y-2.2,ref,1.9,K):'')}
    path.forEach((p,k)=>{const e=E[p.i],fromA=e.nb===p.to,top=fromA?e.a:e.b,bot=fromA?e.b:e.a,tTop=fromA?e.ta:e.tb,tBot=fromA?e.tb:e.ta;
-    pg.s+=wlab(tTop,x,y+2.6);
+    if(!(br.power&&k>0))pg.s+=wlab(tTop,x,y+2.6);
     const sym=e.kind==='coil'?elCoil(0,top,bot,e.dev.p==='KT'):e.kind==='nc'?elNC(0,top,bot):e.kind==='lamp'?elLamp(0,top,bot,e.dev.col):e.kind==='box'?elBox(0,top,bot,e.txt||''):elNO(0,top,bot,e.f);
     pg.s+=`<g transform="translate(${r1(x)} ${r1(y+3)}) scale(${SCS})">${sym}${e.act?ACT[e.act](0):''}</g>`;
     if(y>YS-1&&k===0||true)pg.s+=WL(x,y,x,y+3,colOf(F(tTop)));
