@@ -984,7 +984,7 @@ function targetRail(){
  return lastOf('rail');
 }
 /* GPS8-03: صورة GEYA الرسمية (gps8-03-front-display، من المهندس أحمد) مقصوصة عالجسم 650×720، بلا شعار زايد. الإحداثيات مقاسة من الصورة */
-const VPUI={gps8:{W:650,H:720,seg:[[115,218,254,290],[288,218,427,290],[462,218,601,290],[115,304,254,376],[288,304,427,376],[461,304,600,376]],led:{ov:[67,230],uv:[67,277],oc:[67,324],rl:[67,370]},btn:{pw:[296,453],m:[387,454],up:[478,455],dn:[569,454]},br:28,lr:11,lro:19}};
+const VPUI={gps8:{W:650,H:720,seg:[[115,218,254,290],[288,218,427,290],[462,218,601,290],[115,304,254,376],[288,304,427,376],[461,304,600,376]],led:{ov:[67,230],uv:[67,277],oc:[67,324],rl:[67,370]},btn:{pw:[296,453],m:[387,454],up:[478,455],dn:[569,454]},hit:{pw:[245,384,342,600],m:[342,384,433,600],up:[433,384,524,600],dn:[524,384,640,600]},br:28,lr:11,lro:19}};
 const pad3=n=>String(Math.max(0,Math.round(n))).padStart(3,'0');
 function vpFmt(it,i,ps){const [c,k,,,st,off]=VPS[i],v=(ps||vpPs(it))[k];if(off==='b')return v?'on':'oFF';if(v===null)return'oFF';if(st===0.1)return(+v).toFixed(1);if(/^t|oct/.test(k))return pad3(v);return String(Math.round(v))}
 function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80),now=performance.now(),ps=vpPs(it);
@@ -995,7 +995,7 @@ function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v
  if(vpMenu&&vpMenu.id===it.id){const bl=Math.floor(now/400)%2===0;return{top:['','',VPS[vpMenu.i][0]],bot:['','',bl?vpFmt(it,vpMenu.i,vpMenu.ps):''],led,bl}}
  if(!it.on)return{top,bot:['oFF','oFF','oFF'],led:{}};
  if(st.s==='tp')return{top,bot:['---','---',pad3(cd(st.t0,ps.tp))],led};
- if(st.s==='flt'){if(st.f==='PHS'&&st.seq)return{top,bot:st.seq.slice(0,3),led};return{top,bot:['---','---',st.t0?pad3(cd(st.t0,ps.tr)):'---'],led}}
+ if(st.s==='flt'){if(st.f==='PHS'&&st.seq&&!st.t0&&!st.ok)return{top,bot:st.seq.slice(0,3),led};return{top,bot:['---','---',st.t0?pad3(cd(st.t0,ps.tr)):'---'],led}}
  return{top,bot:['0.0','0.0','0.0'],led};}
 function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(it),tx=[...v.top,...v.bot];let g='';
  u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.96,w/Math.max(3,t.length)*1.8);
@@ -1004,6 +1004,8 @@ function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(i
  Object.keys(u.led).forEach(k=>{const [x0,y0]=u.led[k];if(k==='rl'&&!v.led[k])g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="${X(u.lro||48)-X(0)}" fill="#5a2a22" pointer-events="none"/>`;if(v.led[k]){const [x,y]=u.led[k];g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${X(u.lr||48)-X(0)}" fill="${k==='rl'?'#ffb300':'#ff2a1a'}" opacity="0.95" pointer-events="none"/>`}});
  /* موديل 80A: نفس الجسم والبارامترات؛ مكتوب «80A» محل «63A» المطبوعة (متل طباعة أمبير القواطع) */
  if(vpMax(it)===80&&u===VPUI.gps8)g+=`<rect x="${X(586)}" y="${Y(531)}" width="${X(642)-X(586)}" height="${Y(559)-Y(531)}" fill="rgb(214,214,214)" pointer-events="none"/><text x="${X(637)}" y="${Y(554)}" font-size="${Y(27)-Y(0)}" font-family="Arial,'Liberation Sans',sans-serif" font-weight="700" text-anchor="end" fill="#5e5e5e" pointer-events="none">80A</text>`;
+ /* مساحة لمس كبيرة حوالين كل زر (الإصبع أعرض من الزر): كل كبسة بمنطقة الأزرار بتروح لأقرب زر */
+ if(u.hit)Object.keys(u.hit).forEach(b=>{const [x0,y0,x1,y1]=u.hit[b];g+=`<rect data-vpb="${it.id}:${b}" x="${X(x0)}" y="${Y(y0)}" width="${X(x1)-X(x0)}" height="${Y(y1)-Y(y0)}" fill="transparent" style="cursor:pointer"/>`});
  const r=X(u.br)-X(0);Object.keys(u.btn).forEach(b=>{const [x,y]=u.btn[b];g+=`<circle data-vpb="${it.id}:${b}" cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="transparent" style="cursor:pointer"/>`});
  return g}
 /* أزرار GPS8-03 (متل ورقة البيانات): ⏻ كبسة = قطع/وصل يدوي (ولما rSt = oFF: رجعة يدوي بعد العطل)؛ M مطوّلة 3s = فوت عالبرمجة / احفظ واطلع؛ M قصيرة = البند الجاي؛ ▲▼ = القيمة (مسكة = بتكرّر) */
@@ -1013,14 +1015,22 @@ function vpStep(it,up){const [,k,lo,hi0,st,off]=VPS[vpMenu.i],hi=hi0==='max'?vpM
  if(v===null){v=off===1?(up?lo:null):(up?null:hi)}
  else{v=Math.round((v+(up?st:-st))*10)/10;if(v>hi)v=off===2?null:hi;if(v<lo)v=off===1?null:lo}
  ps[k]=v}
-function vpBtn(it,b,ph){if(!it)return;sel=it.id;selW=null;const inM=vpMenu&&vpMenu.id===it.id;
+const vpPow=it=>((SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[]).some(v=>v>=80);
+/* اسم البند ومداه عالشاشة تحت، مع كل كبسة M */
+function vpSay(it){const [c,k,lo,hi,,off]=VPS[vpMenu.i],u=(window.VPU||{})[k]||'',L=x=>`\u2066${x}\u2069`,h=hi==='max'?vpMax(it):hi;
+ toast(`${vpMenu.i+1}/${VPS.length} · ${L(c)} · ${(window.VPN||{})[k]||''} (${off==='b'?L('on / oFF'):(off===1?L('OFF')+'، ':'')+L(lo+'–'+h+u)+(off===2?'، '+L('OFF'):'')})`)}
+function vpBtn(it,b,ph){if(!it)return;const inM=vpMenu&&vpMenu.id===it.id;
  if(ph==='up'){if(vpHold){clearTimeout(vpHold.t);clearInterval(vpHold.r);const H=vpHold;vpHold=null;
-   if(H.b==='m'&&!H.long){if(inM){vpMenu.i=(vpMenu.i+1)%VPS.length}else toast('للبرمجة: مسكة M تلات ثواني.')}render()}return}
- if(b==='pw'){if(inM)return;const st=it.vst||{};if(st.s==='flt'&&st.ok&&!vpPs(it).rst){it.vst={s:'run'};it.vclosed=true;toast('رجعت يدوي بعد العطل.')}else it.on=!it.on;render();return}
- if(b==='m'){vpHold={b:'m',long:false,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(40);
-   if(vpMenu&&vpMenu.id===it.id){it.ps=Object.assign({},vpMenu.ps);vpMenu=null;toast('انحفظت الإعدادات.')}else{vpMenu={id:it.id,i:0,ps:vpPs(it)};toast('فتت عالبرمجة: M = البند الجاي، ▲▼ = القيمة، M تلات ثواني = حفظ.')}render()},3000)};return}
- if(inM){const up=b==='up';vpStep(it,up);render();vpHold={b,t:setTimeout(()=>{if(!vpHold)return;vpHold.r=setInterval(()=>{if(vpMenu&&vpMenu.id===it.id){vpStep(it,up);render()}},90)},500)}}}
-window.addEventListener('pointerup',()=>{if(vpHold){const it=vpMenu?byId(vpMenu.id):byId(sel);vpBtn(it,vpHold.b,'up')}});
+   if(H.b==='m'&&!H.long){if(inM){vpMenu.i=(vpMenu.i+1)%VPS.length;vpSay(it)}else toast('للبرمجة: ضل ماسك M تلات ثواني.')}
+   if(H.b==='pw'&&!H.long)toast('زر التشغيل: ضل ماسكو نص ثانية.');render()}return}
+ sel=it.id;selW=null;
+ if(!vpPow(it)){vpMenu=inM?null:vpMenu;toast('الحماية بلا كهربا، فشاشتها وأزرارها مطفية. وصّل الفازات وشغّل القاطع اللي قبلها.');render();return}
+ if(b==='pw'){if(inM)return;vpHold={b,id:it.id,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(30);const st=it.vst||{};if(st.s==='flt'&&st.ok&&!vpPs(it).rst){it.vst={s:'run'};it.vclosed=true;toast('رجعت يدوي بعد العطل.')}else it.on=!it.on;render()},500)};return}
+ if(b==='m'){if(!inM)toast('ضل ماسك M… تلات ثواني.');vpHold={b:'m',id:it.id,long:false,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(40);
+   if(vpMenu&&vpMenu.id===it.id){it.ps=Object.assign({},vpMenu.ps);vpMenu=null;toast('انحفظت الإعدادات.');if(window.vpZoomBack)vpZoomBack()}else{vpMenu={id:it.id,i:0,ps:vpPs(it)};vpSay(it)}render()},3000)};return}
+ if(inM){const up=b==='up';vpStep(it,up);render();vpHold={b,id:it.id,t:setTimeout(()=>{if(!vpHold)return;vpHold.r=setInterval(()=>{if(vpMenu&&vpMenu.id===it.id){vpStep(it,up);render()}},90)},500)}}
+ else{toast('▲▼ بتشتغل جوّا البرمجة. للدخول: ضل ماسك M تلات ثواني.');render()}}
+window.addEventListener('pointerup',()=>{if(vpHold)vpBtn(byId(vpHold.id),vpHold.b,'up')});
 window.addEventListener('pointercancel',()=>{if(vpHold){clearTimeout(vpHold.t);clearInterval(vpHold.r);vpHold=null}});
 /* نوت غلط حماية الفولتاج: فاز على طرف N ← بيشرح كل طرف شو عليه ولون السلك ورقمو */
 let vpnOff='';
@@ -1039,7 +1049,7 @@ function vpNote(out){
 function vpTick(){const now=performance.now();let ch=false;
  items.forEach(it=>{if(role(it.type)!=='VP')return;const ps=vpPs(it),V=(SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80);
   let st=it.vst&&it.vst.s?it.vst:{s:'off'};if(st.t0>now)st.t0=now;if(st.ft>now)st.ft=now;const was=!!it.vclosed,key0=JSON.stringify(st);let cl=was;
-  if(pw&&!it.pw0)it.on=true;it.pw0=pw;
+  if(!pw&&vpMenu&&vpMenu.id===it.id)vpMenu=null;if(pw&&!it.pw0)it.on=true;it.pw0=pw;
   if(!pw||!it.on){st={s:'off'};cl=false}
   else{const sq=(SIM&&SIM.vpSeq&&SIM.vpSeq[it.id])||[],sqs=sq.join(','),badSeq=!!ps.phs&&sq.length===3&&sq.every(Boolean)&&!['L1,L2,L3','L2,L3,L1','L3,L1,L2'].includes(sqs);
    const f=ps.ov!==null&&V.some(v=>v>ps.ov)?'>U':ps.uv!==null&&V.some(v=>v<ps.uv)?'<U':(ps.asy!==null&&V.length>1&&Math.max(...V)-Math.min(...V)>ps.asy)?'Asy':badSeq?'PHS':null,dl=(f==='Asy'?10:ps.tu)*1000;
@@ -3968,7 +3978,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   <li>كبسة ${B('M')} قصيرة ← البند الجاي (بعد ${B('rSt')} بيرجع لـ ${B('oU')}).</li>
   <li>▲ / ▼ ← بتزيد / بتنقّص القيمة (مسكة بتكرّر).</li>
   <li>مسكة ${B('M')} تلات ثواني ← بتحفظ وبتطلع.</li>
-  <li>زر التشغيل ${B('(I/O)')} كبسة ← بيقطع / بيوصل الحمل يدوي (بتكتب ${B('oFF')}). وإذا ${B('rSt = oFF')}، بعد العطل ما بترجع إلا بهالزر.</li></ol>
+  <li>زر التشغيل ${B('(I/O)')} مسكة نص ثانية ← بيقطع / بيوصل الحمل يدوي (بتكتب ${B('oFF')}). وإذا ${B('rSt = oFF')}، بعد العطل ما بترجع إلا بهالزر.</li></ol>
   <h4>📋 البنود (بالترتيب)</h4><table><tr><th>#</th><th>الكود</th><th>البند</th><th>المدى</th><th>الخطوة</th><th>المصنع</th><th>هلق</th></tr>${rows}</table>
   <div class="nt">⚠ جدول المواصفات بيكتب الفولت الواطي ${B('140–210V')}، وصفحة البرمجة ${B('145–210V')}؛ ماشيين على صفحة البرمجة. وقت القطع على فرق الفازات ${B('10s')} ثابت.</div>
   <h4>🖥 الشاشة</h4><ol>
@@ -3980,12 +3990,20 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   <div class="nt">ملاحظة الكتالوج: هالقطعة ما بتعزل؛ وقت الصيانة نزّل القاطع اللي قبلها.</div>
   <h4>🖼 صور ورقة البيانات (كبسة بتكبّر)</h4><div class="ph">${[1,2,3,4,5].map(i=>`<a href="ds/gps803_manual_${i}.jpg" target="_blank" rel="noopener"><img src="ds/gps803_manual_${i}.jpg" alt="صفحة ${i}" loading="lazy"></a>`).join('')}</div>`;
   D.querySelector('.x').onclick=()=>D.classList.remove('on');D.classList.add('on');D.scrollTop=0}
- window.openVpDoc=open;
+ window.openVpDoc=open;window.VPN=N;window.VPU=U;
+ /* «🔧 برمجة»: بتكبّر عالساعة لحتى تصير أزرارها قد الإصبع، وبعد الحفظ بيرجع الزووم متل ما كان */
+ let zb=null;window.vpZoomBack=()=>{if(!zb)return;const q=zb;zb=null;Z=q.Z;layout();const f=document.getElementById('frame');f.scrollLeft=q.l;f.scrollTop=q.t};
+ function near(it){const f=document.getElementById('frame'),V=VB();if(!zb)zb={Z,l:f.scrollLeft,t:f.scrollTop};layout();const w1=parseFloat(svg.style.width)/Z;Z=Math.max(1,Math.min(6,Math.min(f.clientWidth*0.9/it.w,f.clientHeight*0.7/it.h)*V.w/w1));layout();
+  const k=parseFloat(svg.style.width)/V.w,a=f.getBoundingClientRect(),b=svg.getBoundingClientRect();f.scrollLeft+=b.left-a.left+(it.x+it.w/2-V.x)*k-f.clientWidth/2;f.scrollTop+=b.top-a.top+(it.y+it.h/2-V.y)*k-f.clientHeight/2;
+  toast(vpPow(it)?'للدخول عالبرمجة: ضل ماسك M تلات ثواني.':'الحماية بلا كهربا. وصّل الفازات وشغّل القاطع اللي قبلها، بعدين ضل ماسك M تلات ثواني.')}
  const svg=document.getElementById('cv'),isG=it=>it&&role(it.type)==='VP'&&(DEF[it.type]||{}).ui==='gps8';
  function pill(){const o=document.getElementById('vpdocpill');if(o)o.remove();const it=byId(sel);if(!isG(it))return;
   const cx=it.x+it.w/2,cy=Math.max(9,it.y-10),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='vpdocpill';g.setAttribute('data-vpdoc',it.id);g.style.cursor='pointer';
-  g.innerHTML=`<rect x="${cx-34}" y="${cy-8}" width="68" height="16" rx="8" fill="#1e3a8a" stroke="#fff" stroke-width="1"/><text x="${cx}" y="${cy+3.3}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="rtl">📄 البرمجة</text>`;svg.appendChild(g)}
- document.getElementById('frame').addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-vpdoc]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();open(byId(+h.dataset.vpdoc))},true);
+  const P=(x,w,a,c,t)=>`<g data-vpdoc="${it.id}" data-a="${a}"><rect x="${x}" y="${cy-8}" width="${w}" height="16" rx="8" fill="${c}" stroke="#fff" stroke-width="1"/><text x="${x+w/2}" y="${cy+3}" font-size="7.6" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="rtl">${t}</text></g>`;
+  /* ما بتكبر مع الزووم أكتر من 28 بكسل */
+  const k=Math.min(1,28/(16*(parseFloat(svg.style.width)||1)/VB().w));g.setAttribute('transform',`translate(${cx} ${cy+8}) scale(${k}) translate(${-cx} ${-cy-8})`);
+  g.innerHTML=P(cx+1,46,'prog','#b45309','🔧 برمجة')+P(cx-55,54,'doc','#1e3a8a','📄 الداتاشيت');svg.appendChild(g)}
+ document.getElementById('frame').addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-vpdoc]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();const it=byId(+h.dataset.vpdoc);if(!it)return;if(h.dataset.a==='prog'){near(it);render()}else open(it)},true);
  const _r=render;render=function(){_r.apply(this,arguments);pill()};render();
 })();
 </script>
