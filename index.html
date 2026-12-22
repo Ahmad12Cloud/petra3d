@@ -1415,10 +1415,15 @@ document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>openPane(b.dataset.pan
 /* autosave */
 const AKEY='petra-panel-sim-auto';let at=null;
 let curProj='';
-function persist(){try{localStorage.setItem(AKEY,JSON.stringify({name:$('#pname').value,proj:curProj,items,wires,wSize,cab:CAB}));if(curProj){const s=store()||{};s[curProj]={items,wires,wid,wSize,cab:CAB};localStorage.setItem(KEY,JSON.stringify(s))}}catch(e){}}
+/* نسختين مفتوحين سوا (الأيقونة والمتصفح): اللي ما تغيّر فيها شي ما بتكتب فوق التانية، ولما ترجعلها بتاخد آخر شغل */
+let lastSer=null,lastRaw=null;
+const autoSer=()=>JSON.stringify({name:$('#pname').value,proj:curProj,items,wires,wSize,cab:CAB});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{const raw=localStorage.getItem(AKEY);if(raw&&lastRaw!==null&&raw!==lastRaw&&autoSer()===lastSer)location.reload()}catch(e){}});
+function persist(){try{const js=autoSer();if(js===lastSer)return;localStorage.setItem(AKEY,js);lastSer=lastRaw=js;if(curProj){const s=store()||{};s[curProj]={items,wires,wid,wSize,cab:CAB};localStorage.setItem(KEY,JSON.stringify(s))}}catch(e){}}
 function autosave(){clearTimeout(at);at=setTimeout(persist,300)}
 window.addEventListener('pagehide',persist);
 try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&Array.isArray(a.items)){items=a.items;wires=Array.isArray(a.wires)?a.wires:[];wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;setCab(a.cab);if(a.wSize)wSize=a.wSize;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;$('#pname').value=a.name||'';curProj=a.proj||''}}catch(e){}
+try{lastRaw=localStorage.getItem(AKEY);if(lastRaw!==null)lastSer=autoSer()}catch(e){}
 $('#pname').addEventListener('input',autosave);
 let lastTSel=null;
 const _sync=syncTimer;
@@ -1487,9 +1492,9 @@ window.addEventListener('pointerup',()=>{erasing=false});
 $('#der').onclick=()=>{eraseMode=!eraseMode;if(eraseMode&&drawMode)$('#dtog').click();$('#der').style.cssText=eraseMode?'background:#6a1b9a;color:#fff;border-color:#6a1b9a':'';toast(eraseMode?'المحاة: المس أو اسحب على الخط الأحمر لتمسحه.':'خرجت من المحاة.')};
 $('#dtog').addEventListener('click',()=>{if(drawMode&&eraseMode){eraseMode=false;$('#der').style.cssText=''}});
 const UST=[],RST=[];let ucur=null,ulast=0,urest=false;
-const ser=()=>JSON.stringify({i:items.map(({hp,...r})=>r),w:wires});
+const ser=()=>JSON.stringify({i:items.map(({hp,...r})=>r),w:wires,c:CAB?{...CAB,open:undefined}:null});
 function ubtn(){$('#undo').disabled=!UST.length;$('#redo').disabled=!RST.length;$('#undo').style.opacity=UST.length?1:.4;$('#redo').style.opacity=RST.length?1:.4}
-function uload(s){const o=JSON.parse(s);items=o.i;wires=o.w;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;sel=null;selW=null;pend=null;delFor=null;confirmDel=null;urest=true;render();urest=false}
+function uload(s){const o=JSON.parse(s),oc=o.c||null;if((oc&&oc.n+oc.hinge)!==(CAB&&CAB.n+CAB.hinge)){setCab(oc?{...oc,open:!!(CAB&&CAB.open)}:null);layout()}items=o.i;wires=o.w;nid=items.reduce((m,i)=>Math.max(m,i.id),0)+1;wid=wires.reduce((m,w)=>Math.max(m,w.id),0)+1;sel=null;selW=null;pend=null;delFor=null;confirmDel=null;urest=true;render();urest=false}
 const _r3=render;render=function(){_r3();const s=ser();if(ucur===null)ucur=s;if(s!==ucur){if(!urest){const n=Date.now();if(n-ulast>500){UST.push(ucur);if(UST.length>100)UST.shift()}ulast=n;RST.length=0}ucur=s}ubtn()};
 $('#undo').onclick=()=>{if(!UST.length)return;RST.push(ucur);const s=UST.pop();ucur=s;uload(s)};
 $('#redo').onclick=()=>{if(!RST.length)return;UST.push(ucur);const s=RST.pop();ucur=s;uload(s)};
@@ -3535,7 +3540,12 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #cabp .cc b{display:block;font-size:14px;direction:ltr;text-align:right}
 #cabp .cc small{display:block;font-size:11.5px;color:var(--mut);direction:ltr;text-align:right}
 #cabp .cgo{display:block;width:100%;margin-top:10px;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px;font-size:16px;font-weight:700}
-#cabp .cno{display:block;width:100%;margin-top:6px;font-size:13px;padding:7px;border-radius:10px}
+#cabp .sgb{display:block;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;padding:11px;margin:2px 0 9px}
+#cabp .sg{position:relative;scroll-margin-top:58px;border:2px solid var(--acc);border-radius:14px;padding:10px;margin:2px 0 10px;font-size:14px;line-height:1.55;color:var(--ink)}#cabp .sg .m{color:var(--mut);font-size:12.5px}#cabp .sg bdi{direction:ltr;unicode-bidi:isolate}
+#cabp .sgx{position:absolute;top:8px;left:8px;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:#5d6773;color:#fff;font-size:15px}
+#cabp .so{display:flex;width:100%;align-items:center;gap:10px;text-align:right;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:7px;background:var(--card);color:var(--ink);font-size:14px}#cabp .so.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+#cabp .so b{font-size:17px}#cabp .so i{flex:none;background:#cbd0cc;border:1.5px solid #8d948f;border-radius:2px}#cabp .so small{display:block;color:var(--mut);font-size:12.5px}#cabp .so em{margin-right:auto;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#2e7d32;border-radius:9px;padding:2px 9px;white-space:nowrap}
+#cabp .sg .cd{margin:9px 0 0}#cabp .cno{display:block;width:100%;margin-top:6px;font-size:13px;padding:7px;border-radius:10px}
 #cabp .csrc{font-size:11.5px;color:var(--mut);margin-top:6px}
 #cabp .cbar{position:sticky;bottom:-5px;z-index:2;background:var(--card);border-top:1px solid var(--line);margin:8px -5px 0;padding:6px 8px 8px;box-shadow:0 -4px 10px #0001}
 #cabp .cbar .cd{margin:0 0 4px}#cabp .chint{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1.5px solid var(--acc);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600;color:var(--ink)}#cabp .chint span{flex:1}#cabp .chx{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:#5d6773;color:#fff;font-size:16px;padding:0}#cabp .cbar .cgo{margin-top:4px}
@@ -3552,27 +3562,55 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const cabHintOff=()=>{try{return localStorage.getItem('petra-cabhint')==='0'}catch(e){return false}};
  const esc=x=>String(x);
  function card(a){const [n,W,H,D,,,dr]=a,k=44/Math.max(W,H);return `<div class="cc${pick===n?' sel':''}" data-n="${n}"><span class="ic"><i style="width:${Math.round(W*k)}px;height:${Math.round(H*k)}px"></i></span><span><b>${W}×${H}×${D}</b><small>AX ${n} · ${dr} door${dr>1?'s':''}</small></span></div>`}
+ /* ✨ اقتراح الخزانة: قياس الشغل (بلا قطع الباب)، وأصغر AX صاجتها بتساعو، ووحدة فيها احتياط ≥20%.
+    الكشكبل العمودي اللي بطول الصاجة بيتبع الصاجة لحالو (setCab)، فطولو ما بيكبّر القياس المطلوب */
+ let sug=false;
+ const flexV=i=>i.type==='vduct'&&Math.abs(i.h-(PH-20))<0.5;
+ function work(){const its=items.filter(i=>!i.fd);if(!its.length)return null;let l=1e9,t=1e9,r=-1e9,b=-1e9,b0=-1e9;
+  its.forEach(i=>{l=Math.min(l,i.x);r=Math.max(r,i.x+i.w);b0=Math.max(b0,i.y+i.h);if(flexV(i))return;t=Math.min(t,i.y);b=Math.max(b,i.y+i.h)});
+  wires.forEach(w=>(w.path||[]).forEach(q=>{l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1])}));
+  if(b<t){t=0;b=0}return{l,t,r,b,w:r-l,h:b-t}}
+ function suggest(){const k=work();if(!k)return null;const S=AX.slice().sort((a,b)=>a[1]*a[2]-b[1]*b[2]||a[3]-b[3]),f=(kw,kh)=>S.find(a=>a[4]+0.01>=k.w*kw&&a[5]+0.01>=k.h*kh);
+  const a=f(1,1),c=f(1.2,1.2);return{k,a,c:c&&a&&(c[1]!==a[1]||c[2]!==a[2])?c:null}}
+ /* إذا الشغل بيساع بس مكانو طالع برّا الصاجة: بينزاح كلو سوا (القطع ومسارات الأسلاك والرسم) للنص */
+ function moveIn(A){const k=work();if(!k||k.w>A[4]+0.01||k.h>A[5]+0.01)return false;
+  const dx=k.l<0||k.r>A[4]?(A[4]-k.w)/2-k.l:0,dy=k.t<0||k.b>A[5]?(A[5]-k.h)/2-k.t:0;if(!dx&&!dy)return false;
+  items.forEach(i=>{if(i.fd)return;const fl=flexV(i);i.x+=dx;if(!fl)i.y+=dy});wires.forEach(w=>{if(w.path)w.path=w.path.map(q=>[q[0]+dx,q[1]+dy])});marks.forEach(m=>m.forEach(q=>{q.x+=dx;q.y+=dy}));return true}
+ const D=(...v)=>`<bdi dir="ltr">${v.join('×')}</bdi>`;
+ function sugHtml(){const R=suggest(),X='<button type="button" class="sgx" aria-label="إغلاق">✕</button>';if(!R)return '';
+  const k=R.k,top=`<b>قياس شغلك: ${D(Math.ceil(k.w-0.01),Math.ceil(k.h-0.01))} mm</b><div class="m">القطع مع السكك والكشكبلات</div>`;
+  if(!R.a)return `<div class="sg">${X}${top}<div style="margin-top:7px"><b>ما في خزانة بتساع هالشغل</b> من الـ ${AX.length} موديل الموجودين.</div></div>`;
+  let A=AX.find(a=>a[0]===pick);const same=(a,b)=>b&&a[1]===b[1]&&a[2]===b[2];
+  const opt=(a,g,n)=>{const z=40/Math.max(a[1],a[2]);return `<button type="button" class="so${same(A,a)?' on':''}" data-s="${a[0]}"><i style="width:${Math.round(a[1]*z)}px;height:${Math.round(a[2]*z)}px"></i><span><b>${D(a[1],a[2])}</b><small>الصاجة ${D(a[4],a[5])} mm · ${a[6]>1?'بابين':'باب واحد'}${n}</small></span>${g}</button>`};
+  const ds=AX.filter(a=>same(a,A)).sort((a,b)=>a[3]-b[3]);
+  return `<div class="sg">${X}${top}${opt(R.a,'<em>أصغر وحدة بتساع</em>','')}${R.c?opt(R.c,'',' · فيها احتياط للتوسيع'):''}
+  <div class="cd">العمق (mm): ${ds.map(a=>`<button type="button" data-s="${a[0]}" class="${a[0]===pick?'on':''}">${a[3]}</button>`).join('')}<span>حسب أعمق قطعة عندك</span></div>
+  ${A[6]>1?'':`<div class="cd">المفصلات: <button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">يمين ⟶</button></div>`}
+  <button type="button" class="cgo">➕ ركّب الخزانة ${D(A[1],A[2],A[3])}</button></div>`}
  function draw(){const L=AX.filter(a=>!dep||a[3]===dep),A=AX.find(a=>a[0]===pick),two=A&&A[6]>1;
-  P.innerHTML=`<div class="cd">العمق (mm): ${[0,210,250,300,350,400].map(d=>`<button type="button" data-d="${d}" class="${dep===d?'on':''}">${d||'الكل'}</button>`).join('')}</div>
+  P.innerHTML=`${sug?sugHtml():'<button type="button" class="sgb">✨ اقترح خزانة حسب شغلي</button>'}<div class="cd">العمق (mm): ${[0,210,250,300,350,400].map(d=>`<button type="button" data-d="${d}" class="${dep===d?'on':''}">${d||'الكل'}</button>`).join('')}</div>
   <div class="cg">${L.map(card).join('')}</div>
   <div class="csrc">${AX.length} موديل Rittal AX صاج، RAL 7035، القياسات من داتاشيت Rittal الرسمي.</div>
-  ${!A&&cabHintOff()&&!CAB?'':`<div class="cbar">${!A?`<div class="chint"><span>① كبّس على مقاس فوق ② بعدين ركّب الخزانة من هون</span><button type="button" class="chx" aria-label="إغلاق">✕</button></div>`:''}${A?`<div class="cd">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>`:''}
+  ${sug||(!A&&cabHintOff()&&!CAB)?'':`<div class="cbar">${!A?`<div class="chint"><span>① كبّس على مقاس فوق ② بعدين ركّب الخزانة من هون</span><button type="button" class="chx" aria-label="إغلاق">✕</button></div>`:''}${A?`<div class="cd">الباب بيفتح من: ${two?'<span>بابين (يمين وشمال)</span>':`<button type="button" data-h="L" class="${hinge==='L'?'on':''}">⟵ مفصلات شمال</button><button type="button" data-h="R" class="${hinge==='R'?'on':''}">مفصلات يمين ⟶</button>`}</div>`:''}
   ${A?`<button type="button" class="cgo">➕ ركّب الخزانة <bdi dir="ltr">${A[1]}×${A[2]}×${A[3]}</bdi></button>`:''}
   ${CAB?'<button type="button" class="cno">✕ شيل الخزانة (رجّع اللوح 549×770)</button>':''}</div>`}`}
  P.addEventListener('click',e=>{const b=e.target.closest('button,.cc');if(!b)return;
   if(b.classList.contains('chx')){try{localStorage.setItem('petra-cabhint','0')}catch(er){}draw();return}
+  if(b.classList.contains('sgb')){const R=suggest();if(!R){toast('اللوح فاضي. ركّب القطع أول، وبعدين بقترحلك الخزانة.');return}sug=true;if(R.a)pick=R.a[0];draw();(P.querySelector('.sg')||P).scrollIntoView({block:'start'});return}
+  if(b.classList.contains('sgx')){sug=false;pick=CAB?CAB.n:null;draw();return}
+  if(b.dataset.s){pick=b.dataset.s;draw();return}
   if(b.dataset.d!==undefined){dep=+b.dataset.d;draw();return}
   if(b.dataset.h){hinge=b.dataset.h;draw();return}
-  if(b.classList.contains('cc')){pick=b.dataset.n;draw();return}
+  if(b.classList.contains('cc')){sug=false;pick=b.dataset.n;draw();return}
   if(b.classList.contains('cno')){setCab(null);Z=1;layout();render();draw();toast('انشالت الخزانة، ورجع اللوح 549×770.');return}
   if(b.classList.contains('cgo')){const A=AX.find(a=>a[0]===pick);if(!A){toast('اختار مقاس الخزانة أول.');return}
-   const [n,W,H,D,mw,mh,doors,lk,ip]=A;setCab({n,W,H,D,mw,mh,doors,lock:lk,ip,hinge:doors>1?'L':hinge,open:false});
-   const out=items.filter(i=>i.x<0||i.y<0||i.x+i.w>PW||i.y+i.h>PH).length;
+   const [n,W,H,D,mw,mh,doors,lk,ip]=A,mvd=moveIn(A);sug=false;setCab({n,W,H,D,mw,mh,doors,lock:lk,ip,hinge:doors>1?'L':hinge,open:false});
+   const out=items.filter(i=>!i.fd&&(i.x<-0.01||i.y<-0.01||i.x+i.w>PW+0.01||i.y+i.h>PH+0.01)).length;
    const sd=document.getElementById('side');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib');
    Z=1;layout();render();draw();
-   toast(`انركّبت الخزانة \u2066AX ${n}\u2069، قياسها \u2066${W}×${H}×${D} mm\u2069، وصاجتها \u2066${mw}×${mh} mm\u2069. اكبس عالقفل أو «🚪 افتح الباب» لتشتغل جوّا.`+(out?` ⚠ في ${out} قطعة طالعة برّا الصاجة الجديدة.`:''))}
+   toast(`انركّبت الخزانة \u2066AX ${n}\u2069، قياسها \u2066${W}×${H}×${D} mm\u2069، وصاجتها \u2066${mw}×${mh} mm\u2069. اكبس عالقفل أو «🚪 افتح الباب» لتشتغل جوّا.`+(mvd?' زحت الشغل كلو سوا لنص الصاجة ليساع.':'')+(out?` ⚠ في ${out} قطعة طالعة برّا الصاجة الجديدة.`:''))}
  });
- const _sc=showCat;showCat=function(i){_sc(i);const c=CATS[i],on=!!(c&&Array.isArray(c[1])&&c[1][0]==='cab');P.style.display=on?'':'none';tray.style.display=on?'none':'';if(on){if(CAB&&!pick){pick=CAB.n;hinge=CAB.hinge||'L'}draw()}};
+ const _sc=showCat;showCat=function(i){_sc(i);const c=CATS[i],on=!!(c&&Array.isArray(c[1])&&c[1][0]==='cab');P.style.display=on?'':'none';tray.style.display=on?'none':'';if(on){sug=false;if(CAB&&!pick){pick=CAB.n;hinge=CAB.hinge||'L'}draw()}};
  try{showCat(curCat)}catch(e){}
 
  /* الرسم: الصاجة بالنص جوّا الخزانة (مكانها بالرسم تقريبي، القياسات رسمية) */
