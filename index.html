@@ -1019,7 +1019,7 @@ function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(i
  const r=X(u.br)-X(0);Object.keys(u.btn).forEach(b=>{const [x,y]=u.btn[b];g+=`<circle data-vpb="${it.id}:${b}" cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="transparent" style="cursor:pointer"/>`});
  return g}
 /* أزرار GPS8-03 (متل ورقة البيانات): ⏻ كبسة = قطع/وصل يدوي (ولما rSt = oFF: رجعة يدوي بعد العطل)؛ M مطوّلة 3s = فوت عالبرمجة / احفظ واطلع؛ M قصيرة = البند الجاي؛ ▲▼ = القيمة (مسكة = بتكرّر) */
-let vpHold=null,vpDocId=null;/* الساعة اللي انكبس فيها M: فوقها بيطلع «📄 الداتاشيت» */
+let vpHold=null,vpPw=0,vpDocId=null;/* الساعة اللي انكبس فيها M: فوقها بيطلع «📄 الداتاشيت» */
 function vpStep(it,up){const [,k,lo,hi0,st,off]=vpS(it)[vpMenu.i],hi=hi0==='max'?vpMax(it):hi0,ps=vpMenu.ps;let v=ps[k];
  if(off==='b'){ps[k]=v?0:1;return}
  if(v===null){v=off===1?(up?lo:null):(up?null:hi)}
@@ -1033,10 +1033,14 @@ function vpBtn(it,b,ph){if(!it)return;const inM=vpMenu&&vpMenu.id===it.id;
  if(inM)vpMenu.at=performance.now();
  if(ph==='up'){if(vpHold){clearTimeout(vpHold.t);clearInterval(vpHold.r);const H=vpHold;vpHold=null;
    if(H.b==='m'&&!H.long){if(inM){vpMenu.i=(vpMenu.i+1)%vpS(it).length;vpSay(it)}else toast(`للبرمجة: ضل ماسك ${vpM(it)} تلات ثواني.`)}
-   if(H.b==='pw'&&!H.long)toast('زر التشغيل: ضل ماسكو نص ثانية.');render()}return}
+   render()}return}
  sel=it.id;selW=null;if(b==='m')vpDocId=it.id;
  if(!vpPow(it)){vpMenu=inM?null:vpMenu;toast('الحماية بلا كهربا، فشاشتها وأزرارها مطفية. '+(vp2(it)?'وصّل الفاز والنتر':'وصّل الفازات')+' وشغّل القاطع اللي قبلها.');render();return}
- if(b==='pw'){if(inM)return;vpHold={b,id:it.id,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(30);const st=it.vst||{};if(st.s==='flt'&&st.ok&&!vpPs(it).rst){it.vst={s:'run'};it.vclosed=true;toast('رجعت يدوي بعد العطل.')}else it.on=!it.on;render()},500)};return}
+ /* الورقة: زر التشغيل 0.5s = قطع/وصل الحمل يدوي بالتشغيل العادي. كبسة وحدة بتكفي (الإصبع أسرع من نص ثانية)، وبيتنفّذ بعد نص ثانية */
+ if(b==='pw'){if(inM){toast('زر التشغيل ما بيشتغل وإنت بالبرمجة. اطلع أول: ضل ماسك M تلات ثواني (بتحفظ)، بعدين اكبسو.');render();return}
+  if(vpPw)return;const id=it.id;vpPw=setTimeout(()=>{vpPw=0;const it=byId(id);if(!it||!vpPow(it)||(vpMenu&&vpMenu.id===id))return;if(navigator.vibrate)navigator.vibrate(30);const st=it.vst||{};
+   if(st.s==='flt'&&st.ok&&!vpPs(it).rst){it.vst={s:'run'};it.vclosed=true;toast('رجعت يدوي بعد العطل.')}
+   else{it.on=!it.on;toast(it.on?`شغّلتها: بتعدّ ${vpPs(it).tp} ثواني وبيوصل الحمل.`:'طفّيتها: الحمل مقطوع (\u2066oFF\u2069)، والفولت بيضل ظاهر فوق. كبسة تانية بترجّعها.');vpTick()}render()},500);render();return}
  if(b==='m'){if(!inM)toast(`ضل ماسك ${vpM(it)}… تلات ثواني للبرمجة.`);render();vpHold={b:'m',id:it.id,long:false,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(40);
    if(vpMenu&&vpMenu.id===it.id){it.ps=Object.assign({},vpMenu.ps);vpMenu=null;it._sq=vpSeqMsg(it);toast('انحفظت الإعدادات. '+it._sq);if(window.vpZoomBack)vpZoomBack()}else{vpMenu={id:it.id,i:0,ps:vpPs(it)};if(window.vpNear)vpNear(it);vpSay(it)}render()},3000)};return}
  if(inM){const up=b==='up';vpStep(it,up);render();vpHold={b,id:it.id,t:setTimeout(()=>{if(!vpHold)return;vpHold.r=setInterval(()=>{if(vpMenu&&vpMenu.id===it.id){vpStep(it,up);render()}},90)},500)}}
@@ -4023,7 +4027,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   <li>▲ / ▼ ← بتزيد / بتنقّص القيمة (مسكة بتكرّر).</li>
   <li>مسكة ${B('M')} تلات ثواني ← بتحفظ وبتطلع.</li>
   <li>إذا ما كبست شي ${B('60s')} ← بتطلع من البرمجة لحالها.</li>
-  <li>زر التشغيل ${B('(I/O)')} مسكة نص ثانية ← بيقطع / بيوصل الحمل يدوي (بتكتب ${B('oFF')}). وإذا ${B('rSt = oFF')}، بعد العطل ما بترجع إلا بهالزر.</li></ol>
+  <li>زر التشغيل ${B('(I/O)')} كبسة (نص ثانية) ← بيقطع / بيوصل الحمل يدوي: بتكتب ${B('oFF')} والفولت بيضل ظاهر. ما بيشتغل جوّا البرمجة. وإذا ${B('rSt = oFF')}، بعد العطل ما بترجع إلا بهالزر.</li></ol>
   <h4>📋 البنود (بالترتيب)</h4><table><tr><th>#</th><th>الكود</th><th>البند</th><th>المدى</th><th>الخطوة</th><th>المصنع</th><th>هلق</th></tr>${rows}</table>
   <div class="nt">⚠ جدول المواصفات بيكتب الفولت الواطي ${B('140–210V')}، وصفحة البرمجة ${B('145–210V')}؛ ماشيين على صفحة البرمجة. وقت القطع على فرق الفازات ${B('10s')} ثابت.</div>
   <h4>🖥 الشاشة</h4><ol>
