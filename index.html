@@ -990,7 +990,8 @@ function vpFmt(it,i,ps){const [c,k,,,st,off]=VPS[i],v=(ps||vpPs(it))[k];if(off==
 function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80),now=performance.now(),ps=vpPs(it);
  const cd=(t0,d)=>Math.max(0,Math.ceil((d*1000-(now-t0))/1000));
  if(!pw)return{top:['','',''],bot:['','',''],led:{}};
- const led={rl:!!(it.on&&it.vclosed)},f=st.f||st.ff;if(f==='>U'||f==='Asy')led.ov=1;if(f==='<U'||f==='Asy')led.uv=1;
+ /* المخطط الزمني بالورقة: لمبة الحمل بترمش وقت العدّ (Tp وTr)، ولمبة العطل بتطفى أول ما يرجع الفولت */
+ const cnt=st.s==='tp'||(st.s==='flt'&&!!st.t0),led={rl:it.on&&cnt?Math.floor(now/400)%2===0:!!(it.on&&it.vclosed)},f=cnt?null:st.f||st.ff;if(f==='>U'||f==='Asy')led.ov=1;if(f==='<U'||f==='Asy')led.uv=1;
  const top=[0,1,2].map(i=>V[i]===undefined?'':String(Math.round(V[i])));
  if(vpMenu&&vpMenu.id===it.id){const bl=Math.floor(now/400)%2===0;return{top:['','',VPS[vpMenu.i][0]],bot:['','',bl?vpFmt(it,vpMenu.i,vpMenu.ps):''],led,bl}}
  if(!it.on)return{top,bot:['oFF','oFF','oFF'],led:{}};
@@ -1020,6 +1021,7 @@ const vpPow=it=>((SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[]).some(v=>v>=80);
 function vpSay(it){const [c,k,lo,hi,,off]=VPS[vpMenu.i],u=(window.VPU||{})[k]||'',L=x=>`\u2066${x}\u2069`,h=hi==='max'?vpMax(it):hi;
  toast(`${vpMenu.i+1}/${VPS.length} · ${L(c)} · ${(window.VPN||{})[k]||''} (${off==='b'?L('on / oFF'):(off===1?L('OFF')+'، ':'')+L(lo+'–'+h+u)+(off===2?'، '+L('OFF'):'')})`)}
 function vpBtn(it,b,ph){if(!it)return;const inM=vpMenu&&vpMenu.id===it.id;
+ if(inM)vpMenu.at=performance.now();
  if(ph==='up'){if(vpHold){clearTimeout(vpHold.t);clearInterval(vpHold.r);const H=vpHold;vpHold=null;
    if(H.b==='m'&&!H.long){if(inM){vpMenu.i=(vpMenu.i+1)%VPS.length;vpSay(it)}else toast('للبرمجة: ضل ماسك M تلات ثواني.')}
    if(H.b==='pw'&&!H.long)toast('زر التشغيل: ضل ماسكو نص ثانية.');render()}return}
@@ -1049,7 +1051,9 @@ function vpNote(out){
 function vpTick(){const now=performance.now();let ch=false;
  items.forEach(it=>{if(role(it.type)!=='VP')return;const ps=vpPs(it),V=(SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80);
   let st=it.vst&&it.vst.s?it.vst:{s:'off'};if(st.t0>now)st.t0=now;if(st.ft>now)st.ft=now;const was=!!it.vclosed,key0=JSON.stringify(st);let cl=was;
-  if(!pw&&vpMenu&&vpMenu.id===it.id)vpMenu=null;if(pw&&!it.pw0)it.on=true;it.pw0=pw;
+  if(!pw&&vpMenu&&vpMenu.id===it.id)vpMenu=null;
+  /* الورقة: 60 ثانية بلا كبس ← بتطلع لحالها. الحفظ بس بمسكة M، فاللي ما انحفظ بيروح */
+  if(vpMenu&&vpMenu.id===it.id){if(vpHold||!vpMenu.at)vpMenu.at=now;else if(now-vpMenu.at>=60000){vpMenu=null;ch=true;toast('طلعت من البرمجة لحالها: 60 ثانية بلا كبس. اللي ما انحفظ رجع متل ما كان.');if(window.vpZoomBack)vpZoomBack()}}if(pw&&!it.pw0)it.on=true;it.pw0=pw;
   if(!pw||!it.on){st={s:'off'};cl=false}
   else{const sq=(SIM&&SIM.vpSeq&&SIM.vpSeq[it.id])||[],sqs=sq.join(','),badSeq=!!ps.phs&&sq.length===3&&sq.every(Boolean)&&!['L1,L2,L3','L2,L3,L1','L3,L1,L2'].includes(sqs);
    const f=ps.ov!==null&&V.some(v=>v>ps.ov)?'>U':ps.uv!==null&&V.some(v=>v<ps.uv)?'<U':(ps.asy!==null&&V.length>1&&Math.max(...V)-Math.min(...V)>ps.asy)?'Asy':badSeq?'PHS':null,dl=(f==='Asy'?10:ps.tu)*1000;
@@ -3978,6 +3982,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   <li>كبسة ${B('M')} قصيرة ← البند الجاي (بعد ${B('rSt')} بيرجع لـ ${B('oU')}).</li>
   <li>▲ / ▼ ← بتزيد / بتنقّص القيمة (مسكة بتكرّر).</li>
   <li>مسكة ${B('M')} تلات ثواني ← بتحفظ وبتطلع.</li>
+  <li>إذا ما كبست شي ${B('60s')} ← بتطلع من البرمجة لحالها.</li>
   <li>زر التشغيل ${B('(I/O)')} مسكة نص ثانية ← بيقطع / بيوصل الحمل يدوي (بتكتب ${B('oFF')}). وإذا ${B('rSt = oFF')}، بعد العطل ما بترجع إلا بهالزر.</li></ol>
   <h4>📋 البنود (بالترتيب)</h4><table><tr><th>#</th><th>الكود</th><th>البند</th><th>المدى</th><th>الخطوة</th><th>المصنع</th><th>هلق</th></tr>${rows}</table>
   <div class="nt">⚠ جدول المواصفات بيكتب الفولت الواطي ${B('140–210V')}، وصفحة البرمجة ${B('145–210V')}؛ ماشيين على صفحة البرمجة. وقت القطع على فرق الفازات ${B('10s')} ثابت.</div>
