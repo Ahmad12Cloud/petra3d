@@ -155,7 +155,8 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
     <div class="note">لتجربة حماية الفولتاج: غيّر فولت فاز وشوف الحماية كيف بتقطع وبترجع توصل.</div>
   </div>
       <div id="tcard">
-    <b>ضبط التايمر <bdi dir="ltr">GRT8-A2</bdi></b>
+    <b>ضبط التايمر <bdi dir="ltr" id="tlab">GRT8-A2</bdi></b>
+    <div class="note">التغذية <bdi dir="ltr">AC/DC 12-240V</bdi>. مع DC: الموجب على <bdi dir="ltr">A1(+)</bdi> والسالب على <bdi dir="ltr">A2(-)</bdi>. إذا وصلت <bdi dir="ltr">S</bdi> مع <bdi dir="ltr">A1</bdi> بيصفّر العدّ. <button id="tskip">⏩ خلّص العدّ هلق</button></div>
     <div class="note">الزمن = المدى (الزر الأول) × النسبة (الزر الثاني). مثال من دليل GEYA: <bdi dir="ltr">10m × 80% = 8m</bdi>.</div>
     <div class="row" id="rngs" style="margin:6px 0"></div>
     <div class="row"><span>النسبة</span><input id="pct" type="range" min="10" max="100" step="0.5" style="flex:1;min-width:120px;padding:0"><bdi dir="ltr" id="pctv"></bdi></div>
@@ -252,7 +253,8 @@ const DEF={
  aux:{w:9,h:81,label:'O+F · OF-11/21',sub:'ملحق 2NC',dim:'9×81'},
  auxno:{w:9,h:81,label:'O+F · OF-13/23',sub:'ملحق 2NO',dim:'9×81'},
  auxmix:{w:9,h:81,label:'O+F · 1NO1NC',sub:'ملحق 1NO+1NC',dim:'9×81'},
- timer:{w:18,h:90,label:'GRT8-A2',sub:'تايمر',dim:'18×90',img:'timer.png'},
+ timer:{w:18,h:90,label:'GRT8-A2',sub:'تايمر',dim:'18×90',img:'timer.png',px:[['A1',33,69],['S',72,69],['A2',111,69],['25',34,602],['26',75,602],['28',116,602],['15',34,653],['16',75,653],['18',116,653]]},
+ timer1:{w:18,h:90,label:'GRT8-A1 · AC/DC 12-240V',sub:'تايمر تأخير تشغيل',dim:'18×90',img:'timer_a1.png',px:[['A1',33,69],['S',72,69],['A2',111,69],['15',34,650],['16',73,650],['18',113,650]]},
  mcb:{w:72,h:81,label:'GYM9H 4P',sub:'قاطع 4P (MCB)',dim:'72×81',img:'mcb4.png'}
 };
 DEF.contactor.img='contactor_front.png';
@@ -272,6 +274,8 @@ function fmt(sec){
  const r=n=>String(Math.round(n*100)/100);
  if(sec<60)return r(sec)+' s';if(sec<3600)return r(sec/60)+' min';if(sec<86400)return r(sec/3600)+' h';return r(sec/86400)+' d';
 }
+/* نص العدّ عالتايمر: الباقي وقت العدّ، وإلا الزمن المضبوط */
+function tTxt(it){const t=TMR[it.id];if(t&&t.t0!=null&&!t.on&&isFinite(tSec(it))){const r=Math.max(0,tSec(it)-(performance.now()-t.t0)/1000);return '⏳ '+fmt(r<60?Math.ceil(r*10)/10:Math.ceil(r))}return tdelay(it)}
 function tdelay(it){const g=RNG[it.rng??1];if(g[1]===0)return g[0];return fmt(g[1]*(it.pct??100)/100)}
 const $=s=>document.querySelector(s);
 const svg=$('#cv');
@@ -299,7 +303,12 @@ function zoom(f){
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
 const byId=id=>items.find(i=>i.id===id);
 const isU=t=>typeof t==='string'&&t.startsWith('u_');
-const onRail=t=>t==='timer'||t==='mcb'||t==='relay'||(isU(t)&&DEF[t]&&DEF[t].rail!==false);
+/* التايمرات GRT8 (أمامية GEYA 152×690 px): px = مكان البراغي. A = تأخير تشغيل: كهربا على A1-A2 ← عدّ ← 15-18 بيسكّر و15-16 بيفتح. S مع A1 = تصفير. الحالة بـ TMR (ما بتنحفظ) */
+const isT=t=>t==='timer'||t==='timer1';
+['timer','timer1'].forEach(t=>{const d=DEF[t];d.terms=d.px.map(([k,x,y])=>({k,x:x*18/152,y:y*90/690}))});
+const TMR={},tSec=it=>{const g=RNG[it.rng??1];return g[0]==='ON'?0:g[0]==='OFF'?Infinity:g[1]*(it.pct??100)/100};
+const tCts=it=>it.type==='timer'?[['15','16','18'],['25','26','28']]:[['15','16','18']];
+const onRail=t=>isT(t)||t==='mcb'||t==='relay'||(isU(t)&&DEF[t]&&DEF[t].rail!==false);
 const ROLE={contactor:'K',mcb4:'MCB',cmod:'K',cind:'K',of:'OF',relay:'R',timer:'T',vprot:'VP',mcb:'MCB'};
 const role=t=>t==='contactor'?'K':t==='aux'?'OF':t==='mcb'?'MCB':t==='relay'?'R':(isU(t)&&DEF[t]?ROLE[DEF[t].kind]||'':'');
 const isK=i=>role(i.type)==='K',isAux=i=>role(i.type)==='OF',isSw=i=>role(i.type)==='MCB'||role(i.type)==='VP';
@@ -415,7 +424,7 @@ function commit(it,res){
 function addItem(type,cx,cy){
  const d=DEF[type],av={auxno:'NO',auxmix:'MIX'}[type],ph={src1:1,src3:3}[type];if(av)type='aux';if(ph)type='src';
  const it={v:type==='aux'?(av||'NC'):undefined,ph:ph,on:(type==='mcb'||role(type)==='MCB'||role(type)==='VP')?false:undefined,id:nid++,type,x:0,y:0,w:d.w,h:d.h,rail:null,attach:null,side:null};
- if(type==='timer'){it.rng=1;it.pct=100}
+ if(isT(type)){it.rng=1;it.pct=100}
  const r=snap(it,cx,cy);
  if(!r){toast(DEF[type].img||type==='aux'?'حطها قريب من سكة. ضيف سكة أول.':(type==='vduct'?'هالجهة فيها كشكبل.':'ما انحطت.'));nid--;return}
  if(it.type==='duct'||it.type==='vduct')it.dz=DSZ.slice();
@@ -460,6 +469,7 @@ function terms(it){
  }
  if(it.type==='lamp')return [{k:'X1',x:X+9,y:Y+26,up:0},{k:'X2',x:X+21,y:Y+26,up:0}];
  if(isU(it.type)){const d=DEF[it.type];return (d&&d.terms||[]).map(t=>({k:t.k,x:X+t.x*it.w/d.w,y:Y+t.y*it.h/d.h,up:t.y<d.h/2?1:0}))}
+ if(isT(it.type)){const d=DEF[it.type];return d.terms.map(t=>({k:t.k,x:X+t.x*it.w/d.w,y:Y+t.y*it.h/d.h,up:t.y<d.h/2?1:0}))}
  if(it.type==='relay')return Object.keys(RLT).map(k=>({k,x:X+RLT[k][0]*it.w/29,y:Y+RLT[k][1]*it.h/71,up:RLT[k][2]}));
  return [];
 }
@@ -471,6 +481,9 @@ function volt(a,b){
  if(la.length&&lb.length&&la.some(x=>!lb.includes(x)))return 400;
  return 0;
 }
+/* ريلي بفولت ملف محدد (fam.vc): 12/24V ما بيشتغل على 230V، وهالمصدر الوحيد بالمكتبة */
+const coilV=c=>{const d=DEF[c.type],f=d&&d.fam;return f&&f.vc?+(c.amp||f.def):0};
+const coilOK=(c,v)=>{const r=coilV(c);return v>0&&(!r||r>=200)};
 function simulate(){
  const T=new Map(),ids=[];
  items.forEach(it=>terms(it).forEach(t=>{const id=it.id+':'+t.k;T.set(id,ids.length);ids.push(id)}));
@@ -485,12 +498,13 @@ function simulate(){
   const poles=[['1','2'],['3','4'],['5','6'],['7','8']];
   items.forEach(i=>{
    if((i.type==='mcb'&&i.on)||(i.type==='contactor'&&en[i.id]))poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));
-   if(i.type==='relay'){const e=!!en[i.id];[1,2,3,4].forEach(k=>uni(i.id+':'+k,i.id+':'+(e?k+4:k+8)))}
+   if(i.type==='relay'){const e=!!en[i.id];[1,2,3,4].forEach(k=>uni(i.id+':'+(k+8),i.id+':'+(e?k+4:k)))}
+   if(isT(i.type)){const e=!!(TMR[i.id]&&TMR[i.id].on);tCts(i).forEach(([c,nc,no])=>uni(i.id+':'+c,i.id+':'+(e?no:nc)))}
    if(isU(i.type)){const ro=role(i.type),ks=uKeys(i),e=!!en[i.id];
     if(ro==='K'){const NC=DEF[i.type]&&DEF[i.type].fam&&DEF[i.type].fam.nc;/* nc:1 كل الأقطاب مسكّرة، أو nc:['3'] بس الأقطاب اللي بتبلش بهالأطراف */poles.forEach(p=>{const n=Array.isArray(NC)?NC.includes(p[0]):!!NC;if(n?!e:e)uni(i.id+':'+p[0],i.id+':'+p[1])});pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
     if(ro==='MCB'&&i.on){poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));ks.forEach(k=>{if(ks.includes(k+"'"))uni(i.id+':'+k,i.id+':'+k+"'")})}
     if(ro==='VP'&&i.on&&e)ks.forEach(k=>{if(ks.includes(k+"'"))uni(i.id+':'+k,i.id+':'+k+"'")});
-    if(ro==='R'){if(ks.includes('9')&&ks.includes('13'))[1,2,3,4].forEach(k=>uni(i.id+':'+k,i.id+':'+(e?k+4:k+8)));else pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
+    if(ro==='R'){if(ks.includes('9')&&ks.includes('13'))[1,2,3,4].forEach(k=>uni(i.id+':'+(k+8),i.id+':'+(e?k+4:k)));else pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
    }
    if(isAux(i)){const c=byId(i.attach),e=c?!!en[c.id]:false;auxPairs(i).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
   });
@@ -501,7 +515,7 @@ function simulate(){
   items.filter(i=>i.type==='contactor').forEach(c=>{const e=volt(tagsOf(c.id+':A1'),tagsOf(c.id+':A2'))>0;if(e!==en[c.id]){en[c.id]=e;ch=true}});
   items.filter(i=>i.type==='relay').forEach(c=>{const e=volt(tagsOf(c.id+':13'),tagsOf(c.id+':14'))>0;if(e!==en[c.id]){en[c.id]=e;ch=true}});
   items.filter(i=>isU(i.type)).forEach(c=>{const ro=role(c.type),ks=uKeys(c);let e;
-   if(ro==='K'||ro==='R'){const [a,b]=ks.includes('A1')?['A1','A2']:['13','14'];e=volt(tagsOf(c.id+':'+a),tagsOf(c.id+':'+b))>0}
+   if(ro==='K'||ro==='R'){const [a,b]=ks.includes('A1')?['A1','A2']:['13','14'];e=coilOK(c,volt(tagsOf(c.id+':'+a),tagsOf(c.id+':'+b)))}
    else if(ro==='VP')e=!!(c.on&&c.vclosed);
    else return;
    if(ro==='K'&&c.hm==='I')e=true;else if(ro==='K'&&c.hm==='O')e=false;
@@ -512,7 +526,8 @@ function simulate(){
  const short=[];res.tag.forEach(set=>{if(set.size>1)short.push([...set].join(' ↔ '))});
  res.short=short;res.osc=osc;
  res.coilV={};items.filter(i=>i.type==='contactor'||(isU(i.type)&&isK(i))).forEach(c=>res.coilV[c.id]=volt(res.tagsOf(c.id+':A1'),res.tagsOf(c.id+':A2')));
- res.rcoilV={};items.filter(i=>i.type==='relay').forEach(c=>res.rcoilV[c.id]=volt(res.tagsOf(c.id+':13'),res.tagsOf(c.id+':14')));
+ res.rcoilV={};items.filter(i=>role(i.type)==='R').forEach(c=>{const A=isU(c.type)&&uKeys(c).includes('A1');res.rcoilV[c.id]=volt(res.tagsOf(c.id+(A?':A1':':13')),res.tagsOf(c.id+(A?':A2':':14')))});
+ res.tm={};items.filter(i=>isT(i.type)).forEach(c=>{const f=k=>res.find(res.T.get(c.id+':'+k)),v=volt(res.tagsOf(c.id+':A1'),res.tagsOf(c.id+':A2'));res.tm[c.id]={v,s:v>0&&f('S')===f('A1')}});
  res.vpIn={};const VM={};items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{if(isLine(t.k)){const v=srcV(sx,t.k);VM[t.k]=VM[t.k]===undefined?v:Math.min(VM[t.k],v)}}));
  res.vpNbad={};
  items.filter(i=>role(i.type)==='VP').forEach(c=>{const ks=uKeys(c),Ls=ks.filter(k=>k!=='N'&&ks.includes(k+"'")),N=ks.includes('N')?res.tagsOf(c.id+':N'):null;
@@ -525,13 +540,13 @@ function simulate(){
 }
 let LANES={},WB='',RLN={};
 /* الريلي: الشرطان والأرقام بيضلّو جوّا عرض الريلي (حارات موزّعة على عرضو) */
-function rlEnd(t){const i=t.indexOf(':'),it=byId(+t.slice(0,i));if(!it||it.type!=='relay')return null;const k=t.slice(i+1),r=RLT[k];if(!r)return null;const sx=it.w/29,sy=it.h/71,up=!!r[2],outer=up?r[1]<10:r[1]>58;return{it,k,up,sx,sy,ex:it.x+(r[0]+(outer?0:3.4))*sx,e:up?it.y:it.y+it.h}}
-function relayLanes(){RLN={};items.filter(i=>i.type==='relay').forEach(it=>[1,0].forEach(up=>{const L=[];
+function rlEnd(t){const i=t.indexOf(':'),it=byId(+t.slice(0,i));if(!it)return null;{const D=DEF[it.type];if(D&&(isT(it.type)||(D.fam&&D.fam.vc))){const k=t.slice(i+1),q=(D.terms||[]).find(z=>z.k===k);if(!q)return null;const up=q.y<D.h/2,ys=[...new Set(D.terms.filter(z=>(z.y<D.h/2)===up).map(z=>z.y))].sort((a,b)=>up?a-b:b-a),o=[0,1,-1][ys.indexOf(q.y)]*(D.w<20&&D.w>16?2.3:D.w<10?2:2.7),sx=it.w/D.w;return{it,k,up,sx,sy:it.h/D.h,ex:it.x+(q.x+o)*sx,e:up?it.y:it.y+it.h}}}if(it.type!=='relay')return null;const k=t.slice(i+1),r=RLT[k];if(!r)return null;const sx=it.w/29,sy=it.h/71,up=!!r[2],outer=up?r[1]<10:r[1]>58;return{it,k,up,sx,sy,ex:it.x+(r[0]+(outer?0:3.4))*sx,e:up?it.y:it.y+it.h}}
+function relayLanes(){RLN={};items.filter(i=>i.type==='relay'||isT(i.type)||(DEF[i.type]&&DEF[i.type].fam&&DEF[i.type].fam.vc)).forEach(it=>[1,0].forEach(up=>{const L=[];
  wires.forEach(w=>{if(w.path&&w.path.length)return;['a','b'].forEach(sd=>{const r=rlEnd(w[sd]);if(r&&r.it===it&&r.up===!!up)L.push({key:w.id+sd,x:r.ex,id:w.id})})});
- if(!L.length)return;L.sort((p,q)=>p.x-q.x||p.id-q.id);const sx=it.w/29,a0=it.x+2.2*sx,a1=it.x+it.w-2.2*sx,m=L.length,s=m>1?Math.min(5*sx,(a1-a0)/(m-1)):0,X=L.map(p=>p.x);
+ if(!L.length)return;L.sort((p,q)=>p.x-q.x||p.id-q.id);const nr=it.w<10,sx=it.w/29,a0=it.x+2.2*sx,a1=it.x+it.w-2.2*sx,m=L.length,s=m>1?Math.min(5*sx,(a1-a0)/(m-1)):0,X=L.map(p=>p.x);
  X[0]=Math.max(X[0],a0);for(let j=1;j<m;j++)X[j]=Math.max(X[j],X[j-1]+s);X[m-1]=Math.min(X[m-1],a1);for(let j=m-2;j>=0;j--)X[j]=Math.min(X[j],X[j+1]-s);
- const Lm=Math.max(1,...L.map(p=>String((wires.find(w=>w.id===p.id)||{}).num??'').length)),cap=Math.min(m>1?(2*s-0.6)/(Lm*0.62+0.75):99,4*sx/(Lm*0.62+0.6));
- L.forEach((p,j)=>RLN[p.key]={x:X[j],lv:j%2,cap,e:up?it.y:it.y+it.h,up:!!up})}))}
+ const Lm=Math.max(1,...L.map(p=>String((wires.find(w=>w.id===p.id)||{}).num??'').length)),cap=nr?(it.w-0.5)/(Lm*0.62+0.6):Math.min(m>1?(2*s-0.6)/(Lm*0.62+0.75):99,4*sx/(Lm*0.62+0.6));
+ L.forEach((p,j)=>RLN[p.key]={x:X[j],lv:nr?j%3:j%2,cap,e:up?it.y:it.y+it.h,up:!!up})}))}
 function exitY(t,p){const r=RLN[t.w+t.s]&&rlEnd(t.id);if(r)return r.up?r.e-20:r.e+20;return p.up?p.y-20:p.y+20}
 function computeLanes(){
  relayLanes();LANES={};const GAP=4,placed=[],tc={},ti={};
@@ -682,10 +697,11 @@ function feedDirs(){
   P.forEach(([a,b])=>{if(has(a)&&has(b)&&i.type!=='relay')add(I(a),I(b))});
   /* الحمل (ملف، لمبة) ما منمرق منو: التغذية من الطرفين بتوصل لعندو */
   const rl=i.type==='relay'||(isU(i.type)&&role(i.type)==='R'&&has('9')&&has('13'));
-  if(rl)[1,2,3,4].forEach(k=>{add(I(k),I(k+4));add(I(k),I(k+8))});
+  if(rl)[1,2,3,4].forEach(k=>{add(I(k+8),I(k+4));add(I(k+8),I(k))});
   ks.forEach(k=>{if(has(k+"'"))add(I(k),I(k+"'"))});
   if(isU(i.type)&&!rl)pairsByName(ks).forEach(([a,b])=>add(I(a),I(b)));
   if(isAux(i))auxPairs(i).forEach(([a,b])=>add(I(a),I(b)));
+  if(isT(i.type))tCts(i).forEach(([c,x,y])=>{add(I(c),I(x));add(I(c),I(y))});
  });
  const D=new Map(),q=[];
  items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{const id=sx.id+':'+t.k;D.set(id,0);q.push(id)}));
@@ -750,6 +766,7 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
   if(w.num!==''&&w.num!=null&&window.WMID!==false){
    let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
    const R=(!w.path||!w.path.length)&&(RLN[w.id+'a']||RLN[w.id+'b']),ns=String(w.num),gt=R?'':w.g;
+   if(R&&!hid&&w.lt==null&&window.__wlab!==w.id&&selW!==w.id)return; /* الريلي: رقم كل طرف مكتوب عحفّتو، ما منكرّرو */
    if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
    if(R&&w.lt==null){fs=Math.min(fs,R.cap);const h=Math.min(3.2*wSize/100,R.cap)*1.3,c=R.e+(R.up?-1:1)*(3.6+h*0.5+R.lv*(h+0.7));lx=R.x;ly=c+fs*0.33}
    else if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
@@ -802,8 +819,8 @@ function analyze(){
  if(near.size)out.push(['warn',`${near.size} قطعة أقرب من 25 mm للكشكبل. القاعدة العامة بالتصميم 25 إلى 50 mm (مش من GEYA).`]);
  const nC=items.filter(i=>i.type==='contactor').length;
  if(items.some(i=>i.type==='mcb'))out.push(['warn','القاطع: صورة GYM9H 4P (C16، 10kA) من GEYA. العرض 72 mm (4 × 18) تقريبي والارتفاع 81 mm من إعلان بائع GEYA، مش من كتالوج GEYA.']);
- if(items.some(i=>i.type==='relay'))out.push(['warn','الريلي GR5-Y4CLGT: صورة أمامية مستقيمة (صورة المتجر). الأرقام 1-3 و5-8 و9-12 مقروءة بالتكبير من السوكت. الرقم 4 و13 و14 (الصف الأخير) غير مقروءة: موضعها بالاستنتاج وترتيب 13/14 تقديري. الأبعاد ≈29×71 mm تقديرية (من عرض غطاء الريلي 21 mm حسب كتالوج GEYA HH54P، ومتوافقة مع سوكت Omron 73×29.5)، مش رسم GEYA. ترقيم الأطراف (COM 1-4، NO 5-8، NC 9-12، ملف 13-14) من مخطط Omron MY4 اللي أرسله المهندس أحمد. الملف مُعتمد 230V AC حسب طلبه، لكن الصورة مطبوع عليها «…2VDC» وLED أخضر (ملف DC): يلزم تأكيد جهد ملف قطعتك الحقيقية. LED المطفي مرسوم بالبرنامج مش مصوّر.']);
- if(items.some(i=>i.type==='timer'))out.push(['warn','التايمر: 90×18×64 mm من دليل GEYA. الصورة مشدودة عمودياً حوالي 10% لتطابق الارتفاع 90.']);
+ if(items.some(i=>i.type==='relay'))out.push(['warn','الريلي GR5-Y4CLGT: صورة أمامية مستقيمة (صورة المتجر). الأرقام 1-3 و5-8 و9-12 مقروءة بالتكبير من السوكت. الرقم 4 و13 و14 (الصف الأخير) غير مقروءة: موضعها بالاستنتاج وترتيب 13/14 تقديري. الأبعاد ≈29×71 mm تقديرية (من عرض غطاء الريلي 21 mm حسب كتالوج GEYA HH54P، ومتوافقة مع سوكت Omron 73×29.5)، مش رسم GEYA. ترقيم الأطراف (COM 9-12، NO 5-8، NC 1-4، ملف 13-14) من داتاشيت GEYA GR5 (نفس Omron MY4). الملف مُعتمد 230V AC حسب طلبه، لكن الصورة مطبوع عليها «…2VDC» وLED أخضر (ملف DC): يلزم تأكيد جهد ملف قطعتك الحقيقية. LED المطفي مرسوم بالبرنامج مش مصوّر.']);
+ if(items.some(i=>isT(i.type)))out.push(['warn','التايمر: 90×18×64 mm من دليل GEYA. الصورة مشدودة عمودياً حوالي 10% لتطابق الارتفاع 90.']);
  if(!out.length)out.push(['ok',items.length?'ما في تصادم ولا طلوع عن اللوح.':'اللوح فاضي.']);
  if(nC&&items.some(i=>i.type==='aux'&&i.attach))out.push(['warn','جهة تركيب O+F غير مؤكدة من كتالوج GEYA.']);
  return{bad,out};
@@ -828,15 +845,16 @@ function drawItem(it,bad,ghost){
   /* شباك الإشارة: نفس ألوان القاطع المرفوع — أخضر = OFF، أحمر = ON */
   [69,245.5,422,598].forEach(cx=>{g+=`<rect x="${cx-25}" y="290" width="50" height="22" rx="11" fill="${it.on?'#e53935':'#2eaa5c'}" pointer-events="none"/>`});
   g+=`</g><rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
- }else if(it.type==='timer'){
+ }else if(isT(it.type)){
   const T=TIMG,sx=it.w/T.W,sy=it.h/T.H,i1=it.rng??1,p2=it.pct??100;
-  g+=`<g transform="translate(${it.x},${it.y}) scale(${sx},${sy})"><image href="timer.png" x="0" y="0" width="${T.W}" height="${T.H}" preserveAspectRatio="none"/>`;
+  g+=`<g transform="translate(${it.x},${it.y}) scale(${sx},${sy})"><image href="${DEF[it.type].img}" x="0" y="0" width="${T.W}" height="${T.H}" preserveAspectRatio="none"/>`;
   if(i1<8||true){
    g+=`<g data-knob="1" transform="translate(${T.k1.x},${T.k1.y}) rotate(${k1ang(i1)-T.k1.base})"><image href="knob1.png" x="${-T.k1.r}" y="${-T.k1.r}" width="${2*T.k1.r}" height="${2*T.k1.r}"/></g>`;
    g+=`<g data-knob="2" transform="translate(${T.k2.x},${T.k2.y}) rotate(${k2ang(p2)-T.k2.base})"><image href="knob2.png" x="${-T.k2.r}" y="${-T.k2.r}" width="${2*T.k2.r}" height="${2*T.k2.r}"/></g>`;
   }
+  if(!ghost&&SIM&&SIM.tm&&SIM.tm[it.id]&&SIM.tm[it.id].v)[[54.5,'#2bff6a',1],[97.5,'#ff3030',TMR[it.id]&&TMR[it.id].on]].forEach(([x,c,o])=>{if(o)g+=`<circle cx="${x}" cy="265" r="16" fill="${c}" opacity=".35" pointer-events="none"/><circle data-tled="${c==='#ff3030'?'R':'Un'}" cx="${x}" cy="265" r="12" fill="${c}" stroke="#fff" stroke-width="2" pointer-events="none"/>`});
   g+=`</g><rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="${stroke}" stroke-width="${sw}" pointer-events="none"/>`;
-  g+=`<text x="${it.x+it.w/2}" y="${it.y+it.h+6}" font-size="5" text-anchor="middle" fill="var(--ink)" style="paint-order:stroke;stroke:var(--plate);stroke-width:2px" pointer-events="none">${tdelay(it)}</text>`;
+  g+=`<text data-tcnt="${it.id}" direction="ltr" x="${it.x+it.w/2}" y="${it.y+it.h*0.72}" font-size="3.4" font-weight="700" text-anchor="middle" fill="#0b3d91" pointer-events="none">${tTxt(it)}</text>`;
  }else if(it.type==='aux'){
   g+=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="#eceff1"/>`;
   g+=`<text transform="translate(${it.x+3.6},${it.y+it.h/2}) rotate(-90)" font-size="3.4" text-anchor="middle" fill="#3a424b" font-weight="700" pointer-events="none">O+F ${it.v==='NO'?'2NO':it.v==='MIX'?'1NO1NC':'2NC'}</text><text transform="translate(${it.x+7},${it.y+it.h/2}) rotate(-90)" font-size="2.5" text-anchor="middle" fill="#5d6773" pointer-events="none">${auxPairs(it).map(p=>p[0]+'-'+p[1]).join('  ·  ')}</text>`;
@@ -888,7 +906,7 @@ function drawItem(it,bad,ghost){
   if(ro==='MCB'||(ro==='VP'&&!ui)){const hd=ro==='MCB'&&dU&&dU.hdl,k=it.h/(dU?dU.h:it.h),ty=hd?it.y+(hd.y-(hd.inv?0:hd.d)-1)*k:it.y+it.h*0.3,th=hd?(hd.h+hd.d+2)*k:it.h*0.4;g+=`<rect data-toggle="${it.id}" x="${it.x}" y="${ty}" width="${it.w}" height="${th}" fill="transparent" style="cursor:pointer"/>`}
   if(ro==='K'&&dU&&dU.fam&&dU.fam.hm3){const H=dU.fam.hm3,kx=it.w/dU.w,ky=it.h/dU.h,m=it.hm||'A',L=H.lab[m],cl={I:'#d32f2f',A:'#1565c0',O:'#2e7d32'}[m],bw=(m==='A'?4.6:3.2)*kx,bh=3*ky;g+=`<rect x="${it.x+L[0]*kx-bw/2}" y="${it.y+L[1]*ky-bh/2}" width="${bw}" height="${bh}" rx="${0.6*kx}" fill="${cl}" fill-opacity="0.16" stroke="${cl}" stroke-width="${0.35*kx}" pointer-events="none"/><rect data-toggle="${it.id}" x="${it.x+H.hit[0]*kx}" y="${it.y+H.hit[1]*ky}" width="${H.hit[2]*kx}" height="${H.hit[3]*ky}" fill="transparent" style="cursor:pointer"/>`}
   const DP=dU&&dU.fam&&dU.fam.dot,dot=c=>`<circle cx="${DP?it.x+DP[0]*it.w/dU.w:it.x+it.w/2}" cy="${DP?it.y+DP[1]*it.h/dU.h:it.y+it.h*0.45+3.5}" r="${Math.min(3,it.w*0.12)}" fill="${c}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
-  if((ro==='K'||ro==='R')&&SIM&&SIM.en[it.id])g+=dot('#e53935');
+  if((ro==='K'||(ro==='R'&&!(dU&&dU.fam&&dU.fam.vc)))&&SIM&&SIM.en[it.id])g+=dot('#e53935');
   if(ro==='VP'&&!ui){const o=!!(SIM&&SIM.en[it.id]);g+=bx(!it.on?'OFF':o?'ON':'NO V',!it.on?'#8a8f96':o?'#2e9d57':'#c62828')}
  }
  if(it.type==='contactor'&&!ghost){const _on=!!(SIM&&SIM.en[it.id]);
@@ -988,7 +1006,7 @@ function render(){
  for(let v=0;v<=PH;v+=10){const Lh=v%100===0?9:(v%50===0?6:3.5);s+=`<line x1="${-Lh}" y1="${v}" x2="0" y2="${v}" stroke="#7d8791" stroke-width="0.5"/>`;if(v%100===0)s+=`<text x="${-Lh-1.5}" y="${v+2}" font-size="5.5" text-anchor="end" fill="#5d6773">${v}</text>`}
  s+=`<text x="-19" y="-12" font-size="5" fill="#5d6773">mm</text>`;}
  const wf=wiresSvg();s+=WB;
- ['vduct','duct','rail','src','lamp','contactor','aux','timer','mcb','relay'].forEach(t=>items.filter(i=>i.type===t).forEach(i=>{s+=drawItem(i,bad,false)}));
+ ['vduct','duct','rail','src','lamp','contactor','aux','timer','timer1','mcb','relay'].forEach(t=>items.filter(i=>i.type===t).forEach(i=>{s+=drawItem(i,bad,false)}));
  items.filter(i=>isU(i.type)).forEach(i=>{s+=drawItem(i,bad,false)});
  items.filter(i=>i.type==='stk').forEach(i=>{s+=drawItem(i,bad,false)});
  s+=wf;
@@ -1010,7 +1028,11 @@ function render(){
   if(SIM.short.length){out.unshift(['bad','⚠ ماس كهربائي (short circuit): '+SIM.short.join(' | ')+'. لا تعتمد هذا التوصيل.']);}
   vpNote(out);
   items.filter(i=>i.type==='contactor').forEach((c,n)=>{if(wires.length){const v=SIM.coilV[c.id];out.push([v?'ok':'warn',`كونتاكتور ${n+1}: ${SIM.en[c.id]?'الملف مشغّل، الأقطاب مغلقة':'الملف مفصول، الأقطاب مفتوحة'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
-  items.filter(i=>i.type==='relay').forEach((c,n)=>{if(wires.length){const v=SIM.rcoilV[c.id];out.push([v?'ok':'warn',`ريلي ${n+1}: ${SIM.en[c.id]?'الملف 13-14 مشغّل، LED أخضر مضيء، COM (1-4) على NO (5-8)':'الملف 13-14 مفصول، LED مطفي، COM (1-4) على NC (9-12)'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
+  items.filter(i=>isT(i.type)).forEach(c=>{if(!wires.length)return;const q=SIM.tm[c.id]||{},t=TMR[c.id]||{},L=x=>`<bdi dir="ltr">${x}</bdi>`;out.push(q.v===400?['bad',`⚠ تايمر ${L(DEF[c.type].label)}: واصل 400V على A1-A2، وآخرو 240V.`]:[q.v?'ok':'warn',`تايمر ${L(DEF[c.type].label)}: ${!q.v?'ما في كهربا على A1-A2، '+L('15-16')+' مسكّر':q.s?'S موصول مع A1: العدّ مصفّر':t.on?'خلص العدّ، '+L('15-18')+' مسكّر':'عم يعدّ ('+L(tdelay(c))+')، '+L('15-16')+' لسا مسكّر'}`])});
+  items.filter(i=>i.type==='relay').forEach((c,n)=>{if(wires.length){const v=SIM.rcoilV[c.id];out.push([v?'ok':'warn',`ريلي ${n+1}: ${SIM.en[c.id]?'الملف 13-14 مشغّل، LED أخضر مضيء، COM (9-12) على NO (5-8)':'الملف 13-14 مفصول، LED مطفي، COM (9-12) على NC (1-4)'}${v===400?' (تنبيه: 400V على ملف 230V)':''}`])}});
+  items.filter(i=>isU(i.type)&&role(i.type)==='R'&&coilV(i)).forEach(c=>{if(!wires.length)return;const v=SIM.rcoilV[c.id],r=coilV(c),n=`${DEF[c.type].label} (ملف <bdi dir="ltr">${famA(DEF[c.type].fam,r)}</bdi>)`;
+   if(v&&r<200)out.push(['bad',`⚠ ${n}: واصل للملف ${v}V، وهو ${r}V بس. بالحقيقة بيحترق الملف. بدو مصدر ${r}V.`]);
+   else out.push([v===400?'bad':v?'ok':'warn',`${n}: ${SIM.en[c.id]?'الملف مشغّل، COM على NO':'الملف مفصول، COM على NC'}${v===400?' (تنبيه: 400V على ملف '+r+'V، بيحترق)':''}`])});
   items.filter(i=>i.type==='mcb').forEach((m,n)=>out.push([m.on?'ok':'warn',`قاطع ${n+1}: ${m.on?'ON':'OFF'}`]));
   items.filter(i=>i.type==='lamp').forEach((l,n)=>{if(wires.length)out.push([SIM.lit[l.id]?'ok':'warn',`لمبة ${n+1}: ${SIM.lit[l.id]?'مضيئة':'مطفية'}`])});
   if(SIM.osc)out.push(['warn','الدائرة بتتذبذب (الكونتاكتور بيفصل ويوصل). راجع التوصيل.']);
@@ -1129,6 +1151,13 @@ function vpTick(){const now=performance.now();let ch=false;
   it.vst=st;it.vclosed=cl;const k=JSON.stringify(vpView(it));if(cl!==was||k!==it._vk){it._vk=k;ch=true}});
  if(ch)render()}
 setInterval(vpTick,250);
+/* عدّ التايمر: كل 100ms، وrender بس لما يتغيّر التلامس أو بيبلّش/بيوقف العدّ */
+function tmTick(){if(!SIM||!SIM.tm)return;const now=performance.now();let ch=false;
+ items.forEach(it=>{if(!isT(it.type))return;const q=SIM.tm[it.id]||{},t=TMR[it.id]||(TMR[it.id]={t0:null,on:false}),k=t.on+'|'+(t.t0!=null);
+  if(!q.v||q.s){t.t0=null;t.on=false}else{if(t.t0==null)t.t0=now;t.on=now-t.t0>=tSec(it)*1000}
+  if(k!==t.on+'|'+(t.t0!=null))ch=true;else if(t.t0!=null&&!t.on){const e=svg.querySelector(`[data-tcnt="${it.id}"]`);if(e)e.textContent=tTxt(it)}});
+ if(ch)render()}
+setInterval(tmTick,100);
 function autoAdd(type){
  const d=DEF[type];
  if(type==='src1'||type==='src3'||type==='lamp'||(isU(type)&&!onRail(type))){
@@ -1179,8 +1208,8 @@ function addChip(t){
 function applyDSZ(){const z=DSZ.join('×');DEF.duct.h=DSZ[0];DEF.vduct.w=DSZ[0];DEF.duct.label=DEF.vduct.label='كشكبل مخرّم';DEF.duct.dim=DEF.vduct.dim=z;
  document.querySelectorAll('.chip[data-t="duct"],.chip[data-t="vduct"]').forEach(c=>{const b=c.querySelector('bdi');if(b)b.textContent=z})}
 applyDSZ();
-['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','relay','src1','src3','lamp'].forEach(addChip);
-const CAT0=[['🗄 خزانة حديد',['cab']],['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer']],['ريلي',['relay']],['المصدر واللمبة',['src1','src3','lamp']]];
+['vduct','duct','rail','contactor','aux','auxno','auxmix','timer','timer1','relay','src1','src3','lamp'].forEach(addChip);
+const CAT0=[['🗄 خزانة حديد',['cab']],['كشكبلات',['vduct','duct','rail']],['القواطع والكونتاكتور',['u_fam_gym9_1p','contactor']],['ملحقات O+F',['aux','auxno','auxmix']],['التايمر',['timer','timer1']],['ريلي',['relay','u_fam_hw_14fts','u_fam_hw_y4_c5','u_fam_hw_y4_c4','u_fam_fy41f1']],['المصدر واللمبة',['src1','src3','lamp']]];
 let CATS=[],curCat=0;
 function curKey(){const c=CATS[curCat];return c?(typeof c[1]==='string'?c[1]:c[0]):''}
 function buildCats(){const k=curKey(),U=Object.keys(DEF).filter(t=>isU(t)||(DEF[t]&&DEF[t].moved)),ss=[];let none=false;
@@ -1415,13 +1444,14 @@ function syncSrc(){const s=selSrc(),c=$('#scard');if(!c)return;c.style.display=s
 $('#sph').onclick=e=>{const b=e.target.closest('[data-sv]'),s=selSrc();if(!b||!s)return;const [k,d]=b.dataset.sv.split(':');s.vl=Object.assign(s.vl||{},{[k]:Math.max(0,Math.min(400,srcV(s,k)+ +d))});render()};
 document.querySelectorAll('#scard [data-sp]').forEach(b=>b.onclick=()=>{const s=selSrc();if(!s)return;const ks=s.ph===3?['L1','L2','L3']:['L'],last=ks[ks.length-1],m=b.dataset.sp;
  s.vl={};ks.forEach(k=>s.vl[k]=230);if(m==='lo')s.vl[last]=180;if(m==='hi')s.vl[last]=260;if(m==='cut')s.vl[last]=0;render()});
-function selTimer(){const s=byId(sel);return s&&s.type==='timer'?s:null}
+function selTimer(){const s=byId(sel);return s&&isT(s.type)?s:null}
 function syncTimer(){
  const t=selTimer(),c=$('#tcard');c.style.display=t?'block':'none';if(!t)return;
  document.querySelectorAll('#rngs .rc').forEach(b=>b.classList.toggle('on',+b.dataset.i===(t.rng??1)));
  $('#pct').value=t.pct??100;$('#pctv').textContent=(t.pct??100)+'%';$('#tout').textContent=tdelay(t);
- $('#pct').disabled=(t.rng??1)>=8;
+ $('#pct').disabled=(t.rng??1)>=8;$('#tlab').textContent=DEF[t.type].label;const m=TMR[t.id];$('#tskip').style.display=m&&m.t0!=null&&!m.on&&isFinite(tSec(t))?'':'none';
 }
+$('#tskip').onclick=()=>{const t=selTimer(),m=t&&TMR[t.id];if(m&&m.t0!=null){m.t0-=tSec(t)*1000;tmTick()}};
 $('#rngs').onclick=e=>{const b=e.target.closest('.rc'),t=selTimer();if(!b||!t)return;t.rng=+b.dataset.i;render()};
 $('#pct').oninput=e=>{const t=selTimer();if(!t)return;t.pct=+e.target.value;render()};
 $('#tauto').onclick=()=>{
@@ -2077,7 +2107,7 @@ BUILTIN.forEach(reg);
 /* FAMILY: شباك الإشارة (win) مقاس من mcb.png نفسها: الشباك الأسود px ‏57–111 × 342–355 من 193×868 = 5.26/31.99/5.07/1.31 mm. */
 /* FAMILY: عيلة قواطع (موديل واحد + أمبيرات). القياس 17.8×81.2 والأطراف من كتالوج GEYA 2019 ص12؛ الأمبيرات مؤكدة من المهندس أحمد (19-12-2026) */
 /* الكونتاكتور ما إلو منحنى: 63A بدل C63. ومقبض CX³ بـ 3 وضعيات (I تشغيل إجباري · AUTO الملف · O إطفاء إجباري) */
-function famA(f,a){return f.curve?f.curve+a:a+'A'}
+function famA(f,a){return f.vc?f.vc[a]||a+'V':f.curve?f.curve+a:a+'A'}
 function hm3Of(it){const d=it&&DEF[it.type];return d&&d.fam&&d.fam.hm3}
 function hmStep(it,s){const O=['I','A','O'],i=O.indexOf(it.hm||'A');it.hm=s?O[Math.max(0,Math.min(2,i+s))]:O[(i+1)%3];render()}
 window.famA=famA;window.hm3Of=hm3Of;window.hmStep=hmStep;
@@ -2170,8 +2200,19 @@ const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد –
 {part:{id:'u_fam_lg_cx3_412521',name:'كونتاكتور مودولار – CX³ NO+NC 16A',nameEn:'Modular Contactor NO+NC 16A – Legrand CX³ (no handle)',model:'Legrand CX³ NO+NC',section:'منتجات Legrand',variant:'2P',kind:'cmod',w:17.8,h:84.5,rail:true,terms:[{k:'A1',x:4.82,y:78.37},{k:'A2',x:12.96,y:78.46},{k:'1',x:4.77,y:15.81},{k:'3',x:12.96,y:15.77},{k:'2',x:4.73,y:69.94},{k:'4',x:12.96,y:69.8}],src:'legrand_cx3_412521.png',builtin:1},
  ar:'كونتاكتور مودولار',en:'Modular Contactor',code:'CX³ NO+NC',model:'Legrand CX³ NO+NC',curve:'',amps:[16],def:16,by:'Legrand',refs:{16:'4125 21'},lab:'Legrand CX³ · NO+NC · 230V~ · بلا مقبض',tt:'بيانات الكونتاكتور',nc:['3']},
 {part:{id:'u_fam_lg_cx3_412503',name:'كونتاكتور مودولار – CX³ NO+NC 16A 24V',nameEn:'Modular Contactor NO+NC 16A 24V – Legrand CX³ (no handle)',model:'Legrand CX³ NO+NC 24V',section:'منتجات Legrand',variant:'2P',kind:'cmod',w:17.8,h:84.5,rail:true,terms:[{k:'A1',x:4.84,y:78.58},{k:'A2',x:13.05,y:78.64},{k:'1',x:4.84,y:15.62},{k:'3',x:13.12,y:15.54},{k:'2',x:4.66,y:70.21},{k:'4',x:13.09,y:69.96}],src:'legrand_cx3_412503.png',builtin:1},
- ar:'كونتاكتور مودولار',en:'Modular Contactor',code:'CX³ NO+NC',model:'Legrand CX³ NO+NC 24V',curve:'',amps:[16],def:16,by:'Legrand',refs:{16:'4125 03'},lab:'Legrand CX³ · NO+NC · 24V~ · بلا مقبض',tt:'بيانات الكونتاكتور',nc:['3']}];
-FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=f.amps.length>1?`${famA(f,f.amps[0])}–${famA(f,f.amps[f.amps.length-1])}`:famA(f,f.amps[0]);DEF[f.part.id].label=f.lab||`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
+ ar:'كونتاكتور مودولار',en:'Modular Contactor',code:'CX³ NO+NC',model:'Legrand CX³ NO+NC 24V',curve:'',amps:[16],def:16,by:'Legrand',refs:{16:'4125 03'},lab:'Legrand CX³ · NO+NC · 24V~ · بلا مقبض',tt:'بيانات الكونتاكتور',nc:['3']},
+/* الريليات: رسم من الداتاشيت (tools/relays_draw.js). vc = فولت الملف بدل الأمبير، led = اللمبة [x,y,r]، vp = طباعة الفولت [x,y,حجم,لون,بالطول] */
+{part:{id:'u_fam_hw_14fts',name:'ريلي 8 أرجل مع قاعدة – HW-14FTS-2Z',nameEn:'Relay 8-Pin DPDT + Socket – HANGWANG HW-14FTS-2Z',model:'HANGWANG HW-14FTS-2Z',section:'ريلي',variant:'2Z',kind:'relay',w:15.8,h:79.5,rail:true,terms:[{k:'21',x:4.1,y:5.5},{k:'11',x:11.7,y:5.5},{k:'24',x:4.1,y:13.9},{k:'14',x:11.7,y:13.9},{k:'22',x:4.1,y:22},{k:'12',x:11.7,y:22},{k:'A2',x:4.1,y:71.3},{k:'A1',x:11.7,y:71.3}],src:'hw_14fts_c5.png',builtin:1},
+ ar:'ريلي 8 أرجل مع قاعدة',en:'Relay 8-Pin DPDT + Socket',code:'HW-14FTS-2Z',model:'HANGWANG HW-14FTS-2Z',curve:'',amps:[12,24,220],def:220,vc:{220:'220V AC',24:'24V DC',12:'12V DC'},led:[7.9, 41.3, 0.75],vp:[7.9,29.9,2.1,'#1d2530'],by:'Hangwang',lab:'HANGWANG HW-14FTS-2Z',tt:'بيانات الريلي'},
+{part:{id:'u_fam_hw_y4_c5',name:'ريلي 14 رجل مع قاعدة – HW-Y4CLGT · C5',nameEn:'Relay 14-Pin 4PDT + Socket – HANGWANG HW-Y4CLGT C5',model:'HANGWANG HW-Y4CLGT C5',section:'ريلي',variant:'4Z',kind:'relay',w:27.5,h:80.2,rail:true,terms:[{k:'12',x:4.1,y:5.1},{k:'11',x:10.6,y:5.1},{k:'10',x:17.2,y:5.1},{k:'9',x:23.7,y:5.1},{k:'8',x:4.1,y:13.7},{k:'7',x:10.6,y:13.7},{k:'6',x:17.2,y:13.7},{k:'5',x:23.7,y:13.7},{k:'4',x:4.1,y:22.3},{k:'3',x:10.6,y:22.3},{k:'2',x:17.2,y:22.3},{k:'1',x:23.7,y:22.3},{k:'14',x:4.1,y:71.3},{k:'13',x:23.7,y:71.3}],src:'hw_y4_c5.png',builtin:1},
+ ar:'ريلي 14 رجل مع قاعدة',en:'Relay 14-Pin 4PDT + Socket',code:'HW-Y4CLGT · C5',model:'HANGWANG HW-Y4CLGT C5',curve:'',amps:[12,24,220],def:220,vc:{220:'220V AC',24:'24V DC',12:'12V DC'},led:[6.9, 51.6, 1],vp:[15.5,52.3,2.6,'#1d2530'],by:'Hangwang',lab:'HANGWANG HW-Y4CLGT C5',tt:'بيانات الريلي'},
+{part:{id:'u_fam_hw_y4_c4',name:'ريلي 14 رجل مع قاعدة – HW-Y4CLGT · C4',nameEn:'Relay 14-Pin 4PDT + Socket – HANGWANG HW-Y4CLGT C4',model:'HANGWANG HW-Y4CLGT C4',section:'ريلي',variant:'4Z',kind:'relay',w:27.5,h:76.3,rail:true,terms:[{k:'8',x:3.8,y:5.5},{k:'7',x:10.4,y:5.5},{k:'6',x:17,y:5.5},{k:'5',x:23.7,y:5.5},{k:'4',x:3.8,y:15.7},{k:'3',x:10.4,y:15.7},{k:'2',x:17,y:15.7},{k:'1',x:23.7,y:15.7},{k:'14',x:3.8,y:62.7},{k:'13',x:23.7,y:62.7},{k:'12',x:3.8,y:70.8},{k:'11',x:10.4,y:70.8},{k:'10',x:17,y:70.8},{k:'9',x:23.7,y:70.8}],src:'hw_y4_c4.png',builtin:1},
+ ar:'ريلي 14 رجل مع قاعدة',en:'Relay 14-Pin 4PDT + Socket',code:'HW-Y4CLGT · C4',model:'HANGWANG HW-Y4CLGT C4',curve:'',amps:[12,24,220],def:220,vc:{220:'220V AC',24:'24V DC',12:'12V DC'},led:[6.9, 50.5, 1],vp:[15.5,51.2,2.6,'#1d2530'],by:'Hangwang',lab:'HANGWANG HW-Y4CLGT C4',tt:'بيانات الريلي'},
+{part:{id:'u_fam_fy41f1',name:'ريلي رفيع مع قاعدة – FY-41F-1',nameEn:'Slim Relay SPDT + Socket – GEYA FY-41F-1',model:'GEYA FY-41F-1',section:'ريلي',variant:'1Z',kind:'relay',w:6.2,h:96.7,rail:true,terms:[{k:'12',x:3.1,y:5.6},{k:'11',x:3.1,y:15},{k:'14',x:3.1,y:24.5},{k:'A1',x:3.1,y:77.4},{k:'A2',x:3.1,y:87}],src:'fy41f1.png',builtin:1},
+ ar:'ريلي رفيع مع قاعدة',en:'Slim Relay SPDT + Socket',code:'FY-41F-1',model:'GEYA FY-41F-1',curve:'',amps:[12,24,230],def:230,vc:{230:'230V AC',24:'24V AC',12:'12V AC'},led:[3.1, 71, 0.95],vp:[3.1,67.5,1.35,'#e8ebee'],by:'GEYA',lab:'GEYA FY-41F-1',tt:'بيانات الريلي'}];
+/* ريليات مخبّاية لتوصل صورها الحقيقية: لإظهارها امسح أسماءها من HOLD. petra-hold=off للفحص بس */
+if(localStorage.getItem('petra-hold')!=='off'){const HOLD=['u_fam_hw_14fts','u_fam_hw_y4_c5','u_fam_hw_y4_c4','u_fam_fy41f1'];for(let i=FAMS.length;i--;)if(HOLD.includes(FAMS[i].part.id))FAMS.splice(i,1);CAT0.forEach(c=>{c[1]=c[1].filter(t=>!HOLD.includes(t))})}
+FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=f.vc?f.amps.join('/')+'V':f.amps.length>1?`${famA(f,f.amps[0])}–${famA(f,f.amps[f.amps.length-1])}`:famA(f,f.amps[0]);DEF[f.part.id].label=f.lab||`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
 items.forEach(i=>{delete i._sq;delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
 })();
@@ -2913,7 +2954,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const famName=(f,a)=>({ar:`${f.ar} – ${f.code} · ${famA(f,a)}`,en:`${f.en} – ${f.model} · ${famA(f,a)}`+(f.refs&&f.refs[a]?` · Ref. ${f.refs[a]}`:'')});
  window.famName=famName;
  /* الرقم كنص SVG حقيقي: رقعة بلون القاطع فوق الطباعة الأصلية، والرقم الجديد بنفس المكان (الخط Arial مؤقتاً) */
- window.famPrint=function(it,f){if(!f.print)return '';
+ window.famPrint=function(it,f){if(f.vc){const kx=it.w/f.part.w,ky=it.h/f.part.h,L=f.led,V=f.vp,on=it.id!=null&&typeof SIM!=='undefined'&&SIM&&SIM.en[it.id],x=it.x+V[0]*kx,y=it.y+V[1]*ky,cx=it.x+L[0]*kx,cy=it.y+L[1]*ky,r=L[2]*kx;return `<text class="famtx" direction="ltr" x="${x}" y="${y}"${V[4]?` transform="rotate(-90 ${x} ${y})"`:''} text-anchor="middle" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-weight="700" font-size="${V[2]*ky}" fill="${V[3]}" pointer-events="none">${famA(f,it.amp||f.def).replace(' ','')}</text>${on?`<circle data-led="1" cx="${cx}" cy="${cy}" r="${r*2.1}" fill="#3dff7c" opacity="0.35" pointer-events="none"/>`:''}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on?'#22e35f':'#1c5c37'}" stroke="${on?'#fff':'#0c2b19'}" stroke-width="${0.2*kx}" pointer-events="none"/>`}if(!f.print)return '';
   const P=f.print,a=it.amp||f.def,sx=it.w/P.img[0],sy=it.h/P.img[1],[px,py,pw,ph]=P.patch;
   return `<rect x="${it.x+px*sx}" y="${it.y+py*sy}" width="${pw*sx}" height="${ph*sy}" fill="${P.fill}" pointer-events="none"/><text class="famtx" direction="ltr" ${P.sx?`x="0" y="0" transform="translate(${it.x+P.x*sx},${it.y+P.y*sy}) scale(${P.sx},1)"`:`x="${it.x+P.x*sx}" y="${it.y+P.y*sy}"`} text-anchor="end" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-size="${P.fs*sy}" fill="${P.col}" pointer-events="none">${f.curve}${a}</text>`+(P.code&&f.refs&&f.refs[a]?(C=>`<rect x="${it.x+C.patch[0]*sx}" y="${it.y+C.patch[1]*sy}" width="${C.patch[2]*sx}" height="${C.patch[3]*sy}" fill="${C.fill}" pointer-events="none"/><text class="famtx" direction="ltr" x="0" y="0" transform="translate(${it.x+C.x*sx},${it.y+C.y*sy}) rotate(-90) scale(${C.sx||1},1)" text-anchor="middle" dominant-baseline="central" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" font-size="${C.fs*sy}" fill="${C.col}" pointer-events="none">${f.refs[a]}</text>`)(P.code):'')+(window.__famPI===it.id?`<rect x="${it.x-0.8}" y="${it.y-0.8}" width="${it.w+1.6}" height="${it.h+1.6}" rx="1" fill="none" stroke="#0b63c5" stroke-width="0.8" stroke-dasharray="2 1.2" pointer-events="none"/>`:'')};
  const CUR={};FAMS.forEach(f=>CUR[f.part.id]=f.def);
@@ -2961,7 +3002,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   u_fam_lg_cx3_412527:{ph:'ds/lg_cx3_photo_412527.jpg',pt:'Legrand CX³ · 2NO · 63A · 230V~ · بلا مقبض',src:'الفيش التقنية Legrand F01333EN + كتالوج Legrand ex223001 ص94 + ص95 + صورة legrand.fr',r:[['التلامسات','2 NO (2 modules) · بلا مقبض'],['ملف التشغيل','230V~ · Holding 130 mA · Inrush 150 mA · 0.9 W'],['الفولت (Ue)','250V~'],['قصر الدارة (Iq)','3 kA · الحماية: قاطع أو فيوز gG لحد 63A'],['مقطع السلك','حتى 25mm²، أو سلكين 10mm²'],['الصورة','الصورة الأمامية من جيميناي عن صورة Legrand الرسمية (بالميل)'],['القياس','35.6 × 83 mm (بلا الكلبسات) · 94 mm مع الكلبسات']]},
   u_fam_lg_cx3_412533:{ph:'ds/lg_cx3_photo_412533.jpg',pt:'Legrand CX³ · 2NO+2NC · 25A · 230V~ · بلا مقبض',src:'الفيش التقنية Legrand F01332EN + كتالوج Legrand ex223001 ص94 + كتالوج cm222600 ص564–565 + صورة legrand.fr',r:[['التلامسات','2 NO + 2 NC (2 modules) · بلا مقبض'],['ترتيب الأقطاب','1-2 مفتوح NO · 3-4 مسكّر NC · 5-6 مفتوح NO · 7-8 مسكّر NC'],['ملف التشغيل','230V~ · Holding 20 mA · Inrush 200 mA'],['الفولت (Ue)','250V~'],['قصر الدارة (Iq)','6 kA · الحماية: قاطع أو فيوز gG لحد 25A'],['مقطع السلك','حتى 6mm²، أو سلكين 2.5mm²'],['الصورة','الصورة الأمامية من جيميناي عن صورة Legrand الرسمية (بالميل)'],['القياس','35.6 × 84.5 mm (بلا الكلبسات) · 94.9 mm مع الكلبسات']]},
   u_fam_lg_cx3_412521:{ph:'ds/lg_cx3_photo_412521.jpg',pt:'Legrand CX³ · NO+NC · 16A · 230V~ · بلا مقبض',src:'الفيش التقنية Legrand F01332EN + كتالوج Legrand ex223001 ص94 + كتالوج cm222600 ص564–565 + صورة legrand.fr',r:[['التلامسات','1 NO + 1 NC (1 module) · بلا مقبض'],['ترتيب الأقطاب','1-2 مفتوح NO · 3-4 مسكّر NC'],['ملف التشغيل','230V~ · Holding 20 mA · Inrush 90 mA'],['الفولت (Ue)','250V~'],['قصر الدارة (Iq)','6 kA · الحماية: قاطع أو فيوز gG لحد 16A'],['مقطع السلك','حتى 6mm²، أو سلكين 2.5mm²'],['الصورة','الصورة الأمامية من جيميناي عن صورة Legrand الرسمية (بالميل)'],['القياس','17.8 × 84.5 mm (بلا الكلبسات) · 94.9 mm مع الكلبسات']]},
-  u_fam_lg_cx3_412503:{pt:'Legrand CX³ · NO+NC · 16A · 24V~ · بلا مقبض',src:'الفيش التقنية Legrand F01332EN ص4 + كتالوج Legrand ex223001 ص94',r:[['التلامسات','1 NO + 1 NC (1 module) · بلا مقبض'],['ترتيب الأقطاب','1-2 مفتوح NO · 3-4 مسكّر NC'],['ملف التشغيل','24V~ · Holding 200 mA · Inrush 970 mA · 1.4 W'],['الفولت (Ue)','250V~'],['قصر الدارة (Iq)','6 kA · الحماية: قاطع أو فيوز gG لحد 16A'],['مقطع السلك','حتى 6mm²، أو سلكين 2.5mm²'],['الصورة','ما في صورة رسمية لهالموديل: الصورة من جيميناي على شكل 412521، ومغيّر بس «24V~» و«4125 03»'],['القياس','17.8 × 84.5 mm (بلا الكلبسات) · 94.9 mm مع الكلبسات']]}};
+  u_fam_lg_cx3_412503:{pt:'Legrand CX³ · NO+NC · 16A · 24V~ · بلا مقبض',src:'الفيش التقنية Legrand F01332EN ص4 + كتالوج Legrand ex223001 ص94',r:[['التلامسات','1 NO + 1 NC (1 module) · بلا مقبض'],['ترتيب الأقطاب','1-2 مفتوح NO · 3-4 مسكّر NC'],['ملف التشغيل','24V~ · Holding 200 mA · Inrush 970 mA · 1.4 W'],['الفولت (Ue)','250V~'],['قصر الدارة (Iq)','6 kA · الحماية: قاطع أو فيوز gG لحد 16A'],['مقطع السلك','حتى 6mm²، أو سلكين 2.5mm²'],['الصورة','ما في صورة رسمية لهالموديل: الصورة من جيميناي على شكل 412521، ومغيّر بس «24V~» و«4125 03»'],['القياس','17.8 × 84.5 mm (بلا الكلبسات) · 94.9 mm مع الكلبسات']]},
+  u_fam_hw_14fts:{ph:'ds/hw_14fts.webp',pt:'HW-14FTS-2Z + قاعدة 14F-2Z-C5',src:'كتالوج Hangwang 2026 + رسمة قاعدة 14F-2Z-C5 (CDGKZ)',r:[['التلامسات','2 تلامسات قلّابة (2Z / DPDT)'],['تيار التلامس','8A · 250V AC / 30V DC'],['الأطراف','COM 11, 21 · NO 14, 24 · NC 12, 22 · الملف A1-A2'],['استهلاك الملف','1.0 VA (AC) · 0.53 W (DC)'],['الصورة','رسم من رسمة القاعدة وصور المصنّع · مكان ولون اللمبة §'],['الصورة الرسمية','لـ HW-14FT من نفس العيلة (بلا زر الفحص الأحمر)'],['القياس','15.8 × 79.5 mm مع القاعدة']]},
+  u_fam_hw_y4_c5:{ph:'ds/hw_y4.webp',pt:'HW-Y4CLGT + قاعدة 18F-4Z-C5',src:'كتالوج Hangwang 2026 + رسمة قاعدة 18F-4Z-C5 (CDGKZ)',r:[['التلامسات','4 تلامسات قلّابة (4PDT)'],['تيار التلامس','5A · 240V AC / 28V DC'],['الأطراف','COM 9-12 · NO 5-8 · NC 1-4 · الملف 13 (سالب) و 14 (موجب)'],['استهلاك الملف','1.2 VA (AC) · 0.9 W (DC)'],['القاعدة','C5: كل التلامسات فوق والملف تحت (برغي 14 مكرّر عالقاعدة)'],['الصورة','رسم من رسمة القاعدة وصور المصنّع · مكان ولون اللمبة §'],['القياس','27.5 × 80.2 mm مع القاعدة']]},
+  u_fam_hw_y4_c4:{ph:'ds/hw_y4.webp',pt:'HW-Y4CLGT + قاعدة 18F-4Z-C4',src:'كتالوج Hangwang 2026 + رسمة قاعدة 18F-4Z-C4 (CDGKZ)',r:[['التلامسات','4 تلامسات قلّابة (4PDT)'],['تيار التلامس','5A · 240V AC / 28V DC'],['الأطراف','COM 9-12 · NO 5-8 · NC 1-4 · الملف 13 (سالب) و 14 (موجب)'],['استهلاك الملف','1.2 VA (AC) · 0.9 W (DC)'],['القاعدة','C4: NO وNC فوق، والملف وCOM تحت'],['الصورة','رسم من رسمة القاعدة وصور المصنّع · مكان ولون اللمبة §'],['القياس','27.5 × 76.3 mm مع القاعدة']]},
+  u_fam_fy41f1:{ph:'ds/fy41f1.webp',pt:'GEYA FY-41F-1',src:'كتالوج GEYA GR-H41F 2026 + صفحة FY-41F-1',r:[['التلامسات','1 تلامس قلّاب (SPDT)'],['تيار التلامس','6A · 250V AC'],['الأطراف','COM 11 · NO 14 · NC 12 · الملف A1-A2'],['الصورة','رسم من رسمة GR-H41F-L (نفس الشكل)'],['القياس','6.2 × 96.7 mm حسب الكتالوج (صفحة المنتج كاتبة 94 mm)']]}};
  window.__DSI=DSI;
  /* مقبض Legrand: الصورة ON. لما يطفى (q = 1−hp) المقبض بينزل d، فوقو بيبيّن الشق (من تحت المقبض بالصورة)، و«O . Off» أخضر مكان «I . On» */
  window.lgHdl=function(it,d,hp,k,im){const H=d.hdl,q=1-hp;if(q<=0.001)return '';const kx=it.w/d.w,y0=it.y+H.y*k,bh=H.h*k,dd=H.d*k*q,np=parseInt(d.variant)||1,pw=d.w/np,L=H.lv,id=it.id;
@@ -2969,10 +3014,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(q>0.5)for(let i=0;i<np;i++){const x=it.x+(i*pw+L[0])*kx,y=it.y+L[1]*k-bh,w=L[2]*kx,h=L[3]*k;g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2f9a4e" pointer-events="none"/><text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central" font-family="Arial,'Liberation Sans',sans-serif" font-weight="700" font-size="${h*0.78}" fill="#fff" pointer-events="none">O . Off</text>`}
   return g};
  let TAB='ds',PTAB='ds';
- function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">📐 الصورة والأبعاد</button></div><div class="dsb">${tab==='ds'?`<table>${[...(f.curve?[['المنحنى',f.curve]]:[]),...D.r.slice(0,1),['الأمبيرات',`<bdi dir="ltr">${f.amps.join(' · ')} A</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgc"><div class="pgt">${lt(D.pt)}</div>${D.ph?`<img class="pgph" src="${D.ph}" alt="صورة القاطع الرسمية">`:`<div class="pgt" style="font-weight:400">ما في صورة رسمية لهالموديل من Legrand.</div>`}${D.dim?`<div class="pgt">أبعاد التركيب (mm)</div><div class="pgw"><img src="${D.dim}" alt="أبعاد التركيب" data-zm></div>`:''}</div><div class="pgn">${D.dim?'كبسة عالرسمة لتكبّرها · ':''}الصورة والرسمة من ${f.by||'GEYA'} الرسمي · ${lt(D.src)}</div>`}</div>`:''}
+ function dsHTML(t,f,tab){const D=DSI[t];return D?`<div class="tabs"><button data-tab="ds" class="${tab==='ds'?'on':''}">📄 داتاشيت</button><button data-tab="pg" class="${tab==='pg'?'on':''}">📐 الصورة والأبعاد</button></div><div class="dsb">${tab==='ds'?`<table>${[...(f.curve?[['المنحنى',f.curve]]:[]),...D.r.slice(0,1),[f.vc?'فولت الملف':'الأمبيرات',`<bdi dir="ltr">${f.vc?f.amps.map(v=>famA(f,v)).join(' · '):f.amps.join(' · ')+' A'}</bdi>`],...D.r.slice(1),['المصدر',D.src]].map(([k,v])=>`<tr><td>${lt(k)}</td><td>${k==='الأمبيرات'||k==='فولت الملف'?v:lt(v)}</td></tr>`).join('')}</table>`:`<div class="pgc"><div class="pgt">${lt(D.pt)}</div>${D.ph?`<img class="pgph" src="${D.ph}" alt="الصورة الرسمية">`:`<div class="pgt" style="font-weight:400">ما في صورة رسمية لهالموديل من ${f.by||'GEYA'}.</div>`}${D.dim?`<div class="pgt">أبعاد التركيب (mm)</div><div class="pgw"><img src="${D.dim}" alt="أبعاد التركيب" data-zm></div>`:''}</div><div class="pgn">${D.dim?'كبسة عالرسمة لتكبّرها · ':''}الصورة والرسمة من ${f.by||'GEYA'} الرسمي · ${lt(D.src)}</div>`}</div>`:''}
  function draw(){const f=DEF[T].fam,a=CUR[T],n=famName(f,a),D=DSI[T];
   const tb=dsHTML(T,f,TAB);
-  FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${lt(n.ar)}</div><div class="en">${n.en}</div><button class="bk" data-x>‹ رجوع للمكتبة</button></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">اختار الأمبير:</div><div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}A</button>`).join('')}</div><button class="go" data-go>➕ ركّب <bdi dir="ltr">${famA(f,a)}</bdi> عالتابلو</button>${tb}`}
+  FS.innerHTML=`<div class="gb"></div><div class="hd">${mini(f,a)}<div><div class="ar">${lt(n.ar)}</div><div class="en">${n.en}</div><button class="bk" data-x>‹ رجوع للمكتبة</button></div><button class="x" data-x aria-label="سكّر">✕</button></div><div class="lb">${f.vc?'اختار فولت الملف':'اختار الأمبير'}:</div><div class="am"${f.vc?' style="grid-template-columns:repeat(3,1fr)"':''}>${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${f.vc?famA(f,v):v+'A'}</button>`).join('')}</div><button class="go" data-go>➕ ركّب <bdi dir="ltr">${famA(f,a)}</bdi> عالتابلو</button>${tb}`}
  function open(t){T=t;draw();FS.classList.add('on');FS._t0=Date.now()}
  /* الكبسة اللي فتحت الشيت ما لازم تختار أمبير بالغلط (click وهمي بعد اللمس) */
  FS.addEventListener('click',e=>{if(Date.now()-(FS._t0||0)<450){e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -2994,8 +3039,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const H=`<div class="gb"></div><div class="tt">${f.tt||'بيانات القاطع'}<button class="x" data-x aria-label="سكّر">✕</button></div>
   <div class="r"><span>الاسم</span><span class="v">${n.ar}<br><bdi dir="ltr" style="color:var(--mut)">${n.en}</bdi></span></div>
   <div class="r"><span>الموديل</span><bdi class="v" dir="ltr">${f.lab||f.model+' · 6kA · '+f.curve}</bdi></div>${f.hm3?`<div class="r"><span>المقبض</span><div class="am" style="margin:0">${['I','A','O'].map(m=>`<button data-hm="${m}" class="${(it.hm||'A')===m?'on':''}">${m==='A'?'AUTO':m}</button>`).join('')}</div></div>`:''}${f.refs&&f.refs[a]?`<div class="r"><span>كود ${f.by}</span><bdi class="v" dir="ltr">${f.refs[a]}</bdi></div>`:''}
-  <div class="r" style="border:0"><span>الأمبير</span><div class="st"><button data-s="-1" ${k<=0?'disabled style="opacity:.35"':''} aria-label="أقل">−</button><b>${famA(f,a)}</b><button data-s="1" ${k>=f.amps.length-1?'disabled style="opacity:.35"':''} aria-label="أكتر">+</button></div></div>
-  <div class="am">${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${v}</button>`).join('')}</div>
+  <div class="r" style="border:0"><span>${f.vc?'فولت الملف':'الأمبير'}</span><div class="st"><button data-s="-1" ${k<=0?'disabled style="opacity:.35"':''} aria-label="أقل">−</button><b>${famA(f,a)}</b><button data-s="1" ${k>=f.amps.length-1?'disabled style="opacity:.35"':''} aria-label="أكتر">+</button></div></div>
+  <div class="am"${f.vc?' style="grid-template-columns:repeat(3,1fr)"':''}>${f.amps.map(v=>`<button data-a="${v}" class="${v===a?'on':''}">${f.vc?famA(f,v):v}</button>`).join('')}</div>
   <div class="r"><span>القياس</span><bdi class="v" dir="ltr">${f.part.w} × ${f.part.h} mm</bdi></div>${dsHTML(it.type,f,PTAB)}`;
   /* ما منعيد الكتابة إلا إذا تغيّر شي (الساعة بتعمل render كل 250ms، وإعادة الكتابة كانت تمحي الصور وترجّع اللوحة لفوق) */
   if(PP._h!==H){PP._h=H;PP.innerHTML=H}}
@@ -3012,7 +3057,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const lpOpen=it=>{sel=it.id;popen(it.id)};
  const HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);let HI=null;
  window.hmOpen=function(it){HI=it.id;const f=DEF[it.type]&&DEF[it.type].fam,g=document.querySelector(`#cv [data-id="${it.id}"]`);
-  HM.innerHTML=`<button data-m="del">🗑 حذف</button><button data-m="mv">✋ تحريك</button>${f?'<button data-m="info">ℹ️ إظهار بيانات القاطع</button>':''}`;HM.classList.add('on');
+  HM.innerHTML=`<button data-m="del">🗑 حذف</button><button data-m="mv">✋ تحريك</button>${f?`<button data-m="info">ℹ️ إظهار ${f===true||!f.tt?'بيانات القاطع':f.tt}</button>`:''}`;HM.classList.add('on');
   const r=g?g.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0,bottom:innerHeight/2},w=HM.offsetWidth,h=HM.offsetHeight;
   const tb=(document.querySelector('#top')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom+6;let x=r.left+r.width/2-w/2,y=r.top-h-8;x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<tb)y=Math.min(innerHeight-h-6,r.bottom+8);HM.style.left=x+'px';HM.style.top=y+'px'};
  window.hmClose=function(){HM.classList.remove('on');HI=null};
@@ -3191,23 +3236,23 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const L=(x1,y1,x2,y2,c=K,w=.25,d='')=>`<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
  const RC=(x,y,w,h,c=K,sw=.25,f='none',ex='')=>`<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="${f}" stroke="${c}" stroke-width="${sw}" ${ex}/>`;
  const fit=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
- const BRANDS=['GEYA','Legrand','Rittal','CHINT','Schneider','ABB','Siemens','Hager'];
+ const BRANDS=['Hangwang','GEYA','Legrand','Rittal','CHINT','Schneider','ABB','Siemens','Hager'];
  function brandOf(model){const m=String(model||'').trim(),w=m.split(/\s+/)[0];const b=BRANDS.find(x=>x.toLowerCase()===w.toLowerCase());if(b)return{b,code:m.slice(w.length).trim()||'—'};if(/^(GY|GR[0-9T])/.test(m))return{b:'GEYA',code:m};return{b:'—',code:m||'—'}}
  /* التاغات: Q قواطع، K كونتاكتورات، KA ريليهات، KT تايمرات، VP حماية فولتاج، OF ملحقات، H لمبات، X0 المصدر */
  function tagsOf(){const T={},cnt={},nx=p=>p+(cnt[p]=(cnt[p]||0)+1);
   const doorH=(window.__door&&__door.list?__door.list():[]).filter(d=>/^H/.test(d.tag)).length;cnt.H=doorH;
-  const pre=it=>{const t=it.type,d=DEF[t]||{},k=d.kind||'';if(/^src/.test(t))return'X';if(t==='rail'||t==='duct'||t==='vduct')return'';if(t==='lamp')return'H';if(t==='timer'||k==='timer')return'KT';if(t==='relay'||k==='relay')return'KA';const r=role(t);if(r==='MCB')return'Q';if(r==='K')return'K';if(r==='OF'||/^aux/.test(t))return'OF';if(r==='VP')return'VP';return'A'};
+  const pre=it=>{const t=it.type,d=DEF[t]||{},k=d.kind||'';if(/^src/.test(t))return'X';if(t==='rail'||t==='duct'||t==='vduct')return'';if(t==='lamp')return'H';if(isT(t)||k==='timer')return'KT';if(t==='relay'||k==='relay')return'KA';const r=role(t);if(r==='MCB')return'Q';if(r==='K')return'K';if(r==='OF'||/^aux/.test(t))return'OF';if(r==='VP')return'VP';return'A'};
   [...items].sort((a,b)=>Math.abs(a.y-b.y)>20?a.y-b.y:a.x-b.x).forEach(it=>{const p=pre(it);if(p)T[it.id]='-'+(p==='X'?'X1':nx(p))});return T}
- const EN={contactor:'CONTACTOR 4P',mcb:'MCB 4P',timer:'TIMER RELAY',relay:'RELAY 14 PIN + SOCKET',aux:'AUXILIARY CONTACT 2NC',auxno:'AUXILIARY CONTACT 2NO',auxmix:'AUXILIARY CONTACT 1NO+1NC',lamp:'PILOT LAMP Ø22'};
+ const EN={contactor:'CONTACTOR 4P',mcb:'MCB 4P',timer:'ON-DELAY TIMER RELAY 2CO',timer1:'ON-DELAY TIMER RELAY 1CO',relay:'RELAY 14 PIN + SOCKET',aux:'AUXILIARY CONTACT 2NC',auxno:'AUXILIARY CONTACT 2NO',auxmix:'AUXILIARY CONTACT 1NO+1NC',lamp:'PILOT LAMP Ø22'};
  const DK={lamp:'PILOT LAMP',pbg:'PUSH BUTTON START (GREEN)',pbr:'PUSH BUTTON STOP (RED)',sel2:'SELECTOR SWITCH 0-1',sel3:'SELECTOR SWITCH 1-0-2'},LCE={W:'WHITE',G:'GREEN',R:'RED',Y:'YELLOW',B:'BLUE'};
  const CNE={'أسود':'BLACK','بني':'BROWN','أحمر':'RED','برتقالي':'ORANGE','أصفر':'YELLOW','أخضر':'GREEN','أزرق':'BLUE','بنفسجي':'VIOLET','رمادي':'GREY','أبيض':'WHITE','رمادي غامق':'DARK GREY'};
  function boq(TG){const g=new Map(),add=(key,o)=>{const x=g.get(key);if(x){x.n++;if(o.tag&&x.tags.indexOf(o.tag)<0)x.tags.push(o.tag)}else g.set(key,Object.assign({n:1,tags:o.tag?[o.tag]:[]},o))};
   items.forEach(it=>{const t=it.type,d=DEF[t]||{};if(/^src/.test(t))return;
    if(t==='rail'){add('rail'+Math.round(it.w),{en:`DIN RAIL TS35 · ${Math.round(it.w)} mm`,ar:'سكة DIN',b:'—',code:'TS35'});return}
    if(t==='duct'||t==='vduct'){const z=it.dz||[25,40],len=Math.round(t==='duct'?it.w:it.h);add(t+z+len,{en:`SLOTTED WIRE DUCT ${z[0]}x${z[1]} · ${len} mm`,ar:t==='duct'?'كشكبل مخرّم أفقي':'كشكبل مخرّم عمودي',b:'—',code:`${z[0]}x${z[1]}`});return}
-   const en0=(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[t]||String(d.sub||t)).toUpperCase(),amp=it.amp?` · C${it.amp}`:'';
+   const en0=(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[t]||String(d.sub||t)).toUpperCase(),A1=it.amp?(d.fam&&d.fam.vc?famA(d.fam,it.amp):'C'+it.amp):'',amp=A1?` · ${A1}`:'';
    const ar=String(it.name||d.sub||d.label||t).split(' – ')[0],bc=brandOf(d.label);
-   add(t+'|'+(it.amp||''),{tag:TG[it.id],en:en0+amp,ar,b:bc.b,code:bc.code==='—'?'—':bc.code+(it.amp?' C'+it.amp:'')})});
+   add(t+'|'+(it.amp||''),{tag:TG[it.id],en:en0+amp,ar,b:bc.b,code:bc.code==='—'?'—':bc.code+(A1?' '+A1:'')})});
   const r=[...g.values()];
   if(window.__door&&__door.list){const DV=__door.devs();__door.list().forEach((x,i)=>{const dv=DV[i]||{};r.push({n:1,tags:['-'+x.tag],en:(DK[dv.k]||'DOOR DEVICE')+(dv.c?' '+(LCE[dv.c]||dv.c):'')+(x.ct?' · '+x.ct:''),ar:x.name,b:'—',code:x.model,door:1})})}
   if(CAB)r.push({n:1,tags:[],en:`STEEL ENCLOSURE ${CAB.W}x${CAB.H}x${CAB.D} mm`,ar:'خزانة حديد',b:'Rittal',code:'AX '+String(CAB.n).replace(/^AX\s*/,'')});
@@ -3283,9 +3328,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     خطوط التغذية فوق (L/L1/L2/L3) والنيوترال تحت، وكل دائرة نازلة بعامود. الألوان من نافذة التصدير. */
  const SCS=1.6,EH=14*SCS,PITCH=20;
  const sl=(a,b,c,d,w=.3,col=K,da='')=>L(a,b,c,d,col,w,da);
- function elNO(x,top,bot,f){let s=sl(x,0,x,4)+sl(x,10,x,14)+sl(x,10,x-2.8,4.6);if(f==='K')s+=`<path d="M${x-1},4 a1,1 0 0 0 2,0" fill="none" stroke="${K}" stroke-width=".3"/>`;if(f==='Q')s+=sl(x-1,3,x+1,5)+sl(x+1,3,x-1,5);return s+T(x+1.1,1.7,top,1.9,G)+T(x+1.1,13.9,bot,1.9,G)}
- function elNC(x,top,bot){return sl(x,0,x,4)+sl(x,4,x+2.2,4)+sl(x,10,x,14)+sl(x,10,x+2.6,3.2)+T(x-1.1,1.7,top,1.9,G,'end')+T(x-1.1,13.9,bot,1.9,G,'end')}
- function elCoil(x,a,b,dl){let s=sl(x,0,x,3.5)+RC(x-3,3.5,6,7,K,.3,'#fff')+sl(x,10.5,x,14);if(dl)s+=`<rect x="${x-3}" y="3.5" width="2" height="7" fill="${K}"/>`;return s+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)}
+ /* تلامس مؤخّر بالتشغيل (IEC 60617): خطين وقوس من القوس لجهة الحركة */
+ function elT(x,y,d){d=d||1;return sl(x,y-.35,x-1.5*d,y-.35)+sl(x,y+.35,x-1.5*d,y+.35)+[[-1.3,-1.1,-1.7,-.6],[-1.7,-.6,-1.85,0],[-1.85,0,-1.7,.6],[-1.7,.6,-1.3,1.1]].map(q=>sl(x+q[0]*d,y+q[1],x+q[2]*d,y+q[3])).join('')}
+ function elNO(x,top,bot,f){let s=sl(x,0,x,4)+sl(x,10,x,14)+sl(x,10,x-2.8,4.6);if(f==='T')s+=elT(x-1.4,7.3,-1.35);if(f==='K')s+=`<path d="M${x-1},4 a1,1 0 0 0 2,0" fill="none" stroke="${K}" stroke-width=".3"/>`;if(f==='Q')s+=sl(x-1,3,x+1,5)+sl(x+1,3,x-1,5);return s+T(x+1.1,1.7,top,1.9,G)+T(x+1.1,13.9,bot,1.9,G)}
+ function elNC(x,top,bot,f){return (f==='T'?elT(x+1.1,7.3):'')+sl(x,0,x,4)+sl(x,4,x+2.2,4)+sl(x,10,x,14)+sl(x,10,x+2.6,3.2)+T(x-1.1,1.7,top,1.9,G,'end')+T(x-1.1,13.9,bot,1.9,G,'end')}
+ function elCoil(x,a,b,dl){let s=sl(x,0,x,3.5)+RC(x-3,3.5,6,7,K,.3,'#fff')+sl(x,10.5,x,14);if(dl)s+=sl(x-1,3.5,x-1,10.5)+sl(x-3,3.5,x-1,10.5)+sl(x-1,3.5,x-3,10.5);/* IEC: × = تأخير بالتشغيل */return s+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)}
  function elLamp(x,a,b,col){return sl(x,0,x,3)+`<circle cx="${x}" cy="7" r="4" fill="#fff" stroke="${K}" stroke-width=".3"/>`+sl(x-2.8,4.2,x+2.8,9.8)+sl(x+2.8,4.2,x-2.8,9.8)+sl(x,11,x,14)+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)+(col?T(x+4.6,8,col,1.8,K):'')}
  function elBox(x,a,b,txt){return sl(x,0,x,3.5)+RC(x-3,3.5,6,7,K,.3,'#fff')+sl(x,10.5,x,14)+(txt?T(x,8,txt,1.6,K,'middle'):'')+T(x+1.1,1.7,a,1.9,G)+T(x+1.1,13.9,b,1.9,G)}
  const ACT={push:x=>sl(x-6,7.4,x-6,5.6)+sl(x-6,7.4,x-6,9.2)+sl(x-6,5.6,x-5.2,5.6)+sl(x-6,9.2,x-5.2,9.2)+L(x-6,7.4,x-1.4,7.4,K,.22,'1 .8'),
@@ -3303,13 +3350,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const devs=[];
   items.forEach(it=>{const tg=TG[it.id];if(!tg||/^src/.test(it.type))return;const p=tg.replace(/^-|\d+$/g,''),d=DEF[it.type]||{};let tm=[];try{tm=terms(it)}catch(e){}
    const tt=tm.map(q=>({k:String(q.k),up:q.up!=null?!!q.up:q.y<it.y+it.h/2,x:q.x})),ks=tt.map(q=>q.k),has=k=>ks.indexOf(k)>=0,used=new Set();
-   const dev={id:'I'+it.id,tag:tg,p,it,ref:k=>it.id+':'+k,amp:it.amp?'C'+it.amp:'',en:(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[it.type]||d.sub||'').toUpperCase(),code:d.label||''};devs.push(dev);
+   const dev={id:'I'+it.id,tag:tg,p,it,ref:k=>it.id+':'+k,amp:it.amp?(d.fam&&d.fam.vc?famA(d.fam,it.amp):'C'+it.amp):'',en:(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[it.type]||d.sub||'').toUpperCase(),code:d.label||''};devs.push(dev);
    const pr=(a,b,kind,o)=>{used.add(a);used.add(b);add(dev,kind,a,b,o)};
    if(p==='Q'){const tp=tt.filter(q=>q.up).sort((a,b)=>a.x-b.x),bt=tt.filter(q=>!q.up);tp.forEach(q=>{let b=null,bd=1e9;bt.forEach(z=>{const dd=Math.abs(z.x-q.x);if(!used.has(z.k)&&dd<bd){bd=dd;b=z}});if(b)pr(q.k,b.k,'no',{f:'Q',pass:1})})}
    else if(p==='VP'){ks.filter(k=>!/'$/.test(k)&&has(k+"'")).forEach(k=>pr(k,k+"'",'box',{txt:'U',pass:1}))}
    else if(p==='K'||p==='OF'){if(has('A1')&&has('A2'))pr('A1','A2','coil');ks.filter(k=>/^\d$/.test(k)&&+k%2===1&&has(String(+k+1))).forEach(k=>pr(k,String(+k+1),'no',{f:p==='K'?'K':'',pass:p==='K'?1:0}));
     (it.type==='aux'||/^aux/.test(it.type)||p==='OF'?auxPairs(it):pairsByName(ks.filter(k=>!used.has(k)))).forEach(q=>{if(!used.has(q[0])&&!used.has(q[1])&&has(q[0])&&has(q[1]))pr(q[0],q[1],q[2]==='NC'?'nc':'no')})}
-   else if(p==='KA'){if(has('13'))pr('13','14','coil');for(let i=1;i<=4;i++){add(dev,'no',String(i),String(4+i));add(dev,'nc',String(i),String(8+i))}ks.forEach(k=>used.add(k))}
+   else if(p==='KT'&&isT(it.type)){pr('A1','A2','coil');tCts(it).forEach(([c,x,y])=>{add(dev,'no',c,y,{f:'T'});add(dev,'nc',c,x,{f:'T'});[c,x,y].forEach(k=>used.add(k))})}
+   else if(p==='KA'){if(has('A1'))pr('A1','A2','coil');else if(has('13'))pr('13','14','coil');if(has('9'))for(let i=1;i<=4;i++){add(dev,'no',String(8+i),String(4+i));add(dev,'nc',String(8+i),String(i))}else pairsByName(ks).forEach(q=>add(dev,q[2]==='NC'?'nc':'no',q[0],q[1]));ks.forEach(k=>used.add(k))}
    else if(p==='H'){if(has('X1')&&has('X2'))pr('X1','X2','lamp')}
    const rest=tt.filter(q=>!used.has(q.k)),tp=rest.filter(q=>q.up),bt=rest.filter(q=>!q.up);
    tp.forEach(q=>{let b=null,bd=1e9;bt.forEach(z=>{const dd=Math.abs(z.x-q.x);if(!used.has(z.k)&&dd<bd){bd=dd;b=z}});if(b){used.add(b.k);pr(q.k,b.k,'box',{txt:p==='VP'?'U':''})}})});
@@ -3372,7 +3420,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    else{const ref=sp?`/${sp.p+2}.${sp.c}`:'';y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+WL(x,y-1.4,x,y,c0)+(ref?T(x+1.2,y-2.2,ref,1.9,K):'')}
    path.forEach((p,k)=>{const e=E[p.i],fromA=e.nb===p.to,top=fromA?e.a:e.b,bot=fromA?e.b:e.a,tTop=fromA?e.ta:e.tb,tBot=fromA?e.tb:e.ta;
     if(!(br.power&&k>0))pg.s+=wlab(tTop,x,y+2.6);
-    const sym=e.kind==='coil'?elCoil(0,top,bot,e.dev.p==='KT'):e.kind==='nc'?elNC(0,top,bot):e.kind==='lamp'?elLamp(0,top,bot,e.dev.col):e.kind==='box'?elBox(0,top,bot,e.txt||''):elNO(0,top,bot,e.f);
+    const sym=e.kind==='coil'?elCoil(0,top,bot,e.dev.p==='KT'):e.kind==='nc'?elNC(0,top,bot,e.f):e.kind==='lamp'?elLamp(0,top,bot,e.dev.col):e.kind==='box'?elBox(0,top,bot,e.txt||''):elNO(0,top,bot,e.f);
     pg.s+=`<g transform="translate(${r1(x)} ${r1(y+3)}) scale(${SCS})">${sym}${e.act?ACT[e.act](0):''}</g>`;
     if(y>YS-1&&k===0||true)pg.s+=WL(x,y,x,y+3,colOf(F(tTop)));
     const lx=x-(e.act?11:e.kind==='lamp'?7.4:e.kind==='coil'||e.kind==='box'?5.8:4.2),my=y+3+EH/2;
@@ -3891,7 +3939,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const W=()=>wires.find(x=>x.id===window.__wlab);
  /* شرح الرقم: لونو، من وين لوين، وكم سلك عنفس النقطة */
  const CN={'#222222':'أسود','#7b4a21':'بني','#d32f2f':'أحمر','#ef6c00':'برتقالي','#f2c500':'أصفر','#2e9d57':'أخضر','#1565c0':'أزرق','#6a1b9a':'بنفسجي','#8a8f96':'رمادي','#000000':'أسود','#ffffff':'أبيض','#444444':'رمادي غامق','#888888':'رمادي'};
- function tName(t){if(t[0]==='D'&&typeof doorTermName==='function')return doorTermName(t);const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1);if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (COM)':v<=8?' (NO)':' (NC)'}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
+ function tName(t){if(t[0]==='D'&&typeof doorTermName==='function')return doorTermName(t);const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1);if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (NC)':v<=8?' (NO)':' (COM)'}else if(isT(it.type)){r=/^A/.test(k)?' (التغذية)':k==='S'?' (التصفير)':({5:' (COM)',6:' (NC)',8:' (NO)'})[k[1]]||''}else if(typeof role==='function'&&role(it.type)==='R'){const v=+k;r=/^A/.test(k)||v===13&&d.terms.some(q=>q.k==='9')||v===14&&d.terms.some(q=>q.k==='9')?' (الملف)':d.terms.some(q=>q.k==='9')?(v<=4?' (NC)':v<=8?' (NO)':' (COM)'):({1:' (COM)',2:' (NC)',4:' (NO)'})[k[1]]||''}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
  function wInfo(w){const c=CN[String(w.color).toLowerCase()],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
  window.__wInfo=wInfo;window.__tName=tName;window.__CN=CN;
  function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
