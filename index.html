@@ -310,13 +310,18 @@ function pairsByName(ks){const S=new Set(ks),r=[];ks.forEach(a=>{if(!/^\d\d$/.te
 const VPS=[['oU','ov',230,300,1,1],['oUr','ovr',225,295,1],['uU','uv',145,210,1,2],['uUr','uvr',145,215,1],['U.t','tu',0.1,10,0.1],['oC','oc',1,'max',0.1,1],['oC.t','oct',2,600,1],['ASY','asy',20,99,1,1],['tP','tp',2,600,1],['tr','tr',2,900,1],['PHS','phs',0,1,0,'b'],['rSt','rst',0,1,0,'b']];
 const VPDEF={ov:275,ovr:265,uv:175,uvr:180,tu:0.5,oc:60,oct:5,asy:40,tp:5,tr:30,phs:0,rst:1};
 const vpMax=it=>/\b80A\b/.test((DEF[it.type]||{}).label||'')?80:63;
-const vpPs=it=>Object.assign({},VPDEF,it.ps||{});
+/* GPS8-02 (نسخة زر MD): 4 بنود بس حسب دليل GEYA (datasheets/gps8-02). الثوابت: Ts = 2s، القطع عالفولت 0.5s، عالأمبير 5s، والرجعة بهستيريزس 5%.
+   تناقض بالدليل: الأمبير من المصنع 63A بالجدول و60.0 بصفحة البرمجة ← ماشيين على صفحة البرمجة (متل GPS8-03) */
+const VPS2=[['','ov',230,300,1],['','uv',145,210,1],['','oc',1,'max',0.1],['','tr',2,900,1]];
+const VPDEF2={ov:275,uv:175,tu:0.5,oc:60,oct:5,asy:null,tp:2,tr:30,phs:0,rst:1};
+const vp2=it=>(DEF[it.type]||{}).ui==='gps802',vpS=it=>vp2(it)?VPS2:VPS,vpM=it=>vp2(it)?'MD':'M';
+const vpPs=it=>{if(!vp2(it))return Object.assign({},VPDEF,it.ps||{});const q=Object.assign({},VPDEF2,it.ps||{});q.ovr=q.ov*0.95;q.uvr=q.uv*1.05;return q};
 let vpMenu=null;
 const srcV=(sx,k)=>sx.vl&&sx.vl[k]!=null?+sx.vl[k]:230;
 const uKeys=it=>((DEF[it.type]||{}).terms||[]).map(t=>t.k);
 function ensureDefs(){items.forEach(i=>{if(!DEF[i.type]&&isU(i.type))DEF[i.type]={w:i.w,h:i.h,label:'قطعة مرفوعة',sub:'مش محمّلة بهالمتصفح',dim:i.w+'×'+i.h,rail:!!i.rail,terms:[],missing:true}})}
 const railCY=r=>r.y+r.h/2;
-function toast(t){$('#msg').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#msg').textContent='',3500)}
+function toast(t){$('#msg').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#msg').textContent='',Math.max(3500,String(t).length*65))}
 
 function bounds(){let l=10,r=PW-10;items.filter(i=>i.type==='vduct').forEach(d=>{if(d.x+d.w/2<PW/2)l=Math.max(l,d.x+d.w);else r=Math.min(r,d.x)});return{l,r}}
 function fitRails(){const b=bounds();items.forEach(i=>{if(i.type==='rail'){if(i.auto===false){i.x=Math.max(i.x,b.l);const rr=Math.min(i.x+i.w,b.r);i.w=Math.max(60,rr-i.x)}else{i.x=b.l+25;i.w=Math.max(60,b.r-b.l-50)}}else if(i.type==='duct'){i.x=b.l;i.w=Math.max(60,b.r-b.l)}})}
@@ -984,25 +989,29 @@ function targetRail(){
  return lastOf('rail');
 }
 /* GPS8-03: صورة GEYA الرسمية (gps8-03-front-display، من المهندس أحمد) مقصوصة عالجسم 650×720، بلا شعار زايد. الإحداثيات مقاسة من الصورة */
-const VPUI={gps8:{W:650,H:720,seg:[[115,218,254,290],[288,218,427,290],[462,218,601,290],[115,304,254,376],[288,304,427,376],[461,304,600,376]],led:{ov:[67,230],uv:[67,277],oc:[67,324],rl:[67,370]},btn:{pw:[296,453],m:[387,454],up:[478,455],dn:[569,454]},hit:{pw:[245,384,342,600],m:[342,384,433,600],up:[433,384,524,600],dn:[524,384,640,600]},br:28,lr:11,lro:19}};
+const VPUI={gps8:{W:650,H:720,seg:[[115,218,254,290],[288,218,427,290],[462,218,601,290],[115,304,254,376],[288,304,427,376],[461,304,600,376]],led:{ov:[67,230],uv:[67,277],oc:[67,324],rl:[67,370]},btn:{pw:[296,453],m:[387,454],up:[478,455],dn:[569,454]},hit:{pw:[245,384,342,600],m:[342,384,433,600],up:[433,384,524,600],dn:[524,384,640,600]},br:28,lr:11,lro:19},
+ /* GPS8-02: صورة المهندس أحمد مقصوصة عالجسم 596×1361. شاشة فولت فوق وشاشة أمبير تحت، بلا زر تشغيل */
+ gps802:{W:596,H:1361,seg:[[220,438,476,579],[221,607,474,745]],led:{ov:[131,463],uv:[131,556],oc:[131,647],rl:[131,739]},btn:{m:[134,897],up:[302,897],dn:[469,897]},hit:{m:[25,785,218,1010],up:[218,785,386,1010],dn:[386,785,572,1010]},br:58,lr:19,red:1}};
 const pad3=n=>String(Math.max(0,Math.round(n))).padStart(3,'0');
-function vpFmt(it,i,ps){const [c,k,,,st,off]=VPS[i],v=(ps||vpPs(it))[k];if(off==='b')return v?'on':'oFF';if(v===null)return'oFF';if(st===0.1)return(+v).toFixed(1);if(/^t|oct/.test(k))return pad3(v);return String(Math.round(v))}
+function vpFmt(it,i,ps){const [c,k,,,st,off]=vpS(it)[i],v=(ps||vpPs(it))[k];if(vp2(it)&&k==='tr')return String(v).padStart(3,'\u00a0');if(off==='b')return v?'on':'oFF';if(v===null)return'oFF';if(st===0.1)return(+v).toFixed(1);if(/^t|oct/.test(k))return pad3(v);return String(Math.round(v))}
 function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80),now=performance.now(),ps=vpPs(it);
  const cd=(t0,d)=>Math.max(0,Math.ceil((d*1000-(now-t0))/1000));
- if(!pw)return{top:['','',''],bot:['','',''],led:{}};
+ if(!pw)return vp2(it)?{top:[''],bot:[''],led:{}}:{top:['','',''],bot:['','',''],led:{}};
  /* المخطط الزمني بالورقة: لمبة الحمل بترمش وقت العدّ (Tp وTr)، ولمبة العطل بتطفى أول ما يرجع الفولت */
  const cnt=st.s==='tp'||(st.s==='flt'&&!!st.t0),led={rl:it.on&&cnt?Math.floor(now/400)%2===0:!!(it.on&&it.vclosed)},f=cnt?null:st.f||st.ff;if(f==='>U'||f==='Asy')led.ov=1;if(f==='<U'||f==='Asy')led.uv=1;
- const top=[0,1,2].map(i=>V[i]===undefined?'':String(Math.round(V[i])));
+ const top=(vp2(it)?[0]:[0,1,2]).map(i=>V[i]===undefined?'':String(Math.round(V[i])));
+ /* GPS8-02: الدليل بيرسم القيمة لحالها عالشاشة وهي عم ترمش، بلا كود. وما بيذكر عدّ عالشاشة وقت Ts وTr (بس اللمبة بترمش) */
+ if(vp2(it)){if(vpMenu&&vpMenu.id===it.id)return{top:[Math.floor(now/400)%2===0?vpFmt(it,vpMenu.i,vpMenu.ps):''],bot:[''],led};return{top,bot:['0.0'],led}}
  if(vpMenu&&vpMenu.id===it.id){const bl=Math.floor(now/400)%2===0;return{top:['','',VPS[vpMenu.i][0]],bot:['','',bl?vpFmt(it,vpMenu.i,vpMenu.ps):''],led,bl}}
  if(!it.on)return{top,bot:['oFF','oFF','oFF'],led:{}};
  if(st.s==='tp')return{top,bot:['---','---',pad3(cd(st.t0,ps.tp))],led};
  if(st.s==='flt'){if(st.f==='PHS'&&st.seq&&!st.t0&&!st.ok)return{top,bot:st.seq.slice(0,3),led};return{top,bot:['---','---',st.t0?pad3(cd(st.t0,ps.tr)):'---'],led}}
  return{top,bot:['0.0','0.0','0.0'],led};}
-function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(it),tx=[...v.top,...v.bot];let g='';
- u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.96,w/Math.max(3,t.length)*1.8);
+function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(it),tx=[...v.top,...v.bot];let g='';if(!vp2(it)||vpPow(it))
+ u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.96,w/Math.max(3,t.length)*(vp2(it)&&t.length>3?1.58:1.8));
   g+=`<rect x="${X(r[0])}" y="${Y(r[1])}" width="${w}" height="${h}" rx="0.4" fill="#2a0b0b" pointer-events="none"/>`;
   if(t)g+=`<text x="${X(r[0])+w/2}" y="${Y(r[1])+h/2+fs*0.36}" font-size="${fs}" font-family="Consolas,'DejaVu Sans Mono',monospace" font-weight="900" text-anchor="middle" fill="#ff5a4a" stroke="#ff5a4a" stroke-width="0.15" direction="ltr" pointer-events="none">${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`});
- Object.keys(u.led).forEach(k=>{const [x0,y0]=u.led[k];if(k==='rl'&&!v.led[k])g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="${X(u.lro||48)-X(0)}" fill="#5a2a22" pointer-events="none"/>`;if(v.led[k]){const [x,y]=u.led[k];g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${X(u.lr||48)-X(0)}" fill="${k==='rl'?'#ffb300':'#ff2a1a'}" opacity="0.95" pointer-events="none"/>`}});
+ Object.keys(u.led).forEach(k=>{const [x0,y0]=u.led[k];if(k==='rl'&&!u.red&&!v.led[k])g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="${X(u.lro||48)-X(0)}" fill="#5a2a22" pointer-events="none"/>`;if(v.led[k]){const [x,y]=u.led[k];g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${X(u.lr||48)-X(0)}" fill="${k==='rl'&&!u.red?'#ffb300':'#ff2a1a'}" opacity="0.95" pointer-events="none"/>`}});
  /* موديل 80A: نفس الجسم والبارامترات؛ مكتوب «80A» محل «63A» المطبوعة (متل طباعة أمبير القواطع) */
  if(vpMax(it)===80&&u===VPUI.gps8)g+=`<rect x="${X(586)}" y="${Y(531)}" width="${X(642)-X(586)}" height="${Y(559)-Y(531)}" fill="rgb(214,214,214)" pointer-events="none"/><text x="${X(637)}" y="${Y(554)}" font-size="${Y(27)-Y(0)}" font-family="Arial,'Liberation Sans',sans-serif" font-weight="700" text-anchor="end" fill="#5e5e5e" pointer-events="none">80A</text>`;
  /* مساحة لمس كبيرة حوالين كل زر (الإصبع أعرض من الزر): كل كبسة بمنطقة الأزرار بتروح لأقرب زر */
@@ -1010,28 +1019,28 @@ function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(i
  const r=X(u.br)-X(0);Object.keys(u.btn).forEach(b=>{const [x,y]=u.btn[b];g+=`<circle data-vpb="${it.id}:${b}" cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="transparent" style="cursor:pointer"/>`});
  return g}
 /* أزرار GPS8-03 (متل ورقة البيانات): ⏻ كبسة = قطع/وصل يدوي (ولما rSt = oFF: رجعة يدوي بعد العطل)؛ M مطوّلة 3s = فوت عالبرمجة / احفظ واطلع؛ M قصيرة = البند الجاي؛ ▲▼ = القيمة (مسكة = بتكرّر) */
-let vpHold=null;
-function vpStep(it,up){const [,k,lo,hi0,st,off]=VPS[vpMenu.i],hi=hi0==='max'?vpMax(it):hi0,ps=vpMenu.ps;let v=ps[k];
+let vpHold=null,vpDocId=null;/* الساعة اللي انكبس فيها M: فوقها بيطلع «📄 الداتاشيت» */
+function vpStep(it,up){const [,k,lo,hi0,st,off]=vpS(it)[vpMenu.i],hi=hi0==='max'?vpMax(it):hi0,ps=vpMenu.ps;let v=ps[k];
  if(off==='b'){ps[k]=v?0:1;return}
  if(v===null){v=off===1?(up?lo:null):(up?null:hi)}
  else{v=Math.round((v+(up?st:-st))*10)/10;if(v>hi)v=off===2?null:hi;if(v<lo)v=off===1?null:lo}
  ps[k]=v}
 const vpPow=it=>((SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[]).some(v=>v>=80);
 /* اسم البند ومداه عالشاشة تحت، مع كل كبسة M */
-function vpSay(it){const [c,k,lo,hi,,off]=VPS[vpMenu.i],u=(window.VPU||{})[k]||'',L=x=>`\u2066${x}\u2069`,h=hi==='max'?vpMax(it):hi;
- toast(`${vpMenu.i+1}/${VPS.length} · ${L(c)} · ${(window.VPN||{})[k]||''} (${off==='b'?L('on / oFF'):(off===1?L('OFF')+'، ':'')+L(lo+'–'+h+u)+(off===2?'، '+L('OFF'):'')})`)}
+function vpSay(it){const [c,k,lo,hi,,off]=vpS(it)[vpMenu.i],u=(window.VPU||{})[k]||'',L=x=>`\u2066${x}\u2069`,h=hi==='max'?vpMax(it):hi;
+ toast(`${vpMenu.i+1}/${vpS(it).length} · ${c?L(c)+' · ':''}${(window.VPN||{})[k]||''} (${off==='b'?L('on / oFF'):(off===1?L('OFF')+'، ':'')+L(lo+'–'+h+u)+(off===2?'، '+L('OFF'):'')})`)}
 function vpBtn(it,b,ph){if(!it)return;const inM=vpMenu&&vpMenu.id===it.id;
  if(inM)vpMenu.at=performance.now();
  if(ph==='up'){if(vpHold){clearTimeout(vpHold.t);clearInterval(vpHold.r);const H=vpHold;vpHold=null;
-   if(H.b==='m'&&!H.long){if(inM){vpMenu.i=(vpMenu.i+1)%VPS.length;vpSay(it)}else toast('للبرمجة: ضل ماسك M تلات ثواني.')}
+   if(H.b==='m'&&!H.long){if(inM){vpMenu.i=(vpMenu.i+1)%vpS(it).length;vpSay(it)}else toast(`للبرمجة: ضل ماسك ${vpM(it)} تلات ثواني.`)}
    if(H.b==='pw'&&!H.long)toast('زر التشغيل: ضل ماسكو نص ثانية.');render()}return}
- sel=it.id;selW=null;
- if(!vpPow(it)){vpMenu=inM?null:vpMenu;toast('الحماية بلا كهربا، فشاشتها وأزرارها مطفية. وصّل الفازات وشغّل القاطع اللي قبلها.');render();return}
+ sel=it.id;selW=null;if(b==='m')vpDocId=it.id;
+ if(!vpPow(it)){vpMenu=inM?null:vpMenu;toast('الحماية بلا كهربا، فشاشتها وأزرارها مطفية. '+(vp2(it)?'وصّل الفاز والنتر':'وصّل الفازات')+' وشغّل القاطع اللي قبلها.');render();return}
  if(b==='pw'){if(inM)return;vpHold={b,id:it.id,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(30);const st=it.vst||{};if(st.s==='flt'&&st.ok&&!vpPs(it).rst){it.vst={s:'run'};it.vclosed=true;toast('رجعت يدوي بعد العطل.')}else it.on=!it.on;render()},500)};return}
- if(b==='m'){if(!inM)toast('ضل ماسك M… تلات ثواني.');vpHold={b:'m',id:it.id,long:false,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(40);
-   if(vpMenu&&vpMenu.id===it.id){it.ps=Object.assign({},vpMenu.ps);vpMenu=null;toast('انحفظت الإعدادات.');if(window.vpZoomBack)vpZoomBack()}else{vpMenu={id:it.id,i:0,ps:vpPs(it)};vpSay(it)}render()},3000)};return}
+ if(b==='m'){if(!inM)toast(`ضل ماسك ${vpM(it)}… تلات ثواني للبرمجة.`);render();vpHold={b:'m',id:it.id,long:false,t:setTimeout(()=>{if(!vpHold)return;vpHold.long=true;if(navigator.vibrate)navigator.vibrate(40);
+   if(vpMenu&&vpMenu.id===it.id){it.ps=Object.assign({},vpMenu.ps);vpMenu=null;it._sq=vpSeqMsg(it);toast('انحفظت الإعدادات. '+it._sq);if(window.vpZoomBack)vpZoomBack()}else{vpMenu={id:it.id,i:0,ps:vpPs(it)};if(window.vpNear)vpNear(it);vpSay(it)}render()},3000)};return}
  if(inM){const up=b==='up';vpStep(it,up);render();vpHold={b,id:it.id,t:setTimeout(()=>{if(!vpHold)return;vpHold.r=setInterval(()=>{if(vpMenu&&vpMenu.id===it.id){vpStep(it,up);render()}},90)},500)}}
- else{toast('▲▼ بتشتغل جوّا البرمجة. للدخول: ضل ماسك M تلات ثواني.');render()}}
+ else{toast('▲▼ بتشتغل جوّا البرمجة. للدخول: ضل ماسك '+vpM(it)+' تلات ثواني.');render()}}
 window.addEventListener('pointerup',()=>{if(vpHold)vpBtn(byId(vpHold.id),vpHold.b,'up')});
 window.addEventListener('pointercancel',()=>{if(vpHold){clearTimeout(vpHold.t);clearInterval(vpHold.r);vpHold=null}});
 /* نوت غلط حماية الفولتاج: فاز على طرف N ← بيشرح كل طرف شو عليه ولون السلك ورقمو */
@@ -1039,21 +1048,31 @@ let vpnOff='';
 function vpNote(out){
  let el=$('#vpn');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="vpn" role="alert" style="position:fixed;left:8px;right:8px;bottom:12px;z-index:15;max-width:520px;margin:0 auto;background:#fff5f5;border:2px solid #c62828;border-radius:10px;padding:8px 36px 8px 10px;font-size:13px;line-height:1.6;color:#1d232b;direction:rtl;box-shadow:0 4px 16px #0004;display:none"><button id="vpnx" aria-label="سكّر" style="position:absolute;left:6px;top:6px;border:0;background:none;font-size:16px;padding:2px 6px">✕</button><div id="vpnt"></div></div>');el=$('#vpn');$('#vpnx').onclick=()=>{vpnOff=el.dataset.k||'';el.style.display='none'}}
  const cn=c=>(PAL.find(p=>p[0]===c)||[0,''])[1],rows=[];
- items.filter(i=>role(i.type)==='VP').forEach((c,n)=>{if(!(SIM.vpNbad&&SIM.vpNbad[c.id]))return;const ks=uKeys(c).filter(k=>/^(N|L\d)$/.test(k));
-  const ls=ks.map(k=>{const id=c.id+':'+k,tg=[...SIM.tagsOf(id)].filter(t=>isLine(t)||t==='N'),w=wires.find(w=>w.a===id||w.b===id),ok=tg.length===1&&tg[0]===k;
+ items.filter(i=>role(i.type)==='VP').forEach((c,n)=>{if(!(SIM.vpNbad&&SIM.vpNbad[c.id]))return;const ks=uKeys(c).filter(k=>/^(N|L\d?)$/.test(k)),ord=ks.join('، ');
+  const ls=ks.map(k=>{const id=c.id+':'+k,tg=[...SIM.tagsOf(id)].filter(t=>isLine(t)||t==='N'),w=wires.find(w=>w.a===id||w.b===id),ok=tg.length===1&&(k==='L'?isLine(tg[0]):tg[0]===k);
    return `<li>طرف <b>${k}</b>: عليه ${tg.length?`<bdi dir="ltr">${tg.join(' / ')}</bdi>`:'ولا شي'}${w?` (سلك ${cn(w.color)}${w.num?' رقم '+String(w.num).replace(/[&<>"]/g,''):''})`:''} ${ok?'✓':tg.length?`<b style="color:#c62828">✗ لازم ${k}</b>`:''}</li>`}).join('');
-  rows.push(`<b style="color:#c62828">⚠ حماية فولتاج ${n+1} ما اشتغلت: في فاز على طرف N.</b><ul style="margin:4px 0;padding-inline-start:18px">${ls}</ul>ترتيب أطرافها من الشمال: N، L1، L2، L3. رجّع كل سلك على طرفو.`);
-  out.unshift(['bad',`⚠ حماية فولتاج ${n+1}: في فاز (${SIM.vpNbad[c.id].join('، ')}) على طرف N، فما بتشتغل. ترتيب أطرافها من الشمال: N، L1، L2، L3.`])});
+  rows.push(`<b style="color:#c62828">⚠ حماية فولتاج ${n+1} ما اشتغلت: في فاز على طرف N.</b><ul style="margin:4px 0;padding-inline-start:18px">${ls}</ul>ترتيب أطرافها من الشمال: ${ord}. رجّع كل سلك على طرفو.`);
+  out.unshift(['bad',`⚠ حماية فولتاج ${n+1}: في فاز (${SIM.vpNbad[c.id].join('، ')}) على طرف N، فما بتشتغل. ترتيب أطرافها من الشمال: ${ord}.`])});
  const k=rows.join('|');el.dataset.k=k;
  if(!k){el.style.display='none';vpnOff='';return}
  if(k!==vpnOff){$('#vpnt').innerHTML=rows.join('<hr style="border:0;border-top:1px solid #f3c1c1;margin:6px 0">');el.style.display='block'}
 }
+/* شو واصل فعلاً للساعة التلاتية: تسلسل الفازات حسب التوصيل (مش حسب لون السلك)، مع تنبيه إذا الألوان بس هي المقلوبة */
+function vpSeqMsg(it){const sq=(SIM&&SIM.vpSeq&&SIM.vpSeq[it.id])||[];if(sq.length!==3||!sq.every(Boolean)||new Set(sq).size!==3)return'';
+ const L=x=>`\u2066${x}\u2069`,ps=vpPs(it),bad=!['L1,L2,L3','L2,L3,L1','L3,L1,L2'].includes(sq.join(','));
+ if(bad)return ps.phs?`عطل تسلسل: الواصل ${L(sq.join(' '))}. بدّل فازين لترجع.`:`الفازات مقلوبة (${L(sq.join(' '))})، بس ${L('PHS = oFF')} فالساعة ما بتفصل. شغّلو من البرمجة.`;
+ const f=items.find(i=>i.fd&&i.fd.p&&/^[34]P$/.test(i.fd.p));
+ if(f&&sq.join()==='L1,L2,L3'){const rgb=c=>{c=String(c).replace('#','');if(c.length===3)c=c.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(c.substr(i,2),16)||0)},ds=(a,b)=>rgb(a).reduce((t,v,i)=>t+(v-rgb(b)[i])**2,0),P=['L1','L2','L3'],fc=k=>(f.fd.col&&f.fd.col[k])||FCOL[k];
+  const near=P.map(k=>{const id=it.id+':'+k,w=wires.find(w=>w.a===id||w.b===id);return w&&w.color?P.slice().sort((a,b)=>ds(w.color,fc(a))-ds(w.color,fc(b)))[0]:''}),df=P.filter((k,i)=>near[i]!==k);
+  if(near.every(Boolean)&&new Set(near).size===3&&df.length)return`لون الأسلاك بس مقلوب (${L(df.join(' '))}). التوصيل نفسو صح: كل فاز واصل لطرفو، فما في عطل. لتقلب الفازات بدّل السلكين من جهة وحدة بس.`}
+ return ps.phs?`تسلسل الفازات صح: ${L(sq.join(' '))}.`:''}
 function vpTick(){const now=performance.now();let ch=false;
  items.forEach(it=>{if(role(it.type)!=='VP')return;const ps=vpPs(it),V=(SIM&&SIM.vpIn&&SIM.vpIn[it.id])||[],pw=V.some(v=>v>=80);
   let st=it.vst&&it.vst.s?it.vst:{s:'off'};if(st.t0>now)st.t0=now;if(st.ft>now)st.ft=now;const was=!!it.vclosed,key0=JSON.stringify(st);let cl=was;
-  if(!pw&&vpMenu&&vpMenu.id===it.id)vpMenu=null;
+  if(!pw&&vpMenu&&vpMenu.id===it.id){vpMenu=null;toast('انقطعت الكهربا وإنت بالبرمجة: اللي ما انحفظ راح.');if(window.vpZoomBack)vpZoomBack()}
+  if(pw&&it.on&&!vpMenu&&!vpHold){const q=vpSeqMsg(it);if(q!==(it._sq||'')){it._sq=q;if(q)toast(q)}}
   /* الورقة: 60 ثانية بلا كبس ← بتطلع لحالها. الحفظ بس بمسكة M، فاللي ما انحفظ بيروح */
-  if(vpMenu&&vpMenu.id===it.id){if(vpHold||!vpMenu.at)vpMenu.at=now;else if(now-vpMenu.at>=60000){vpMenu=null;ch=true;toast('طلعت من البرمجة لحالها: 60 ثانية بلا كبس. اللي ما انحفظ رجع متل ما كان.');if(window.vpZoomBack)vpZoomBack()}}if(pw&&!it.pw0)it.on=true;it.pw0=pw;
+  if(vpMenu&&vpMenu.id===it.id){if(vpHold||!vpMenu.at||(window.vpDocOpen&&vpDocOpen()))vpMenu.at=now;else if(now-vpMenu.at>=60000){vpMenu=null;ch=true;toast('طلعت من البرمجة لحالها: 60 ثانية بلا كبس. اللي ما انحفظ رجع متل ما كان.');if(window.vpZoomBack)vpZoomBack()}}if(pw&&!it.pw0)it.on=true;it.pw0=pw;
   if(!pw||!it.on){st={s:'off'};cl=false}
   else{const sq=(SIM&&SIM.vpSeq&&SIM.vpSeq[it.id])||[],sqs=sq.join(','),badSeq=!!ps.phs&&sq.length===3&&sq.every(Boolean)&&!['L1,L2,L3','L2,L3,L1','L3,L1,L2'].includes(sqs);
    const f=ps.ov!==null&&V.some(v=>v>ps.ov)?'>U':ps.uv!==null&&V.some(v=>v<ps.uv)?'<U':(ps.asy!==null&&V.length>1&&Math.max(...V)-Math.min(...V)>ps.asy)?'Asy':badSeq?'PHS':null,dl=(f==='Asy'?10:ps.tu)*1000;
@@ -1472,7 +1491,7 @@ function feedMcb(up){
  const s0=byId(sel);let m=s0&&role(s0.type)==='MCB'?s0:items.filter(i=>role(i.type)==='MCB').pop();
  if(!m){autoAdd('u_fam_gym8_4p');m=lastOf('u_fam_gym8_4p')}
  if(!m){toast('ما في مكان للقاطع على السكة.');render();return}
- let vp=items.filter(i=>role(i.type)==='VP').pop();
+ let vp=items.filter(i=>role(i.type)==='VP'&&uKeys(i).includes('L1')).pop();
  if(!vp&&DEF.u_geya_gps803){sel=m.id;autoAdd('u_geya_gps803');vp=lastOf('u_geya_gps803')}
  let s=items.filter(i=>i.type==='src'&&i.ph===3&&!i.fd).pop();
  if(!s){autoAdd('src3');s=items.filter(i=>i.type==='src'&&i.ph===3&&!i.fd).pop()}
@@ -1999,7 +2018,7 @@ function closeUp(){U.classList.remove('on');delP=null}
 $('#upbtn').onclick=openUp;$('#upx').onclick=closeUp;$('#upcancel').onclick=closeUp;
 U.addEventListener('pointerdown',e=>{if(e.target===U)closeUp()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.classList.contains('on'))closeUp()});
 // قطع جاهزة مع التطبيق (القياس من الداتاشيت؛ شوف PROGRESS.md)
-const BUILTIN=[{"name":"ملحق O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","nameEn":"Auxiliary Contact O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","model":"GEYA GYHC-63 O+F 1NO1NC","section":"ملحقات GEYA","variant":"1NO+1NC","kind":"of","w":9,"h":81,"rail":true,"terms":[{"k":"11","x":4.5,"y":14},{"k":"23","x":4.5,"y":3.2},{"k":"12","x":4.5,"y":68.7},{"k":"24","x":4.5,"y":78.1}],"id":"u_geya_of11","src":"p_of_1no1nc.jpg","builtin":1},{"name":"حماية فولتاج – GEYA GPS8-03 63A","nameEn":"Voltage Protector – GEYA GPS8-03 63A","model":"GEYA GPS8-03 63A","ui":"gps8","section":"حمايات","variant":"","kind":"vprot","w":72,"h":82,"rail":true,"terms":[{"k":"N","x":8.86,"y":7.97},{"k":"L1","x":26.47,"y":7.97},{"k":"L2","x":44.53,"y":7.97},{"k":"L3","x":62.25,"y":7.97},{"k":"N'","x":8.86,"y":74.1},{"k":"L1'","x":26.6,"y":74.1},{"k":"L2'","x":44.3,"y":74.1},{"k":"L3'","x":62.1,"y":74.1}],"id":"u_geya_gps803","src":"p_gps8-03_v2.png","builtin":1},{"name":"حماية فولتاج – GEYA GPS8-03 80A","nameEn":"Voltage Protector – GEYA GPS8-03 80A","model":"GEYA GPS8-03 80A","ui":"gps8","section":"حمايات","variant":"","kind":"vprot","w":72,"h":82,"rail":true,"terms":[{"k":"N","x":8.86,"y":7.97},{"k":"L1","x":26.47,"y":7.97},{"k":"L2","x":44.53,"y":7.97},{"k":"L3","x":62.25,"y":7.97},{"k":"N'","x":8.86,"y":74.1},{"k":"L1'","x":26.6,"y":74.1},{"k":"L2'","x":44.3,"y":74.1},{"k":"L3'","x":62.1,"y":74.1}],"id":"u_geya_gps803_80","src":"p_gps8-03_v2.png","builtin":1}];
+const BUILTIN=[{"name":"ملحق O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","nameEn":"Auxiliary Contact O+F 1NO+1NC – GEYA GYHC-63 O+F 1NO1NC","model":"GEYA GYHC-63 O+F 1NO1NC","section":"ملحقات GEYA","variant":"1NO+1NC","kind":"of","w":9,"h":81,"rail":true,"terms":[{"k":"11","x":4.5,"y":14},{"k":"23","x":4.5,"y":3.2},{"k":"12","x":4.5,"y":68.7},{"k":"24","x":4.5,"y":78.1}],"id":"u_geya_of11","src":"p_of_1no1nc.jpg","builtin":1},{"name":"حماية فولتاج – GEYA GPS8-03 63A","nameEn":"Voltage Protector – GEYA GPS8-03 63A","model":"GEYA GPS8-03 63A","ui":"gps8","section":"حمايات","variant":"","kind":"vprot","w":72,"h":82,"rail":true,"terms":[{"k":"N","x":8.86,"y":7.97},{"k":"L1","x":26.47,"y":7.97},{"k":"L2","x":44.53,"y":7.97},{"k":"L3","x":62.25,"y":7.97},{"k":"N'","x":8.86,"y":74.1},{"k":"L1'","x":26.6,"y":74.1},{"k":"L2'","x":44.3,"y":74.1},{"k":"L3'","x":62.1,"y":74.1}],"id":"u_geya_gps803","src":"p_gps8-03_v2.png","builtin":1},{"name":"حماية فولتاج – GEYA GPS8-03 80A","nameEn":"Voltage Protector – GEYA GPS8-03 80A","model":"GEYA GPS8-03 80A","ui":"gps8","section":"حمايات","variant":"","kind":"vprot","w":72,"h":82,"rail":true,"terms":[{"k":"N","x":8.86,"y":7.97},{"k":"L1","x":26.47,"y":7.97},{"k":"L2","x":44.53,"y":7.97},{"k":"L3","x":62.25,"y":7.97},{"k":"N'","x":8.86,"y":74.1},{"k":"L1'","x":26.6,"y":74.1},{"k":"L2'","x":44.3,"y":74.1},{"k":"L3'","x":62.1,"y":74.1}],"id":"u_geya_gps803_80","src":"p_gps8-03_v2.png","builtin":1},{"name":"حماية فولتاج وأمبير – GEYA GPS8-02 63A","nameEn":"Voltage / Current Protector 1P+N – GEYA GPS8-02 63A","model":"GEYA GPS8-02 63A","ui":"gps802","section":"حمايات","variant":"","kind":"vprot","w":36,"h":82,"rail":true,"terms":[{"k":"N","x":9.36,"y":8.31},{"k":"L","x":26.7,"y":8.31},{"k":"N'","x":9.36,"y":73.87},{"k":"L'","x":26.58,"y":73.87}],"id":"u_geya_gps802","src":"p_gps8-02.png","builtin":1}];
 BUILTIN.forEach(reg);
 /* FAMILY: شباك الإشارة (win) مقاس من mcb.png نفسها: الشباك الأسود px ‏57–111 × 342–355 من 193×868 = 5.26/31.99/5.07/1.31 mm. */
 /* FAMILY: عيلة قواطع (موديل واحد + أمبيرات). القياس 17.8×81.2 والأطراف من كتالوج GEYA 2019 ص12؛ الأمبيرات مؤكدة من المهندس أحمد (19-12-2026) */
@@ -2099,7 +2118,7 @@ const FAMS=[{part:{id:'u_fam_gym9_1p',name:'قاطع كهربائي مفرد –
 {part:{id:'u_fam_lg_cx3_412503',name:'كونتاكتور مودولار – CX³ NO+NC 16A 24V',nameEn:'Modular Contactor NO+NC 16A 24V – Legrand CX³ (no handle)',model:'Legrand CX³ NO+NC 24V',section:'منتجات Legrand',variant:'2P',kind:'cmod',w:17.8,h:84.5,rail:true,terms:[{k:'A1',x:4.84,y:78.58},{k:'A2',x:13.05,y:78.64},{k:'1',x:4.84,y:15.62},{k:'3',x:13.12,y:15.54},{k:'2',x:4.66,y:70.21},{k:'4',x:13.09,y:69.96}],src:'legrand_cx3_412503.png',builtin:1},
  ar:'كونتاكتور مودولار',en:'Modular Contactor',code:'CX³ NO+NC',model:'Legrand CX³ NO+NC 24V',curve:'',amps:[16],def:16,by:'Legrand',refs:{16:'4125 03'},lab:'Legrand CX³ · NO+NC · 24V~ · بلا مقبض',tt:'بيانات الكونتاكتور',nc:['3']}];
 FAMS.forEach(f=>{reg(f.part);DEF[f.part.id].fam=f;DEF[f.part.id].dim=f.amps.length>1?`${famA(f,f.amps[0])}–${famA(f,f.amps[f.amps.length-1])}`:famA(f,f.amps[0]);DEF[f.part.id].label=f.lab||`${f.model.replace(/^GEYA /,'')} · 6kA`;const c=document.querySelector(`.chip[data-t="${f.part.id}"]`);if(c)c.remove();const nc=addChip(f.part.id),m4=document.querySelector('.chip[data-t="mcb"]');if(m4)m4.before(nc);buildCats()});window.__FAMS=FAMS;
-items.forEach(i=>{delete i.vst;i.vclosed=false});
+items.forEach(i=>{delete i._sq;delete i.vst;i.vclosed=false});
 idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});const l=await tx('readonly',s=>s.getAll());(l||[]).sort((a,b)=>String(a.added).localeCompare(String(b.added))).forEach(reg);render()});
 })();
 </script>
@@ -3972,7 +3991,28 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const D=document.getElementById('vpdoc'),B=s=>`<bdi dir="ltr">${s}</bdi>`;
  const N={ov:'قطع الفولت العالي',ovr:'رجعة الفولت العالي',uv:'قطع الفولت الواطي',uvr:'رجعة الفولت الواطي',tu:'وقت القطع عالفولت',oc:'قطع الأمبير العالي',oct:'وقت القطع عالأمبير',asy:'فرق الفولت بين الفازات',tp:'تأخير التشغيل',tr:'وقت الرجعة بعد العطل',phs:'حماية تسلسل الفازات',rst:'الرجعة الأوتوماتيكية بعد العطل'};
  const U={ov:'V',ovr:'V',uv:'V',uvr:'V',tu:'s',oc:'A',oct:'s',asy:'V',tp:'s',tr:'s'};
- function open(it){const mx=vpMax(it),ps=vpPs(it);
+ function open2(it){const ps=vpPs(it),mx=vpMax(it),NM={ov:'قطع الفولت العالي',uv:'قطع الفولت الواطي',oc:'قطع الأمبير العالي',tr:'وقت الرجعة بعد العطل'};
+  const rows=VPS2.map(([,k,lo,hi,st],i)=>`<tr><td>${i+1}</td><td>${NM[k]}</td><td>${B(lo+'–'+(hi==='max'?mx:hi)+U[k])}</td><td>${B(vpFmt(it,i,VPDEF2)+U[k])}</td><td>${B(vpFmt(it,i,ps)+U[k])}</td></tr>`).join('');
+  D.innerHTML=`<div class="hd"><b>📄 ${B('GEYA GPS8-02 '+mx+'A')} — البرمجة والداتاشيت</b><button class="x" type="button" aria-label="سكّر">✕</button></div>
+  <div class="nt">من دليل ${B('GEYA')} الرسمي (${B('Instruction Manual GPS8-01/02')})، النسخة اللي زرها ${B('MD')}.</div>
+  <h4>🔧 كيف بتبرمجها</h4><ol>
+  <li>مسكة ${B('MD')} تلات ثواني ← بتفوت عالبرمجة، والقيمة بترمش. الشاشة ما بتكتب اسم البند، فاعتمد عالترتيب تحت.</li>
+  <li>كبسة ${B('MD')} قصيرة ← البند الجاي (بعد الرابع بيرجع للأول).</li>
+  <li>▲ / ▼ ← بتزيد / بتنقّص القيمة (مسكة = أسرع).</li>
+  <li>مسكة ${B('MD')} تلات ثواني ← بتطلع للتشغيل (بالمحاكاة بتحفظ).</li>
+  <li>إذا ما كبست شي ${B('60s')} ← بتطلع لحالها (بالمحاكاة بلا حفظ؛ الدليل ما بيذكر الحفظ).</li></ol>
+  <h4>📋 البنود (بالترتيب)</h4><table><tr><th>#</th><th>البند</th><th>المدى</th><th>المصنع</th><th>هلق</th></tr>${rows}</table>
+  <div class="nt">⚠ الأمبير من المصنع: جدول المواصفات بيكتب ${B('63A')}، وصفحة البرمجة ${B('60.0')}؛ ماشيين على صفحة البرمجة.</div>
+  <h4>⏱ أوقات ثابتة (ما بتتبرمج)</h4><table>${[['تأخير التشغيل',B('2s')],['وقت القطع عالفولت',B('0.5s')],['وقت القطع عالأمبير',B('5s')],['فرق الرجعة '+B('Hysteresis'),B('5%')+' (هلق: بترجع تحت '+B(ps.ovr.toFixed(0)+'V')+' وفوق '+B(ps.uvr.toFixed(0)+'V')+')']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+  <h4>🖥 الشاشة واللمبات</h4><ol>
+  <li>فوق: الفولت. تحت: الأمبير (بالمحاكاة ${B('0.0')}: ما في حمل محسوب، فما بتفصل عالأمبير).</li>
+  <li>${B('>U')} فولت عالي · ${B('&lt;U')} فولت واطي · ${B('>I')} أمبير عالي.</li>
+  <li>لمبة الحمل: بترمش وقت العدّ، وبتضوي لما الحمل واصل.</li></ol>
+  <h4>🔌 التوصيل</h4><div class="nt">الدخول من فوق (السهم ${B('IN')}): النتر عـ ${B('N')} والفاز جنبو، والحمل من تحت. الطرف ${B('L')} بالدليل اسمو ${B('1')} (دخول) و${B('2')} (خروج).</div>
+  <h4>📐 المواصفات</h4><table>${[['الفولت',B('AC220V (L-N) · 50/60Hz')],['التيار',B(mx+'A (AC1)')],['الاستهلاك',B('AC max 3VA')],['دقة القياس',B('≤1%')],['القياس',B('82 × 36 × 68 mm')],['الوزن',B('135g')],['الحماية',B('IP40')+' قدّام · '+B('IP20')+' الأطراف'],['حرارة الشغل',B('-20 ~ +55°C')],['التركيب',B('DIN rail EN/IEC 60715')]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+  <h4>🖼 صفحات الدليل (كبسة بتكبّر)</h4><div class="ph">${[1,2].map(i=>`<a href="ds/gps802_manual_${i}.jpg" target="_blank" rel="noopener"><img src="ds/gps802_manual_${i}.jpg" alt="صفحة ${i}" loading="lazy"></a>`).join('')}</div>`;
+  D.querySelector('.x').onclick=()=>D.classList.remove('on');D.classList.add('on');D.scrollTop=0}
+ function open(it){if(vp2(it))return open2(it);const mx=vpMax(it),ps=vpPs(it);
   const rows=VPS.map(([c,k,lo,hi,st,off],i)=>{const h=hi==='max'?mx:hi,u=U[k]||'',r=off==='b'?'on / oFF':(off===1?'OFF، ':'')+`${lo}–${h}${u}`+(off===2?'، OFF':'');
    const fac=off==='b'?(VPDEF[k]?'on':'oFF'):VPDEF[k]+u;return `<tr><td>${i+1}</td><td><code>${B(c)}</code></td><td>${N[k]}</td><td>${B(r)}</td><td>${B(st?st+u:'—')}</td><td>${B(fac)}</td><td>${B(vpFmt(it,i,ps))}</td></tr>`}).join('');
   D.innerHTML=`<div class="hd"><b>📄 ${B('GEYA GPS8-03 '+mx+'A')} — البرمجة والداتاشيت</b><button class="x" type="button" aria-label="سكّر">✕</button></div>
@@ -3990,25 +4030,25 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   <li>فوق: الفولت لكل فاز ${B('L1 L2 L3')}. تحت: الأمبير (بالمحاكاة ${B('0.0')}: ما في حمل محسوب).</li>
   <li>التشغيل والرجعة بعد العطل: بيعدّ عشاشة ${B('L3')} (${B('005')}) و${B('---')} عـ ${B('L1 L2')}.</li>
   <li>غلط بتسلسل الفازات (إذا ${B('PHS = on')}): بتكتب الفازات متل ما واصلة، مثلاً ${B('L1 L3 L2')}.</li>
-  <li>اللمبات: ${B('>U')} فولت عالي · ${B('<U')} فولت واطي · الاتنين سوا = ${B('Asy')} · ${B('>I')} أمبير عالي · ${B('⟋')} الحمل واصل.</li></ol>
+  <li>اللمبات: ${B('>U')} فولت عالي · ${B('&lt;U')} فولت واطي · الاتنين سوا = ${B('Asy')} · ${B('>I')} أمبير عالي · ${B('⟋')} الحمل واصل.</li></ol>
   <h4>📐 المواصفات</h4><table>${[['الفولت',B('AC220V (L1,L2,L3-N) · 45–65Hz')],['مدى الشغل',B('80–400V')],['التيار',B(mx+'A (AC1)')],['الاستهلاك',B('AC max 3VA')],['دقة القياس',B('≤1%')],['القياس',B('82 × 72 × 68 mm')+' (العرض '+B('72max')+'، العمق '+B('67.5')+')'],['الوزن',B('376g')],['الحماية',B('IP40')+' قدّام · '+B('IP20')+' الأطراف'],['حرارة الشغل',B('-20 ~ +60°C')],['التركيب',B('DIN rail EN/IEC 60715')]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
   <div class="nt">ملاحظة الكتالوج: هالقطعة ما بتعزل؛ وقت الصيانة نزّل القاطع اللي قبلها.</div>
   <h4>🖼 صور ورقة البيانات (كبسة بتكبّر)</h4><div class="ph">${[1,2,3,4,5].map(i=>`<a href="ds/gps803_manual_${i}.jpg" target="_blank" rel="noopener"><img src="ds/gps803_manual_${i}.jpg" alt="صفحة ${i}" loading="lazy"></a>`).join('')}</div>`;
   D.querySelector('.x').onclick=()=>D.classList.remove('on');D.classList.add('on');D.scrollTop=0}
  window.openVpDoc=open;window.VPN=N;window.VPU=U;
- /* «🔧 برمجة»: بتكبّر عالساعة لحتى تصير أزرارها قد الإصبع، وبعد الحفظ بيرجع الزووم متل ما كان */
+ /* وقت الدخول عالبرمجة (مسكة M): إذا الأزرار أصغر من الإصبع بتكبّر عالساعة، وبعد الخروج بيرجع الزووم متل ما كان */
  let zb=null;window.vpZoomBack=()=>{if(!zb)return;const q=zb;zb=null;Z=q.Z;layout();const f=document.getElementById('frame');f.scrollLeft=q.l;f.scrollTop=q.t};
  function near(it){const f=document.getElementById('frame'),V=VB();if(!zb)zb={Z,l:f.scrollLeft,t:f.scrollTop};layout();const w1=parseFloat(svg.style.width)/Z;Z=Math.max(1,Math.min(6,Math.min(f.clientWidth*0.9/it.w,f.clientHeight*0.7/it.h)*V.w/w1));layout();
-  const k=parseFloat(svg.style.width)/V.w,a=f.getBoundingClientRect(),b=svg.getBoundingClientRect();f.scrollLeft+=b.left-a.left+(it.x+it.w/2-V.x)*k-f.clientWidth/2;f.scrollTop+=b.top-a.top+(it.y+it.h/2-V.y)*k-f.clientHeight/2;
-  toast(vpPow(it)?'للدخول عالبرمجة: ضل ماسك M تلات ثواني.':'الحماية بلا كهربا. وصّل الفازات وشغّل القاطع اللي قبلها، بعدين ضل ماسك M تلات ثواني.')}
- const svg=document.getElementById('cv'),isG=it=>it&&role(it.type)==='VP'&&(DEF[it.type]||{}).ui==='gps8';
- function pill(){const o=document.getElementById('vpdocpill');if(o)o.remove();const it=byId(sel);if(!isG(it))return;
+  const k=parseFloat(svg.style.width)/V.w,a=f.getBoundingClientRect(),b=svg.getBoundingClientRect();f.scrollLeft+=b.left-a.left+(it.x+it.w/2-V.x)*k-f.clientWidth/2;f.scrollTop+=b.top-a.top+(it.y+it.h/2-V.y)*k-f.clientHeight/2;}
+ window.vpNear=it=>{const q=document.querySelector(`rect[data-vpb="${it.id}:m"]`);if(q&&q.getBoundingClientRect().width<36)near(it)};window.vpDocOpen=()=>D.classList.contains('on');
+ const svg=document.getElementById('cv'),isG=it=>it&&role(it.type)==='VP'&&(DEF[it.type]||{}).ui in VPUI;
+ function pill(){const o=document.getElementById('vpdocpill');if(o)o.remove();if(vpDocId!==null&&sel!==vpDocId)vpDocId=null;const it=byId(sel);if(!isG(it)||vpDocId!==it.id)return;
   const cx=it.x+it.w/2,cy=Math.max(9,it.y-10),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='vpdocpill';g.setAttribute('data-vpdoc',it.id);g.style.cursor='pointer';
   const P=(x,w,a,c,t)=>`<g data-vpdoc="${it.id}" data-a="${a}"><rect x="${x}" y="${cy-8}" width="${w}" height="16" rx="8" fill="${c}" stroke="#fff" stroke-width="1"/><text x="${x+w/2}" y="${cy+3}" font-size="7.6" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="rtl">${t}</text></g>`;
   /* ما بتكبر مع الزووم أكتر من 28 بكسل */
   const k=Math.min(1,28/(16*(parseFloat(svg.style.width)||1)/VB().w));g.setAttribute('transform',`translate(${cx} ${cy+8}) scale(${k}) translate(${-cx} ${-cy-8})`);
-  g.innerHTML=P(cx+1,46,'prog','#b45309','🔧 برمجة')+P(cx-55,54,'doc','#1e3a8a','📄 الداتاشيت');svg.appendChild(g)}
- document.getElementById('frame').addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-vpdoc]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();const it=byId(+h.dataset.vpdoc);if(!it)return;if(h.dataset.a==='prog'){near(it);render()}else open(it)},true);
+  g.innerHTML=P(cx-27,54,'doc','#1e3a8a','📄 الداتاشيت');svg.appendChild(g)}
+ document.getElementById('frame').addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-vpdoc]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();const it=byId(+h.dataset.vpdoc);if(!it)return;open(it)},true);
  const _r=render;render=function(){_r.apply(this,arguments);pill()};render();
 })();
 </script>
