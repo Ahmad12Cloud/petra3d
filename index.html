@@ -1316,6 +1316,12 @@ function doPinch(){
  Z=Math.max(1,Math.min(48,pinch.Z0*g.d/pinch.d0));layout();
  fr.scrollLeft=pinch.fx*fr.scrollWidth-(g.mx-r.left);fr.scrollTop=pinch.fy*fr.scrollHeight-(g.my-r.top);
 }
+/* WTAP: كبسة عالسلك = اختيارو (الباقي بيبهت)؛ كبسة تانية عليه أو بأي محل تاني = كل الأسلاك بترجع طبيعية. لمسة السحب ما بتختار شي */
+let wTap=null,wOff=null;
+window.addEventListener('pointerdown',e=>{wTap=null;wOff=null;if(selW==null||!e.isPrimary||!e.target.closest||!$('#frame').contains(e.target)||e.target.closest('[data-wire],[data-wlab],[data-wdel],[data-wdelx],[data-side],[data-del],[data-delx]'))return;wOff={w:selW,x:e.clientX,y:e.clientY,t:Date.now(),pid:e.pointerId,any:drawMode||!!e.target.closest('[data-id]')}},true);
+window.addEventListener('pointerup',e=>{const T=wTap,O=wOff;wTap=wOff=null;const near=q=>q&&q.pid===e.pointerId&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<=10;
+ if(near(T)&&Date.now()-T.t<1900){const same=selW===T.id;wDel=null;sel=null;selW=same?null:T.id;syncWire();render();if(same)toast('كل الأسلاك رجعت طبيعية.');else toast('السلك مختار. كبسة عليه أو بأي محل تاني ← كل الأسلاك بترجع طبيعية.');return}
+ if(O&&selW===O.w&&O.pid===e.pointerId&&(O.any||near(O))&&!(wDel&&Date.now()-O.t>=1900)){selW=null;wDel=null;syncWire();render();toast('كل الأسلاك رجعت طبيعية.')}},true);
 $('#frame').addEventListener('pointerdown',e=>{
  const wd=e.target.closest('[data-wdel]');
  if(wd){e.stopImmediatePropagation();e.preventDefault();const fe=feedOf(wd.dataset.wdel);if(fe){wDel=null;delFeed(fe);return}const id=+wd.dataset.wdel,w=wires.find(w=>w.id===id);wires=wires.filter(w=>w.id!==id);wDel=null;selW=null;syncWire();render();if(w)toast(`انحذف السلك${w.num!==''&&w.num!=null?` \u2066${w.num}\u2069`:''}. «↶ رجوع» بيرجّعو.`);return}
@@ -1336,29 +1342,31 @@ $('#frame').addEventListener('pointerdown',e=>{
  const tg=e.target.closest('[data-toggle]');
  if(tg){e.preventDefault();const bi=byId(+tg.dataset.toggle);if(bi){const p0=pt(e);mh={it:bi,y0:e.clientY,x0:e.clientX,moved:false};const M=mh;clearTimeout(window.mhT);window.mhT=setTimeout(()=>{if(mh===M&&!M.moved){mh=null;sel=bi.id;delFor=null;confirmDel=null;drag={it:bi,dx:p0.x-bi.x,dy:p0.y-bi.y,cx:M.x0,cy:M.y0};try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}toast('القاطع صار يتحرك: اسحبه يمين/شمال أو لسكة تانية فوق/تحت وفلّت.');render()}},2000);sel=bi.id;selW=null;delFor=null;render()}return}
  const wg=e.target.closest('[data-wire]');
- if(wg){e.preventDefault();wDel=null;selW=+wg.dataset.wire;sel=null;syncWire();render();return}
+ if(wg){e.preventDefault();wTap={id:+wg.dataset.wire,x:e.clientX,y:e.clientY,t:Date.now(),pid:e.pointerId};return}/* الاختيار لما يرتفع الإصبع، وبس إذا ما سحب */
    if(e.target.closest('[data-delx]')){e.preventDefault();confirmDel=null;delFor=null;render();return}
    if(e.target.closest('[data-del]')){e.preventDefault();if(sel){if(confirmDel===sel){removeItem(sel);confirmDel=null;delFor=null}else confirmDel=sel;render()}return}
   const ar=e.target.closest('[data-arrow]');
  if(ar){e.preventDefault();const it=byId(sel);if(it){const ny=Math.max(0,Math.min(PH-it.h,it.y+(+ar.dataset.arrow)*1));commit(it,{x:it.x,y:ny,w:it.w});render()}return}
  const hh=e.target.closest('[data-handle]');
- if(hh){const it=byId(sel);if(it&&it.type==='rail'){hd={it,side:hh.dataset.handle};e.preventDefault();return}}
+ if(hh){const it=byId(sel);if(it&&it.type==='rail'){const H=hd={it,side:hh.dataset.handle,wait:true,x:e.clientX,y:e.clientY};clearTimeout(window.hdT);window.hdT=setTimeout(()=>{if(hd!==H)return;H.wait=false;if(navigator.vibrate)navigator.vibrate(40);toast('هلق اسحب طرف السكة لتغيّر طولها.')},2000);e.preventDefault();return}}
  const kn=e.target.closest('[data-knob]');
  if(kn){const gi=kn.closest('[data-id]');const it=byId(+gi.dataset.id);sel=it.id;kd={it,k:+kn.dataset.knob,x0:e.clientX,y0:e.clientY,mv:false};e.preventDefault();render();return}
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
   const it=byId(+g.dataset.id);
-  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType==='touch',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast(it.type==='vduct'?VDT:'الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},2000);return}
+  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType!=='mouse',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast(it.type==='vduct'?VDT:'الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},2000);return}
   if(it.fd&&wHold){e.preventDefault();return}
   if(sel!==it.id)window.__pillArm=null;sel=it.id;delFor=null;confirmDel=null;
-  drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);
+  drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);clearTimeout(window.freeT);
+  /* HOLD2: قاعدة المهندس أحمد: ولا قطعة (قاطع، كونتاكتور، O+F، تايمر، سكة، كشكبل، ملصق) بتتحرّك إلا بعد مسكة ثانيتين، بالإصبع والقلم والماوس */
+  if(drag){const D=drag;D.wait=window.__arm!==it.id;if(D.wait)window.freeT=setTimeout(()=>{if(drag!==D||D.mv)return;D.wait=false;if(D.lp){D.cx=D.lx;D.cy=D.ly;D.dx=D.lp.x-it.x;D.dy=D.lp.y-it.y}if(!D.menu&&window.__pillArm!==it.id){if(navigator.vibrate)navigator.vibrate(40);toast('هلق اسحبها بإصبعك لوين ما بدك.')}},2000)}
   /* السكة والكشكبل: كبسة = ▲▼ وتحريك؛ مسكة ثانيتين بلا تحريك ← «🗑 حذف» و«📐 القياس / ↔ الطول» */
   clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render();toast(it.type==='vduct'?VDT:'📐 القياسات بالـ mm: للكشكبل فوق وتحت، والبرتقاني لحرف القاطع. بتضل وانت عم تحرّك، وبتروح لما تكبس برّا.')}},2000)}
   /* القطع عالسكة: مسكة ثانيتين عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
-  if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;D.wait=e.pointerType==='touch'&&window.__arm!==it.id;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.wait=false;D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
-  else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35))window.holdT=setTimeout(()=>{if(drag&&drag.it===it&&!drag.mv){delFor=it.id;confirmDel=null;drag=null;preview=null;render()}},1000);e.preventDefault();render();
+  if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
+  else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35)){const D=drag;window.holdT=setTimeout(()=>{if(drag&&drag===D&&!drag.mv){delFor=it.id;confirmDel=null;render()}},2000)}/* الزاوية: ✕ مع بقاء التحريك شغّال */e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
- if(pan&&e.pointerType==='touch'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
+ if(pan&&e.pointerType!=='mouse'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
 });
 function knobTo(e){
  const it=kd.it,T=TIMG,p=pt(e),k=kd.k===1?T.k1:T.k2;
@@ -1374,6 +1382,7 @@ window.addEventListener('pointermove',e=>{
  if(pinch){doPinch();return}
  if(pinchLock)return;
  if(mh){const dy=e.clientY-mh.y0;if(Math.abs(dy)>8){if(hm3Of(mh.it)){if(!mh.moved){mh.moved=true;hmStep(mh.it,dy<0?-1:1)}}else{mh.moved=true;const on=dy<0;if(mh.it.on!==on){mh.it.on=on;animMcb(mh.it);render()}}}return}
+ if(hd&&hd.wait){if(Math.hypot(e.clientX-hd.x,e.clientY-hd.y)>10)hd=null;return}
  if(hd){
   const p=pt(e),it=hd.it,b=bounds();
   if(hd.side==='L'){const nx=Math.max(b.l,Math.min(it.x+it.w-60,Math.round(p.x)));it.w+=it.x-nx;it.x=nx}
@@ -1394,8 +1403,8 @@ window.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'){const dx=e.clientX-(tdrag.lx??tdrag.x0);tdrag.lx=e.clientX;if(Math.abs(e.clientY-tdrag.y0)>8||Math.abs(e.clientX-tdrag.x0)>8)tdrag.moved=true;if(getComputedStyle(e.target.closest('.chip')||tray).touchAction==='none')tray.scrollLeft-=dx;ghost.style.display='none';return}
   moveGhost(e);return}
  if(drag){
-  if(drag.wait){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>10){clearTimeout(window.grabT);drag=null}return}
-  if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);clearTimeout(window.grabT);if(drag.menu){drag.menu=false;window.hmClose&&hmClose()}const p=pt(e),it=drag.it;drag.mv=true;
+  if(drag.wait){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>10){[window.grabT,window.freeT,window.pillT,window.holdT].forEach(clearTimeout);drag=null}else{drag.lx=e.clientX;drag.ly=e.clientY;drag.lp=pt(e)}return}
+  if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);clearTimeout(window.grabT);if(drag.menu){drag.menu=false;window.hmClose&&hmClose()}const p=pt(e),it=drag.it;drag.mv=true;delFor=null;
   const cx=p.x-drag.dx+it.w/2,cy=p.y-drag.dy+it.h/2;
   window.__push=1;let r;try{r=snap(it,cx,cy)}finally{window.__push=0}
   drag.bad=null;
