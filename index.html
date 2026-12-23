@@ -4491,5 +4491,18 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.__branch={proj,offset,sub};
 })();
 </script>
+<script>
+/* TSHARE: سلكين أو أكتر عنفس البرغي بيفوتوا جنب بعض جوّا فتحتو (متل الحقيقة: 6 mm² + 1.5 mm² = 7.5 من 25 mm² بالـ GYHC-63)،
+   ما بيركب حدا فوق حدا. الترتيب: التخين أول، والرفيع جنبو. بس آخر جزء عند البرغي بيتزحزح. */
+(function(){const GP=0.3,_wp=wirePts;
+ wirePts=function(w){const q=_wp.apply(this,arguments);if(!q||!q.pts||q.pts.length<2)return q;
+  const sh=(t,first)=>{const L=wires.filter(x=>x.a===t||x.b===t);if(L.length<2||L.some(x=>x.br&&(x.br.fwd?x.a:x.b)===t))return;/* الفرع أصلاً ماشي جنب سلكو */L.sort((a,b)=>(b.g||1)-(a.g||1)||a.id-b.id);
+   const W=L.map(x=>GW(x)),tot=W.reduce((a,b)=>a+b,0)+GP*(L.length-1);let c=-tot/2,o=0;for(let i=0;i<L.length;i++){if(L[i].id===w.id){o=c+W[i]/2;break}c+=W[i]+GP}
+   const P=q.pts=q.pts.map(p=>p.slice()),i0=first?0:P.length-1,i1=first?1:P.length-2,k=Math.abs(P[i1][0]-P[i0][0])<0.05?0:1;
+   P[i0][k]=+(P[i0][k]+o).toFixed(2);P[i1][k]=+(P[i1][k]+o).toFixed(2)};
+  sh(w.a,true);sh(w.b,false);return q};
+ window.__tshare=1;
+})();
+</script>
 </body>
 </html>
