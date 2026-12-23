@@ -745,7 +745,9 @@ function feedDelSvg(){const it=feedOf(wDel.id);if(!it)return'';const L=feedSegs(
 function wDelSvg(q){const n=wNearSeg(q.pts,wDel.x,wDel.y);if(!n)return'';const k=1/pxMm(),h=24*k,x=n.v?n.x:Math.max(h,Math.min(PW-h,n.x)),y=n.v?Math.max(h,Math.min(PH-h,n.y)):n.y;
  return `<g data-wdir="${n.v?'v':'h'}" transform="translate(${x} ${y}) rotate(${n.v?-90:0}) scale(${k})"><g data-wdel="${wDel.id}" style="cursor:pointer"><rect x="-32" y="-15" width="38" height="30" fill="transparent"/><rect x="-22" y="-6.5" width="27" height="13" rx="6.5" fill="#c62828" stroke="#fff" stroke-width="0.9"/><text x="-8.5" y="2.7" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">حذف</text></g><g data-wdelx="1" style="cursor:pointer"><rect x="6" y="-15" width="30" height="30" fill="transparent"/><circle cx="14" cy="0" r="6.5" fill="#5d6773" stroke="#fff" stroke-width="0.9"/><path d="M11.7,-2.3 L16.3,2.3 M16.3,-2.3 L11.7,2.3" stroke="#fff" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/></g></g>`}
 /* السلك تحت الإصبع: عليه مباشرة، أو أقرب سلك ظاهر ضمن 12 بكسل إذا الكبسة عاللوح */
-function wireAt(e){const t=e.target.closest('[data-wire]');if(t)return +t.dataset.wire;if(e.target.closest('[data-id],[data-term],[data-toggle],[data-vpb],[data-arrow],[data-del],[data-delx],[data-handle],[data-fing],[data-dwb],[data-vpdoc],[data-wlab],[data-mdel],[data-mdelx],[data-rpin],[data-rpinx]')||!svg.contains(e.target))return null;
+/* بوضع الرسم: الرقم جزء من سلكو (كبسة عليه = كبسة عالسلك) */
+const wDir=e=>e.target.closest(drawMode?'[data-wire],[data-wlab]':'[data-wire]');
+function wireAt(e){const t=wDir(e);if(t)return +(t.dataset.wire??t.dataset.wlab);if(e.target.closest('[data-id],[data-term],[data-toggle],[data-vpb],[data-arrow],[data-del],[data-delx],[data-handle],[data-fing],[data-dwb],[data-vpdoc],[data-wlab],[data-mdel],[data-mdelx],[data-rpin],[data-rpinx]')||!svg.contains(e.target))return null;
  const p=pt(e),DS=items.filter(d=>d.type==='duct'||d.type==='vduct');let b=null,bd=12/pxMm();wires.forEach(w=>{const q=wirePts(w);if(!q)return;[q.pts,q.pts.slice().reverse()].forEach(P=>{const n=wNearSeg(cutDuct(P,DS),p.x,p.y);if(n&&n.d<bd){bd=n.d;b=w.id}})});return b}
 function delFeed(it){removeItem(it.id);sel=null;selW=null;wDel=null;syncWire();render();toast('انحذفت التغذية. «↶ رجوع» بيرجّعها.')}
 let wHold=null;const wHoldOff=()=>{if(wHold){clearTimeout(wHold.t);wHold=null}};
@@ -778,36 +780,43 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
   g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
   if(wDel&&wDel.id===w.id)wdG=wDelSvg(q);
   let TT=0;for(let i=1;i<q.pts.length;i++)TT+=Math.hypot(q.pts[i][0]-q.pts[i-1][0],q.pts[i][1]-q.pts[i-1][1]);
+  /* حجم الرقم = عرض سلكو (موكاب 2، wire_label_v2): بيعبّي السلك وما بيطلع برّاه أبداً، والمقاس نصو. فبيكبر ويصغر مع السلك بالزوم.
+     السلك القصير: بيصغر شوي شوي (لحد الحجم القديم 2.6 mm) لحتى يضل كل رقم ومقاس ظاهر عالطرفين وبلا تراكب. A+ ما بيطلّعو برّا السلك، وA− بيصغّرو */
+  const FU=Math.min(1,wSize/100*((w.ls||100)/100)),FMAX=sw0*0.95*FU,FMIN=Math.min(2.6*FU,FMAX);let GT=0,NL=0,NB=0;
+  const labels=fe=>{GT=0;NL=0;NB=0;
   if(SHN&&w.num!==''&&w.num!=null){
    /* أرقام عالطرفين (متل حلقات الترقيم عالسلك الحقيقي): حلقة بيضا عالسلك قريبة من كل طرف */
    /* رقم الطرف قدّ عرض السلك (حلقة الترقيم عالسلك نفسو)، وماشي معو: عالسلك العمودي بالطول */
-   const fe=2.6*wSize/100*((w.ls||100)/100),JA=q.jog||{},ns=String(w.num),P=q.pts,on=window.__wlab===w.id||selW===w.id,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':wColL(w.color),tw=Math.max(2,ns.length)*0.62*fe+fe*0.7,bh=fe<=2.6?Math.min(fe*0.97,odOf(w)*0.92):fe*0.97/* السلك الرفيع (0.5): الإطار ما بيغطّي السلك كلو، والرقم نفس الحجم */;/* نفس الملصق لكل الأسلاك */
+   const JA=q.jog||{},ns=String(w.num),P=q.pts,on=window.__wlab===w.id||selW===w.id,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':wColL(w.color),tw=Math.max(2,ns.length)*0.62*fe+fe*0.7,bh=Math.min(fe*0.97,sw0*0.88);/* مع الإطار بيضل جوّا عرض السلك */
    const along=(Q,d)=>{for(let i=0;i<Q.length-1;i++){const dx=Q[i+1][0]-Q[i][0],dy=Q[i+1][1]-Q[i][1],L=Math.hypot(dx,dy);if(d<=L||i===Q.length-2){const f=L?Math.min(1,d/L):0;return[Q[i][0]+dx*f,Q[i][1]+dy*f]}d-=L}return Q[0]};
    let T=0;for(let i=0;i<P.length-1;i++)T+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
    const de0=Math.min(3.2+fe*0.9,T*0.3),isS=t=>{const it=/^\d/.test(t)?byId(+t.split(':')[0]):null;return it&&it.type==='src'};
    /* الرقم برّا القطعة، جنب حفّتها، وما بيركب عرقم تاني */
    const vAt=(Q,d)=>{const [x0,y0]=along(Q,d),[x1,y1]=along(Q,d+0.6);return Math.abs(y1-y0)>=Math.abs(x1-x0)};
    const lay=(Q,off,src,jg)=>{let d=src?Math.min(de0+6,T*0.3):de0;if(!hid&&off>0.05)d=Math.min(off+tw/2+0.5,T*0.5);if(jg)d=Math.max(d,Math.min(jg+tw/2+0.1,T*0.5));/* الفرع: بعد الكسرة وعكسها */
-    let e=d;for(let k=0;k<4;k++){const [x,y]=along(Q,e),V=vAt(Q,e),bw=V?bh:tw,bb=V?tw:bh;if(!LB.some(l=>Math.abs(l[0]-x)<(l[2]+bw)/2&&Math.abs(l[1]-y)<(l[3]+bb)/2)){d=e;break}e+=tw+0.4;if(e>T*0.5)break}
+    let e=d,fr=0;for(let k=0;k<4;k++){const [x,y]=along(Q,e),V=vAt(Q,e),bw=V?bh:tw,bb=V?tw:bh;if(!LB.some(l=>Math.abs(l[0]-x)<(l[2]+bw)/2&&Math.abs(l[1]-y)<(l[3]+bb)/2)){d=e;fr=1;break}e+=tw+0.4;if(e>T*0.5)break}if(!fr)NB++;
     const [x,y]=along(Q,d),V=vAt(Q,d);LB.push([x,y,V?bh:tw,V?tw:bh]);return d};
    const dA0=lay(P,hid?0:OB.s0,isS(w.a),JA.a),dB0=lay(P.slice().reverse(),hid?0:OB.T-OB.s1,isS(w.b),JA.b);
    const ONE=hid?T<25:Math.min(T,OB.s1)-Math.max(JA.a||0,OB.s0)-(JA.b?JA.b-(OB.T-OB.s1):0)<2*tw+2;/* ما في محل لرقمين */
-   if(ONE){LB.length-=2;const [x,y]=along(P,T/2),V=vAt(P,T/2);LB.push([x,y,V?bh:tw,V?tw:bh])}
+   NL=ONE?1:2;if(ONE){LB.length-=2;NB=0;const [x,y]=along(P,T/2),V=vAt(P,T/2);LB.push([x,y,V?bh:tw,V?tw:bh])}
    const dir=FDIR[w.id];
    if(dir)[[P,dir>0?-1:1,dA0],[P.slice().reverse(),dir>0?1:-1,dB0]].forEach(([Q,io,de])=>{const [x0,y0]=along(Q,de),[x1,y1]=along(Q,de+0.6);let ux=x1-x0,uy=y1-y0;const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;const vert=Math.abs(uy)>Math.abs(ux),gap=(vert?bh:tw)/2+bh/2+fe*0.25,dA=de+gap;if(dA+bh/2>T*0.45)return;
     const [ax,ay]=along(Q,dA);LB.push([ax,ay,bh,bh]);const [bx2,by2]=along(Q,dA+0.6);let vx=bx2-ax,vy=by2-ay;const vl=Math.hypot(vx,vy)||1;vx=vx/vl*-io;vy=vy/vl*-io;const k=bh*0.32,px=-vy,py=vx;
-    gl+=`<g data-wlab="${w.id}" data-wend="1" data-warr="${io<0?'out':'in'}" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${ax-bh/2}" y="${ay-bh/2}" width="${bh}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><path d="M${ax+vx*k},${ay+vy*k} L${ax-vx*k+px*k},${ay-vy*k+py*k} L${ax-vx*k-px*k},${ay-vy*k-py*k}Z" fill="#0b2a5b" pointer-events="none"/></g>`});
+    gl+=`<g data-wlab="${w.id}" data-wend="1" data-warr="${io<0?'out':'in'}" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${ax-bh/2}" y="${ay-bh/2}" width="${bh}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.2,fe*0.1)}"/><path d="M${ax+vx*k},${ay+vy*k} L${ax-vx*k+px*k},${ay-vy*k+py*k} L${ax-vx*k-px*k},${ay-vy*k-py*k}Z" fill="#0b2a5b" pointer-events="none"/></g>`});
    /* وصلة قصيرة (أقل من 25 mm، متل جمبر بين برغيين): رقم واحد بالنص بدل تلاتة */
-   (ONE?[[P,T/2]]:[[P,dA0],[P.slice().reverse(),dB0]]).forEach(([Q,d])=>{const [x,y]=along(Q,d),rt=vAt(Q,d)?` transform="rotate(-90 ${x} ${y})"`:'';gl+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${rt}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
+   (ONE?[[P,T/2]]:[[P,dA0],[P.slice().reverse(),dB0]]).forEach(([Q,d])=>{const [x,y]=along(Q,d),rt=vAt(Q,d)?` transform="rotate(-90 ${x} ${y})"`:'';gl+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${rt}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.2,fe*0.1)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
   }
   /* GTAG: مقاس السلك (mm²) عالطرفين، جنب الرقم مباشرة وبنص حجمو: عند القاطع وعند الكونتاكتور، لكل سلك بلا استثناء */
-  let GT=0;if(SHG&&w.g){const fe=2.6*wSize/100*((w.ls||100)/100),JA=q.jog||{},ft=fe*0.5,tx=w.g+'mm²',tl=(String(w.g).length*0.6+(String(w.g).includes('.')?-0.3:0)+2.25)*ft+ft*0.6,th=ft*1.4,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':wColL(w.color),on=window.__wlab===w.id||selW===w.id;
+  if(SHG&&w.g){const JA=q.jog||{},ft=fe*0.5,tx=w.g+'mm²',tl=(String(w.g).length*0.6+(String(w.g).includes('.')?-0.3:0)+2.25)*ft+ft*0.6,th=ft*1.4,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':wColL(w.color),on=window.__wlab===w.id||selW===w.id;
    const at=(Q,d)=>{for(let i=0;i<Q.length-1;i++){const dx=Q[i+1][0]-Q[i][0],dy=Q[i+1][1]-Q[i][1],L=Math.hypot(dx,dy);if(L<0.01)continue;if(d<=L+1e-6){if(d-tl/2<-0.01||d+tl/2>L+0.01)return null;return[Q[i][0]+dx*d/L,Q[i][1]+dy*d/L,Math.abs(dy)>=Math.abs(dx)]}d-=L}return null};
    const put=(Q,off,max)=>{for(const vis of [1,0]){if(!vis&&!q.dw&&!hid)break;for(let d=off+tl/2+0.5;d<=max;d+=0.4){const c=at(Q,d);if(!c)continue;const [x,y,V]=c,bw=V?th:tl,bb=V?tl:th;
       if(vis&&(inDuct(x-bw/2,y-bb/2)||inDuct(x+bw/2,y+bb/2)))continue;if(!hid&&BD.some(b=>x+bw/2>b.x&&x-bw/2<b.x+b.w&&y+bb/2>b.y&&y-bb/2<b.y+b.h))continue;
       if(LB.some(l=>Math.abs(l[0]-x)<(l[2]+bw)/2+0.15&&Math.abs(l[1]-y)<(l[3]+bb)/2+0.15))continue;
       LB.push([x,y,bw,bb]);GT++;gl+=`<g data-wlab="${w.id}" data-wtag="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${V?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-tl/2}" y="${y-th/2}" width="${tl}" height="${th}" rx="${ft*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.12,ft*0.1)}"/><text x="${x}" y="${y+ft*0.35}" font-size="${ft}" font-weight="700" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${tx}</text></g>`;return}}};
    const PR=q.pts.slice().reverse();const oa=Math.max(JA.a||0,hid?0:OB.s0),ob=Math.max(JA.b||0,hid?0:OB.T-OB.s1);if(TT<25)put(q.pts,oa,TT-ob);else{put(q.pts,oa,TT/2);put(PR,ob,TT/2)}}
+  };
+  {const l0=LB.length,g0=gl,run=f=>{LB.length=l0;gl=g0;labels(f)};run(FMIN);const a=NL,b=GT,c=NB;
+   for(let f=FMAX;f>FMIN+0.02;f=Math.max(FMIN,f*0.93)){run(f);if(NL>=a&&GT>=b&&NB<=c)break;if(f*0.93<=FMIN)run(FMIN)}}
   if(((SHN&&w.num!==''&&w.num!=null)||SHG)&&window.WMID!==false){
    let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
    const R=(!w.path||!w.path.length)&&(RLN[w.id+'a']||RLN[w.id+'b']),ns=SHN&&w.num!=null?String(w.num):'',gt=R||!SHG?'':w.g;if(!ns&&!gt)return;
@@ -1344,7 +1353,7 @@ $('#frame').addEventListener('pointerdown',e=>{
  if(wd){e.stopImmediatePropagation();e.preventDefault();const fe=feedOf(wd.dataset.wdel);if(fe){wDel=null;delFeed(fe);return}const id=+wd.dataset.wdel,w=wires.find(w=>w.id===id);wires=wires.filter(w=>w.id!==id);wDel=null;selW=null;syncWire();render();if(w)toast(`انحذف السلك${w.num!==''&&w.num!=null?` \u2066${w.num}\u2069`:''}. «↶ رجوع» بيرجّعو.`);return}
  if(e.target.closest('[data-wdelx]')){e.stopImmediatePropagation();e.preventDefault();wDel=null;selW=null;syncWire();render();return}
  if(e.pointerType==='mouse'&&e.button)return;
- const nt=(drawMode||wireMode)&&nearTerm(pt(e)),wi=nt?null:wireAt(e),dir=!!e.target.closest('[data-wire]');
+ const nt=(drawMode||wireMode)&&nearTerm(pt(e)),wi=nt?null:wireAt(e),dir=!!wDir(e);
  const fg=nt?null:e.target.closest('[data-id]'),fi=fg&&byId(+fg.dataset.id);
  if(fi&&fi.fd&&ptrs.size<1){wHoldOn(e,'f'+fi.id);if(eraseMode||drawMode){e.stopImmediatePropagation();e.preventDefault();toast('ضل ماسك التغذية ثانيتين ليطلع «حذف».');return}}
  if(wi!=null&&ptrs.size<1)wHoldOn(e,wi);
@@ -4153,7 +4162,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.addEventListener('pointermove',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-H.x0,e.clientY-H.y0)>8)H.mv=true;
   if(H.on&&H.mv&&!H.end){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
  window.addEventListener('pointerup',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.stopImmediatePropagation();clearTimeout(H.t);hold=null;
-  if(!H.on&&!H.mv){selW=H.w.id;try{syncWire()}catch(er){}render();toast(wInfo(H.w))}},true);
+  if(!H.on&&!H.mv){/* متل السلك: كبسة تانية عالمختار بترجّعو طبيعي */const off=selW===H.w.id;selW=off?null:H.w.id;try{syncWire()}catch(er){}render();if(!off)toast(wInfo(H.w))}},true);
  window.addEventListener('pointercancel',()=>{if(hold){clearTimeout(hold.t);hold=null}},true);
  /* ترقيم تلقائي (بينحفظ بالمتصفح) */
  const A=document.getElementById('wauto');try{window.WAUTO=localStorage.getItem('petra-wauto')!=='0'}catch(e){window.WAUTO=true}if(A){A.checked=window.WAUTO;A.onchange=()=>{window.WAUTO=A.checked;try{localStorage.setItem('petra-wauto',A.checked?'1':'0')}catch(e){}toast(A.checked?'🔢 الأسلاك الجديدة بتاخد رقم لحالها.':'الأسلاك الجديدة بلا رقم، إلا إذا كتبت «رقم السلك الجاي».')}}
