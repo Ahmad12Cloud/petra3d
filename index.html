@@ -743,6 +743,9 @@ function wiresSvg(){
  let g='',gf='',wdG='';if(wDel&&(feedOf(wDel.id)?sel||selW:selW!==wDel.id||!wires.some(w=>w.id===wDel.id)))wDel=null;if(wDel&&feedOf(wDel.id))wdG=feedDelSvg();computeLanes();if(DWS)ductTidy();const FDIR=window.WARR?feedDirs():{};
  gf+=dwSvg();
  const BD=items.filter(i=>!['duct','vduct','rail','stk','src'].includes(i.type)&&!i.fd),LB=[];
+ /* المقاطع العمودية لكل الأسلاك: لمّا رقم السلك بيركب على سلك جنبو، بيصير بالطول عالسلك نفسو وبيصغر لقدّ عرضو */
+ const VS=[],LM=[];let gl='';wires.forEach(w=>{const q=wirePts(w);if(!q)return;const h=(q.dw?odOf(w):GW(w))/2;for(let i=1;i<q.pts.length;i++){const A=q.pts[i-1],B=q.pts[i];VS.push({id:w.id,x0:Math.min(A[0],B[0])-h,x1:Math.max(A[0],B[0])+h,y0:Math.min(A[1],B[1])-h,y1:Math.max(A[1],B[1])+h})}});
+ const hitW=(id,cx,cy,bw,bh)=>VS.some(v=>v.id!==id&&v.x1>cx-bw/2&&v.x0<cx+bw/2&&v.y1>cy-bh/2&&v.y0<cy+bh/2),hitL=(L,cx,cy,bw,bh)=>L.some(l=>Math.abs(l[0]-cx)<(l[2]+bw)/2&&Math.abs(l[1]-cy)<(l[3]+bh)/2);
  wires.forEach(w=>{
   const q=wirePts(w);if(!q)return;const sw0=q.dw?odOf(w):GW(w);
   const pts=q.pts.map(p=>p.join(',')).join(' ');
@@ -769,9 +772,9 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    const dir=FDIR[w.id];
    if(dir)[[P,dir>0?-1:1,dA0],[P.slice().reverse(),dir>0?1:-1,dB0]].forEach(([Q,io,de])=>{const [x0,y0]=along(Q,de),[x1,y1]=along(Q,de+0.6);let ux=x1-x0,uy=y1-y0;const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;const vert=Math.abs(uy)>Math.abs(ux),gap=(vert?bh:tw)/2+bh/2+fe*0.25,dA=de+gap;if(dA+bh/2>T*0.45)return;
     const [ax,ay]=along(Q,dA),[bx2,by2]=along(Q,dA+0.6);let vx=bx2-ax,vy=by2-ay;const vl=Math.hypot(vx,vy)||1;vx=vx/vl*-io;vy=vy/vl*-io;const k=bh*0.32,px=-vy,py=vx;
-    gf+=`<g data-wlab="${w.id}" data-wend="1" data-warr="${io<0?'out':'in'}" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${ax-bh/2}" y="${ay-bh/2}" width="${bh}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><path d="M${ax+vx*k},${ay+vy*k} L${ax-vx*k+px*k},${ay-vy*k+py*k} L${ax-vx*k-px*k},${ay-vy*k-py*k}Z" fill="#0b2a5b" pointer-events="none"/></g>`});
+    gl+=`<g data-wlab="${w.id}" data-wend="1" data-warr="${io<0?'out':'in'}" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${ax-bh/2}" y="${ay-bh/2}" width="${bh}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><path d="M${ax+vx*k},${ay+vy*k} L${ax-vx*k+px*k},${ay-vy*k+py*k} L${ax-vx*k-px*k},${ay-vy*k-py*k}Z" fill="#0b2a5b" pointer-events="none"/></g>`});
    /* وصلة قصيرة (أقل من 25 mm، متل جمبر بين برغيين): رقم واحد بالنص بدل تلاتة */
-   (T<25?[along(P,T/2)]:[along(P,dA0),along(P.slice().reverse(),dB0)]).forEach(([x,y])=>{gf+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
+   (T<25?[along(P,T/2)]:[along(P,dA0),along(P.slice().reverse(),dB0)]).forEach(([x,y])=>{gl+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
   }
   if(w.num!==''&&w.num!=null&&window.WMID!==false){
    let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
@@ -784,11 +787,24 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    /* الرقم اللي بالنص ما بينكتب جوّا الكشكبل (الأرقام عالطرفين بتكفّي) */
    if(!R&&inDuct(lx,ly-fs*0.35)&&!(DWS&&w.lt!=null)&&window.__wlab!==w.id)return;
    if(!R&&!hid&&w.lt==null&&window.__wlab!==w.id&&BD.some(d=>lx>d.x-1&&lx<d.x+d.w+1&&ly-fs*0.35>d.y-1&&ly-fs*0.35<d.y+d.h+1))return; /* ولا فوق جسم قطعة */
+   let rot='';
+   {const TW=f=>(ns.length*0.62+(gt?String(gt).length*0.37+1.6:0))*f+f*0.6,tw0=TW(fs),bh0=fs*1.3,cy0=ly-fs*0.33;
+    const hit=!R&&w.lt==null&&(hitW(w.id,lx,cy0,tw0,bh0)||hitL(LM,lx,cy0,tw0,bh0));
+    let put=[lx,cy0,tw0,bh0];
+    /* بيركب عسلك تاني أو رقم تاني: الرقم بيصغر لقدّ عرض سلكو وبينحط عسلكو نفسو (بالطول عالمقطع العمودي)، بأقرب محل فاضي */
+    if(hit){const f2=Math.min(fs,Math.max(0.8,GW(w)*0.78)),tw2=TW(f2),bh2=f2*1.3,P=q.pts;let bs=null,bd=1e9;
+     for(const free of [1,0])if(!bs)for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],V=Math.abs(A[0]-B[0])<0.01,L=V?Math.abs(A[1]-B[1]):Math.abs(A[0]-B[0]);if(L<tw2+2)continue;
+      for(let k=0;k<16;k++){const t=Math.max(tw2/2+1,Math.min(L-tw2/2-1,L/2+(k%2?1:-1)*Math.ceil(k/2)*L/16)),cx=V?A[0]:A[0]+Math.sign(B[0]-A[0])*t,cy=V?A[1]+Math.sign(B[1]-A[1])*t:A[1],bw=V?bh2:tw2,bb=V?tw2:bh2;
+       if(inDuct(cx,cy)||BD.some(d=>cx>d.x&&cx<d.x+d.w&&cy>d.y&&cy<d.y+d.h)||hitL(LB,cx,cy,bw,bb)||hitL(LM,cx,cy,bw,bb))continue;
+       if(free&&hitW(w.id,cx,cy,bw*0.9,bb*0.9))continue;
+       const d=Math.hypot(cx-lx,cy-cy0);if(d<bd){bd=d;bs=[cx,cy,V,bw,bb]}}}
+     if(bs){fs=f2;lx=bs[0];ly=bs[1]+fs*0.33;if(bs[2])rot=` transform="rotate(-90 ${lx} ${bs[1]})"`;put=[lx,bs[1],bs[3],bs[4]]}}
+    LM.push(put)}
    const tw=(ns.length*0.62+(gt?String(gt).length*0.37+1.6:0))*fs+fs*0.6,hl=window.__wlab===w.id,on=hl||selW===w.id,bh=fs*1.3,by=ly-fs*0.98,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':w.color,sw=Math.max(0.3,fs*0.11);
-   gf+=`<g data-wlab="${w.id}" style="cursor:pointer"${dim?' opacity="0.35"':''}>${hl?`<rect data-toggle="1" x="${lx-tw/2-0.8}" y="${by-0.8}" width="${tw+1.6}" height="${bh+1.6}" rx="${fs*0.3}" fill="none" stroke="#2563eb" stroke-width="${Math.max(0.4,fs*0.1)}"/>`:''}<rect x="${lx-Math.max(tw,10)/2}" y="${ly-fs*0.35-Math.max(fs*1.2,8)/2}" width="${Math.max(tw,10)}" height="${Math.max(fs*1.2,8)}" fill="transparent"/><rect x="${lx-tw/2}" y="${by}" width="${tw}" height="${bh}" rx="${fs*0.22}" fill="#fff" stroke="${bc}" stroke-width="${sw}"/>${on?`<rect data-toggle="1" x="${lx-tw/2}" y="${by}" width="${tw}" height="${bh}" rx="${fs*0.22}" fill="#fef08a" stroke="${bc}" stroke-width="${sw}"/><path data-toggle="1" d="M${lx},${by-0.3} l${-fs*0.35},${-fs*0.55} h${fs*0.7}z" fill="#2563eb"/>`:''}<rect x="${lx-tw/2}" y="${by}" width="${tw}" height="${fs*0.24}" rx="${fs*0.12}" fill="${bc}" pointer-events="none"/><text x="${lx}" y="${ly}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}${gt?`<tspan font-size="${fs*0.6}" font-weight="400"> ${gt}mm²</tspan>`:''}</text></g>`;
+   gl+=`<g data-wlab="${w.id}" data-wmid="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${rot}>${hl?`<rect data-toggle="1" x="${lx-tw/2-0.8}" y="${by-0.8}" width="${tw+1.6}" height="${bh+1.6}" rx="${fs*0.3}" fill="none" stroke="#2563eb" stroke-width="${Math.max(0.4,fs*0.1)}"/>`:''}<rect x="${lx-Math.max(tw,10)/2}" y="${ly-fs*0.35-Math.max(fs*1.2,8)/2}" width="${Math.max(tw,10)}" height="${Math.max(fs*1.2,8)}" fill="transparent"/><rect x="${lx-tw/2}" y="${by}" width="${tw}" height="${bh}" rx="${fs*0.22}" fill="#fff" stroke="${bc}" stroke-width="${sw}"/>${on?`<rect data-toggle="1" x="${lx-tw/2}" y="${by}" width="${tw}" height="${bh}" rx="${fs*0.22}" fill="#fef08a" stroke="${bc}" stroke-width="${sw}"/><path data-toggle="1" d="M${lx},${by-0.3} l${-fs*0.35},${-fs*0.55} h${fs*0.7}z" fill="#2563eb"/>`:''}<rect x="${lx-tw/2}" y="${by}" width="${tw}" height="${fs*0.24}" rx="${fs*0.12}" fill="${bc}" pointer-events="none"/><text x="${lx}" y="${ly}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}${gt?`<tspan font-size="${fs*0.6}" font-weight="400"> ${gt}mm²</tspan>`:''}</text></g>`;
   }
  });
- WB=g;g=gf;
+ WB=g;g=gf+gl;
  items.forEach(it=>terms(it).forEach(t=>{
   const id=it.id+':'+t.k,tg=SIM?SIM.tagsOf(id):new Set(),hasW=wires.some(w=>w.a===id||w.b===id);
   const live=tg.size?(termCol(it,t.k,id)||([...tg].some(isLine)&&tg.has('N')?'#111':[...tg].some(isLine)?'#d32f2f':'#1565c0')):null;
