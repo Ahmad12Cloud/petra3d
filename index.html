@@ -331,7 +331,9 @@ const VPDEF2={ov:275,uv:175,tu:0.5,oc:60,oct:5,asy:null,tp:2,tr:30,phs:0,rst:1};
 const vp2=it=>(DEF[it.type]||{}).ui==='gps802',vpS=it=>vp2(it)?VPS2:VPS,vpM=it=>vp2(it)?'MD':'M';
 const vpPs=it=>{if(!vp2(it))return Object.assign({},VPDEF,it.ps||{});const q=Object.assign({},VPDEF2,it.ps||{});q.ovr=q.ov*0.95;q.uvr=q.uv*1.05;return q};
 let vpMenu=null;
-const srcV=(sx,k)=>sx.vl&&sx.vl[k]!=null?+sx.vl[k]:230;
+/* فولت المصدر واحد لكل التغذيات (وين ما حطّيت التغذية): أول تغذية فيها قيمة هي المرجع */
+const srcV=(sx,k)=>{const o=(items.find(i=>i.type==='src'&&i.vl&&i.vl[k]!=null)||{}).vl;return o&&o[k]!=null?+o[k]:230};
+const setSrcV=(k,v)=>items.filter(i=>i.type==='src').forEach(i=>{i.vl=Object.assign({},i.vl||{},{[k]:v})});
 const uKeys=it=>((DEF[it.type]||{}).terms||[]).map(t=>t.k);
 function ensureDefs(){items.forEach(i=>{if(!DEF[i.type]&&isU(i.type))DEF[i.type]={w:i.w,h:i.h,label:'قطعة مرفوعة',sub:'مش محمّلة بهالمتصفح',dim:i.w+'×'+i.h,rail:!!i.rail,terms:[],missing:true}})}
 const railCY=r=>r.y+r.h/2;
@@ -1455,9 +1457,9 @@ $('#rngs').innerHTML=RNG.map((g,i)=>`<button class="rc" data-i="${i}">${g[0]}</b
 function selSrc(){const s=byId(sel);return s&&s.type==='src'?s:null}
 function syncSrc(){const s=selSrc(),c=$('#scard');if(!c)return;c.style.display=s?'block':'none';if(!s)return;const ks=s.ph===3?['L1','L2','L3']:['L'];
  const h=ks.map(k=>`<div class="row" style="margin:3px 0"><b style="width:28px">${k}</b><button data-sv="${k}:-5">−</button><bdi dir="ltr" style="min-width:56px;text-align:center;font-weight:700;color:${srcV(s,k)===230?'inherit':'#c62828'}">${srcV(s,k)} V</bdi><button data-sv="${k}:5">+</button></div>`).join('');if($('#sph').innerHTML!==h)$('#sph').innerHTML=h}
-$('#sph').onclick=e=>{const b=e.target.closest('[data-sv]'),s=selSrc();if(!b||!s)return;const [k,d]=b.dataset.sv.split(':');s.vl=Object.assign(s.vl||{},{[k]:Math.max(0,Math.min(400,srcV(s,k)+ +d))});render()};
+$('#sph').onclick=e=>{const b=e.target.closest('[data-sv]'),s=selSrc();if(!b||!s)return;const [k,d]=b.dataset.sv.split(':');setSrcV(k,Math.max(0,Math.min(400,srcV(s,k)+ +d)));render()};
 document.querySelectorAll('#scard [data-sp]').forEach(b=>b.onclick=()=>{const s=selSrc();if(!s)return;const ks=s.ph===3?['L1','L2','L3']:['L'],last=ks[ks.length-1],m=b.dataset.sp;
- s.vl={};ks.forEach(k=>s.vl[k]=230);if(m==='lo')s.vl[last]=180;if(m==='hi')s.vl[last]=260;if(m==='cut')s.vl[last]=0;render()});
+ ks.forEach(k=>setSrcV(k,230));if(m==='lo')setSrcV(last,180);if(m==='hi')setSrcV(last,260);if(m==='cut')setSrcV(last,0);render()});
 function selTimer(){const s=byId(sel);return s&&isT(s.type)?s:null}
 function syncTimer(){
  /* القاعدة: لوحة ضبط التايمر بتفتح بس بكبسة على برغي البرمجة، وبتفرجي ضبط هالبرغي بس */
