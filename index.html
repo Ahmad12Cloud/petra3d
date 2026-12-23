@@ -1532,6 +1532,7 @@ function nearTerm(p){let b=null,bd=9;items.forEach(it=>terms(it).forEach(t=>{con
 window.addEventListener('pointerup',()=>{
  const m=curM;curM=null;if(!drawMode||!m)return;
  const k=marks.indexOf(m);if(m.length<2){if(k>=0)marks.splice(k,1);drawMarks();return}
+ if(window.branchDraw&&branchDraw(m,k))return;
  const a=nearTerm(m[0]),b=nearTerm(m[m.length-1]);
  if(a&&b&&a!==b){
   if(k>=0)marks.splice(k,1);
@@ -4375,6 +4376,79 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const _cm=commit;commit=function(it,res){if(res&&res.push&&res.push.length){mv(res.push,1);const n=res.push.length;toast(n===1?'انزاحت قطعة لتفضى محل.':`انزاحوا ${n} قطع لتفضى محل.`)}return _cm.apply(this,arguments)};
  const _rn=render;render=function(){const ps=preview&&preview.res&&preview.res.push;if(!ps||!ps.length||!preview.it)return _rn.apply(this,arguments);const it=preview.it,me=[{ids:groupIds(it),dx:Math.round((preview.res.x-it.x)*10)/10}],y0=it.y;mv(ps,1);mv(me,1);it.y=preview.res.y;try{return _rn.apply(this,arguments)}finally{mv(ps,-1);mv(me,-1);it.y=y0}};
  window.__pushPlan=plan;
+})();
+</script>
+<script>
+/* BRANCH: فرع من نفس البرغي (متل الريلي). إذا بلّشت الرسم عسلك موجود (أو عالبرغي ومشيت معو)، الخط الجديد
+   بيطلع من البرغي اللي طالع منو هالسلك، بيمشي جنبو ملزوق (الفراغ بين الحفّتين 0.6 mm، ما بيتعدّى 1 mm)،
+   وبعدين بيكمّل متل ما رسمت. إذا خلص عبرغي بيصير سلك حقيقي برقم جديد لحالو (مش رقم الشبكة).
+   عالبرغي اللي طالع منو أكتر من سلك: دايرة سودا (نقطة وصل، IEC 60617). */
+(function(){
+ const GAP=0.6;
+ const P2=p=>Array.isArray(p)?{x:p[0],y:p[1]}:p;
+ function proj(P,q){let best=null,acc=0;for(let i=1;i<P.length;i++){const a=P2(P[i-1]),b=P2(P[i]),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1e-6)continue;let t=((q.x-a.x)*dx+(q.y-a.y)*dy)/(L*L);t=Math.max(0,Math.min(1,t));const x=a.x+t*dx,y=a.y+t*dy,d=Math.hypot(q.x-x,q.y-y),sg=Math.sign(dx*(q.y-a.y)-dy*(q.x-a.x));if(!best||d<best.d)best={d,s:acc+t*L,sg};acc+=L}return best}
+ function sub(P,s0,s1){/* جزء من الخط بين s0 وs1 (s0<s1) */const o=[];let acc=0;const pt=(a,b,L,s)=>({x:a.x+(b.x-a.x)*(s-acc)/L,y:a.y+(b.y-a.y)*(s-acc)/L});
+  for(let i=1;i<P.length;i++){const a=P2(P[i-1]),b=P2(P[i]),L=Math.hypot(b.x-a.x,b.y-a.y);if(L<1e-6)continue;
+   if(!o.length&&s0<=acc+L)o.push(pt(a,b,L,Math.max(s0,acc)));
+   if(o.length){if(s1<=acc+L){o.push(pt(a,b,L,s1));return o}o.push({x:b.x,y:b.y})}acc+=L}return o}
+ function len(P){let L=0;for(let i=1;i<P.length;i++){const a=P2(P[i-1]),b=P2(P[i]);L+=Math.hypot(b.x-a.x,b.y-a.y)}return L}
+ function offset(Q0,off){/* إزاحة خط متعامد بمسافة ثابتة (يسار الاتجاه لما off>0) */const Q=[];Q0.forEach(p=>{const l=Q[Q.length-1];if(l&&Math.hypot(p.x-l.x,p.y-l.y)<0.05)return;const pl=Q[Q.length-2];if(l&&pl&&((Math.abs(pl.x-l.x)<0.05&&Math.abs(l.x-p.x)<0.05)||(Math.abs(pl.y-l.y)<0.05&&Math.abs(l.y-p.y)<0.05))){Q[Q.length-1]={x:p.x,y:p.y};return}Q.push({x:p.x,y:p.y})});const n=Q.length;if(n<2)return Q.map(p=>({x:p.x,y:p.y}));
+  const nv=i=>{const a=Q[i],b=Q[i+1],L=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:(b.y-a.y)/L*off,y:-(b.x-a.x)/L*off}};
+  return Q.map((p,i)=>{const A=i>0?nv(i-1):null,B=i<n-1?nv(i):null;if(!A)return{x:p.x+B.x,y:p.y+B.y};if(!B)return{x:p.x+A.x,y:p.y+A.y};
+   return{x:p.x+(Math.abs(A.x)>Math.abs(B.x)?A.x:B.x),y:p.y+(Math.abs(A.y)>Math.abs(B.y)?A.y:B.y)}})}
+ function ortho(c,pts){const res=[];let cur=c;const s=[c];pts.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
+  s.slice(1).forEach(q=>{const n=Math.abs(q.x-cur.x)>=Math.abs(q.y-cur.y)?{x:q.x,y:cur.y}:{x:cur.x,y:q.y};if(n.x===cur.x&&n.y===cur.y)return;const l=res[res.length-1]||c,pl=res[res.length-2]||(res.length?c:null);if(pl&&res.length&&((pl.x===l.x&&l.x===n.x)||(pl.y===l.y&&l.y===n.y)))res[res.length-1]=n;else res.push(n);cur=n});return res}
+ window.branchDraw=function(m,k){
+  if(!wires.length||m.length<2)return false;
+  let best=null;
+  wires.forEach(w=>{const W=wirePts(w);if(!W||!W.pts||W.pts.length<2)return;const P=W.pts,tol=GW(w)/2+6,p0=proj(P,m[0]);if(!p0||p0.d>tol)return;
+   let j=0,sum=0,sg=0;for(let i=1;i<m.length;i++){const q=proj(P,m[i]);if(q.d>tol)break;j=i;sg+=q.sg*q.d}
+   for(let i=1;i<=j;i++)sum+=Math.hypot(m[i].x-m[i-1].x,m[i].y-m[i-1].y);
+   let lv=0;for(let i=j+1;i<m.length;i++){const q=proj(P,m[i]);if(q.d>tol+3){lv=q.sg;break}}
+   if(!best||sum>best.sum)best={w,P,p0,j,sum,sg:lv||sg,sj:proj(P,m[j]).s}});
+  if(!best)return false;
+  const ta=nearTerm(m[0]);
+  /* من البرغي ومش ماشي مع السلك: رسم عادي */
+  if(ta&&best.sum<10&&best.p0.d>2.5&&!(ta===best.w.a||ta===best.w.b))return false;
+  if(ta&&best.sum<10)return false;
+  const {w,P}=best,Ltot=len(P),fwd=best.sj>=best.p0.s+0.01||(Math.abs(best.sj-best.p0.s)<0.01&&best.p0.s<=Ltot/2);
+  const origin=fwd?w.a:w.b,sDep=best.sj;
+  let Q=fwd?sub(P,0,sDep):sub(P.slice().reverse(),0,Ltot-sDep);if(Q.length<2){const o=P2(fwd?P[0]:P[P.length-1]);Q=[o,{x:o.x,y:o.y+0.01}]}
+  const g=window.dGauge||curGauge,Wn=GW({g}),side=-(best.sg===0?-1:Math.sign(best.sg))*(fwd?1:-1),off=side*(GW(w)/2+Wn/2+GAP);
+  const O=offset(Q,off),last=O[O.length-1];
+  const rest=ortho(last,m.slice(best.j+1));
+  const b=nearTerm(m[m.length-1]);
+  const idx=marks.indexOf(m);if(idx>=0)marks.splice(idx,1);
+  const r1=v=>+v.toFixed(1);
+  if(b&&b!==origin){
+   if(!wires.some(x=>(x.a===origin&&x.b===b)||(x.a===b&&x.b===origin))){
+    const nums=wires.map(x=>parseInt(x.num)).filter(n=>!isNaN(n)),el=$('#wnext'),v=(el.value||'').trim();
+    const num=v?nextNum(nums,origin,b):(window.WAUTO===false?'':String((nums.length?Math.max(...nums):0)+1));
+    const path=[...O,...rest.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]);
+    wires.push({id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br:{p:w.id,fwd,off:+off.toFixed(2),n:O.length}});
+    toast(`فرع من نفس البرغي، رقمو ${num||'-'}.`);
+   }
+   render();return true}
+  /* ما خلص عبرغي: بيضل رسم، بس ملزوق جنب السلك */
+  const tp=termPos(origin),L=[tp?{x:tp.x,y:tp.y}:O[0],...O,...rest];m.splice(0,m.length,...L);marks.push(m);drawMarks();return true};
+ /* نقطة الوصل: دايرة عالبرغي اللي عليه أكتر من سلك */
+ function jn(){const o=svg.querySelector('#jn');if(o)o.remove();const c={};wires.forEach(w=>[w.a,w.b].forEach(t=>{c[t]=(c[t]||0)+1}));let h='';
+  Object.keys(c).forEach(t=>{if(c[t]<2)return;const p=termPos(t);if(!p)return;h+=`<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="none" stroke="#111" stroke-width="0.55"/><circle cx="${p.x}" cy="${p.y}" r="0.9" fill="#111"/>`});
+  if(h)svg.insertAdjacentHTML('beforeend','<g id="jn" pointer-events="none">'+h+'</g>')}
+ const _r=render;render=function(){const x=_r.apply(this,arguments);try{jn()}catch(e){}return x};
+ /* لما «أسلاك الكشكبل» ظاهرة: التمشيط بيحرّك الأسلاك، فالفرع بيلحق أبوه وبيضل ملزوق فيه بنفس البعد */
+ function fixBr(){if(!DWS||!DW||!DW.pts)return;wires.forEach(w=>{const B=w.br;if(!B||typeof B!=='object'||!w.path||w.path.length<B.n)return;const par=wires.find(x=>x.id===B.p),PP=par&&DW.pts[par.id];if(!PP)return;
+  const disp=(B.fwd?PP:PP.slice().reverse()).map(p=>({x:p[0],y:p[1]})),dep=w.path[B.n-1],pr=proj(disp,{x:dep[0],y:dep[1]});if(!pr)return;
+  let Q=sub(disp,0,pr.s);if(Q.length<2)return;const O=offset(Q,B.off),a=termPos(w.a),b=termPos(w.b);if(!a||!b)return;
+  const raw=[[a.x,a.y],...O.map(p=>[p.x,p.y]),...w.path.slice(B.n),[b.x,b.y]],pts=[raw[0]];
+  raw.slice(1).forEach((p,i)=>{const q=pts[pts.length-1];if(Math.abs(q[0]-p[0])>0.01&&Math.abs(q[1]-p[1])>0.01)pts.push(i===0?[q[0],p[1]]:[p[0],q[1]]);pts.push(p)});
+  DW.pts[w.id]=dwClean(pts);if(DW.ly[w.id]==null)DW.ly[w.id]=DW.ly[par.id]||0})}
+ /* رقم الفرع ما يركب فوق رقم أبوه: بيتزحزح عالخط نفسو */
+ const _wp=wirePts;wirePts=function(w){const q=_wp.apply(this,arguments);if(!q||!w||!w.br||typeof w.br!=='object'||!q.pts)return q;const P=q.pts;let v=true;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])-0.5<=q.lx&&q.lx<=Math.max(a[0],b[0])+0.5&&Math.min(a[1],b[1])-0.5<=q.my&&q.my<=Math.max(a[1],b[1])+0.5){v=Math.abs(a[0]-b[0])<0.01;break}}
+  return Object.assign({},q,v?{my:q.my+9}:{lx:q.lx+14})};
+ const _dt=ductTidy;ductTidy=function(){const x=_dt.apply(this,arguments);try{fixBr()}catch(e){}return x};
+ window.__branch={proj,offset,sub};
 })();
 </script>
 </body>
