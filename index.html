@@ -793,9 +793,8 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
   const id=it.id+':'+t.k,tg=SIM?SIM.tagsOf(id):new Set(),hasW=wires.some(w=>w.a===id||w.b===id);
   const live=tg.size?(termCol(it,t.k,id)||([...tg].some(isLine)&&tg.has('N')?'#111':[...tg].some(isLine)?'#d32f2f':'#1565c0')):null;
   if(it.type==='src'&&!it.fd){const col=t.k==='N'?'#1565c0':'#d32f2f';g+=`<circle cx="${t.x}" cy="${t.y}" r="2.3" fill="#fff" stroke="${col}" stroke-width="1.1" pointer-events="none"/><text x="${t.x}" y="${t.y+8}" font-size="4.6" text-anchor="middle" fill="${col}" font-weight="700" pointer-events="none">${t.k}</text>`}
-  const coilOn=it.type==='contactor'&&(t.k==='A1'||t.k==='A2')&&SIM&&SIM.en[it.id];
-  if(coilOn)g+=`<circle cx="${t.x}" cy="${t.y}" r="3.2" fill="#ff1111" stroke="#fff" stroke-width="0.7" pointer-events="none"/>`;
-  else if(live&&(hasW||it.type!=='src'))g+=`<circle cx="${t.x}" cy="${t.y}" r="1.5" fill="${live}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
+  /* A1/A2 متل باقي البراغي: بيضووا بلون السلك */
+  if(live&&(hasW||it.type!=='src'))g+=`<circle cx="${t.x}" cy="${t.y}" r="1.5" fill="${live}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
   else if(hasW&&it.type!=='src')g+=`<circle data-wdot="${id}" cx="${t.x}" cy="${t.y}" r="1.5" fill="${termCol(it,t.k,id)||'#6b7280'}" stroke="#0006" stroke-width="0.4" pointer-events="none"/>`; /* موصول بس بلا كهربا: نفس النقطة بحلقة غامقة */
   if(wireMode){
    const pd=pend===id;
@@ -918,11 +917,15 @@ function drawItem(it,bad,ghost){
   if(ro==='MCB'||(ro==='VP'&&!ui)){const hd=ro==='MCB'&&dU&&dU.hdl,k=it.h/(dU?dU.h:it.h),ty=hd?it.y+(hd.y-(hd.inv?0:hd.d)-1)*k:it.y+it.h*0.3,th=hd?(hd.h+hd.d+2)*k:it.h*0.4;g+=`<rect data-toggle="${it.id}" x="${it.x}" y="${ty}" width="${it.w}" height="${th}" fill="transparent" style="cursor:pointer"/>`}
   if(ro==='K'&&dU&&dU.fam&&dU.fam.hm3){const H=dU.fam.hm3,kx=it.w/dU.w,ky=it.h/dU.h,m=it.hm||'A',L=H.lab[m],cl={I:'#d32f2f',A:'#1565c0',O:'#2e7d32'}[m],bw=(m==='A'?4.6:3.2)*kx,bh=3*ky;g+=`<rect x="${it.x+L[0]*kx-bw/2}" y="${it.y+L[1]*ky-bh/2}" width="${bw}" height="${bh}" rx="${0.6*kx}" fill="${cl}" fill-opacity="0.16" stroke="${cl}" stroke-width="${0.35*kx}" pointer-events="none"/><rect data-toggle="${it.id}" x="${it.x+H.hit[0]*kx}" y="${it.y+H.hit[1]*ky}" width="${H.hit[2]*kx}" height="${H.hit[3]*ky}" fill="transparent" style="cursor:pointer"/>`}
   const DP=dU&&dU.fam&&dU.fam.dot,dot=c=>`<circle cx="${DP?it.x+DP[0]*it.w/dU.w:it.x+it.w/2}" cy="${DP?it.y+DP[1]*it.h/dU.h:it.y+it.h*0.45+3.5}" r="${Math.min(3,it.w*0.12)}" fill="${c}" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
-  if((ro==='K'||(ro==='R'&&!(dU&&dU.fam&&dU.fam.vc)))&&SIM&&SIM.en[it.id])g+=dot('#e53935');
+  /* Legrand CX³ بلا مقبض: شبّاك الإشارة (من الصورة، mm: x,y,عرض,طول) بيضوي أحمر متل GYHC. الباقي: النقطة متل قبل */
+  const KW={u_fam_lg_cx3_412541:[7.48,52.21,4.68,3.18],u_fam_lg_cx3_412535:[8.15,51.29,5.25,3.28],u_fam_lg_cx3_412533:[8.06,51.28,5.25,3.37],u_fam_lg_cx3_412527:[8.2,51.42,5.71,3.65],u_fam_lg_cx3_412523:[6.84,48.95,4.68,2.9],u_fam_lg_cx3_412521:[6.79,49.03,4.59,2.99],u_fam_lg_cx3_412503:[6.75,48.99,4.68,3.09]}[it.type];
+  if(KW&&SIM&&SIM.en[it.id]){const kx=it.w/dU.w,ky=it.h/dU.h,cx=it.x+KW[0]*kx,cy=it.y+KW[1]*ky,ww=KW[2]*kx,hh=KW[3]*ky;g+=`<circle data-kled="${it.id}" cx="${cx}" cy="${cy}" r="${Math.max(3.2,ww*0.7)*kx}" fill="#ff1111" opacity="0.45" pointer-events="none"/><rect x="${cx-ww/2}" y="${cy-hh/2}" width="${ww}" height="${hh}" rx="${0.5*kx}" fill="#ff1111" stroke="#ffd0d0" stroke-width="${0.25*kx}" pointer-events="none"/>`}
+  else if((ro==='K'||(ro==='R'&&!(dU&&dU.fam&&dU.fam.vc)))&&SIM&&SIM.en[it.id])g+=dot('#e53935');
   if(ro==='VP'&&!ui){const o=!!(SIM&&SIM.en[it.id]);g+=bx(!it.on?'OFF':o?'ON':'NO V',!it.on?'#8a8f96':o?'#2e9d57':'#c62828')}
  }
  if(it.type==='contactor'&&!ghost){const _on=!!(SIM&&SIM.en[it.id]);
-  if(_on)g+=`<circle cx="${it.x+it.w/2}" cy="${it.y+it.h*0.43+3.5}" r="3" fill="#e53935" stroke="#fff" stroke-width="0.5" pointer-events="none"/>`;
+  /* شبّاك الإشارة (من صورة GYHC-63: 51.0×41.5 mm، 2.0×2.6 mm) بيضوي أحمر لما البوبينة مشغّلة */
+  if(_on){const kx=it.w/54,ky=it.h/85,cx=it.x+51.03*kx,cy=it.y+41.54*ky,ww=2.0*kx,hh=2.6*ky;g+=`<circle data-kled="${it.id}" cx="${cx}" cy="${cy}" r="${3.2*kx}" fill="#ff1111" opacity="0.45" pointer-events="none"/><rect x="${cx-ww/2}" y="${cy-hh/2}" width="${ww}" height="${hh}" rx="${0.35*kx}" fill="#ff1111" stroke="#ffd0d0" stroke-width="${0.25*kx}" pointer-events="none"/>`}
  }
  return g+'</g>';
 }
