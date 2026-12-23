@@ -735,6 +735,8 @@ window.addEventListener('pointerdown',e=>{if(wHold&&e.pointerId!==wHold.pid)wHol
 ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{const f=t==='pointerup'&&wHold&&e.pointerId===wHold.pid&&!eraseMode&&!drawMode?feedOf(wHold.id):null;wHoldOff();
  /* كبسة قصيرة عالتغذية (لما يرتفع الإصبع) = اختيارها ولوحة «فولت المصدر»؛ وقت المسكة ما بيتحرّك شي تحت الإصبع */
  if(f){sel=f.id;selW=null;wDel=null;window.__pillArm=null;delFor=null;confirmDel=null;syncWire();render()}},true));
+/* حفّة رفيعة لكل سلك: غامقة عالألوان الفاتحة، فاتحة عالغامقة، لحتى سلكين بنفس اللون جنب بعض يبينوا اتنين */
+function wEdge(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return'#0008';const n=parseInt(m[1],16),L=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return L<0.3?'#ffffffaa':'#00000080'}
 function wiresSvg(){
  let g='',gf='',wdG='';if(wDel&&(feedOf(wDel.id)?sel||selW:selW!==wDel.id||!wires.some(w=>w.id===wDel.id)))wDel=null;if(wDel&&feedOf(wDel.id))wdG=feedDelSvg();computeLanes();if(DWS)ductTidy();const FDIR=window.WARR?feedDirs():{};
  gf+=dwSvg();
@@ -744,10 +746,11 @@ function wiresSvg(){
   const pts=q.pts.map(p=>p.join(',')).join(' ');
   const dim=selW!=null&&selW!==w.id&&wires.some(x=>x.id===selW)?' opacity="0.3"':'';
   if(selW===w.id)g+=`<polyline data-toggle="1" points="${pts}" fill="none" stroke="${wDel&&wDel.id===w.id?'#ef4444':'#facc15'}" stroke-width="${sw0+3}" stroke-linejoin="round" opacity="0.85" pointer-events="none"/>`;
+  const ED=wEdge(w.color);g+=`<polyline data-wedge="${w.id}" points="${pts}" fill="none" stroke="${ED}" stroke-width="${sw0+0.5}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/>`;
   g+=`<polyline points="${pts}" fill="none" stroke="${w.color}" stroke-width="${sw0}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/>`;
   const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');
 const OB=outBody(q.pts,BD),hid=OB.s0===null;
-  [q.pts,q.pts.slice().reverse()].forEach(Q=>{const C=cutDuct(Q,DS);(hid?[C]:outBody(C,BD).ps).forEach(L=>{gf+=`<polyline data-wout="${w.id}" points="${L.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${sw0}" stroke-linejoin="round" stroke-linecap="${hid?'round':'butt'}" pointer-events="none"${dim}/>`})});
+  [q.pts,q.pts.slice().reverse()].forEach(Q=>{const C=cutDuct(Q,DS);(hid?[C]:outBody(C,BD).ps).forEach(L=>{gf+=`<polyline data-wedge="${w.id}" points="${L.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${ED}" stroke-width="${sw0+0.5}" stroke-linejoin="round" stroke-linecap="${hid?'round':'butt'}" pointer-events="none"${dim}/>`+`<polyline data-wout="${w.id}" points="${L.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${w.color}" stroke-width="${sw0}" stroke-linejoin="round" stroke-linecap="${hid?'round':'butt'}" pointer-events="none"${dim}/>`})});
   g+=`<polyline data-wire="${w.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="6" stroke-linejoin="round" style="cursor:pointer"/>`;
   if(wDel&&wDel.id===w.id)wdG=wDelSvg(q);
   if(w.num!==''&&w.num!=null){
