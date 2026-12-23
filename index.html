@@ -768,12 +768,14 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    if(dir)[[P,dir>0?-1:1,dA0],[P.slice().reverse(),dir>0?1:-1,dB0]].forEach(([Q,io,de])=>{const [x0,y0]=along(Q,de),[x1,y1]=along(Q,de+0.6);let ux=x1-x0,uy=y1-y0;const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;const vert=Math.abs(uy)>Math.abs(ux),gap=(vert?bh:tw)/2+bh/2+fe*0.25,dA=de+gap;if(dA+bh/2>T*0.45)return;
     const [ax,ay]=along(Q,dA),[bx2,by2]=along(Q,dA+0.6);let vx=bx2-ax,vy=by2-ay;const vl=Math.hypot(vx,vy)||1;vx=vx/vl*-io;vy=vy/vl*-io;const k=bh*0.32,px=-vy,py=vx;
     gf+=`<g data-wlab="${w.id}" data-wend="1" data-warr="${io<0?'out':'in'}" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${ax-bh/2}" y="${ay-bh/2}" width="${bh}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><path d="M${ax+vx*k},${ay+vy*k} L${ax-vx*k+px*k},${ay-vy*k+py*k} L${ax-vx*k-px*k},${ay-vy*k-py*k}Z" fill="#0b2a5b" pointer-events="none"/></g>`});
-   [along(P,dA0),along(P.slice().reverse(),dB0)].forEach(([x,y])=>{gf+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
+   /* وصلة قصيرة (أقل من 25 mm، متل جمبر بين برغيين): رقم واحد بالنص بدل تلاتة */
+   (T<25?[along(P,T/2)]:[along(P,dA0),along(P.slice().reverse(),dB0)]).forEach(([x,y])=>{gf+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.3,fe*0.13)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
   }
   if(w.num!==''&&w.num!=null&&window.WMID!==false){
    let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
    const R=(!w.path||!w.path.length)&&(RLN[w.id+'a']||RLN[w.id+'b']),ns=String(w.num),gt=R?'':w.g;
-   if(R&&!hid&&w.lt==null&&window.__wlab!==w.id&&selW!==w.id)return; /* الريلي: رقم كل طرف مكتوب عحفّتو، ما منكرّرو */
+   if(R&&!hid&&w.lt==null&&window.__wlab!==w.id&&selW!==w.id)return;
+   {let T2=0;const Pq=q.pts;for(let i=1;i<Pq.length;i++)T2+=Math.hypot(Pq[i][0]-Pq[i-1][0],Pq[i][1]-Pq[i-1][1]);if(T2<25&&w.lt==null&&window.__wlab!==w.id&&selW!==w.id)return} /* الريلي: رقم كل طرف مكتوب عحفّتو، ما منكرّرو */
    if(q.lx==null&&Math.abs(q.a.x-q.b.x)<4){lx=q.a.x+fs*0.7;ly=(q.a.y+q.my)/2}
    if(R&&w.lt==null){fs=Math.min(fs,R.cap);const h=Math.min(3.2*wSize/100,R.cap)*1.3,c=R.e+(R.up?-1:1)*(3.6+h*0.5+R.lv*(h+0.7));lx=R.x;ly=c+fs*0.33}
    else if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
@@ -1531,6 +1533,13 @@ function drawMarks(){const o=svg.querySelector('#mk');if(o)o.remove();if(!marks.
 const _r2=render;render=function(){_r2();drawMarks()};
 $('#frame').addEventListener('pointerdown',e=>{if(!drawMode&&!eraseMode)return;if(e.pointerType==='touch'){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size>=2){e.stopImmediatePropagation();e.preventDefault();if(curM){const k=marks.indexOf(curM);if(k>=0)marks.splice(k,1);curM=null;drawMarks()}erasing=false;if(!pinch)startPinch();return}}if(!drawMode)return;e.stopImmediatePropagation();e.preventDefault();curM=[pt(e)];curM.c=window.dColor||curColor;curM.w=GW({g:window.dGauge||curGauge});marks.push(curM);drawMarks()},true);
 window.addEventListener('pointermove',e=>{if(pinch)return;if(drawMode&&curM){curM.push(pt(e));drawMarks()}});
+/* وصلة بين برغيين ما بتمرق عوش القطعة: إذا الرسمة ما فاتت عالكشكبل، بتطلع للكشكبل (فوق أو تحت حسب البرغي) وبترجع بتنزل */
+function hitDuct(P){const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');return P.some(p=>{const x=Array.isArray(p)?p[0]:p.x,y=Array.isArray(p)?p[1]:p.y;return DS.some(d=>x>=d.x-0.5&&x<=d.x+d.w+0.5&&y>=d.y-0.5&&y<=d.y+d.h+0.5)})}
+function viaDuct(a,b){const A=termPos(a),B=termPos(b);if(!A||!B)return null;const up=A.up&&B.up,dn=!A.up&&!B.up;if(!up&&!dn)return null;
+ const x0=Math.min(A.x,B.x),x1=Math.max(A.x,B.x);let best=null;items.filter(d=>d.type==='duct').forEach(d=>{if(d.x>x0||d.x+d.w<x1)return;
+  if(up&&d.y+d.h<=Math.min(A.y,B.y)+0.1&&(!best||d.y>best.y))best=d;if(dn&&d.y>=Math.max(A.y,B.y)-0.1&&(!best||d.y<best.y))best=d});
+ if(!best)return null;const cy=+(best.y+best.h/2).toFixed(1);return[[+A.x.toFixed(1),cy],[+B.x.toFixed(1),cy]]}
+window.hitDuct=hitDuct;window.viaDuct=viaDuct;
 function route(m){const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});const res=[s[0]];let c=s[0];s.slice(1).forEach(q=>{const dx=q.x-c.x,dy=q.y-c.y;const n=Math.abs(dx)>=Math.abs(dy)?{x:q.x,y:c.y}:{x:c.x,y:q.y};if(n.x===c.x&&n.y===c.y)return;const l=res[res.length-1],pl=res[res.length-2];if(pl&&((pl.x===l.x&&l.x===n.x)||(pl.y===l.y&&l.y===n.y)))res[res.length-1]=n;else res.push(n);c=n});return res.length>2?res.slice(1,-1).map(p=>[+p.x.toFixed(1),+p.y.toFixed(1)]):null}
 function nearTerm(p){let b=null,bd=9;items.forEach(it=>terms(it).forEach(t=>{const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;b=it.id+':'+t.k}}));return b}
 window.addEventListener('pointerup',()=>{
@@ -1540,7 +1549,7 @@ window.addEventListener('pointerup',()=>{
  const a=nearTerm(m[0]),b=nearTerm(m[m.length-1]);
  if(a&&b&&a!==b){
   if(k>=0)marks.splice(k,1);
-  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:route(m),num:nextNum(nums,a,b)})}
+  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));let pr=route(m);if(!hitDuct(pr||[])){const v=viaDuct(a,b);if(v)pr=v}wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:pr,num:nextNum(nums,a,b)})}
   render();return;
  }
  const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
@@ -4408,14 +4417,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const nv=i=>{const a=Q[i],b=Q[i+1],L=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:(b.y-a.y)/L*off,y:-(b.x-a.x)/L*off}};
   return Q.map((p,i)=>{const A=i>0?nv(i-1):null,B=i<n-1?nv(i):null;if(!A)return{x:p.x+B.x,y:p.y+B.y};if(!B)return{x:p.x+A.x,y:p.y+A.y};
    return{x:p.x+(Math.abs(A.x)>Math.abs(B.x)?A.x:B.x),y:p.y+(Math.abs(A.y)>Math.abs(B.y)?A.y:B.y)}})}
- function ortho(c,pts){const res=[];let cur=c;const s=[c];pts.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
+ function ortho(c,pts){const res=[];let cur=c;const s=[c];pts.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>2.5)s.push(p)});
   s.slice(1).forEach(q=>{const n=Math.abs(q.x-cur.x)>=Math.abs(q.y-cur.y)?{x:q.x,y:cur.y}:{x:cur.x,y:q.y};if(n.x===cur.x&&n.y===cur.y)return;const l=res[res.length-1]||c,pl=res[res.length-2]||(res.length?c:null);if(pl&&res.length&&((pl.x===l.x&&l.x===n.x)||(pl.y===l.y&&l.y===n.y)))res[res.length-1]=n;else res.push(n);cur=n});return res}
  window.branchDraw=function(m,k){
   if(!wires.length||m.length<2)return false;
   let best=null;
   wires.forEach(w=>{const W=wirePts(w);if(!W||!W.pts||W.pts.length<2)return;const P=W.pts,tol=GW(w)/2+6,p0=proj(P,m[0]);if(!p0||p0.d>tol)return;
    /* بيضل ملزوق طالما رجعت لجنب السلك: الترك = آخر نقطة قريبة (رجفة الإيد بالنص ما بتعتبر ترك) */
-   const tl2=GW(w)/2+8;let j=0,sum=0,sg=0;for(let i=1;i<m.length;i++){const q=proj(P,m[i]);if(q.d<=tl2){j=i;sg+=q.sg*Math.min(q.d,tol)}}
+   const tl2=GW(w)/2+8,LP=len(P);let j=0,sum=0,sg=0;for(let i=1;i<m.length;i++){const q=proj(P,m[i]);/* نقطة برّا طرف السلك (بعد البرغي) ما بتنحسب ماشية معو */if(q.d<=tl2&&!((q.s<0.3||q.s>LP-0.3)&&q.d>GW(w)/2+1)){j=i;sg+=q.sg*Math.min(q.d,tol)}}
    for(let i=1;i<=j;i++)sum+=Math.hypot(m[i].x-m[i-1].x,m[i].y-m[i-1].y);
    let lv=0;for(let i=j+1;i<m.length;i++){const q=proj(P,m[i]);if(q.d>tol+3){lv=q.sg;break}}
    if(!best||sum>best.sum)best={w,P,p0,j,sum,sg:lv||sg,sj:proj(P,m[j]).s}});
@@ -4424,7 +4433,9 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   /* من البرغي ومش ماشي مع السلك: رسم عادي */
   if(ta&&best.sum<10&&best.p0.d>2.5&&!(ta===best.w.a||ta===best.w.b))return false;
   if(ta&&best.sum<10)return false;
-  const {w,P}=best,Ltot=len(P),fwd=best.sj>=best.p0.s+0.01||(Math.abs(best.sj-best.p0.s)<0.01&&best.p0.s<=Ltot/2);
+  /* المصدر = البرغي الأقرب للجزء اللي رسمت عليه، والفرع ما بيمشي عالسلك أبعد من رسمتك (ما بيطلع برّاها أبداً) */
+  const {w,P}=best,Ltot=len(P),lo=Math.min(best.p0.s,best.sj),hi=Math.max(best.p0.s,best.sj),fwd=lo<=Ltot-hi;
+  if(Math.min(lo,Ltot-hi)>12)return false;
   const origin=fwd?w.a:w.b,sDep=best.sj;
   let Q=fwd?sub(P,0,sDep):sub(P.slice().reverse(),0,Ltot-sDep);if(Q.length<2){const o=P2(fwd?P[0]:P[P.length-1]);Q=[o,{x:o.x,y:o.y+0.01}]}
   const g=window.dGauge||curGauge,Wn=GW({g}),side=-(best.sg===0?-1:Math.sign(best.sg))*(fwd?1:-1),off=side*(GW(w)/2+Wn/2+GAP);
@@ -4439,7 +4450,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     const nums=wires.map(x=>parseInt(x.num)).filter(n=>!isNaN(n)),el=$('#wnext'),v=(el.value||'').trim();
     const num=v?nextNum(nums,origin,b):(window.WAUTO===false?'':String((nums.length?Math.max(...nums):0)+1));
     const path=[...O,...rest.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]);
-    const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br:{p:w.id,fwd,off:+off.toFixed(2),n:O.length}};wires.push(nw);
+    let br={p:w.id,fwd,off:+off.toFixed(2),n:O.length};if(!hitDuct(path)){const v=viaDuct(origin,b);if(v){path.splice(0,path.length,...v);br=null}}
+    const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br};wires.push(nw);
     askFix(`فرع من نفس البرغي، رقمو ${num||'-'}. ✨ صحّحت المسار جنب السلك.`,()=>{nw.br=null;nw.path=route(raw0)||[];render()});
    }
    render();return true}
@@ -4448,7 +4460,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   askFix('✨ صحّحت الخط جنب السلك.',()=>{const r=ortho(raw0[0],raw0.slice(1));m.splice(0,m.length,raw0[0],...r);drawMarks()});return true};
  /* الكسرات الأصغر من 5 mm (رجفة الإيد) بتنشال: الخط بيضل مستقيم. البداية والآخر (البرغي) ثابتين */
  function straight(c,R,end){const P=[c,...R.map(p=>({x:p.x,y:p.y}))];if(end)P.push({x:end.x,y:end.y});const H=(a,b)=>Math.abs(a.y-b.y)<0.05,V=(a,b)=>Math.abs(a.x-b.x)<0.05;
-  for(let n=0;n<40;n++){let ch=false;for(let k=1;k+2<P.length;k++){const a=P[k-1],p=P[k],q=P[k+1],r=P[k+2],L=Math.hypot(q.x-p.x,q.y-p.y);if(L>=5)continue;
+  for(let n=0;n<40;n++){let ch=false;for(let k=1;k+2<P.length;k++){const a=P[k-1],p=P[k],q=P[k+1],r=P[k+2],L=Math.hypot(q.x-p.x,q.y-p.y);if(L>=5)continue;if(end&&k+2>=P.length-1)continue;/* الجزء اللي واصل عالبرغي بيضل متل ما رسمتو */
     if(H(p,q)&&V(a,p)&&V(q,r)){if(k+2<P.length-1||!end){r.x=p.x;q.x=p.x}else if(k-1>0){a.x=q.x;p.x=q.x}else continue;ch=true}
     else if(V(p,q)&&H(a,p)&&H(q,r)){if(k+2<P.length-1||!end){r.y=p.y;q.y=p.y}else if(k-1>0){a.y=q.y;p.y=q.y}else continue;ch=true}
     if(ch){for(let i=P.length-2;i>0;i--){const u=P[i-1],v=P[i],w2=P[i+1];if(Math.hypot(u.x-v.x,u.y-v.y)<0.05||(V(u,v)&&V(v,w2))||(H(u,v)&&H(v,w2)))P.splice(i,1)}break}}if(!ch)break}
