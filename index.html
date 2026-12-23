@@ -1028,7 +1028,9 @@ function render(){
   if(sr&&sr.type==='rail'){[['L',sr.x],['R',sr.x+sr.w]].forEach(([k,x])=>{s+=`<g data-handle="${k}" style="cursor:ew-resize"><rect x="${x-10}" y="${sr.y-6}" width="20" height="${sr.h+12}" fill="transparent"/><rect x="${x-3}" y="${sr.y-3}" width="6" height="${sr.h+6}" rx="2" fill="var(--acc)"/><rect x="${x-0.6}" y="${sr.y+8}" width="1.2" height="${sr.h-16}" fill="#fff"/></g>`})}
   if(sr&&(sr.type==='rail'||sr.type==='duct')&&!preview){[[-1,-1],[1,1]].forEach(([d,k])=>{const cx=sr.x+sr.w/2+k*15,cy=sr.y+sr.h/2,t=d<0?`${cx-4.5},${cy+3} ${cx+4.5},${cy+3} ${cx},${cy-4}`:`${cx-4.5},${cy-3} ${cx+4.5},${cy-3} ${cx},${cy+4}`;s+=`<g data-arrow="${d}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="8" fill="var(--acc)" stroke="#fff" stroke-width="1"/><polygon points="${t}" fill="#fff"/></g>`})}
   if(sr&&!preview&&delFor===sr.id){const inD=sr.type==='rail'||sr.type==='duct'||sr.type==='vduct',dx=inD?(sr.type==='vduct'?sr.x+sr.w/2:sr.x+sr.w/2+45):Math.min(PW-8,sr.x+sr.w+2),dy=inD?sr.y+sr.h/2:Math.max(8,sr.y-2);if(confirmDel===sr.id){const qn=`متأكد تحذف ${delName(sr)}؟`,qw=qn.length*4.3+10;s+=`<g data-del="1" style="cursor:pointer"><rect x="${dx-6-qw}" y="${dy-8}" width="${qw}" height="16" rx="4" fill="#c62828" stroke="#fff" stroke-width="1"/><text x="${dx-6-qw/2}" y="${dy+3}" font-size="8" font-weight="700" text-anchor="middle" direction="rtl" fill="#fff">${qn}</text></g><g data-delx="1" style="cursor:pointer"><circle cx="${dx+14}" cy="${dy}" r="8" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${dx+11},${dy-3} L${dx+17},${dy+3} M${dx+17},${dy-3} L${dx+11},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}else s+=`<g data-del="1" style="cursor:pointer"><circle cx="${dx}" cy="${dy}" r="8" fill="#c62828" stroke="#fff" stroke-width="1"/><path d="M${dx-3},${dy-3} L${dx+3},${dy+3} M${dx+3},${dy-3} L${dx-3},${dy+3}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`}
-  const ref=preview?Object.assign({},preview.it,preview.res):byId(sel);
+  /* القياسات (40 فوق/تحت…): بتطلع بس وإصبعك عالشاشة (عالقطعة أو بمحل فاضي حدّها) أو وانت عم تسحب. السكة والكشكبل المختارين بيضلّوا (عليهم ▲▼) */
+  const s0=byId(sel),pd=window.__pd&&byId(window.__pd.id);
+  const ref=preview?Object.assign({},preview.it,preview.res):(s0&&(['rail','duct','vduct'].includes(s0.type)||window.__pillArm===s0.id)?s0:pd);
   if(ref){window.__dimK=window.__pillArm===ref.id?1.7:1;s+=dimsSvg(ref);window.__dimK=1}
  }
  if(!items.length)s+=`<text x="${PW/2}" y="${PH/2}" font-size="16" text-anchor="middle" fill="var(--mut)">اضغط «كشكبل عمودي» مرتين ثم «سكة» من المكتبة تحت</text>`;
@@ -4502,6 +4504,18 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    P[i0][k]=+(P[i0][k]+o).toFixed(2);P[i1][k]=+(P[i1][k]+o).toFixed(2)};
   sh(w.a,true);sh(w.b,false);return q};
  window.__tshare=1;
+})();
+</script>
+<script>
+/* PDIM: إصبع عالشاشة ← قياسات القطعة اللي تحتو (أو الأقرب بنفس العمود إذا المحل فاضي)؛ شيل الإصبع أو حرّكو (سحب الشاشة) ← بتروح */
+(function(){const N=['rail','duct','vduct','stk','src'];let P=null;
+ document.getElementById('cv').addEventListener('pointerdown',e=>{if(drawMode||wireMode||eraseMode)return;const h=e.target.closest&&e.target.closest('[data-id]');let id=h?+h.dataset.id:null;
+  if(id!=null){const it=byId(id);if(!it||N.includes(it.type))id=null}
+  else if(!(e.target.closest&&e.target.closest('[data-term],[data-wire],[data-wlab],[data-handle],[data-arrow],[data-del],[data-fing],[data-dwb]'))){const p=pt(e);let b=null,bd=1e9;
+   items.forEach(it=>{if(N.includes(it.type)||p.x<it.x||p.x>it.x+it.w)return;const d=p.y<it.y?it.y-p.y:p.y>it.y+it.h?p.y-it.y-it.h:0;if(d<bd){bd=d;b=it}});if(b&&bd<120)id=b.id}
+  if(id==null)return;P={pid:e.pointerId,x:e.clientX,y:e.clientY};window.__pd={id};render()});
+ window.addEventListener('pointermove',e=>{if(P&&e.pointerId===P.pid&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>10&&!preview){P=null;window.__pd=null;render()}},true);
+ ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{if(P&&e.pointerId===P.pid){P=null;window.__pd=null;setTimeout(render,0)}},true));
 })();
 </script>
 </body>
