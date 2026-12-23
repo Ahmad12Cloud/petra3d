@@ -4646,11 +4646,11 @@ window.strokeSide=strokeSide;
 (function(){const JG=0.5,_wr=wireRaw,_wp=wirePts;let C={sig:null,m:new Map(),par:new Map()},hold=0,FLAT=false;
  const itOf=t=>/^\d/.test(t)?byId(+String(t).split(':')[0]):null;
  /* الجزء يلي بيطلع من جسم القطعة: رقمو، بالطول أو بالعرض، واتجاهو */
- function exit(P,it,i0){for(let i=i0||1;i<P.length;i++){const a=P[i-1],b=P[i];if(b[0]>it.x+0.05&&b[0]<it.x+it.w-0.05&&b[1]>it.y+0.05&&b[1]<it.y+it.h-0.05)continue;const v=Math.abs(a[0]-b[0])<0.05;if(!v&&Math.abs(a[1]-b[1])>0.05)return null;const k=v?0:1,d=Math.sign(b[1-k]-a[1-k]);if(!d)continue;
+ function exit(P,it,i0){for(let i=i0||1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])<0.1)continue;if(b[0]>it.x+0.05&&b[0]<it.x+it.w-0.05&&b[1]>it.y+0.05&&b[1]<it.y+it.h-0.05)continue;const v=Math.abs(a[0]-b[0])<0.05;if(!v&&Math.abs(a[1]-b[1])>0.05)return null;const k=v?0:1,d=Math.sign(b[1-k]-a[1-k]);if(!d)continue;
    return{i,k,d,c:b[k],e:k?(d<0?it.x:it.x+it.w):(d<0?it.y:it.y+it.h),z:b[1-k]}}return null}
  function build(){const E=[],m=new Map(),par=new Map();
   wires.forEach(w=>{const q=_wr(w);if(!q)return;[['a',w.a],['b',w.b]].forEach(([n,t])=>{if(RLN[w.id+n])return;const it=itOf(t),T=termPos(t);if(!it||!T)return;const P=n==='a'?q.pts:q.pts.slice().reverse(),B=w.br&&typeof w.br==='object'&&(w.br.fwd?w.a:w.b)===t&&(w.br.fwd?'a':'b')===n,
-     /* زحزحة الفرع من البرغي لجنب أبوه مش «طلعة»: حتى لو وصلت لبرّا القطعة، السلك بيطلع بجهة أبوه */stub=B&&P.length>2&&Math.abs(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])-Math.abs(w.br.off))<0.2,x=exit(P,it,stub?2:1);if(!x)return;
+     /* زحزحة الفرع من البرغي لجنب أبوه مش «طلعة»: حتى لو وصلت لبرّا القطعة، السلك بيطلع بجهة أبوه */stub=B?[1,2].find(j=>P.length>j+1&&Math.abs(Math.hypot(P[j][0]-P[0][0],P[j][1]-P[0][1])-Math.abs(w.br.off))<0.2)||0:0/* [1,2]: التقريب ممكن يزيد نقطة 0.02 mm */,x=exit(P,it,stub+1);if(!x)return;
     const c0=x.k?T.y:T.x;let turn=0,D=0;for(let i=x.i+1;i<P.length;i++){const v=P[i][x.k]-P[x.i][x.k];D+=Math.abs(P[i][1-x.k]-P[i-1][1-x.k]);if(Math.abs(v)>0.5){turn=Math.sign(v);break}}
     E.push(Object.assign(x,{w,n,t,T:c0,c1:x.c,B,wd:odOf(w),turn,D:Math.abs(x.z-x.e)+D,g:t+'|'+x.k+x.d}))})});
   const G=new Map();E.forEach(e=>(G.get(e.g)||G.set(e.g,[]).get(e.g)).push(e));const done=[];
@@ -4659,7 +4659,10 @@ window.strokeSide=strokeSide;
   G.forEach(L=>{if(L.length<2)return;const M=L[0],ed={'-1':M.wd/2,'1':M.wd/2};
    const R=L.slice(1);R.forEach(e=>{const sd=e.w.sd&&e.w.sd[e.t],dc=e.c1-e.T;e.s=sd?Math.sign(sd):e.B&&Math.abs(dc)>0.3?Math.sign(dc):e.turn||1});
    /* يلي بيلفّ لجهتو قبل، بيكون لبرّا: ما بيقطع عالتاني */
-   R.sort((p,q)=>q.D-p.D||p.w.id-q.w.id).forEach(e=>{const at=s=>e.T+s*(ed[s]+JG+e.wd/2);{const x=busy(e,at(e.s)),y=busy(e,at(-e.s));if(x&&!y)e.s=-e.s;e.no=x!==y;e.tight=x&&y;/* الجهة التانية ما فيها محل */}e.c=at(e.s);ed[e.s]+=JG+e.wd;e.root=M.w.id;if(!par.has(e.w.id))par.set(e.w.id,M.w.id);done.push(e)})});
+   /* كل القطع، نفس المبدأ (بقرار المهندس أحمد): الجهة يلي اختارها فيها سلك جار ← الجار بياخد نفس الكسرة لبرّا وبيفتح محل (وجارو إذا لزم) */
+   const it=itOf(M.t);
+   const push=(e,s)=>done.forEach(o=>{if(o.g===e.g||o.k!==e.k||itOf(o.t)!==it||s*(o.c-e.c)<-0.01||s*(o.T-e.T)<-0.01)return;const need=(o.wd+e.wd)/2;if(s*(o.c-e.c)>=need-(o.w===e.w?0.4/* طرف الجمبر نفسو: أقل من هيك ما بيبين */:0.01))return;const a=[Math.min(o.e,o.z),Math.max(o.e,o.z)],b=[Math.min(e.e,e.z),Math.max(e.e,e.z)];if(Math.min(a[1],b[1])-Math.max(a[0],b[0])<=0.5)return;o.c=e.c+s*need;push(o,s)});
+   R.sort((p,q)=>q.D-p.D||p.w.id-q.w.id).forEach(e=>{const at=s=>M.c+s*(ed[s]+JG+e.wd/2);const sd=e.w.sd&&e.w.sd[e.t];if(!sd&&busy(e,at(e.s))&&!busy(e,at(-e.s)))e.s=-e.s;e.no=e.tight=false;e.c=at(e.s);push(e,e.s);ed[e.s]+=JG+e.wd;e.root=M.w.id;if(!par.has(e.w.id))par.set(e.w.id,M.w.id);done.push(e)})});
   wires.forEach(w=>{if(w.br&&typeof w.br==='object'&&wires.some(x=>x.id===w.br.p)&&!par.has(w.id))par.set(w.id,w.br.p)});
   E.forEach(e=>m.set(e.w.id+e.n,e));C.m=m;C.par=par}
  const sync=()=>{if(hold&&C.sig!=null)return;const g=JSON.stringify([wires.map(w=>[w.id,w.a,w.b,w.g,w.path,w.sd,w.br&&[w.br.p,w.br.fwd]]),items.map(i=>[i.id,i.x,i.y,i.w,i.h])]);if(g!==C.sig){C.sig=g;try{computeLanes();build()}catch(e){window.__jogErr=String(e&&e.stack||e);C.m=new Map();C.par=new Map()}}};
