@@ -786,10 +786,10 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    else if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
    /* الرقم اللي بالنص ما بينكتب جوّا الكشكبل (الأرقام عالطرفين بتكفّي) */
    /* السلك طالع من البرغي لكشكبل: رقمو بالفراغ بين القطعة والكشكبل (مش بنص طول السلك، اللي ممكن يكون بعيد) */
-   let gapP=false;
+   let gapP=false,gapS=null;
    if(!R&&w.lt==null&&window.__wlab!==w.id)for(const Q of [q.pts,q.pts.slice().reverse()]){if(Q.length<2)continue;const A=Q[0],B=Q[1];if(Math.abs(A[0]-B[0])>0.05)continue;
     const L=Math.abs(B[1]-A[1]),sg=Math.sign(B[1]-A[1]);let e=null;for(let t=0;t<=L;t+=0.5)if(inDuct(A[0],A[1]+sg*t)){e=t;break}
-    if(e==null||e<12)continue;lx=A[0];ly=A[1]+sg*e*0.7+fs*0.33;gapP=true;break}
+    if(e==null||e<12)continue;lx=A[0];ly=A[1]+sg*e*0.7+fs*0.33;gapP=true;gapS=[A,B];break}
    /* إذا وقع جوّا الكشكبل أو فوق قطعة: بيتنقّل عسلكو نفسو لأقرب محل برّا (متل أول الكشكبل، فوق القطعة مباشرة)، وإذا ما في محل ما بينكتب */
    const away=(!R&&inDuct(lx,ly-fs*0.35)&&!(DWS&&w.lt!=null)&&window.__wlab!==w.id)||(!R&&!hid&&w.lt==null&&window.__wlab!==w.id&&BD.some(d=>lx>d.x-1&&lx<d.x+d.w+1&&ly-fs*0.35>d.y-1&&ly-fs*0.35<d.y+d.h+1));
    let rot='';
@@ -800,11 +800,13 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
     let put=[lx,cy0,tw0,bh0];
     /* بيركب عسلك تاني أو رقم تاني: الرقم بيصغر لقدّ عرض سلكو وبينحط عسلكو نفسو (بالطول عالمقطع العمودي)، بأقرب محل فاضي */
     if(hit){const f2=Math.min(fs,Math.max(1.8,GW(w)*0.9)),tw2=TW(f2),bh2=f2*1.3,P=q.pts;let bs=null,bd=1e9;
-     for(const free of [1,0])if(!bs)for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],V=Math.abs(A[0]-B[0])<0.01,L=V?Math.abs(A[1]-B[1]):Math.abs(A[0]-B[0]);if(L<tw2+2)continue;
+     /* بالفراغ فوق القطعة أول (حتى لو ضيّق بين الأسلاك)، وبعدين باقي السلك */
+     const SG=[];if(gapS)SG.push([gapS,1,0],[gapS,0,1]);for(const free of [1,0])for(let i=1;i<P.length;i++)SG.push([[P[i-1],P[i]],free,free?2:3]);
+     for(const [[A,B],free,grp] of SG){if(bs&&grp!==bs[5])break;const V=Math.abs(A[0]-B[0])<0.01,L=V?Math.abs(A[1]-B[1]):Math.abs(A[0]-B[0]);if(L<tw2+2)continue;
       for(let k=0;k<16;k++){const t=Math.max(tw2/2+1,Math.min(L-tw2/2-1,L/2+(k%2?1:-1)*Math.ceil(k/2)*L/16)),cx=V?A[0]:A[0]+Math.sign(B[0]-A[0])*t,cy=V?A[1]+Math.sign(B[1]-A[1])*t:A[1],bw=V?bh2:tw2,bb=V?tw2:bh2;
        if(inDuct(cx,cy)||inDuct(cx-(bw/2),cy-(bb/2))||inDuct(cx+bw/2,cy+bb/2)||inDuct(cx-bw/2,cy+bb/2)||inDuct(cx+bw/2,cy-bb/2)||BD.some(d=>cx+bw/2>d.x&&cx-bw/2<d.x+d.w&&cy+bb/2>d.y&&cy-bb/2<d.y+d.h)||hitL(LB,cx,cy,bw,bb)||hitL(LM,cx,cy,bw,bb))continue;
        if(free&&hitW(w.id,cx,cy,bw*0.9,bb*0.9))continue;
-       const d=Math.hypot(cx-lx,cy-cy0);if(d<bd){bd=d;bs=[cx,cy,V,bw,bb]}}}
+       const d=Math.hypot(cx-lx,cy-cy0);if(d<bd){bd=d;bs=[cx,cy,V,bw,bb,grp]}}}
      if(!bs&&away)return;
      if(bs){fs=f2;lx=bs[0];ly=bs[1]+fs*0.33;if(bs[2])rot=` transform="rotate(-90 ${lx} ${bs[1]})"`;put=[lx,bs[1],bs[3],bs[4]]}}
     LM.push(put)}
@@ -4469,9 +4471,18 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(Math.min(lo,Ltot-hi)>12)return false;
   const origin=fwd?w.a:w.b,sDep=best.sj;
   let Q=fwd?sub(P,0,sDep):sub(P.slice().reverse(),0,Ltot-sDep);if(Q.length<2){const o=P2(fwd?P[0]:P[P.length-1]);Q=[o,{x:o.x,y:o.y+0.01}]}
-  const g=window.dGauge||curGauge,Wn=GW({g}),side=-(best.sg===0?-1:Math.sign(best.sg))*(fwd?1:-1),off=side*(GW(w)/2+Wn/2+GAP);
-  const O=offset(Q,off),last=O[O.length-1];
+  const g=window.dGauge||curGauge,Wn=GW({g}),side=-(best.sg===0?-1:Math.sign(best.sg))*(fwd?1:-1);let off=side*(GW(w)/2+Wn/2+GAP);
   const b=nearTerm(m[m.length-1]),bp=b&&termPos(b);
+  let O=offset(Q,off);
+  /* جهة الفرع عند البرغي: جهة القلم، وإذا مش واضحة جهة البرغي يلي رايح عليه (متل جمبر 1→A1 من الشمال)، لحتى ما يلفّ فوق سلكو */
+  let bds=0;
+  {const op=termPos(origin),sd=window.strokeSide&&b?strokeSide(m,origin,b):null;let ds=sd&&sd[origin]||0;
+   /* الجزء يلي ماشي جنب السلك: من أي جهة منو مشي القلم */
+   const wq=wirePts(w),W2=wq&&wq.pts?(fwd?wq.pts:wq.pts.slice().reverse()):null;if(!ds&&op&&W2&&W2.length>1&&Math.abs(W2[1][0]-W2[0][0])<0.05){const y0=Math.min(W2[0][1],W2[1][1]),y1=Math.max(W2[0][1],W2[1][1]),N=m.slice(0,best.j+1).filter(p=>p.y>=y0&&p.y<=y1&&Math.abs(p.x-W2[0][0])<12);if(N.length>2){const v=N.reduce((s,p)=>s+p.x-W2[0][0],0)/N.length;if(Math.abs(v)>1)ds=Math.sign(v)}}
+   bds=ds;
+   if(!ds&&op&&bp&&Math.abs(bp.x-op.x)>1)ds=Math.sign(bp.x-op.x);
+   if(ds&&op&&Q.length>1&&Math.abs(Q[1].x-Q[0].x)<0.05&&Math.sign(O[0].x-Q[0].x)!==ds){off=-off;O=offset(Q,off)}}
+  const last=O[O.length-1];
   let rest=ortho(last,m.slice(best.j+1));rest=straight(last,rest,bp);
   const raw0=m.map(p=>({x:p.x,y:p.y}));
   const idx=marks.indexOf(m);if(idx>=0)marks.splice(idx,1);
@@ -4482,7 +4493,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     const num=v?nextNum(nums,origin,b):(window.WAUTO===false?'':String((nums.length?Math.max(...nums):0)+1));
     const path=[...O,...rest.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]);
     let br={p:w.id,fwd,off:+off.toFixed(2),n:O.length};if(!hitDuct(path)){const v=viaDuct(origin,b);if(v){path.splice(0,path.length,...v);br=null}}
-    const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br};wires.push(nw);
+    const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br};if(bds)nw.sd={[origin]:bds};wires.push(nw);
     askFix(`فرع من نفس البرغي، رقمو ${num||'-'}. ✨ صحّحت المسار جنب السلك.`,()=>{nw.br=null;nw.path=route(raw0)||[];render()});
    }
    render();return true}
