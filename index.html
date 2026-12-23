@@ -160,7 +160,8 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
     <button type="button" class="cardx" aria-label="سكّر">✕</button><b>ضبط التايمر <bdi dir="ltr" id="tlab">GRT8-A2</bdi></b>
     <div class="note">التغذية <bdi dir="ltr">AC/DC 12-240V</bdi>. مع DC: الموجب على <bdi dir="ltr">A1(+)</bdi> والسالب على <bdi dir="ltr">A2(-)</bdi>. إذا وصلت <bdi dir="ltr">S</bdi> مع <bdi dir="ltr">A1</bdi> بيصفّر العدّ. <button id="tskip">⏩ خلّص العدّ هلق</button></div>
     <div class="note">الزمن = المدى (الزر الأول) × النسبة (الزر الثاني). مثال من دليل GEYA: <bdi dir="ltr">10m × 80% = 8m</bdi>.</div>
-    <div class="row" id="rngs" style="margin:6px 0"></div>
+    <div id="tk1"><div class="note">🔴 البرغي الأول: المدى.</div><div class="row" id="rngs" style="margin:6px 0"></div><div style="margin:6px 0">الزمن الناتج: <bdi dir="ltr" class="toutc" style="font-weight:700"></bdi></div></div>
+    <div id="tk2"><div class="note">🔴 البرغي التاني: النسبة.</div>
     <div class="row"><span>النسبة</span><input id="pct" type="range" min="10" max="100" step="0.5" style="flex:1;min-width:120px;padding:0"><bdi dir="ltr" id="pctv"></bdi></div>
     <div style="margin:6px 0">الزمن الناتج: <span id="tout"></span></div>
     <div class="row">
@@ -169,6 +170,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
       <button id="tauto" class="pri">اضبط الزرين تلقائي</button>
     </div>
     <div class="note">بتقدر كمان تلف الزرين الأحمرين على التايمر بإصبعك (كبّر أول).</div>
+    </div>
   </div>
 
     </div>
@@ -1284,7 +1286,7 @@ $('#frame').addEventListener('pointerdown',e=>{
  const hh=e.target.closest('[data-handle]');
  if(hh){const it=byId(sel);if(it&&it.type==='rail'){hd={it,side:hh.dataset.handle};e.preventDefault();return}}
  const kn=e.target.closest('[data-knob]');
- if(kn){const gi=kn.closest('[data-id]');const it=byId(+gi.dataset.id);sel=it.id;kd={it,k:+kn.dataset.knob};e.preventDefault();knobTo(e);render();return}
+ if(kn){const gi=kn.closest('[data-id]');const it=byId(+gi.dataset.id);sel=it.id;kd={it,k:+kn.dataset.knob,x0:e.clientX,y0:e.clientY,mv:false};e.preventDefault();render();return}
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
   const it=byId(+g.dataset.id);
@@ -1329,7 +1331,7 @@ window.addEventListener('pointermove',e=>{
   const rest=dy-(st-fr.scrollTop);if(Math.abs(rest)>0.5)window.scrollBy(0,-rest);
   return;
  }
- if(kd){knobTo(e);render();return}
+ if(kd){if(!kd.mv&&Math.hypot(e.clientX-kd.x0,e.clientY-kd.y0)<6)return;kd.mv=true;knobTo(e);render();return}
  if(tdrag){
   if(e.pointerType==='touch'){const dx=e.clientX-(tdrag.lx??tdrag.x0);tdrag.lx=e.clientX;if(Math.abs(e.clientY-tdrag.y0)>8||Math.abs(e.clientX-tdrag.x0)>8)tdrag.moved=true;if(getComputedStyle(e.target.closest('.chip')||tray).touchAction==='none')tray.scrollLeft-=dx;ghost.style.display='none';return}
   moveGhost(e);return}
@@ -1354,7 +1356,7 @@ window.addEventListener('pointerup',e=>{
  if(mh){if(!mh.moved){if(hm3Of(mh.it))hmStep(mh.it,0);else{mh.it.on=!mh.it.on;animMcb(mh.it);render()}}mh=null;return}
  if(hd){hd=null;return}
  if(pan){const mv=pan.moved,du=pan.duct;pan=null;if(!mv){sel=du?du.id:null;delFor=null;confirmDel=null;render()}return}
- if(kd){kd=null;return}
+ if(kd){/* كبسة عالبرغي بلا لفّ = فتح ضبط هالبرغي بس (المدى أو النسبة) */if(!kd.mv)window.__tk={id:kd.it.id,k:kd.k};kd=null;render();return}
  if(tdrag){
   ghost.style.display='none';
   const r=svg.getBoundingClientRect();
@@ -1450,9 +1452,11 @@ document.querySelectorAll('#scard [data-sp]').forEach(b=>b.onclick=()=>{const s=
  s.vl={};ks.forEach(k=>s.vl[k]=230);if(m==='lo')s.vl[last]=180;if(m==='hi')s.vl[last]=260;if(m==='cut')s.vl[last]=0;render()});
 function selTimer(){const s=byId(sel);return s&&isT(s.type)?s:null}
 function syncTimer(){
- const t=selTimer(),c=$('#tcard');c.style.display=t?'block':'none';if(!t)return;
+ /* القاعدة: لوحة ضبط التايمر بتفتح بس بكبسة على برغي البرمجة، وبتفرجي ضبط هالبرغي بس */
+ const t0=selTimer(),tk=window.__tk,t=t0&&tk&&tk.id===t0.id?t0:null,c=$('#tcard');c.style.display=t?'block':'none';if(!t){if(!t0)window.__tk=null;return}
+ document.getElementById('tk1').style.display=tk.k===1?'':'none';document.getElementById('tk2').style.display=tk.k===2?'':'none';
  document.querySelectorAll('#rngs .rc').forEach(b=>b.classList.toggle('on',+b.dataset.i===(t.rng??1)));
- $('#pct').value=t.pct??100;$('#pctv').textContent=(t.pct??100)+'%';$('#tout').textContent=tdelay(t);
+ $('#pct').value=t.pct??100;$('#pctv').textContent=(t.pct??100)+'%';$('#tout').textContent=tdelay(t);document.querySelectorAll('#tcard .toutc').forEach(e=>e.textContent=tdelay(t));
  $('#pct').disabled=(t.rng??1)>=8;$('#tlab').textContent=DEF[t.type].label;const m=TMR[t.id];$('#tskip').style.display=m&&m.t0!=null&&!m.on&&isFinite(tSec(t))?'':'none';
 }
 $('#tskip').onclick=()=>{const t=selTimer(),m=t&&TMR[t.id];if(m&&m.t0!=null){m.t0-=tSec(t)*1000;tmTick()}};
