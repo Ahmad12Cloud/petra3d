@@ -3965,12 +3965,13 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #wlb{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:61;background:#1b2430;color:#e6ebf1;border-radius:16px;padding:9px 11px 10px;box-shadow:0 6px 20px #0006;display:none;direction:rtl;width:min(380px,94vw);-webkit-user-select:none;user-select:none}
 #wlb .t{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}#wlb .t input{flex:1;min-width:0;font-size:18px;font-weight:700;direction:ltr;text-align:left;border-radius:10px;border:2px solid #3b82f6;padding:4px 8px;background:#fff;color:#111}
 #wlb .t button{background:#eef1f4;color:#111;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;flex:none}
+#wlb .t #wlbok{background:#16a34a;color:#fff;font-weight:700}#wlbsug{display:flex;gap:6px;justify-content:center;margin:-2px 0 8px}#wlbsug:empty{display:none}#wlbsug button{border:1.5px solid #3a4655;background:#1a222d;color:#e6ebf1;border-radius:10px;padding:4px 10px;font-size:13px}
 #wlb .g{direction:ltr;display:flex;gap:6px;justify-content:center;align-items:center}
 #wlb .g button{background:#2a3545;color:#fff;border:1.5px solid #3a4655;border-radius:10px;min-width:46px;height:42px;font-size:17px;font-weight:700;padding:0 6px;touch-action:none}#wlb .g button:active{background:#3b82f6}
 #wlb .g span{min-width:56px;height:42px;display:flex;align-items:center;justify-content:center;background:#111821;color:#facc15;border-radius:10px;font-weight:700;font-size:14px}
 #wlb .sc{display:flex;gap:6px;justify-content:center;margin-top:8px}#wlb .sc button{border:1.5px solid #3a4655;background:#1a222d;color:#e6ebf1;border-radius:10px;padding:4px 10px;font-size:13px}#wlb .sc button.on{background:#3b82f6;border-color:#3b82f6}
 </style>
-<div id="wlb" role="dialog"><div class="t"><span>🔢</span><input id="wlbn" aria-label="رقم السلك" placeholder="بلا رقم"><button type="button" id="wlbx" aria-label="إغلاق">✕</button></div>
+<div id="wlb" role="dialog"><div class="t"><span>🔢</span><input id="wlbn" aria-label="رقم السلك" placeholder="بلا رقم" enterkeyhint="done"><button type="button" id="wlbok" aria-label="حفظ الرقم">✓</button><button type="button" id="wlbx" aria-label="إلغاء">✕</button></div><div id="wlbsug"></div>
 <div class="g"><button type="button" data-v="-1" aria-label="لفوق">▲</button><button type="button" data-v="1" aria-label="لتحت">▼</button><span id="wlbs">100%</span><button type="button" data-s="-10" aria-label="صغّر">A−</button><button type="button" data-s="10" aria-label="كبّر">A+</button><button type="button" id="wlbr" aria-label="رجّع" style="font-size:15px">↺</button></div>
 <div class="sc"><button type="button" data-sc="one" class="on">هالرقم بس</button><button type="button" data-sc="all">كل الأرقام</button></div></div>
 <script>
@@ -3990,7 +3991,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function wInfo(w){const c=CN[String(w.color).toLowerCase()],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
  window.__wInfo=wInfo;window.__tName=tName;window.__CN=CN;
  function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
- function open(w){window.__wlab=w.id;if(selW!==w.id)selW=null;render();if(navigator.vibrate)navigator.vibrate(40)}
+ function open(w){window.__wlab=w.id;if(selW!==w.id)selW=null;render();N.value=w.num??'';sug(w);setTimeout(()=>{try{N.focus();N.select()}catch(e){}},60);if(navigator.vibrate)navigator.vibrate(40)}
  function close(){window.__wlab=null;B.style.display='none';render()}
  /* ▲▼: بيمشّي الرقم على طول السلك لفوق/لتحت عالشاشة (2 mm بالكبسة) */
  function step(v){const w=W();if(!w)return;const q=wirePts(w);if(!q)return;const {T}=segs(q.pts);if(!T)return;const t=curT(w,q),d=2/T,a=Math.max(0,t-d),b=Math.min(1,t+d),pa=wlAt(q.pts,a),pb=wlAt(q.pts,b);
@@ -4000,13 +4001,19 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const stop=()=>{clearTimeout(rep0);clearInterval(rep);rep0=rep=null};['pointerup','pointercancel','pointerleave'].forEach(t=>B.addEventListener(t,stop));
  B.querySelector('.sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;scope=b.dataset.sc;show()};
  document.getElementById('wlbr').onclick=()=>{const w=W();if(!w)return;if(scope==='all'){wSize=100;try{syncWire()}catch(e){}}else{delete w.lt;delete w.ls}render()};
- document.getElementById('wlbx').onclick=close;
- N.addEventListener('input',()=>{const w=W();if(!w)return;w.num=N.value;render()});
+ /* الرقم بينحفظ بـ ✓ (أو Enter) بس؛ ✕ بيلغي */
+ function save(){const w=W();if(!w){close();return}const v=N.value.trim(),old=w.num??'';w.num=v;N.blur();close();if(String(old)!==v)toast(v?'✓ انحفظ رقم السلك: \u2066'+v+'\u2069':'✓ السلك صار بلا رقم.')}
+ document.getElementById('wlbok').onclick=save;
+ document.getElementById('wlbx').onclick=()=>{N.blur();close()};
+ N.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}if(e.key==='Escape'){N.blur();close()}});
+ /* اقتراح: نفس رقم سلك تاني عنفس النقطة (مثلاً الفرع ياخد رقم النتر) */
+ function sug(w){const G=document.getElementById('wlbsug');const seen=new Set();let h='';[w.a,w.b].forEach(t=>{if(!t||typeof wNet!=='function')return;wNet(t).forEach(x=>{const n=x.num;if(seen.size>=3||x.id===w.id||n===''||n==null||String(n)===String(w.num)||seen.has(String(n)))return;seen.add(String(n));h+=`<button type="button" data-n="${String(n).replace(/"/g,'')}">نفس رقم <bdi dir="ltr">${String(n).replace(/</g,'')}</bdi></button>`})});G.innerHTML=h}
+ document.getElementById('wlbsug').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b)return;N.value=b.dataset.n;N.focus()};
  /* المسكة عالرقم: كبسة قصيرة = اختيار السلك، ثانيتين = لوحة الرقم، وبعدها السحب بيمشّيه على طول السلك */
  const svgEl=document.getElementById('cv');
  window.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('[data-wlab]');if(!g||!svgEl.contains(g))return;const w=wires.find(x=>x.id===+g.dataset.wlab);if(!w)return;
   e.preventDefault();e.stopImmediatePropagation();const H={w,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:window.__wlab===w.id,mv:false,end:!!g.dataset.wend};hold=H;
-  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast(H.end?'🔢 عدّل الرقم تحت. A−/A+ للحجم.':'🔢 حرّك الرقم بإصبعك على طول السلك، أو بالأسهم تحت. A−/A+ للحجم.')}},2000)},true);
+  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast(H.end?'🔢 اكتب الرقم و✓ للحفظ، ✕ للإلغاء.':'🔢 اكتب الرقم و✓ للحفظ. وبتقدر تحرّكو بإصبعك على طول السلك.')}},2000)},true);
  window.addEventListener('pointermove',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-H.x0,e.clientY-H.y0)>8)H.mv=true;
   if(H.on&&H.mv&&!H.end){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
  window.addEventListener('pointerup',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.stopImmediatePropagation();clearTimeout(H.t);hold=null;
