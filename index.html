@@ -4576,8 +4576,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   let Q=fwd?sub(P,0,sDep):sub(P.slice().reverse(),0,Ltot-sDep);if(Q.length<2){const o=P2(fwd?P[0]:P[P.length-1]);Q=[o,{x:o.x,y:o.y+0.01}]}
   const g=window.dGauge||curGauge,Wn=GW({g}),side=-(best.sg===0?-1:Math.sign(best.sg))*(fwd?1:-1);let off=side*(GW(w)/2+Wn/2+GAP);
   const b=nearTerm(m[m.length-1]),bp=b&&termPos(b);
-  /* في سلك تاني (غير أبوه) بنفس المحل عالبرغي: الفرع بينزاح لبرّاه، ما بيركب عليه */
-  const lv=Q.length>1&&Math.abs(Q[1].x-Q[0].x)<0.05,clr=o=>{const s=Math.sign(o)||1,L=wires.filter(x=>x!==w&&(x.a===origin||x.b===origin)).map(x=>[latAt(x,origin,lv),GW(x)]).filter(x=>x[0]!=null);let k=0;for(;k<8;k++){const O=offset(Q,o),c=lv?O[0].x:O[0].y,h=L.find(x=>Math.abs(x[0]-c)<(x[1]+Wn)/2+0.2);if(!h)break;o+=s*((h[1]+Wn)/2+GAP-Math.sign((lv?O[0].x-Q[0].x:O[0].y-Q[0].y))*(c-h[0]))}return o};
+  /* في سلك تاني (غير أبوه، وغير الفرع نفسو لما نحسب جهتو التانية) بنفس المحل عالبرغي: الفرع بينزاح لبرّاه، ما بيركب عليه */
+  let me=null;const lv=Q.length>1&&Math.abs(Q[1].x-Q[0].x)<0.05,clr=o=>{const s=Math.sign(o)||1,L=wires.filter(x=>x!==w&&x!==me&&(x.a===origin||x.b===origin)).map(x=>[latAt(x,origin,lv),GW(x)]).filter(x=>x[0]!=null);let k=0;for(;k<8;k++){const O=offset(Q,o),c=lv?O[0].x:O[0].y,h=L.find(x=>Math.abs(x[0]-c)<(x[1]+Wn)/2+0.2);if(!h)break;o+=s*((h[1]+Wn)/2+GAP-Math.sign((lv?O[0].x-Q[0].x:O[0].y-Q[0].y))*(c-h[0]))}return o};
   const offA=o=>clr(o);off=offA(off);let O=offset(Q,off);
   /* جهة الفرع عند البرغي: جهة القلم، وإذا مش واضحة جهة البرغي يلي رايح عليه (متل جمبر 1→A1 من الشمال)، لحتى ما يلفّ فوق سلكو */
   let bds=0;
@@ -4598,7 +4598,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     const num=nextNum(nums,origin,b);
     const path=[...O,...rest.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]);
     let br={p:w.id,fwd,off:+off.toFixed(2),n:O.length};if(!hitDuct(path)){const v=viaDuct(origin,b);if(v){path.splice(0,path.length,...v);br=null}}
-    const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br};if(bds)nw.sd={[origin]:bds};wires.push(nw);
+    const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br};if(bds)nw.sd={[origin]:bds};wires.push(nw);me=nw;
     /* الجهة مش واضحة: نفس الفرع من الجهة التانية (لسؤال «شمال/يمين؟») */
     const ov=Q.length>1&&Math.abs(Q[1].x-Q[0].x)<0.05,cs=ov?Math.sign(O[0].x-Q[0].x):Math.sign(O[0].y-Q[0].y);
     const alt=()=>{const o2=offA(-Math.sign(off)*(GW(w)/2+Wn/2+GAP)),O2=offset(Q,o2),l2=O2[O2.length-1],r2=straight(l2,ortho(l2,m.slice(best.j+1)),bp);return{path:[...O2,...r2.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]),br:{p:w.id,fwd,off:+o2.toFixed(2),n:O2.length}}};
@@ -4646,15 +4646,16 @@ window.strokeSide=strokeSide;
 (function(){const JG=0.5,_wr=wireRaw,_wp=wirePts;let C={sig:null,m:new Map(),par:new Map()},hold=0,FLAT=false;
  const itOf=t=>/^\d/.test(t)?byId(+String(t).split(':')[0]):null;
  /* الجزء يلي بيطلع من جسم القطعة: رقمو، بالطول أو بالعرض، واتجاهو */
- function exit(P,it){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(b[0]>it.x+0.05&&b[0]<it.x+it.w-0.05&&b[1]>it.y+0.05&&b[1]<it.y+it.h-0.05)continue;const v=Math.abs(a[0]-b[0])<0.05;if(!v&&Math.abs(a[1]-b[1])>0.05)return null;const k=v?0:1,d=Math.sign(b[1-k]-a[1-k]);if(!d)continue;
+ function exit(P,it,i0){for(let i=i0||1;i<P.length;i++){const a=P[i-1],b=P[i];if(b[0]>it.x+0.05&&b[0]<it.x+it.w-0.05&&b[1]>it.y+0.05&&b[1]<it.y+it.h-0.05)continue;const v=Math.abs(a[0]-b[0])<0.05;if(!v&&Math.abs(a[1]-b[1])>0.05)return null;const k=v?0:1,d=Math.sign(b[1-k]-a[1-k]);if(!d)continue;
    return{i,k,d,c:b[k],e:k?(d<0?it.x:it.x+it.w):(d<0?it.y:it.y+it.h),z:b[1-k]}}return null}
  function build(){const E=[],m=new Map(),par=new Map();
-  wires.forEach(w=>{const q=_wr(w);if(!q)return;[['a',w.a],['b',w.b]].forEach(([n,t])=>{if(RLN[w.id+n])return;const it=itOf(t),T=termPos(t);if(!it||!T)return;const P=n==='a'?q.pts:q.pts.slice().reverse(),x=exit(P,it);if(!x)return;
-    const c0=x.k?T.y:T.x,B=w.br&&typeof w.br==='object'&&(w.br.fwd?w.a:w.b)===t&&(w.br.fwd?'a':'b')===n;let turn=0,D=0;for(let i=x.i+1;i<P.length;i++){const v=P[i][x.k]-P[x.i][x.k];D+=Math.abs(P[i][1-x.k]-P[i-1][1-x.k]);if(Math.abs(v)>0.5){turn=Math.sign(v);break}}
+  wires.forEach(w=>{const q=_wr(w);if(!q)return;[['a',w.a],['b',w.b]].forEach(([n,t])=>{if(RLN[w.id+n])return;const it=itOf(t),T=termPos(t);if(!it||!T)return;const P=n==='a'?q.pts:q.pts.slice().reverse(),B=w.br&&typeof w.br==='object'&&(w.br.fwd?w.a:w.b)===t&&(w.br.fwd?'a':'b')===n,
+     /* زحزحة الفرع من البرغي لجنب أبوه مش «طلعة»: حتى لو وصلت لبرّا القطعة، السلك بيطلع بجهة أبوه */stub=B&&P.length>2&&Math.abs(Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])-Math.abs(w.br.off))<0.2,x=exit(P,it,stub?2:1);if(!x)return;
+    const c0=x.k?T.y:T.x;let turn=0,D=0;for(let i=x.i+1;i<P.length;i++){const v=P[i][x.k]-P[x.i][x.k];D+=Math.abs(P[i][1-x.k]-P[i-1][1-x.k]);if(Math.abs(v)>0.5){turn=Math.sign(v);break}}
     E.push(Object.assign(x,{w,n,t,T:c0,c1:x.c,B,wd:odOf(w),turn,D:Math.abs(x.z-x.e)+D,g:t+'|'+x.k+x.d}))})});
   const G=new Map();E.forEach(e=>(G.get(e.g)||G.set(e.g,[]).get(e.g)).push(e));const done=[];
   G.forEach(L=>{L.sort((p,q)=>p.B-q.B||p.w.id-q.w.id);const M=L[0];M.main=true;if(L.length>1||M.w.br||Math.abs(M.c-M.T)<3)M.c=M.T;done.push(M)});
-  const busy=(e,c)=>done.some(o=>{if(o.g===e.g||o.k!==e.k||Math.abs(o.c-c)>=(o.wd+e.wd)/2+(o.w===e.w?0.1:0.2))return false;const a=[Math.min(o.e,o.z),Math.max(o.e,o.z)],b=[Math.min(e.e,e.z),Math.max(e.e,e.z)];return Math.min(a[1],b[1])-Math.max(a[0],b[0])>0.5});
+  const busy=(e,c)=>done.some(o=>{if(o.g===e.g||o.k!==e.k||Math.abs(o.c-c)>=(o.wd+e.wd)/2+(o.w===e.w?0.1:-0.01))return false/* حفّة عحفّة مسموح، ركوب لأ */;const a=[Math.min(o.e,o.z),Math.max(o.e,o.z)],b=[Math.min(e.e,e.z),Math.max(e.e,e.z)];return Math.min(a[1],b[1])-Math.max(a[0],b[0])>0.5});
   G.forEach(L=>{if(L.length<2)return;const M=L[0],ed={'-1':M.wd/2,'1':M.wd/2};
    const R=L.slice(1);R.forEach(e=>{const sd=e.w.sd&&e.w.sd[e.t],dc=e.c1-e.T;e.s=sd?Math.sign(sd):e.B&&Math.abs(dc)>0.3?Math.sign(dc):e.turn||1});
    /* يلي بيلفّ لجهتو قبل، بيكون لبرّا: ما بيقطع عالتاني */
