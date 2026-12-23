@@ -1337,9 +1337,8 @@ window.addEventListener('pointermove',e=>{
   if(drag.wait){if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>10){clearTimeout(window.grabT);drag=null}return}
   if(!drag.mv&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<7)return;clearTimeout(window.holdT);clearTimeout(window.grabT);if(drag.menu){drag.menu=false;window.hmClose&&hmClose()}const p=pt(e),it=drag.it;drag.mv=true;
   const cx=p.x-drag.dx+it.w/2,cy=p.y-drag.dy+it.h/2;
-  const r=snap(it,cx,cy);
-  drag.bad=null;if(onRail(it.type)&&!isK(it)&&!isAux(it)&&it.rail!=null){const R=nearestRail(cy),T=R&&items.find(i=>i.rail===R.id&&i.id!==it.id&&onRail(i.type)&&!isK(i)&&!isAux(i)&&cx>i.x+i.w*0.2&&cx<i.x+i.w*0.8);
-   if(T){const sw=swapPlan(it,T);if(sw){preview={it,res:sw.a,swap:sw};render();return}drag.bad=T;preview=null;render();return}}
+  window.__push=1;let r;try{r=snap(it,cx,cy)}finally{window.__push=0}
+  drag.bad=null;
   if(r&&(it.type==='rail'||it.type==='duct')){commit(it,r);preview=null;render();return}
   preview=r?{it,res:r}:null;render();
  }
@@ -1369,7 +1368,7 @@ window.addEventListener('pointerup',e=>{
    }else autoAdd(ty);
    return;
   }
-  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const p=pt(e);addItem(tdrag.type,p.x,p.y)}
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const p=pt(e);window.__push=1;try{addItem(tdrag.type,p.x,p.y)}finally{window.__push=0}}
   tdrag=null;return;
  }
  if(drag){
@@ -4333,6 +4332,41 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  $i('frame').addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('[data-rpin],[data-rpinx]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
   if(a.dataset.rpinx){hid=+a.dataset.rpinx;pill();return}const it=byId(+a.dataset.rpin);if(it)open(it)},true);
  const _r=render;render=function(){_r.apply(this,arguments);pill()};render();
+})();
+</script>
+<script>
+/* PUSH: إدخال قطعة بين القطع عالسكة. إذا وقّفت نص القطعة فوق قطعة تانية، بتنحط عالحد الأقرب (قبلها أو بعدها)
+   والقطع اللي حواليها بيزيحوا شمال/يمين قد ما بيلزم بس (الفراغات بتنصرف أول). الكونتاكتور مع الـ O+F تبعو بلوك واحد.
+   بيشتغل بس وقت السحب بالإصبع أو الإفلات من المكتبة (window.__push)، مش مع أسهم الـ 1 mm. */
+(function(){
+ function blocksOf(R,ex){const on=items.filter(i=>i.rail===R.id&&!ex.includes(i.id)),B=[],used=new Set();
+  on.filter(isK).forEach(k=>{const m=[k,...on.filter(a=>isAux(a)&&a.attach===k.id)];m.forEach(i=>used.add(i.id));const x=Math.min(...m.map(i=>i.x)),e=Math.max(...m.map(i=>i.x+i.w));B.push({m,x,w:e-x})});
+  on.filter(i=>!used.has(i.id)).forEach(i=>B.push({m:[i],x:i.x,w:i.w}));
+  return B.sort((a,b)=>a.x-b.x)}
+ function plan(it,R,cx){
+  const L=isK(it)?sideAux(it,'L').reduce((a,z)=>a+z.w,0):0,W=isK(it)?it.w+L+sideAux(it,'R').reduce((a,z)=>a+z.w,0):it.w;
+  if(W>R.w+0.01)return null;
+  const B=blocksOf(R,groupIds(it)),T=B.find(b=>cx>b.x+1&&cx<b.x+b.w-1);if(!T)return null;
+  const k=B.indexOf(T),idx=cx<T.x+T.w/2?k:k+1,pe=idx>0?B[idx-1].x+B[idx-1].w:R.x,ns=idx<B.length?B[idx].x:R.x+R.w;
+  let d=Math.max(R.x,Math.min(R.x+R.w-W,(pe+ns)/2-W/2));
+  const lay=d=>{const P=B.map(b=>b.x);let bd=d;for(let j=idx-1;j>=0;j--){if(P[j]+B[j].w>bd)P[j]=bd-B[j].w;bd=P[j]}bd=d+W;for(let j=idx;j<B.length;j++){if(P[j]<bd)P[j]=bd;bd=P[j]+B[j].w}return P};
+  let P=lay(d);const lft=()=>idx>0?P[0]:d,rgt=()=>B.length&&idx<B.length?P[B.length-1]+B[B.length-1].w:d+W;
+  if(lft()<R.x-0.01){d+=R.x-lft();P=lay(d)}
+  if(rgt()>R.x+R.w+0.01){d-=rgt()-(R.x+R.w);P=lay(d)}
+  if(lft()<R.x-0.01||rgt()>R.x+R.w+0.01)return null;
+  const rd=v=>Math.round(v*10)/10;
+  const push=B.map((b,j)=>({ids:b.m.map(i=>i.id),dx:rd(P[j]-b.x)})).filter(m=>Math.abs(m.dx)>0.01);
+  return{x:rd(d+L),y:railCY(R)-it.h/2,rail:R.id,push}}
+ const _sn=snap;snap=function(it,cx,cy){const r=_sn.apply(this,arguments);
+  if(!window.__push||!it||!onRail(it.type)||isAux(it))return r;
+  const R=nearestRail(cy);if(!R)return r;
+  const q=plan(it,R,cx);if(!q)return r;
+  if(!q.push.length)return r||q;
+  if(isK(it))q.attach=undefined;return q};
+ const mv=(ps,k)=>ps.forEach(m=>m.ids.forEach(id=>{const i=byId(id);if(i)i.x=Math.round((i.x+k*m.dx)*10)/10}));
+ const _cm=commit;commit=function(it,res){if(res&&res.push&&res.push.length){mv(res.push,1);const n=res.push.length;toast(n===1?'انزاحت قطعة لتفضى محل.':`انزاحوا ${n} قطع لتفضى محل.`)}return _cm.apply(this,arguments)};
+ const _rn=render;render=function(){const ps=preview&&preview.res&&preview.res.push;if(!ps||!ps.length||!preview.it)return _rn.apply(this,arguments);const it=preview.it,me=[{ids:groupIds(it),dx:Math.round((preview.res.x-it.x)*10)/10}],y0=it.y;mv(ps,1);mv(me,1);it.y=preview.res.y;try{return _rn.apply(this,arguments)}finally{mv(ps,-1);mv(me,-1);it.y=y0}};
+ window.__pushPlan=plan;
 })();
 </script>
 </body>
