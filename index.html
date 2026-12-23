@@ -581,7 +581,7 @@ function wireRaw(w){
 /* DUCTWIRES: «أسلاك الكشكبل: ظاهرة/مخفية». المسار المرسوم (w.path) ما بيتغيّر؛ الترتيب بينحسب للعرض بس.
    القطر الخارجي مع العازل (mm، الحد الأقصى): LAPP H05V-K (1) وH07V-K (الباقي). فراغ 1 mm وحد 30% تقدير منا؛ 50% عن Panduit/NFPA 79 */
 let DWS=false;try{DWS=localStorage.getItem('petra-ductwires')==='1'}catch(e){}
-const WOD={1:2.8,1.5:3.4,2.5:4.1,4:4.8,6:5.3,10:6.8,16:8.1},DWG=1,odOf=w=>WOD[w&&w.g]||3.4;
+const WOD={0.5:2.5,1:2.8,1.5:3.4,2.5:4.1,4:4.8,6:5.3,10:6.8,16:8.1},DWG=1,odOf=w=>WOD[w&&w.g]||3.4;
 let DW={sig:'',pts:{},ly:{},ducts:[]};
 const inDuct=(x,y)=>items.some(d=>(d.type==='duct'||d.type==='vduct')&&x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h);
 function dwClean(P){const o=[];P.forEach(p=>{const q=o[o.length-1];if(q&&Math.abs(q[0]-p[0])<0.01&&Math.abs(q[1]-p[1])<0.01)return;
@@ -778,7 +778,7 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
   if(SHN&&w.num!==''&&w.num!=null){
    /* أرقام عالطرفين (متل حلقات الترقيم عالسلك الحقيقي): حلقة بيضا عالسلك قريبة من كل طرف */
    /* رقم الطرف قدّ عرض السلك (حلقة الترقيم عالسلك نفسو)، وماشي معو: عالسلك العمودي بالطول */
-   const fe=2.6*wSize/100*((w.ls||100)/100),JA=q.jog||{},ns=String(w.num),P=q.pts,on=window.__wlab===w.id||selW===w.id,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':w.color,tw=Math.max(2,ns.length)*0.62*fe+fe*0.7,bh=fe*0.97;/* نفس الملصق لكل الأسلاك */
+   const fe=2.6*wSize/100*((w.ls||100)/100),JA=q.jog||{},ns=String(w.num),P=q.pts,on=window.__wlab===w.id||selW===w.id,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':w.color,tw=Math.max(2,ns.length)*0.62*fe+fe*0.7,bh=fe<=2.6?Math.min(fe*0.97,odOf(w)*0.92):fe*0.97/* السلك الرفيع (0.5): الإطار ما بيغطّي السلك كلو، والرقم نفس الحجم */;/* نفس الملصق لكل الأسلاك */
    const along=(Q,d)=>{for(let i=0;i<Q.length-1;i++){const dx=Q[i+1][0]-Q[i][0],dy=Q[i+1][1]-Q[i][1],L=Math.hypot(dx,dy);if(d<=L||i===Q.length-2){const f=L?Math.min(1,d/L):0;return[Q[i][0]+dx*f,Q[i][1]+dy*f]}d-=L}return Q[0]};
    let T=0;for(let i=0;i<P.length-1;i++)T+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);
    const de0=Math.min(3.2+fe*0.9,T*0.3),isS=t=>{const it=/^\d/.test(t)?byId(+t.split(':')[0]):null;return it&&it.type==='src'};
@@ -1830,7 +1830,7 @@ window.addEventListener('pointerup',()=>{clearTimeout(window.ductT);setTimeout((
 feedList();
 $('#feed').onclick=()=>feedMcb(true);$('#feedb').onclick=()=>feedMcb(false);
 /* سلك ورسم: السماكة واللون المحفوظين، رقم السلك الجاي، والتغذية فوق/تحت */
-var curGauge=1;const GAUGES=[1,1.5,2.5,4,6,10,16],WPK='petra-wire-pref';
+var curGauge=1;const GAUGES=[0.5,1,1.5,2.5,4,6,10,16],WPK='petra-wire-pref';
 function GW(w){return odOf(w)}/* العرض المرسوم = القطر الخارجي الحقيقي دايماً */
 function wpSave(){try{localStorage.setItem(WPK,JSON.stringify({c:curColor,g:curGauge}))}catch(e){}}
 try{const p=JSON.parse(localStorage.getItem(WPK)||'null');if(p){if(p.c)curColor=p.c;if(GAUGES.includes(p.g))curGauge=p.g}}catch(e){}
