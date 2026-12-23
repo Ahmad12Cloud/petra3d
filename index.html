@@ -99,6 +99,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 /* 🎨 اللون و mm² السماكة: شريط رفيع بسطر واحد جنب الشريط اللي فيه الزر، بياخد محلو وما بيغطّي التابلو. بيطلع بكبسة وبيسكّر لما تختار */
 #dpal,#gpop{display:none;flex:0 0 auto;gap:6px;align-items:center;padding:6px 8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;background:var(--card);border-bottom:1px solid var(--line);direction:ltr;touch-action:pan-x}
 #dpal::-webkit-scrollbar,#gpop::-webkit-scrollbar{display:none}#tc,#tg{display:none!important}.wsd{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #0004;vertical-align:-2px}#tw small,#td small{font-size:12px}
+#scard,#tcard{position:relative}.cardx{position:absolute;left:0;top:-2px;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center}
 #wsel{display:none;flex:0 0 auto;padding:4px 8px 6px;background:var(--card);border-bottom:1px solid var(--line);direction:rtl}#wsel.show{display:block}#wsel.bt{border-bottom:0;border-top:1px solid var(--line)}#wsel .wl{font-size:12px;color:var(--mut,#5a6672);margin:2px 2px 3px}#wsel .wr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;direction:ltr;touch-action:pan-x;padding:1px}#wsel .wr::-webkit-scrollbar{display:none}#wsel [data-g]{flex:0 0 auto;padding:5px 9px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700}#wsel [data-g].on{background:var(--acc);border-color:var(--acc);color:#fff}#wsel .wc{flex:0 0 auto;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid #bbb}#wsel .wt,#wsel .wf{display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none;direction:ltr;padding:2px 1px;touch-action:pan-x}#wsel .wt::-webkit-scrollbar,#wsel .wf::-webkit-scrollbar{display:none}#wsel .wt button{flex:0 0 auto;min-width:34px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.3}#wsel .wt button.on{background:var(--acc);border-color:var(--acc);color:#fff}#wsel .wu{font-size:11px;opacity:.6;padding:0 2px}#wsel .wf{margin-top:1px;padding:5px 5px;gap:8px}#wsel .wgp{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:3px 6px 3px 4px;border:1px solid var(--line);border-radius:18px}#wsel .wgp.on{border-color:var(--acc)}#wsel .wgp b{font-size:12px;min-width:20px;text-align:center;opacity:.85}#wsel .wgp.on b{color:var(--acc);opacity:1}#wsel .wgp .wd{width:24px;height:24px}#wsel .wd{flex:0 0 auto;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #0005;box-shadow:inset 0 0 0 1px #fff3}#wsel .wd.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}#wsel .wplus{background:transparent;border:1.5px dashed var(--line);color:var(--ink);font-size:14px;font-weight:700;line-height:1}#wsel .wplus.on{border-style:solid;border-color:var(--acc);color:var(--acc);box-shadow:none}#wsel .wl{margin-top:6px}#wsel .wg{margin-top:2px;display:grid;grid-template-columns:repeat(10,1fr);gap:5px;direction:ltr;padding:2px;max-width:520px}#wsel .wg .wc{width:auto;height:auto;aspect-ratio:1;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;max-width:30px;font-size:9px}#wsel .wpe{float:left;font-size:11px;opacity:.8}#wsel .wc.on{border:3px solid var(--acc);box-shadow:0 0 0 2px #fff inset}#dpal.show,#gpop.show{display:flex}#dpal.bt,#gpop.bt{border-bottom:0;border-top:1px solid var(--line)}
 #dcur{display:none!important}
 #dpal button{flex:0 0 auto;width:34px;height:34px;padding:0;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
@@ -150,13 +151,13 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   </div>
   
       <div id="scard" style="display:none">
-    <b>فولت المصدر</b>
+    <button type="button" class="cardx" aria-label="سكّر">✕</button><b>فولت المصدر</b>
     <div id="sph" style="margin:6px 0"></div>
     <div class="row"><button data-sp="n">طبيعي 230</button><button data-sp="lo">فولت واطي</button><button data-sp="hi">فولت عالي</button><button data-sp="cut">قطع فاز</button></div>
     <div class="note">لتجربة حماية الفولتاج: غيّر فولت فاز وشوف الحماية كيف بتقطع وبترجع توصل.</div>
   </div>
       <div id="tcard">
-    <b>ضبط التايمر <bdi dir="ltr" id="tlab">GRT8-A2</bdi></b>
+    <button type="button" class="cardx" aria-label="سكّر">✕</button><b>ضبط التايمر <bdi dir="ltr" id="tlab">GRT8-A2</bdi></b>
     <div class="note">التغذية <bdi dir="ltr">AC/DC 12-240V</bdi>. مع DC: الموجب على <bdi dir="ltr">A1(+)</bdi> والسالب على <bdi dir="ltr">A2(-)</bdi>. إذا وصلت <bdi dir="ltr">S</bdi> مع <bdi dir="ltr">A1</bdi> بيصفّر العدّ. <button id="tskip">⏩ خلّص العدّ هلق</button></div>
     <div class="note">الزمن = المدى (الزر الأول) × النسبة (الزر الثاني). مثال من دليل GEYA: <bdi dir="ltr">10m × 80% = 8m</bdi>.</div>
     <div class="row" id="rngs" style="margin:6px 0"></div>
@@ -2238,6 +2239,8 @@ idb().then(async()=>{if(navigator.storage&&navigator.storage.persist)navigator.s
 $('#wm').addEventListener('click',()=>setTimeout(()=>{const t=document.querySelector('.tb[data-pane="wire"]');if(t&&!$('#wm').classList.contains('on')&&t.classList.contains('on'))t.click()},0));
 </script>
 <script>
+/* ✕ بلوحة «فولت المصدر» و«ضبط التايمر»: بتلغي الاختيار فبتتسكّر اللوحة */
+document.addEventListener('click',e=>{if(!e.target.closest('.cardx'))return;sel=null;selW=null;if(typeof wDel!=='undefined')wDel=null;syncWire();render()});
 // زر «ضبط» مخفي: «مدّ السكة» انتقل للشريط، وضبط التايمر وفولت المصدر بيفتحوا لحالهم لما تختار القطعة
 (function(){const rf=$('#railfull'),fb=$('#feedb');if(rf&&fb)fb.after(rf);
  const vis=e=>e&&getComputedStyle(e).display!=='none';
