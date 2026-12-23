@@ -1589,7 +1589,7 @@ window.addEventListener('pointerup',()=>{
  const a=nearTerm(m[0]),b=nearTerm(m[m.length-1]);
  if(a&&b&&a!==b){
   if(k>=0)marks.splice(k,1);
-  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));let pr=route(m);if(!hitDuct(pr||[])){const v=viaDuct(a,b);if(v)pr=v}wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:pr,num:nextNum(nums,a,b),sd:window.strokeSide?strokeSide(m,a,b):undefined})}
+  if(!wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){const nums=wires.map(w=>parseInt(w.num)).filter(n=>!isNaN(n));let pr=route(m);if(!hitDuct(pr||[])){const v=viaDuct(a,b);if(v)pr=v}wires.push({id:wid++,a,b,color:m.c||curColor,g:curGauge,path:pr,num:nextNum(nums,a,b),sd:window.strokeSide?strokeSide(m,a,b):undefined});render();if(window.sideAsk)sideAsk(wires[wires.length-1]);return}
   render();return;
  }
  const s=[m[0]];m.forEach(p=>{const l=s[s.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>6)s.push(p)});
@@ -2969,7 +2969,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  async function dataURL(u){if(!u||u.startsWith('data:'))return u;if(cache[u])return cache[u];
   try{const r=await fetch(u);const bl=await r.blob();cache[u]=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(bl)})}catch(e){cache[u]=u}return cache[u]}
  async function png(){
-  mark();const cl=svg.cloneNode(true);const cs=getComputedStyle(document.documentElement);
+  mark();const cl=svg.cloneNode(true);{const q=cl.querySelector('#sda');if(q)q.remove()}const cs=getComputedStyle(document.documentElement);
   for(const im of cl.querySelectorAll('image')){const h=im.getAttribute('href')||im.getAttribute('xlink:href');const d=await dataURL(h);im.setAttribute('href',d);im.removeAttribute('xlink:href')}
   const _V=VB(),W=1100,H=Math.round(W*_V.h/_V.w);cl.setAttribute('width',W);cl.setAttribute('height',H);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');
   cl.setAttribute('style','font-family:system-ui,sans-serif;background:#fff');
@@ -3232,7 +3232,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function build(){keep={sel,selW};sel=null;selW=null;if(window.__fam&&__fam.pclose)__fam.pclose();render();
   /* الصاجة من جوّا: الباب مفتوح، بس الإطار عجسم الخزانة لحالو (بلا الفردة) */
   const wo=CAB?CAB.open:null;let _V=VB();if(CAB){_V=(CAB.open=false,VB());CAB.open=true;layout();render()}
-  const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`);c.setAttribute('preserveAspectRatio','xMidYMin meet');c.setAttribute('class','plate');
+  const c=document.getElementById('cv').cloneNode(true);{const q=c.querySelector('#sda');if(q)q.remove()}c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`);c.setAttribute('preserveAspectRatio','xMidYMin meet');c.setAttribute('class','plate');
   if(CAB){CAB.open=wo;layout();render()}
   c.querySelectorAll('[data-toggle],[data-cab="odoor"],[data-dsz],[data-vpdoc],#fing,#vpdocpill,#dszpill,#rpinpill').forEach(e=>e.remove());
   const nm=(document.getElementById('pname')||{}).value||'',pn=nm.trim()||'مشروع بلا اسم',dt=new Date(),ds=`${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}`;
@@ -4485,7 +4485,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   let bds=0;
   {const op=termPos(origin),sd=window.strokeSide&&b?strokeSide(m,origin,b):null;let ds=sd&&sd[origin]||0;
    /* الجزء يلي ماشي جنب السلك: من أي جهة منو مشي القلم */
-   const wq=wirePts(w),W2=wq&&wq.pts?(fwd?wq.pts:wq.pts.slice().reverse()):null;if(!ds&&op&&W2&&W2.length>1&&Math.abs(W2[1][0]-W2[0][0])<0.05){const y0=Math.min(W2[0][1],W2[1][1]),y1=Math.max(W2[0][1],W2[1][1]),N=m.slice(0,best.j+1).filter(p=>p.y>=y0&&p.y<=y1&&Math.abs(p.x-W2[0][0])<12);if(N.length>2){const v=N.reduce((s,p)=>s+p.x-W2[0][0],0)/N.length;if(Math.abs(v)>1)ds=Math.sign(v)}}
+   const wq=wirePts(w),W2=wq&&wq.pts?(fwd?wq.pts:wq.pts.slice().reverse()):null;if(!ds&&op&&W2&&W2.length>1&&Math.abs(W2[1][0]-W2[0][0])<0.05){const y0=Math.min(W2[0][1],W2[1][1]),y1=Math.max(W2[0][1],W2[1][1]),tn=m.findIndex(p=>Math.abs(p.x-m[0].x)>3),N=m.slice(0,Math.min(best.j+1,tn<0?1e9:tn)).filter(p=>p.y>=y0&&p.y<=y1&&Math.abs(p.x-W2[0][0])<12);if(N.length>2){const v=N.map(p=>p.x-W2[0][0]).sort((a,b)=>a-b)[N.length>>1];/* بس المشوار الماشي مع السلك قبل ما يلفّ الخط: اللفّة ما بتنحسب جهة */if(Math.abs(v)>1)ds=Math.sign(v)}}
    bds=ds;
    if(!ds&&op&&bp&&Math.abs(bp.x-op.x)>1)ds=Math.sign(bp.x-op.x);
    if(ds&&op&&Q.length>1&&Math.abs(Q[1].x-Q[0].x)<0.05&&Math.sign(O[0].x-Q[0].x)!==ds){off=-off;O=offset(Q,off)}}
@@ -4501,7 +4501,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     const path=[...O,...rest.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]);
     let br={p:w.id,fwd,off:+off.toFixed(2),n:O.length};if(!hitDuct(path)){const v=viaDuct(origin,b);if(v){path.splice(0,path.length,...v);br=null}}
     const nw={id:wid++,a:origin,b,color:m.c||curColor,g,path,num,br};if(bds)nw.sd={[origin]:bds};wires.push(nw);
-    askFix(`فرع من نفس البرغي، رقمو ${num||'-'}. ✨ صحّحت المسار جنب السلك.`,()=>{nw.br=null;nw.path=route(raw0)||[];render()});
+    /* الجهة مش واضحة: نفس الفرع من الجهة التانية (لسؤال «شمال/يمين؟») */
+    const ov=Q.length>1&&Math.abs(Q[1].x-Q[0].x)<0.05,cs=ov?Math.sign(O[0].x-Q[0].x):Math.sign(O[0].y-Q[0].y);
+    const alt=()=>{const O2=offset(Q,-off),l2=O2[O2.length-1],r2=straight(l2,ortho(l2,m.slice(best.j+1)),bp);return{path:[...O2,...r2.slice(0,-1)].map(p=>[r1(p.x),r1(p.y)]),br:{p:w.id,fwd,off:+(-off).toFixed(2),n:O2.length}}};
+    askFix(`فرع من نفس البرغي، رقمو ${num||'-'}. ✨ صحّحت المسار جنب السلك.`,()=>{nw.br=null;nw.path=route(raw0)||[];if(window.sideAsk)sideAsk(null);render()});
+    render();if(window.sideAsk)sideAsk(nw,br&&{t:origin,cs,ov,alt});return true
    }
    render();return true}
   /* ما خلص عبرغي: بيضل رسم، بس ملزوق جنب السلك */
@@ -4561,6 +4565,51 @@ window.strokeSide=strokeSide;
    P[i0][k]=+(P[i0][k]+o).toFixed(2);P[i1][k]=+(P[i1][k]+o).toFixed(2)};
   sh(w.a,true);sh(w.b,false);return q};
  window.__tshare=1;
+})();
+</script>
+<script>
+/* SIDEASK: «شمال / يمين؟» لما الخط يطلع من نص البرغي وعالبرغي سلك تاني: زرّين جنب البرغي نفسو. المقترح عليه ✓ والسلك مرسوم عليه،
+   والجهة التانية خط أزرق مقطّع. كبسة = اختيار؛ كمّلت رسم أو كبست برّا = بيضل المقترح. السلك الطالع بالعرض ← فوق/تحت */
+(function(){let A=null,dn=null;const F=document.getElementById('frame'),W=()=>A&&wires.find(w=>w.id===A.id);
+ const used=(w,t)=>wires.some(x=>x!==w&&(x.a===t||x.b===t));
+ const pts=(w,t)=>{const q=wirePts(w);if(!q||!q.pts||q.pts.length<2)return null;const P=q.pts.map(p=>p.slice());return w.a===t?P:P.reverse()};
+ const at=(w,t,d)=>{const o=w.sd;w.sd=Object.assign({},o,{[t]:d});try{return pts(w,t)}finally{if(o)w.sd=o;else delete w.sd}};
+ const vert=P=>Math.abs(P[1][0]-P[0][0])<0.05;
+ /* شو لازم نسأل عن هالبرغي؟ null = الجهة واضحة أو ما بتفرق */
+ function need(w,t){if(w.sd&&w.sd[t]||!used(w,t)||!termPos(t))return null;const P=pts(w,t),L=at(w,t,-1),R=at(w,t,1);if(!P||!L||!R)return null;const k=vert(P)?0:1;
+  if(Math.abs(L[0][k]-R[0][k])<0.2)return null;/* المقترح: لجهة البرغي التاني (جمبر 1→A1 من الشمال)، وإذا عنفس الخط ← متل ما البرنامج رسمو */
+  const T=termPos(t),O=termPos(w.a===t?w.b:w.a),dv=O?(k?O.y-T.y:O.x-T.x):0,dl=Math.abs(P[0][k]-L[0][k]),dr=Math.abs(P[0][k]-R[0][k]),def=Math.abs(dv)>1?Math.sign(dv):dl<=dr?-1:1;return{id:w.id,t,def,mid:(def<0?dl:dr)>0.05}}
+ function next(w,L){for(const t of L){const n=need(w,t);if(n){n.rest=L.slice(L.indexOf(t)+1);if(n.mid)w.sd=Object.assign({},w.sd,{[t]:n.def});return n}}return null}
+ window.sideAsk=function(w,br){A=null;if(w){if(br&&w.br){if(!(w.sd&&w.sd[br.t])&&br.cs)A={id:w.id,t:br.t,def:br.cs,br,rest:[w.b]}}if(!A)A=next(w,[w.a,w.b]);if(A&&A.mid){render();return}}draw()};
+ function other(w){if(!A.br)return at(w,A.t,-A.def);const a=termPos(w.a),b=termPos(w.b),N=A.br.alt(),raw=[...N.path,[b.x,b.y]],o=[raw[0]];o[0]=A.br.ov?[raw[0][0],a.y]:[a.x,raw[0][1]];
+  raw.slice(1).forEach(p=>{const q=o[o.length-1];if(Math.abs(q[0]-p[0])>0.05&&Math.abs(q[1]-p[1])>0.05)o.push([p[0],q[1]]);o.push(p)});return o}
+ function draw(){const old=svg.querySelector('#sda');if(old)old.remove();if(!A)return;const w=W(),T=w&&termPos(A.t);if(!w||!T||(w.a!==A.t&&w.b!==A.t)||!used(w,A.t)){A=null;return}
+  const P=pts(w,A.t),G=other(w);if(!P||!G)return;/* الفرع: أول جزء زحزحة صغيرة من البرغي لجنب أبوه */if(A.br&&P.length>2&&vert(P)!==A.br.ov)P.shift();const v=vert(P),k=1/pxMm(),n=d=>v?(d<0?'شمال':'يمين'):(d<0?'فوق':'تحت'),wd=d=>d===A.def?92:76,H=36;
+  const DS=items.filter(d=>d.type==='duct'||d.type==='vduct'),g=DWS?G:cutDuct(G,DS);
+  let h=g&&g.length>1?`<polyline data-sg="1" points="${g.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#1565c0" stroke-width="${Math.max(0.5,1.6*k)}" stroke-dasharray="${6*k} ${4*k}" pointer-events="none"/>`:'';
+  h+=`<circle cx="${T.x}" cy="${T.y}" r="6" fill="none" stroke="#ffb300" stroke-width="${Math.max(0.6,2*k)}" pointer-events="none"/>`;
+  /* المحل: عجنبين السلك، برّا حفّة القطعة من جهة طلوع السلك؛ وبيضلوا جوّا الشاشة */
+  const it=byId(+String(A.t).split(':')[0]),out=v?Math.sign(P[1][1]-P[0][1])||-1:Math.sign(P[1][0]-P[0][0])||1,gap=Math.max(14,Math.min(34,6*pxMm()))*k;
+  const C=v?[-1,1].map(d=>[T.x+d*(gap+wd(d)*k/2),(it?(out<0?Math.min(T.y,it.y):Math.max(T.y,it.y+it.h)):T.y)+out*(H/2+4)*k])
+   :[-1,1].map(d=>[(it?(out<0?Math.min(T.x,it.x):Math.max(T.x,it.x+it.w)):T.x)+out*50*k,T.y+d*(gap+H*k/2)]);
+  const M=svg.getScreenCTM().inverse(),f=F.getBoundingClientRect(),s=svg.getBoundingClientRect(),q=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(M)};
+  const a=q(Math.max(f.left,s.left)+4,Math.max(f.top,s.top)+4),b=q(Math.min(f.right,s.right)-4,Math.min(f.bottom,s.bottom,innerHeight)-4);
+  const x0=Math.min(...C.map((c,i)=>c[0]-wd(i?1:-1)*k/2)),x1=Math.max(...C.map((c,i)=>c[0]+wd(i?1:-1)*k/2)),y0=Math.min(...C.map(c=>c[1]))-H*k/2,y1=Math.max(...C.map(c=>c[1]))+H*k/2;
+  const seen=T.x>=a.x&&T.x<=b.x&&T.y>=a.y&&T.y<=b.y,dx=!seen?0:x0<a.x?a.x-x0:x1>b.x?b.x-x1:0,dy=!seen?0:y0<a.y?a.y-y0:y1>b.y?b.y-y1:0;
+  [-1,1].forEach((d,i)=>{const z=wd(d),on=d===A.def;h+=`<g data-side="${d}" role="button" style="cursor:pointer" transform="translate(${C[i][0]+dx} ${C[i][1]+dy}) scale(${k})"><rect x="${-z/2-4}" y="-22" width="${z+8}" height="44" fill="transparent"/><rect x="${-z/2}" y="${-H/2}" width="${z}" height="${H}" rx="18" fill="${on?'#2e7d32':'#1565c0'}" stroke="#fff" stroke-width="2"/><text y="6" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" direction="rtl" pointer-events="none">${on?'✓ ':''}${n(d)}</text></g>`});
+  svg.insertAdjacentHTML('beforeend','<g id="sda">'+h+'</g>')}
+ function pick(d){const w=W();if(!w){A=null;draw();return}const t=A.t,rest=A.rest||[];if(A.br&&d!==A.def&&w.br){const N=A.br.alt();w.path=N.path;w.br=N.br}
+  w.sd=Object.assign({},w.sd,{[t]:d});A=null;render();A=next(w,rest);render()}
+ window.addEventListener('pointerdown',e=>{if(!A)return;const g=e.target.closest&&e.target.closest('[data-side]');
+  if(g&&svg.contains(g)){e.preventDefault();e.stopImmediatePropagation();dn=null;pick(+g.dataset.side);return}
+  if(F.contains(e.target))dn=e.isPrimary?{x:e.clientX,y:e.clientY}:null},true);
+ /* كبسة برّا الزرّين ← بيضل المقترح (الزووم بإصبعين والسحب ما بيسكّروا السؤال، والرسم الجديد بيسكّرو) */
+ window.addEventListener('pointermove',e=>{if(A&&dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>8){dn.mv=true;if(curM&&curM.length>3){dn=null;A=null;draw()}}},true);
+ window.addEventListener('pointerup',()=>{if(A&&dn&&!dn.mv){A=null;draw()}dn=null},true);
+ const _r=render;render=function(){const x=_r.apply(this,arguments);try{draw()}catch(e){A=null}return x};
+ const _l=layout;layout=function(){const x=_l.apply(this,arguments);if(A)try{draw()}catch(e){}return x};
+ F.addEventListener('scroll',()=>{if(A)try{draw()}catch(e){}},{passive:true});
+ window.__side=()=>A&&{t:A.t,def:A.def,br:!!A.br};
 })();
 </script>
 <script>
