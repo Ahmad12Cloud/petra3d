@@ -299,7 +299,7 @@ function zoom(f){
  const fr=$('#frame'),s=byId(sel);
  let fx=(fr.scrollLeft+fr.clientWidth/2)/fr.scrollWidth,fy=(fr.scrollTop+fr.clientHeight/2)/fr.scrollHeight;
  if(s){const V=VB();fx=(s.x+s.w/2-V.x)/V.w;fy=(s.y+s.h/2-V.y)/V.h}
- Z=Math.max(1,Math.min(6,Z*f));layout();
+ Z=Math.max(1,Math.min(12,Z*f));layout();
  fr.scrollLeft=fx*fr.scrollWidth-fr.clientWidth/2;fr.scrollTop=fy*fr.scrollHeight-fr.clientHeight/2;
 }
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
@@ -723,7 +723,7 @@ function feedDelSvg(){const it=feedOf(wDel.id);if(!it)return'';const L=feedSegs(
 function wDelSvg(q){const n=wNearSeg(q.pts,wDel.x,wDel.y);if(!n)return'';const k=1/pxMm(),h=24*k,x=n.v?n.x:Math.max(h,Math.min(PW-h,n.x)),y=n.v?Math.max(h,Math.min(PH-h,n.y)):n.y;
  return `<g data-wdir="${n.v?'v':'h'}" transform="translate(${x} ${y}) rotate(${n.v?-90:0}) scale(${k})"><g data-wdel="${wDel.id}" style="cursor:pointer"><rect x="-32" y="-15" width="38" height="30" fill="transparent"/><rect x="-22" y="-6.5" width="27" height="13" rx="6.5" fill="#c62828" stroke="#fff" stroke-width="0.9"/><text x="-8.5" y="2.7" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none">حذف</text></g><g data-wdelx="1" style="cursor:pointer"><rect x="6" y="-15" width="30" height="30" fill="transparent"/><circle cx="14" cy="0" r="6.5" fill="#5d6773" stroke="#fff" stroke-width="0.9"/><path d="M11.7,-2.3 L16.3,2.3 M16.3,-2.3 L11.7,2.3" stroke="#fff" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/></g></g>`}
 /* السلك تحت الإصبع: عليه مباشرة، أو أقرب سلك ظاهر ضمن 12 بكسل إذا الكبسة عاللوح */
-function wireAt(e){const t=e.target.closest('[data-wire]');if(t)return +t.dataset.wire;if(e.target.closest('[data-id],[data-term],[data-toggle],[data-vpb],[data-arrow],[data-del],[data-delx],[data-handle],[data-fing],[data-dwb],[data-vpdoc],[data-wlab],[data-mdel],[data-mdelx]')||!svg.contains(e.target))return null;
+function wireAt(e){const t=e.target.closest('[data-wire]');if(t)return +t.dataset.wire;if(e.target.closest('[data-id],[data-term],[data-toggle],[data-vpb],[data-arrow],[data-del],[data-delx],[data-handle],[data-fing],[data-dwb],[data-vpdoc],[data-wlab],[data-mdel],[data-mdelx],[data-rpin],[data-rpinx]')||!svg.contains(e.target))return null;
  const p=pt(e),DS=items.filter(d=>d.type==='duct'||d.type==='vduct');let b=null,bd=12/pxMm();wires.forEach(w=>{const q=wirePts(w);if(!q)return;[q.pts,q.pts.slice().reverse()].forEach(P=>{const n=wNearSeg(cutDuct(P,DS),p.x,p.y);if(n&&n.d<bd){bd=n.d;b=w.id}})});return b}
 function delFeed(it){removeItem(it.id);sel=null;selW=null;wDel=null;syncWire();render();toast('انحذفت التغذية. «↶ رجوع» بيرجّعها.')}
 let wHold=null;const wHoldOff=()=>{if(wHold){clearTimeout(wHold.t);wHold=null}};
@@ -1253,7 +1253,7 @@ function startPinch(){
 }
 function doPinch(){
  const g=pinchGeom(),fr=$('#frame'),r=fr.getBoundingClientRect();
- Z=Math.max(1,Math.min(6,pinch.Z0*g.d/pinch.d0));layout();
+ Z=Math.max(1,Math.min(12,pinch.Z0*g.d/pinch.d0));layout();
  fr.scrollLeft=pinch.fx*fr.scrollWidth-(g.mx-r.left);fr.scrollTop=pinch.fy*fr.scrollHeight-(g.my-r.top);
 }
 $('#frame').addEventListener('pointerdown',e=>{
@@ -3177,7 +3177,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const wo=CAB?CAB.open:null;let _V=VB();if(CAB){_V=(CAB.open=false,VB());CAB.open=true;layout();render()}
   const c=document.getElementById('cv').cloneNode(true);c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`);c.setAttribute('preserveAspectRatio','xMidYMin meet');c.setAttribute('class','plate');
   if(CAB){CAB.open=wo;layout();render()}
-  c.querySelectorAll('[data-toggle],[data-cab="odoor"],[data-dsz],[data-vpdoc],#fing,#vpdocpill,#dszpill').forEach(e=>e.remove());
+  c.querySelectorAll('[data-toggle],[data-cab="odoor"],[data-dsz],[data-vpdoc],#fing,#vpdocpill,#dszpill,#rpinpill').forEach(e=>e.remove());
   const nm=(document.getElementById('pname')||{}).value||'',pn=nm.trim()||'مشروع بلا اسم',dt=new Date(),ds=`${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}`;
   const cab=CAB?`Rittal AX ${String(CAB.n).replace(/^AX\s*/,"")} · ${CAB.W}×${CAB.H}×${CAB.D} mm${CAB.ip?' · IP'+String(CAB.ip).replace(/^IP/,''):''}`:`${PW}×${PH} mm`;
   const PR=parts(),WR=wireRows(),pc=chunk(PR,26),wc=chunk(WR,26),dn=PR.filter(x=>x.at==='الباب').length,np=PR.reduce((s,x)=>s+(x.at==='جوّا'?x.n:0),0);
@@ -4290,6 +4290,49 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(!ok){const a=document.createElement('textarea');a.value=msg;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
   try{localStorage.removeItem('petra-req-draft')}catch(e){}D.classList.remove('show');
   if(/^https:\/\//.test(lk)){window.open(lk,'_blank');toast(ok?'انتسخت الرسالة. الصقها بالمحادثة وابعتها.':'ما قدرت انسخ، انسخ الطلب بإيدك.')}else toast(ok?'انتسخت الرسالة. حط رابط المحادثة مرة وحدة لتنفتح لحالها.':'ما قدرت انسخ.')};
+})();
+</script>
+<!-- RPIN: كبسة عالريلي ← فوقو «🔌 أرجل الريلي» و✕ (ناعم). الزر بيفتح لوحة فيها صورة القاعدة كبيرة مع الأرقام ملوّنة (بوبين، COM، NO، NC) وجدول الكونتاكتات. الأرقام من RLT (داتاشيت GEYA GR5 = Omron MY4). -->
+<style>
+#rpin{position:fixed;inset:0;z-index:88;background:#0007;display:none;align-items:flex-end;justify-content:center}#rpin.show{display:flex}
+#rpin .bx{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));direction:rtl;box-shadow:0 -6px 22px #0005}
+#rpin .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}#rpin .hd b{flex:1;font-size:16px}#rpin .x{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;font-weight:700}
+#rpin .wr{display:flex;gap:10px;align-items:flex-start;justify-content:center;margin-bottom:8px}#rpin #rping svg{width:118px;height:auto;background:#fff;border-radius:10px;display:block}#rpin #rpind{flex:1;max-width:240px}#rpin .dg{width:100%;height:auto;border-radius:10px;display:block}#rpin .dc{font-size:11.5px;opacity:.75;text-align:center;margin-top:4px}
+#rpin table{width:100%;border-collapse:collapse;font-size:13.5px}#rpin td,#rpin th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}#rpin th{font-size:12px;opacity:.75;font-weight:600}
+#rpin .k{display:inline-block;min-width:22px;padding:1px 5px;border-radius:9px;color:#fff;font-weight:700;direction:ltr}
+#rpin .lg{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;margin:8px 0 2px}#rpin .nt{font-size:12px;opacity:.75;line-height:1.6;margin-top:6px}
+</style>
+<div id="rpin"><div class="bx"><div class="hd"><b id="rpint"></b><button type="button" class="x" id="rpinx" aria-label="سكّر">✕</button></div><div class="wr"><div id="rping"></div><div id="rpind"></div></div><table id="rpinb"></table><div class="lg" id="rpinl"></div><div class="nt" id="rpinn"></div></div></div>
+<script>
+(function(){const $i=id=>document.getElementById(id),svg=$i('cv'),D=$i('rpin');let hid=null;
+ const FN={coil:['#7b1fa2','البوبين'],com:['#455a64','مشترك COM'],no:['#2e7d32','NO مفتوح'],nc:['#c62828','NC مسكّر']};
+ const fn=k=>{k=+k;return k>=13?'coil':k>=9?'com':k>=5?'no':'nc'};
+ const isR=it=>it&&it.type==='relay';
+ function open(it){const d=DEF[it.type]||{};$i('rpint').innerHTML=`🔌 أرجل الريلي <bdi dir="ltr">${d.label||''}</bdi>`;
+  const S=5,W=29*S,H=71*S;let g=`<svg viewBox="0 0 ${W} ${H}"><image href="${d.img}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" opacity=".55"/>`;
+  Object.keys(RLT).forEach(k=>{const [x,y]=RLT[k],c=FN[fn(k)][0];g+=`<circle cx="${x*S}" cy="${y*S}" r="12" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x*S}" y="${y*S+4.5}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${k}</text>`});
+  $i('rping').innerHTML=g+'</svg>';
+  /* منقولة متل ما هي عن الخريطة المطبوعة على غطا GEYA HH54P-MY4: لكل كونتاكت NC فوق (1-4)، NO بالنص (5-8)، COM تحت (9-12)، والذراع من COM لعند NC؛ والبوبين 13(−) (+)14 */
+  let m='<svg class="dg" viewBox="0 0 180 150" font-family="Arial" direction="ltr" style="direction:ltr"><rect width="180" height="150" fill="#fff"/><g fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="square">';let t='';
+  const B=(x,y)=>`<rect x="${x}" y="${y-1.6}" width="15" height="3.2" fill="#fff"/>`;
+  [1,2,3,4].forEach(i=>{const x=10+(i-1)*42;
+   m+=B(x,38)+`<path d="M${x+15},38 H${x+30} L${x+21},58 V96 H${x+15}"/>`+B(x,62)+B(x,96);
+   t+=`<text x="${x+7}" y="30" font-size="13" text-anchor="middle">${i}</text><text x="${x+7}" y="80" font-size="13" text-anchor="middle">${i+4}</text><text x="${x+7}" y="114" font-size="13" text-anchor="middle">${i+8}</text>`});
+  m+=`<path d="M44,128 H84 M100,128 H140"/><rect x="84" y="120" width="16" height="16" fill="#fff"/><path d="M58,128 V142 H92 V136"/></g><g fill="#222">${t}<text x="10" y="10" font-size="10" font-weight="700">HH54P</text><text x="170" y="10" font-size="10" font-weight="700" text-anchor="end">MY4</text><text x="26" y="132" font-size="12" text-anchor="middle">13(−)</text><text x="158" y="132" font-size="12" text-anchor="middle">(+)14</text></g></svg>`;
+  $i('rpind').innerHTML=m+'<div class="dc">خريطة التوصيل المطبوعة على غطا الريلي</div>';
+  const K=k=>`<span class="k" style="background:${FN[fn(k)][0]}">${k}</span>`;
+  $i('rpinb').innerHTML='<tr><th>كونتاكت</th><th>COM</th><th>NO</th><th>NC</th></tr>'+[1,2,3,4].map(i=>`<tr><td>${i}</td><td>${K(i+8)}</td><td>${K(i+4)}</td><td>${K(i)}</td></tr>`).join('')+`<tr><td>البوبين</td><td colspan="3">${K(13)} — ${K(14)}</td></tr>`;
+  $i('rpinl').innerHTML=Object.values(FN).map(([c,t])=>`<span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${c};vertical-align:-1px"></i> ${t}</span>`).join('');
+  $i('rpinn').innerHTML='بلا تيار: <bdi dir="ltr">COM</bdi> موصول مع <bdi dir="ltr">NC</bdi>. لما البوبين ياخد تيار: <bdi dir="ltr">COM</bdi> بيفصل عن <bdi dir="ltr">NC</bdi> وبيوصل مع <bdi dir="ltr">NO</bdi>. الأرقام حسب داتاشيت <bdi dir="ltr">GEYA GR5</bdi>، وهي نفس <bdi dir="ltr">Omron MY4</bdi>. البوبين إذا كان DC: <bdi>13</bdi> سالب و<bdi>14</bdi> موجب. مكانهم عالقاعدة تقديري، وجهد البوبين لازم يتأكد من القطعة نفسها.';
+  D.t=Date.now();D.classList.add('show')}
+ $i('rpinx').onclick=()=>D.classList.remove('show');D.onclick=e=>{if(e.target===D&&Date.now()-(D.t||0)>500)D.classList.remove('show')};
+ function pill(){const o=$i('rpinpill');if(o)o.remove();const it=byId(sel);if(!isR(it)){hid=null;return}if(hid===it.id)return;
+  const cx=it.x+it.w/2,cy=Math.max(9,it.y-10),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='rpinpill';
+  const k=Math.min(1,28/(16*(parseFloat(svg.style.width)||1)/VB().w));g.setAttribute('transform',`translate(${cx} ${cy+8}) scale(${k}) translate(${-cx} ${-cy-8})`);
+  g.innerHTML=`<g data-rpin="${it.id}" style="cursor:pointer"><rect x="${cx-34}" y="${cy-8}" width="56" height="16" rx="8" fill="#1e3a8a" opacity=".92" stroke="#fff" stroke-width="1"/><text x="${cx-6}" y="${cy+3}" font-size="7.4" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="rtl">🔌 أرجل الريلي</text></g><g data-rpinx="${it.id}" style="cursor:pointer"><rect x="${cx+22}" y="${cy-10}" width="20" height="20" fill="transparent"/><circle cx="${cx+31}" cy="${cy}" r="7" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${cx+28.6},${cy-2.4} L${cx+33.4},${cy+2.4} M${cx+33.4},${cy-2.4} L${cx+28.6},${cy+2.4}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/></g>`;svg.appendChild(g)}
+ $i('frame').addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('[data-rpin],[data-rpinx]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
+  if(a.dataset.rpinx){hid=+a.dataset.rpinx;pill();return}const it=byId(+a.dataset.rpin);if(it)open(it)},true);
+ const _r=render;render=function(){_r.apply(this,arguments);pill()};render();
 })();
 </script>
 </body>
