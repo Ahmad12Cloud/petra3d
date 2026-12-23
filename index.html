@@ -3300,8 +3300,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const r=[...g.values()];
   if(window.__door&&__door.list)__door.list().forEach(d=>r.push({n:1,name:d.name,model:d.model+(d.ct?' · '+d.ct:''),at:'الباب',tag:d.tag}));
   return r}
- function wireRows(){const F=typeof feedDirs==='function'?feedDirs():{},tn=window.__tName||(x=>x),CN=window.__CN||{};
-  const r=wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b;return{num:w.num??'',a:tn(a),b:tn(b),col:w.color,cn:CN[String(w.color).toLowerCase()]||'',g:w.g?w.g+' mm²':'',dir:!!f}});
+ function wireRows(){const F=typeof feedDirs==='function'?feedDirs():{},tn=window.__tName||(x=>x);
+  const r=wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b;return{num:w.num??'',a:tn(a),b:tn(b),col:w.color,cn:__cname(w.color)[0],g:w.g?w.g+' mm²':'',dir:!!f}});
   return r.sort((x,y)=>{const a=parseFloat(x.num),b=parseFloat(y.num);if(!isNaN(a)&&!isNaN(b)&&a!==b)return a-b;return String(x.num).localeCompare(String(y.num),'ar',{numeric:true})})}
  function build(){keep={sel,selW};sel=null;selW=null;if(window.__fam&&__fam.pclose)__fam.pclose();render();
   /* الصاجة من جوّا: الباب مفتوح، بس الإطار عجسم الخزانة لحالو (بلا الفردة) */
@@ -3419,7 +3419,6 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   [...items].sort((a,b)=>Math.abs(a.y-b.y)>20?a.y-b.y:a.x-b.x).forEach(it=>{const p=pre(it);if(p)T[it.id]='-'+(p==='X'?'X1':nx(p))});return T}
  const EN={contactor:'CONTACTOR 4P',mcb:'MCB 4P',timer:'ON-DELAY TIMER RELAY 2CO',timer1:'ON-DELAY TIMER RELAY 1CO',relay:'RELAY 14 PIN + SOCKET',aux:'AUXILIARY CONTACT 2NC',auxno:'AUXILIARY CONTACT 2NO',auxmix:'AUXILIARY CONTACT 1NO+1NC',lamp:'PILOT LAMP Ø22'};
  const DK={lamp:'PILOT LAMP',pbg:'PUSH BUTTON START (GREEN)',pbr:'PUSH BUTTON STOP (RED)',sel2:'SELECTOR SWITCH 0-1',sel3:'SELECTOR SWITCH 1-0-2'},LCE={W:'WHITE',G:'GREEN',R:'RED',Y:'YELLOW',B:'BLUE'};
- const CNE={'أسود':'BLACK','بني':'BROWN','أحمر':'RED','برتقالي':'ORANGE','أصفر':'YELLOW','أخضر':'GREEN','أزرق':'BLUE','بنفسجي':'VIOLET','رمادي':'GREY','أبيض':'WHITE','رمادي غامق':'DARK GREY'};
  function boq(TG){const g=new Map(),add=(key,o)=>{const x=g.get(key);if(x){x.n++;if(o.tag&&x.tags.indexOf(o.tag)<0)x.tags.push(o.tag)}else g.set(key,Object.assign({n:1,tags:o.tag?[o.tag]:[]},o))};
   items.forEach(it=>{const t=it.type,d=DEF[t]||{};if(/^src/.test(t))return;
    if(t==='rail'){add('rail'+Math.round(it.w),{en:`DIN RAIL TS35 · ${Math.round(it.w)} mm`,ar:'سكة DIN',b:'—',code:'TS35'});return}
@@ -3433,9 +3432,9 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   r.push({n:1,tags:[],en:`MOUNTING PLATE ${Math.round(PW)}x${Math.round(PH)} mm`,ar:'صاجة التركيب',b:'—',code:'—'});
   return r}
  function tn(t,TG,DT){if(t[0]==='D'){const m=/^D(\d+):(.+)$/.exec(t);return m?(DT[+m[1]]||'D'+m[1])+':'+m[2]:t}const i=t.indexOf(':'),it=byId(+t.slice(0,i));return it?(TG[it.id]||'?')+':'+t.slice(i+1):t}
- function wlist(TG){const F=typeof feedDirs==='function'?feedDirs():{},CN=window.__CN||{},DT={};
+ function wlist(TG){const F=typeof feedDirs==='function'?feedDirs():{},DT={};
   if(window.__door&&__door.list){const DV=__door.devs();__door.list().forEach((x,i)=>{if(DV[i])DT[DV[i].id]='-'+x.tag})}
-  return wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b,ca=CN[String(w.color).toLowerCase()]||'';return{num:w.num??'',a:tn(a,TG,DT),b:tn(b,TG,DT),col:w.color,ca,ce:CNE[ca]||'',g:w.g?w.g+' mm²':'—'}})
+  return wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b,[ca,ce]=__cname(w.color);return{num:w.num??'',a:tn(a,TG,DT),b:tn(b,TG,DT),col:w.color,ca,ce,g:w.g?w.g+' mm²':'—'}})
    .sort((x,y)=>{const a=parseFloat(x.num),b=parseFloat(y.num);if(!isNaN(a)&&!isNaN(b)&&a!==b)return a-b;return String(x.num).localeCompare(String(y.num),'en',{numeric:true})})}
  /* إطار اللوحة: شبكة 0-9 / A-F، وجدول العنوان تحت متل رسومات الشركة */
  function frame(o,ti,ta,folio,n){let s=RC(0,0,420,297,'none',0,'#fff');
@@ -4114,10 +4113,16 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const B=document.getElementById('wlb'),N=document.getElementById('wlbn'),S=document.getElementById('wlbs');let scope='one',hold=null,lg=null,rep=null,rep0=null;
  const W=()=>wires.find(x=>x.id===window.__wlab);
  /* شرح الرقم: لونو، من وين لوين، وكم سلك عنفس النقطة */
- const CN={'#222222':'أسود','#7b4a21':'بني','#d32f2f':'أحمر','#ef6c00':'برتقالي','#f2c500':'أصفر','#2e9d57':'أخضر','#1565c0':'أزرق','#6a1b9a':'بنفسجي','#8a8f96':'رمادي','#000000':'أسود','#ffffff':'أبيض','#444444':'رمادي غامق','#888888':'رمادي'};
+ /* أسماء ألوان الأسلاك (CNAME): الـ 50 لون، عربي وإنكليزي، بقائمة وحدة للـ Excel والـ PDF ومعلومات السلك (وافق عليها المهندس أحمد) */
+ const CNM={'#111111':['أسود','BLACK'],'#3d3d3d':['فحمي','CHARCOAL'],'#666666':['رمادي غامق','DARK GREY'],'#9e9e9e':['رمادي','GREY'],'#d4d4d4':['رمادي فاتح','LIGHT GREY'],'#7f0000':['خمري','MAROON'],'#b71c1c':['أحمر غامق','DARK RED'],'#e53935':['أحمر','RED'],'#ef5350':['أحمر فاتح','LIGHT RED'],'#ffab91':['سلموني','SALMON'],'#8a3b00':['برتقالي محروق','BURNT ORANGE'],'#e65100':['برتقالي غامق','DARK ORANGE'],'#fb8c00':['برتقالي','ORANGE'],'#ffa726':['برتقالي فاتح','LIGHT ORANGE'],'#ffcc80':['مشمشي','APRICOT'],'#8d6e00':['خردلي','MUSTARD'],'#f2c500':['أصفر','YELLOW'],'#ffeb3b':['أصفر ليموني','LEMON YELLOW'],'#fff176':['أصفر فاتح','LIGHT YELLOW'],'#fff9c4':['كريمي','CREAM'],'#0b3d1a':['أخضر غابي','FOREST GREEN'],'#1b7a3a':['أخضر غامق','DARK GREEN'],'#2e9d57':['أخضر','GREEN'],'#66bb6a':['أخضر فاتح','LIGHT GREEN'],'#c8e6c9':['نعناعي','MINT'],'#0d2b6b':['كحلي','NAVY BLUE'],'#1565c0':['أزرق','BLUE'],'#1e88e5':['أزرق زاهي','BRIGHT BLUE'],'#64b5f6':['أزرق فاتح','LIGHT BLUE'],'#bbdefb':['أزرق باهت','PALE BLUE'],'#004d55':['بترولي','PETROL'],'#00838f':['سماوي غامق','DARK CYAN'],'#00bcd4':['سماوي','CYAN'],'#4dd0e1':['سماوي فاتح','LIGHT CYAN'],'#b2ebf2':['سماوي باهت','PALE CYAN'],'#3b0a57':['باذنجاني','AUBERGINE'],'#6a1b9a':['بنفسجي','VIOLET'],'#8e24aa':['بنفسجي زاهي','BRIGHT VIOLET'],'#ba68c8':['بنفسجي فاتح','LIGHT VIOLET'],'#e1bee7':['ليلكي','LILAC'],'#3e2210':['بني قهوة','COFFEE BROWN'],'#5d3a1a':['بني غامق','DARK BROWN'],'#7b4a21':['بني','BROWN'],'#a1887f':['بني فاتح','LIGHT BROWN'],'#d7ccc8':['بيج','BEIGE'],'pe':['أصفر/أخضر (تأريض)','YELLOW/GREEN (PE)'],'#ffffff':['أبيض','WHITE'],'#e91e63':['زهري غامق','DARK PINK'],'#f48fb1':['زهري','PINK'],'#827717':['زيتي','OLIVE']};
+ Object.entries({'#222222':'#111111','#000000':'#111111','#d32f2f':'#e53935','#ef6c00':'#fb8c00','#8a8f96':'#9e9e9e','#888888':'#9e9e9e','#444444':'#666666'}).forEach(([a,b])=>CNM[a]=CNM[b]);/* ألوان لوحة «سلك» القديمة: نفس أسمائها */
+ /* لون من برّا القائمة (لوحات قديمة): أقرب لون إلو بالعين (Lab) */
+ const labOf=c=>{const x=labOf.c||(labOf.c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}));x.fillStyle='#010203';x.fillStyle=c;if(x.fillStyle==='#010203')return null;x.fillRect(0,0,1,1);const q=[...x.getImageData(0,0,1,1).data].slice(0,3).map(v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92}),f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116,X=f((q[0]*0.4124+q[1]*0.3576+q[2]*0.1805)/0.9505),Y=f(q[0]*0.2126+q[1]*0.7152+q[2]*0.0722),Z=f((q[0]*0.0193+q[1]*0.1192+q[2]*0.9505)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]};
+ const near={};function cname(c){const k=String(c??'').toLowerCase().replace(/\s/g,'');if(!k)return['',''];if(CNM[k])return CNM[k];if(near[k])return near[k];const L=labOf(k);if(!L)return['',''];let b=null,d=1e9;for(const q in CNM){if(q==='pe')continue;const M=labOf(q),e=Math.hypot(L[0]-M[0],L[1]-M[1],L[2]-M[2]);if(e<d){d=e;b=q}}return near[k]=CNM[b]}
+ window.__cname=cname;
  function tName(t){if(t[0]==='D'&&typeof doorTermName==='function')return doorTermName(t);const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1);if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (NC)':v<=8?' (NO)':' (COM)'}else if(isT(it.type)){r=/^A/.test(k)?' (التغذية)':k==='S'?' (التصفير)':({5:' (COM)',6:' (NC)',8:' (NO)'})[k[1]]||''}else if(typeof role==='function'&&role(it.type)==='R'){const v=+k;r=/^A/.test(k)||v===13&&d.terms.some(q=>q.k==='9')||v===14&&d.terms.some(q=>q.k==='9')?' (الملف)':d.terms.some(q=>q.k==='9')?(v<=4?' (NC)':v<=8?' (NO)':' (COM)'):({1:' (COM)',2:' (NC)',4:' (NO)'})[k[1]]||''}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
- function wInfo(w){const c=CN[String(w.color).toLowerCase()],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
- window.__wInfo=wInfo;window.__tName=tName;window.__CN=CN;
+ function wInfo(w){const c=cname(w.color)[0],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
+ window.__wInfo=wInfo;window.__tName=tName;
  function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
  function open(w){window.__wlab=w.id;if(selW!==w.id)selW=null;render();N.value=w.num??'';sug(w);setTimeout(()=>{try{N.focus();N.select()}catch(e){}},60);if(navigator.vibrate)navigator.vibrate(40)}
  function close(){window.__wlab=null;B.style.display='none';render()}
