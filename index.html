@@ -785,13 +785,18 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    if(R&&w.lt==null){fs=Math.min(fs,R.cap);const h=Math.min(3.2*wSize/100,R.cap)*1.3,c=R.e+(R.up?-1:1)*(3.6+h*0.5+R.lv*(h+0.7));lx=R.x;ly=c+fs*0.33}
    else if(w.lt!=null&&typeof wlAt==='function'){const P=wlAt(q.pts,w.lt);lx=P[0];ly=P[1]+fs*0.35}
    /* الرقم اللي بالنص ما بينكتب جوّا الكشكبل (الأرقام عالطرفين بتكفّي) */
+   /* السلك طالع من البرغي لكشكبل: رقمو بالفراغ بين القطعة والكشكبل (مش بنص طول السلك، اللي ممكن يكون بعيد) */
+   let gapP=false;
+   if(!R&&w.lt==null&&window.__wlab!==w.id)for(const Q of [q.pts,q.pts.slice().reverse()]){if(Q.length<2)continue;const A=Q[0],B=Q[1];if(Math.abs(A[0]-B[0])>0.05)continue;
+    const L=Math.abs(B[1]-A[1]),sg=Math.sign(B[1]-A[1]);let e=null;for(let t=0;t<=L;t+=0.5)if(inDuct(A[0],A[1]+sg*t)){e=t;break}
+    if(e==null||e<12)continue;lx=A[0];ly=A[1]+sg*e*0.7+fs*0.33;gapP=true;break}
    /* إذا وقع جوّا الكشكبل أو فوق قطعة: بيتنقّل عسلكو نفسو لأقرب محل برّا (متل أول الكشكبل، فوق القطعة مباشرة)، وإذا ما في محل ما بينكتب */
    const away=(!R&&inDuct(lx,ly-fs*0.35)&&!(DWS&&w.lt!=null)&&window.__wlab!==w.id)||(!R&&!hid&&w.lt==null&&window.__wlab!==w.id&&BD.some(d=>lx>d.x-1&&lx<d.x+d.w+1&&ly-fs*0.35>d.y-1&&ly-fs*0.35<d.y+d.h+1));
    let rot='';
    {const TW=f=>(ns.length*0.62+(gt?String(gt).length*0.37+1.6:0))*f+f*0.6,tw0=TW(fs),bh0=fs*1.3,cy0=ly-fs*0.33;
     /* سلك تاني ماشي جنبو بالطول (أقل من 16 mm): الأرقام كلها بالطول، متل بعض */
     const par=VS.some(v=>v.id!==w.id&&v.v&&Math.abs(v.cx-lx)<16&&v.y1>cy0-8&&v.y0<cy0+8)&&VS.some(v=>v.id===w.id&&v.v&&Math.abs(v.cx-lx)<0.5&&v.y1>cy0-1&&v.y0<cy0+1);
-    const hit=away||(!R&&w.lt==null&&(par||hitW(w.id,lx,cy0,tw0,bh0)||hitL(LM,lx,cy0,tw0,bh0)));
+    const hit=away||gapP||(!R&&w.lt==null&&(par||hitW(w.id,lx,cy0,tw0,bh0)||hitL(LM,lx,cy0,tw0,bh0)));
     let put=[lx,cy0,tw0,bh0];
     /* بيركب عسلك تاني أو رقم تاني: الرقم بيصغر لقدّ عرض سلكو وبينحط عسلكو نفسو (بالطول عالمقطع العمودي)، بأقرب محل فاضي */
     if(hit){const f2=Math.min(fs,Math.max(1.8,GW(w)*0.9)),tw2=TW(f2),bh2=f2*1.3,P=q.pts;let bs=null,bd=1e9;
