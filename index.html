@@ -5295,6 +5295,13 @@ window.strokeSide=strokeSide;
  window.__kw={ask,loosen,attach,loose:()=>wires.filter(isLoose)};render();
 })();
 </script>
+<!-- VKSIZE: قياس الجنكسيون مكتوب عالمربّع المعدني بنصو (6 / mm²). موكاب terminal_size_v1 «أ»، بموافقة المهندس أحمد 2026-12-24 -->
+<script>
+(function(){const _d=drawItem;drawItem=function(it){const g=_d.apply(this,arguments),v=it&&DEF[it.type]&&DEF[it.type].vk;if(!v)return g;
+ const n=String(v[0]),f=Math.min(it.w*.36,2.9),f1=n.length>1?f*.82:f,cx=it.x+it.w/2,cy=it.y+it.h/2,k=g.lastIndexOf('</g>');if(k<0)return g;
+ const t=(y,s,x)=>`<text x="${cx}" y="${y.toFixed(2)}" font-size="${s.toFixed(2)}">${x}</text>`;
+ return g.slice(0,k)+`<g data-vks="${it.id}" direction="ltr" font-weight="700" font-family="Arial" text-anchor="middle" fill="#111" pointer-events="none">${t(cy+f1*.12,f1,n)}${t(cy+f*.72,f*.5,'mm²')}</g>`+g.slice(k)};render()})();
+</script>
 <!-- LIVEVOLT: «⚡ وين الفولت؟»: خط أصفر بقلب كل سلك عليه فاز (موكاب live_wires_v1، بموافقة المهندس أحمد 2026-12-23) -->
 <script>
 /* الحساب من SIM نفسو: فاز واصل دغري، أو عبر حمل (ملف، لمبة، تايمر، حامي فولت) لنقطة مقطوعة عن النول.
