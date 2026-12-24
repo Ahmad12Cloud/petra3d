@@ -5894,6 +5894,42 @@ window.strokeSide=strokeSide;
  paint();const go=()=>{try{const TB=window.__tb,r=TB&&TB.r1,tl=r&&r.querySelector('.ttl');if(!localStorage.getItem('petra-tb-ac')){if(TB&&b.parentNode!==r)TB.put(b,r);localStorage.setItem('petra-tb-ac','1')}if(tl&&b.parentNode===r)tl.after(b)}catch(e){}paint()};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
 })();
 </script>
+<!-- WHEELZOOM: زوم اللابتوب: إصبعتين عالـ touchpad (wheel مع ctrlKey، وبـ Safari أحداث gesture) بيكبّروا اللوحة عند المؤشر، مش الصفحة. ومعو «ملاءمة الشاشة» ورقم الزوم. زوم التلفون بـ 36-touch-drag ما بينلمس. فحص wz.js -->
+<style>
+#zpl{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:14;direction:ltr;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0003}
+#zpl button{border:0;border-radius:0;background:none;color:var(--ink);font:700 15px/1 system-ui,sans-serif;padding:0 13px;height:38px;cursor:pointer}#zpl button+button,#zpl output+button{border-left:1px solid var(--line)}#zpl button:hover{background:#0b63c51f}
+#zpl output{min-width:62px;text-align:center;font:700 14px/38px system-ui,sans-serif;color:var(--ink);border-left:1px solid var(--line)}
+#zpl .e,html[lang=en] #zpl .a{display:none}html[lang=en] #zpl .e{display:inline}
+@media (hover:hover) and (pointer:fine) and (min-width:760px){#zpl{display:flex}}@media print{#zpl{display:none!important}}
+</style>
+<div id="zpl" data-notr="1"><button type="button" data-z="out" aria-label="تصغير">−</button><output aria-label="الزوم">100%</output><button type="button" data-z="in" aria-label="تكبير">＋</button><button type="button" data-z="fit"><span class="a" dir="rtl">⛶ ملاءمة الشاشة</span><span class="e">⛶ Fit to screen</span></button></div>
+<script>
+(function(){const fr=$('#frame'),pl=document.getElementById('zpl'),out=pl.querySelector('output');
+ const clamp=z=>Math.max(1,Math.min(48,z)); /* نفس حدود زوم التلفون: 1 = اللوحة كلها مبيّنة */
+ const sp=document.createElement('div');sp.style.cssText='position:absolute;width:1px;height:1px;pointer-events:none;display:none';fr.appendChild(sp);
+ let myZ=0,own=false,g0=null;const clear=()=>{if(sp.style.display==='none')return;svg.style.margin='';sp.style.display='none';fr.scrollLeft=fr.scrollTop=0};
+ /* أي زوم من محل تاني (التلفون، «ملاءمة»، القوائم): منرجّع مكان اللوحة العادي قبلو */
+ const L0=layout;layout=function(){if(!own&&Z!==myZ)clear();return L0.apply(this,arguments)};
+ /* النقطة يلي تحت المؤشر بتضل تحت المؤشر */
+ function at(f,x,y){if(!zoomOn){toast('الزووم مقفل. اضغط «🔍 زووم» لتفعله.');return}
+  const z=clamp(Z*f);if(z===Z)return;const m=svg.getScreenCTM();if(!m)return;let q;const t=performance.now();
+  /* نفس الحركة = نفس النقطة: لحتى تقريب البكسل ما يتجمّع */
+  if(g0&&t-g0.t<600&&Math.hypot(x-g0.x,y-g0.y)<3&&Z===myZ){q=g0.q;x=g0.x;y=g0.y;g0.t=t}else{const p=svg.createSVGPoint();p.x=x;p.y=y;q=p.matrixTransform(m.inverse());g0={x,y,q,t}}
+  /* L/T = وين لازم توقف حفّة اللوحة. إذا اللوحة أصغر من الشاشة ما في سكرول، فمنزيحها بـ margin، وsp بيوسّع السكرول لما تطلع من ميلة وحدة */
+  own=true;clear();Z=z;layout();own=false;myZ=z;if(z===1){centerBoard();return}
+  const n=q.matrixTransform(svg.getScreenCTM()),f0=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),L=b.left-f0.left-fr.clientLeft-(n.x-x),T=b.top-f0.top-fr.clientTop-(n.y-y),w=fr.clientWidth,h=fr.clientHeight;
+  svg.style.margin=Math.max(0,T)+'px 0 0 '+Math.max(0,L)+'px';sp.style.left=Math.max(0,w-Math.min(0,L)-1)+'px';sp.style.top=Math.max(0,h-Math.min(0,T)-1)+'px';sp.style.display='block';fr.scrollLeft=Math.max(0,-L);fr.scrollTop=Math.max(0,-T);g0.sl=fr.scrollLeft;g0.st=fr.scrollTop}
+ fr.addEventListener('scroll',()=>{if(g0&&!own&&(Math.abs(fr.scrollLeft-g0.sl)>2||Math.abs(fr.scrollTop-g0.st)>2))g0=null},{passive:true});
+ let acc=1,raf=0,px=0,py=0;const flush=()=>{raf=0;const f=acc;acc=1;at(f,px,py)},push=(f,x,y)=>{acc*=f;px=x;py=y;if(!raf)raf=requestAnimationFrame(flush)};
+ const onBoard=e=>e.target.closest&&fr.contains(e.target);
+ /* فتح الإصبعتين = deltaY سالب = تكبير. برّا اللوحة (الشريط، النوافذ): بس منمنع المتصفح يكبّر الصفحة */
+ window.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();if(e.buttons||!onBoard(e))return;const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);push(Math.exp(-Math.max(-25,Math.min(25,d))*.01),e.clientX,e.clientY)},{passive:false,capture:true});
+ /* Safari عالماك: ما بيبعت ctrlKey، بيبعت gesture. التلفون والآيباد (شاشة لمس) بيضلوا على زومهم */
+ if('ongesturestart' in window&&!navigator.maxTouchPoints){let g=1;window.addEventListener('gesturestart',e=>{e.preventDefault();g=1},{passive:false});window.addEventListener('gesturechange',e=>{e.preventDefault();const f=e.scale/g;g=e.scale;if(f>0&&onBoard(e))push(f,e.clientX,e.clientY)},{passive:false});window.addEventListener('gestureend',e=>e.preventDefault(),{passive:false})}
+ pl.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='fit'){$('#fit').click();return}const r=fr.getBoundingClientRect();at(b.dataset.z==='in'?1.25:.8,r.left+fr.clientWidth/2,r.top+fr.clientHeight/2)});
+ const show=()=>{const t=Math.round(Z*100)+'%';if(out.textContent!==t)out.textContent=t};new MutationObserver(show).observe(svg,{attributes:true,attributeFilter:['style']});show();
+})();
+</script>
 <!-- LANGWORDS: كلمات الترجمة (عربي ⇒ إنكليزي) (لائحة بيشيّكها المهندس أحمد والاستشاري: mockups/glossary_ar_en.pdf). # = رقم. النص بلا الرموز يلي قبلو وبعدو. الشغل نفسو بـ 86z-lang -->
 <script type="text/plain" id="lwords">
 محاكاة لوحة التوزيع ⇒ Distribution board simulator
