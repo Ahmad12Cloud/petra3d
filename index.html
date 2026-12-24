@@ -3367,7 +3367,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 #sdm .cl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:12.5px}#sdm .cl label{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line,#d5dae0);border-radius:8px;padding:4px 2px}#sdm .cl input{width:38px;height:26px;border:0;padding:0;background:none}
 #sdm .shk{display:flex;flex-direction:column;gap:4px;font-size:13.5px}#sdm .shk label{display:flex;gap:8px;align-items:center}#sdm .shk input{width:18px;height:18px}
 #sdm .nt{font-size:12px;color:var(--mut,#5d6773);margin-top:8px;line-height:1.6}
-@media print{#sdm{display:none!important}#prt .sdp{break-after:page;page-break-after:always;overflow:hidden;margin:0;padding:0}#prt .sdp:last-child{break-after:auto;page-break-after:auto}#prt .sdp svg{display:block;width:100%;height:100%}}
+@media print{#sdm{display:none!important}#prt .sdp{break-after:page;page-break-after:always;overflow:hidden;margin:0;padding:0}#prt .sdp:last-child{break-after:auto;page-break-after:auto}#prt .sdp>svg{display:block;width:100%;height:100%}}
 </style>
 <div id="sdm" aria-hidden="true"><div class="bx">
  <h3>📄 تصدير</h3>
@@ -3401,8 +3401,9 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 (function(){
  const M=document.getElementById('sdm'),P=document.getElementById('prt');if(!M||!P||!window.__pdf)return;
  const KEY='petra-sd-meta';let meta={};try{meta=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){meta={}}
- const SHK=[['toc','الفهرس'],['sch','المخطط الكهربائي (IEC)'],['lay','مخطط التركيب (Layout)'],['boq','جدول الكميات (BOQ)'],['wire','جدول الأسلاك']];
+ const SHK=[['toc','الفهرس'],['sch','المخطط الكهربائي (IEC)'],['lay','مخطط التركيب (Layout)'],['wv','منظر الأسلاك: اللوحة متل الشاشة (PDF بس)'],['boq','جدول الكميات (BOQ)'],['wire','جدول الأسلاك']];
  let opt={type:['file','sd','dxf','xls'].includes(meta.type)?meta.type:'sd',paper:meta.paper==='A3'?'A3':'A4',sheets:Array.isArray(meta.sheets)&&meta.sheets.length?meta.sheets:SHK.map(x=>x[0])};
+ if(!meta.wv&&!opt.sheets.includes('wv'))opt.sheets.push('wv');/* صفحات جديدة: مختارة أول مرة حتى لمين حافظ اختيارو قبلها */
  const $i=id=>document.getElementById(id),F=['proj','cli','des','dsg','chk'];
  function seg(id,k){M.querySelectorAll('#'+id+' button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt[k]);b.onclick=()=>{opt[k]=b.dataset.v;sync()}})}
  const NT={sd:'PDF للطباعة والإرسال، بالإنكليزي والعربي، بإطار الشركة واللوغو.',dxf:'ملف DXF لكل لوحة (وإذا أكتر من وحدة: ZIP). بتفتحو بـ AutoCAD أو AutoCAD LT، ومنو بتحفظو DWG. القياسات بالمليمتر، ومخطط التركيب بقياسو الحقيقي 1:1. كل نوع بطبقة (Layer) لحالو. الكتابة بالإنكليزي بس، لأنو الأوتوكاد بيقطّع الحروف العربية.',xls:'ملف Excel فيه 3 صفحات: جدول الكميات (BOQ)، جدول الأسلاك، ومعلومات المشروع.',file:'الـ PDF البسيط: صورة اللوحة مع جدول الأسلاك وقائمة القطع.'};
@@ -3665,16 +3666,55 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    out.push(s+g.s)});
   return out}
  window.__sd={open,close,get opt(){return opt},build:sdBuild};
+ /* WIRINGVIEW: صفحات «منظر الأسلاك» برسومات التنفيذ: اللوحة متل الشاشة بأسلاكها وأرقامها، وبعدها كل صف فيه أسلاك مكبّر.
+    نسخة من رسمة الشاشة نفسها (__pdf.build)، وأسلاك الكشكبل بتبيّن فيها دايماً. موكاب pdf_wiring_view_v1. فحص wv.js */
+ function wvPlate(){const get=()=>{const s=P.querySelector('svg.plate');return s?s.cloneNode(true):null};
+  if(DWS)return get();
+  const t0=window.toast;window.toast=()=>{};
+  try{__pdf.done();DWS=true;__pdf.build();return get()}finally{DWS=false;render();window.toast=t0}}
+ /* الصفوف: القطع يلي سنتراتها عنفس المستوى (السكة وقطعها)، من فوق لتحت */
+ function wvRows(){const cy=i=>i.y+i.h/2,ends=new Set();wires.forEach(w=>[w.a,w.b].forEach(t=>ends.add(String(t).split(':')[0])));
+  const dv=items.filter(i=>!/^(rail|duct|vduct|src)/.test(i.type)),rows=[];
+  items.filter(i=>i.type==='rail').sort((a,b)=>cy(a)-cy(b)).forEach(r=>{const o=rows.find(q=>Math.abs(q.c-cy(r))<r.h/2);if(!o)rows.push({c:cy(r),h:r.h/2,rail:1,d:[]})});
+  dv.slice().sort((a,b)=>cy(a)-cy(b)).forEach(i=>{let o=rows.filter(q=>Math.abs(q.c-cy(i))<Math.max(q.h,q.rail?0:i.h/2)).sort((a,b)=>Math.abs(a.c-cy(i))-Math.abs(b.c-cy(i)))[0];if(!o)rows.push(o={c:cy(i),h:i.h/2,rail:0,d:[]});o.d.push(i)});
+  rows.sort((a,b)=>a.c-b.c);let n=0,m=0;rows.forEach(r=>{r.no=r.rail?++n:++m;r.y0=Math.min(...r.d.map(i=>i.y));r.y1=Math.max(...r.d.map(i=>i.y+i.h));r.w=r.d.filter(i=>ends.has(String(i.id)))});
+  return rows}
+ /* قص الصف الطويل لأقسام (≤ 215 mm)، والقص دايماً بين قطعتين */
+ function wvCuts(r){const x0=Math.min(...r.w.map(i=>i.x)),x1=Math.max(...r.w.map(i=>i.x+i.w)),W=x1-x0,n=Math.max(1,Math.ceil(W/215)),d=r.d.slice().sort((a,b)=>a.x-b.x),c=[];
+  let e=-1e9;d.forEach(i=>{if(e>x0&&i.x>=e-.6&&i.x<x1)c.push((e+i.x)/2);e=Math.max(e,i.x+i.w)});
+  const cut=[x0-8];for(let k=1;k<n;k++){const t=x0+W*k/n,q=c.filter(v=>v>cut[cut.length-1]+20).sort((a,b)=>Math.abs(a-t)-Math.abs(b-t))[0];if(q)cut.push(q)}
+  cut.push(x1+8);return cut}
+ /* كل صفحة بأسماء (id) لحالها: قصّاصات الشاشة وتدريجاتها ما بتشتغل وقت الطباعة لأن الشاشة مخفية، فالصور كانت تنمطّ */
+ function own(h,n){const X=new Set();h.replace(/\sid="([^"]+)"/g,(m,i)=>X.add(i));return h.replace(/\sid="([^"]+)"/g,(m,i)=>` id="${i}_wv${n}"`).replace(/url\((&quot;|'|)#([^)&']+)\1\)/g,(m,q,i)=>X.has(i)?`url(#${i}_wv${n})`:m).replace(/href="#([^"]+)"/g,(m,i)=>X.has(i)?`href="#${i}_wv${n}"`:m)}
+ function wvSheets(){if(!wires.length)return[];const src=wvPlate();if(!src)return[];
+  src.removeAttribute('class');
+  const out=[],BX=[20,29,380,215];
+  const add=(en,ar,vb,zoom)=>{const k=Math.min(BX[2]/vb[2],BX[3]/vb[3]),w=vb[2]*k,h=vb[3]*k,c=src.cloneNode(true);
+   if(zoom)c.querySelectorAll('text').forEach(t=>{if(/^(DIN rail|Mounting|\d+×\d+$)/.test(t.textContent.trim()))t.remove()});
+   c.setAttribute('viewBox',vb.map(r1).join(' '));c.setAttribute('data-wv','1');c.setAttribute('style','overflow:hidden');
+   [['x',BX[0]+(BX[2]-w)/2],['y',BX[1]+(BX[3]-h)/2],['width',w],['height',h]].forEach(([a,v])=>c.setAttribute(a,r1(v)));
+   out.push(T(210,20,en,4.4,G,'middle','bold')+TA(210,26,ar,3.1,G,'m')+own(c.outerHTML,out.length))};
+  add('WIRING VIEW','منظر اللوحة مع الأسلاك',src.getAttribute('viewBox').split(/[\s,]+/).map(Number),0);
+  const rows=wvRows();
+  rows.forEach(r=>{if(!r.w.length)return;
+   const dk=items.filter(i=>i.type==='duct'&&i.x<r.w[0].x+r.w[0].w&&i.x+i.w>r.w[0].x),up=dk.map(i=>i.y+i.h).filter(v=>v<=r.y0+1).sort((a,b)=>b-a)[0],dn=dk.map(i=>i.y).filter(v=>v>=r.y1-1).sort((a,b)=>a-b)[0];
+   const lim=(v,m)=>Math.max(25,Math.min(80,v===undefined?m:v+4)),top=r.y0-lim(up===undefined?up:r.y0-up,45),bot=r.y1+lim(dn===undefined?dn:dn-r.y1,45);
+   const cut=wvCuts(r),n=cut.length-1;
+   for(let k=0;k<n;k++){let a=cut[k],w=cut[k+1]-a;if(w<130){const q=(130-w)/2;if(n===1){a-=q;w=130}}
+    add((r.rail?'WIRING VIEW · RAIL ':'WIRING VIEW · PART ')+r.no+(n>1?` (${k+1}/${n})`:''),(r.rail?'الصف ':'قسم ')+r.no+' مكبّر'+(n>1?` · القسم ${k+1} من ${n}`:''),[a,top,w,bot-top],1)}});
+  return out}
  function sdBuild(o2){const o=Object.assign({},meta,o2||{});const dt=new Date();o.date=`${String(dt.getDate()).padStart(2,'0')}-${String(dt.getMonth()+1).padStart(2,'0')}-${dt.getFullYear()}`;
   __pdf.build();
   const TG=tagsOf(),B=boq(TG),W=wlist(TG),bs=boqSheets(o,B),ws=wireSheetsReal(W);
   let list=[['TABLE OF CONTENTS','الفهرس',null,'toc']],SC=schSheets(TG);SC.forEach((b,i)=>list.push(['POWER & CONTROL DIAGRAM'+(SC.length>1?` (${i+1})`:''),'المخطط الكهربائي',b,'sch']));list.push(['LAYOUT','مخطط التركيب',layoutSheet(TG),'lay']);
+  const SL=Array.isArray(o.sheets)&&o.sheets.length?o.sheets:null;if(o.type!=='dxf'&&(!SL||SL.includes('wv')))wvSheets().forEach((b,i,a)=>list.push(['WIRING VIEW'+(a.length>1?` (${i+1})`:''),'منظر الأسلاك',b,'wv']));
   bs.forEach((b,i)=>list.push(['BOQ'+(bs.length>1?` (${i+1})`:''),'جدول الكميات',b,'boq']));
   ws.forEach((b,i)=>list.push(['WIRE LIST'+(ws.length>1?` (${i+1})`:''),'جدول الأسلاك',b,'wire']));
-  const SEL=Array.isArray(o.sheets)&&o.sheets.length?o.sheets:['toc','sch','lay','boq','wire'],fl=list.filter(r=>SEL.includes(r[3]));if(fl.length)list=fl;
+  const SEL=Array.isArray(o.sheets)&&o.sheets.length?o.sheets:['toc','sch','lay','wv','boq','wire'],fl=list.filter(r=>SEL.includes(r[3]));if(fl.length)list=fl;
   const n=list.length;
   const cols=[40,190,250,300,380];
-  if(list[0][3]==='toc')list[0][2]=table(40,30,cols,[['TITLE OF DRAWING','عنوان الرسمة'],['SHEET No','رقم اللوحة'],['DATE','التاريخ'],['STATUS','الحالة']],list,13,(r,y,k)=>T(43,y+6,r[0],3,K)+TA(188,y+10.6,r[1],2.6,GR,'r')+T(220,y+8.2,k+1,3,K,'middle')+T(275,y+8.2,o.date,2.8,K,'middle')+T(340,y+6,'SHOP DRAWING',2.6,K,'middle')+TA(340,y+10.6,'رسومات تنفيذ',2.3,GR,'m'));
+  const wn=list.filter(r=>r[3]==='wv').length,rows=list.map((r,k)=>[...r.slice(0,2),r[3]==='wv'&&wn>1?`${k+1}-${k+wn}`:k+1,r[3]]).filter((r,k)=>!(r[3]==='wv'&&k&&list[k-1][3]==='wv')).map(r=>r[3]==='wv'?['WIRING VIEW',...r.slice(1)]:r);
+  if(list[0][3]==='toc')list[0][2]=table(40,30,cols,[['TITLE OF DRAWING','عنوان الرسمة'],['SHEET No','رقم اللوحة'],['DATE','التاريخ'],['STATUS','الحالة']],rows,13,(r,y,k)=>T(43,y+6,r[0],3,K)+TA(188,y+10.6,r[1],2.6,GR,'r')+T(220,y+8.2,r[2],3,K,'middle')+T(275,y+8.2,o.date,2.8,K,'middle')+T(340,y+6,'SHOP DRAWING',2.6,K,'middle')+TA(340,y+10.6,'رسومات تنفيذ',2.3,GR,'m'));
   P.innerHTML=list.map((r,i)=>sheet(o,r[2],r[0],r[1],i+1,n,r[3])).join('');
   return n}
  function wireSheetsReal(W){const per=20,ch=[];for(let i=0;i<W.length;i+=per)ch.push(W.slice(i,i+per));if(!ch.length)ch.push([]);
@@ -3693,12 +3733,12 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.__sd.style=pageStyle;window.__sd.clean=clean;
  window.addEventListener('afterprint',clean);
  $i('sdx').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close()});
- $i('sdgo').onclick=()=>{F.forEach(f=>{meta[f]=$i('sd_'+f).value.trim()});meta.cpre=$i('sd_cpre').value;meta.col={};CK.forEach(([k])=>{meta.col[k]=$i('sdc_'+k).value});meta.type=opt.type;meta.paper=opt.paper;meta.sheets=opt.sheets.slice();try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}
+ $i('sdgo').onclick=()=>{F.forEach(f=>{meta[f]=$i('sd_'+f).value.trim()});meta.cpre=$i('sd_cpre').value;meta.col={};CK.forEach(([k])=>{meta.col[k]=$i('sdc_'+k).value});meta.type=opt.type;meta.paper=opt.paper;meta.sheets=opt.sheets.slice();meta.wv=1;try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}
   if((opt.type==='sd'||opt.type==='dxf')&&!opt.sheets.length){toast('اختار لوحة وحدة عالأقل.');return}
   close();
   if(opt.type==='dxf'&&window.__cadx){try{sdBuild();const n=__cadx.exportDXF(meta);toast(n>1?`انحفظ ملف ZIP فيه ${n} ملفات DXF.`:'انحفظ ملف DXF.')}catch(e){toast('ما زبط تصدير DXF: '+e.message)}finally{P.innerHTML='';__pdf.done()}return}
   if(opt.type==='xls'&&window.__cadx){try{const TG=tagsOf(),r=__cadx.exportXLSX(meta,boq(TG),wlist(TG));toast(`انحفظ ملف Excel: ${r.boq} بند و${r.wires} سلك.`)}catch(e){toast('ما زبط تصدير Excel: '+e.message)}return}
-  pageStyle();if(opt.type==='sd')sdBuild();else __pdf.build();setTimeout(()=>window.print(),120)};
+  pageStyle();if(opt.type==='sd')sdBuild();else __pdf.build();setTimeout(()=>window.print(),P.querySelector('[data-wv]')?700:120)};
 })();
 </script>
 <!-- CADEXPORT: تصدير DXF (بينفتح ويتعدّل بالأوتوكاد: mm، طبقات، ألوان الخطوط، كتابة إنكليزي) وExcel (جدول الكميات وجدول الأسلاك) — متل AutoCAD Electrical / EPLAN -->
