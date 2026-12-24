@@ -3327,7 +3327,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const wo=CAB?CAB.open:null;let _V=VB();if(CAB){_V=(CAB.open=false,VB());CAB.open=true;layout();render()}
   const c=document.getElementById('cv').cloneNode(true);{const q=c.querySelector('#sda');if(q)q.remove()}/* نسخة الطباعة: تخطيط PE بـ id لحالو (الأصلي مخفي وقت الطباعة) */{const q=c.querySelector('#pePat');if(q)q.id='pePatP';c.querySelectorAll('[stroke="url(#pePat)"],[fill="url(#pePat)"]').forEach(e=>['stroke','fill'].forEach(k=>{if(e.getAttribute(k)==='url(#pePat)')e.setAttribute(k,'url(#pePatP)')}))}c.removeAttribute('id');c.removeAttribute('style');c.setAttribute('viewBox',`${_V.x} ${_V.y} ${_V.w} ${_V.h}`);c.setAttribute('preserveAspectRatio','xMidYMin meet');c.setAttribute('class','plate');
   if(CAB){CAB.open=wo;layout();render()}
-  c.querySelectorAll('[data-toggle],[data-cab="odoor"],[data-dsz],[data-vpdoc],#fing,#vpdocpill,#dszpill,#rpinpill').forEach(e=>e.remove());
+  c.querySelectorAll('[data-toggle],[data-cab="odoor"],[data-dsz],[data-vpdoc],#fing,#vpdocpill,#dszpill,#rpinpill,#tpinpill').forEach(e=>e.remove());
   const nm=(document.getElementById('pname')||{}).value||'',pn=nm.trim()||'مشروع بلا اسم',dt=new Date(),ds=`${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}`;
   const cab=CAB?`Rittal AX ${String(CAB.n).replace(/^AX\s*/,"")} · ${CAB.W}×${CAB.H}×${CAB.D} mm${CAB.ip?' · IP'+String(CAB.ip).replace(/^IP/,''):''}`:`${PW}×${PH} mm`;
   const PR=parts(),WR=wireRows(),pc=chunk(PR,26),wc=chunk(WR,26),dn=PR.filter(x=>x.at==='الباب').length,np=PR.reduce((s,x)=>s+(x.at==='جوّا'?x.n:0),0);
@@ -4491,12 +4491,66 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   D.t=Date.now();D.classList.add('show')}
  $i('rpinx').onclick=()=>D.classList.remove('show');D.onclick=e=>{if(e.target===D&&Date.now()-(D.t||0)>500)D.classList.remove('show')};
  function pill(){const o=$i('rpinpill');if(o)o.remove();const it=byId(sel);if(!isR(it)){hid=null;return}if(hid===it.id)return;
-  const cx=it.x+it.w/2,cy=Math.max(9,it.y-10),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='rpinpill';
+  const [cx,cy]=window.__pillAt?__pillAt(it):[it.x+it.w/2,Math.max(9,it.y-10)],g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='rpinpill';
   const k=Math.min(1,28/(16*(parseFloat(svg.style.width)||1)/VB().w));g.setAttribute('transform',`translate(${cx} ${cy+8}) scale(${k}) translate(${-cx} ${-cy-8})`);
   g.innerHTML=`<g data-rpin="${it.id}" style="cursor:pointer"><rect x="${cx-34}" y="${cy-8}" width="56" height="16" rx="8" fill="#1e3a8a" opacity=".92" stroke="#fff" stroke-width="1"/><text x="${cx-6}" y="${cy+3}" font-size="7.4" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="rtl">🔌 أرجل الريلي</text></g><g data-rpinx="${it.id}" style="cursor:pointer"><rect x="${cx+22}" y="${cy-10}" width="20" height="20" fill="transparent"/><circle cx="${cx+31}" cy="${cy}" r="7" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${cx+28.6},${cy-2.4} L${cx+33.4},${cy+2.4} M${cx+33.4},${cy-2.4} L${cx+28.6},${cy+2.4}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/></g>`;svg.appendChild(g)}
- $i('frame').addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('[data-rpin],[data-rpinx]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
+ window.__rpinPill=pill;window.__rpinShow=()=>{hid=null;pill()};
+ window.addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('[data-rpin],[data-rpinx]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
   if(a.dataset.rpinx){hid=+a.dataset.rpinx;pill();return}const it=byId(+a.dataset.rpin);if(it)open(it)},true);
  const _r=render;render=function(){_r.apply(this,arguments);pill()};render();
+})();
+</script>
+<!-- TPIN: كبسة عالتايمر ← فوقو «🔌 تلامسات التايمر» و✕. الزر بيفتح لوحة 3 صفحات: التلامسات، كيف تبرمجو، والداتاشيت (دليل GEYA GRT8-A&B). للقراءة بس: الضبط بيضل من براغي البرمجة. وكمان: كبسة الريلي/التايمر بتشتغل و«محاة» أو «رسم» شغّالين (موكاب relay_timer_contacts_v1 وtimer_datasheet_v1). -->
+<style>
+#tpin{position:fixed;inset:0;z-index:88;background:#0007;display:none;align-items:flex-end;justify-content:center}#tpin.show{display:flex}
+#tpin .bx{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:90dvh;overflow:auto;border-radius:18px 18px 0 0;padding:0 14px calc(16px + env(safe-area-inset-bottom));direction:rtl;box-shadow:0 -6px 22px #0005}
+#tpin .tp{position:sticky;top:0;background:var(--card);padding:10px 0 8px;z-index:1}#tpin .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#tpin .hd b{flex:1;font-size:17px}#tpin .x{width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;font-weight:700}
+#tpin .tb{display:flex;gap:6px}#tpin .tb button{flex:1;padding:9px 2px;border-radius:10px;font-size:13.5px;font-weight:700;white-space:nowrap}#tpin .tb .on{background:#1565c0;color:#fff;border-color:#1565c0}
+#tpin .wr{display:flex;gap:12px;margin:4px 0 8px}#tpin .wr>svg{width:104px;flex:none;align-self:flex-start;background:#fff;border-radius:10px}#tpin .rt{flex:1;display:flex;flex-direction:column;gap:10px}
+#tpin .st{border:1.5px solid var(--line);border-radius:10px;overflow:hidden;text-align:center;padding-bottom:7px;background:#fff;color:#17212b}#tpin .ti{color:#fff;font-weight:700;font-size:14.5px;padding:5px;margin-bottom:8px}#tpin .st svg{height:112px;max-width:100%}#tpin .d2{font-weight:700;font-size:15px;margin-top:4px}
+#tpin .k{display:inline-block;min-width:26px;padding:1px 6px;border-radius:9px;color:#fff;font-weight:700;direction:ltr;text-align:center}
+#tpin table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}#tpin td,#tpin th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}#tpin th{font-size:12.5px;opacity:.8}#tpin .ds td{text-align:right;font-size:13.5px}#tpin .ds td:first-child{font-weight:700;width:40%}
+#tpin h4{margin:12px 0 8px;font-size:15px}#tpin .sp{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:14px;line-height:1.7}#tpin .sp>div{flex:1}#tpin .sp i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#1565c0;color:#fff;text-align:center;line-height:26px;font-weight:700;flex:none}#tpin .sp svg{width:112px;flex:none;background:#fff;border-radius:10px;border:1px solid var(--line)}
+#tpin .eq{background:#fff3cd;color:#17212b;border:1.5px solid #e0b000;border-radius:10px;text-align:center;font-weight:700;font-size:17px;padding:8px;margin:4px 0 8px}#tpin ul{margin:8px 0 0;padding-inline-start:18px;font-size:13.5px;line-height:1.8}
+#tpin .dg{display:block;width:100%;max-width:360px;margin:auto;background:#fff;border-radius:10px}#tpin .ph{display:flex;gap:8px}#tpin .ph a{flex:1;min-width:0}#tpin .ph img{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+</style>
+<div id="tpin" role="dialog"><div class="bx"><div class="tp"><div class="hd"><b id="tpint"></b><button type="button" class="x" id="tpinx" aria-label="سكّر">✕</button></div><div class="tb" id="tpinb"><button type="button" data-t="0">🔌 التلامسات</button><button type="button" data-t="1">⚙ كيف تبرمجو</button><button type="button" data-t="2">📄 الداتاشيت</button></div></div><div id="tpinc"></div></div></div>
+<script>
+(function(){const $i=id=>document.getElementById(id),svg=$i('cv'),F=$i('frame'),D=$i('tpin');let tid=null,cur=null;
+ const C={com:'#455a64',no:'#2e7d32',nc:'#c62828',a:'#7b1fa2',s:'#b26a00'},L=x=>`<bdi dir="ltr">${x}</bdi>`,K=(k,c)=>`<span class="k" style="background:${C[c]}">${k}</span>`;
+ const role=k=>k==='S'?'s':k[0]==='A'?'a':k[1]==='5'?'com':k[1]==='6'?'nc':'no';
+ const IM=d=>`<image href="${d.img}" width="152" height="690" preserveAspectRatio="none"`;
+ /* رمز دليل GEYA: المشترك تحت، NC وNO فوق، والذراع عالـ NC قبل الوقت وعالـ NO بعدو */
+ const sw=(X,on,[q,nc,no])=>{const h=`stroke="${on?C.no:C.nc}" stroke-width="2.6"`;return`<g transform="translate(${X} 0)"><g fill="none" stroke="#222" stroke-width="1.6"><path d="M6,20 V44 H12" ${on?'':h}/><path d="M34,20 V44 H28" ${on?h:''}/><path data-arm="${on?no:nc}" d="M20,92 V74 L${on?29:11},42" ${h}/></g><g fill="#fff" stroke="#222" stroke-width="1.3"><circle cx="6" cy="17" r="3"/><circle cx="34" cy="17" r="3"/><circle cx="20" cy="95" r="3"/></g><g font-size="11" font-weight="700" text-anchor="middle" fill="#222"><text x="6" y="10">${nc}</text><text x="34" y="10">${no}</text><text x="20" y="110">${q}</text></g></g>`};
+ const st=(c,on)=>`<div class="st"><div class="ti" style="background:${on?C.no:C.nc}">${on?'بعد':'قبل'} ما يخلص الوقت</div><svg viewBox="-4 0 ${c.length*52} 114" direction="ltr" style="direction:ltr">${c.map((n,i)=>sw(i*52,on,n)).join('')}</svg><div class="d2">${c.map(n=>L(n[0]+'–'+n[on?2:1])).join(' و ')} واصل</div></div>`;
+ const pg=[
+ (it,d,c)=>`<div class="wr"><svg viewBox="0 0 152 690">${IM(d)} opacity=".6"/>${d.px.map(([k,x,y])=>`<circle cx="${x}" cy="${y}" r="19.5" fill="${C[role(k)]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+7}" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">${k}</text>`).join('')}</svg><div class="rt">${st(c,0)}${st(c,1)}</div></div><table><tr><th>${L('COM')} مشترك</th><th>${L('NC')} مسكّر</th><th>${L('NO')} مفتوح</th></tr>${c.map(n=>`<tr><td>${K(n[0],'com')}</td><td>${K(n[1],'nc')}</td><td>${K(n[2],'no')}</td></tr>`).join('')}</table><table><tr><td>التغذية</td><td>${K('A1','a')} — ${K('A2','a')}</td></tr><tr><td>تصفير العدّ</td><td>${K('S','s')} مع ${K('A1','a')}</td></tr></table>`,
+ (it,d,c)=>{const no=c.map(n=>L(n[0]+'–'+n[2])).join(' و ');return`<div class="sp"><i>1</i><svg viewBox="0 255 152 110">${IM(d)}/></svg><div><b>البرغي الفوقاني = المدى</b><br>${L('1s · 10s · 1m · 10m')}<br>${L('1h · 10h · 1d · 10d')}<br><small>${L('ON')}: ${no} بيسكّر · ${L('OFF')}: بيفتح</small></div></div><div class="sp"><i>2</i><svg viewBox="0 328 152 92">${IM(d)}/></svg><div><b>البرغي التحتاني = النسبة</b><br>من ${L('10%')} لـ ${L('100%')}</div></div><div class="eq">الوقت = المدى × النسبة</div><table><tr><th>بدك</th><th>المدى</th><th>النسبة</th><th>الحساب</th></tr><tr><td>5 ثواني</td><td>${L('10s')}</td><td>${L('50%')}</td><td>${L('10s × 50% = 5s')}</td></tr><tr><td>8 دقايق</td><td>${L('10m')}</td><td>${L('80%')}</td><td>${L('10m × 80% = 8m')}</td></tr></table><h4>كيف بيشتغل (${L('A – Delay ON')})</h4><img class="dg" src="ds/grt8ab_delay_on.png" alt="مخطط الشغل من دليل GEYA"><ul><li>${L('Un')}: لما توصل الكهربا على ${L('A1–A2')} بيبلّش العدّ ${L('t')}.</li><li>${L('R')}: لما يخلص الوقت بيشتغل المخرج و${no} بيوصل.</li><li>${L('S')}: كبسة بتفصل المخرج وبتصفّر الوقت، ولما تشيل إيدك بيعدّ من جديد.</li></ul>`},
+ (it,d,c)=>{const two=it.type==='timer',r=(k,v,raw)=>`<tr><td>${k}</td><td>${raw?v:L(v)}</td></tr>`;return`<table class="ds">${r('الوظيفة','تأخير تشغيل '+L('(Delay ON)'),1)}${two?r('فولت التغذية',L('AC/DC 12–240V')+' أو '+L('AC 230V')+'<br><small>نسختين بالدليل: شوف الملصق عالقطعة</small>',1):r('فولت التغذية','AC/DC 12–240V (50–60Hz)')}${r('سماحية الفولت','−15% / +10%')}${two?r('الاستهلاك',L('AC 0.09–3VA / DC 0.05–1.7W')+'<br>نسخة '+L('230V')+': '+L('max. 6VA / 1.9W'),1):r('الاستهلاك','AC 0.09–3VA / DC 0.05–1.7W')}${r('المخرج',c.length+' × SPDT')}${r('أقصى تيار للتلامس','16A / AC1')}${r('فولت التلامس','250VAC / 24VDC')}${r('مدى الوقت','0.1s – 10 days, ON, OFF')}${r('دقة الضبط بالبرغي','10%')}${r('دقة التكرار','0.2%')}${r('وقت التصفير','max. 200ms')}${r('أكبر سلك',L('1×2.5 mm²')+' أو '+L('2×1.5 mm²')+'<br>مع '+L('sleeve')+': '+L('1×2.5 mm²'),1)}${r('عزم الشد','0.4 Nm')}${r('حرارة التشغيل','−20 … +55 °C')}${r('الحماية','IP40 / IP20 (terminals)')}${r('القياس','90 × 18 × 64 mm')}${r('المواصفات','EN 61812-1, IEC 60947-5-1')}</table><h4>الدليل الأصلي من ${L('GEYA')} (كبسة بتكبّر)</h4><div class="ph">${[1,2].map(i=>`<a href="ds/grt8ab_manual_${i}.webp" target="_blank" rel="noopener"><img src="ds/grt8ab_manual_${i}.webp" alt="صفحة ${i}"></a>`).join('')}</div>`}];
+ function show(n){const d=DEF[cur.type];$i('tpinc').innerHTML=pg[n](cur,d,tCts(cur));[...$i('tpinb').children].forEach((b,i)=>b.classList.toggle('on',i===n));D.firstChild.scrollTop=0}
+ function open(it){cur=it;$i('tpint').innerHTML='التايمر '+L(it.type==='timer'?'GRT8-A2':'GRT8-A1');show(0);D.t=Date.now();D.classList.add('show')}
+ $i('tpinb').onclick=e=>{const b=e.target.closest('[data-t]');if(b&&Date.now()-D.t>350)show(+b.dataset.t)};
+ $i('tpinx').onclick=()=>D.classList.remove('show');D.onclick=e=>{if(e.target===D&&Date.now()-D.t>500)D.classList.remove('show')};
+ const sc=()=>Math.min(1,28/(16*(parseFloat(svg.style.width)||1)/VB().w));
+ /* محل الزر: فوق القطعة، وإذا هالمحل برّا الشاشة بيضل جوّاها */
+ window.__pillAt=it=>{let x=it.x+it.w/2,y=Math.max(9,it.y-10);const m=svg.getScreenCTM(),r=F.getBoundingClientRect();if(!m||!r.width)return[x,y];const I=m.inverse(),q=(X,Y)=>{const p=svg.createSVGPoint();p.x=X;p.y=Y;return p.matrixTransform(I)};
+  const a=q(Math.max(0,r.left),Math.max(0,r.top)),b=q(Math.min(innerWidth,r.right),Math.min(innerHeight,r.bottom)),k=sc();if(it.x>b.x||it.x+it.w<a.x||it.y>b.y||it.y+it.h<a.y)return[x,y];
+  y=Math.max(y,a.y+20*k-8);const l=a.x+36*k,R=b.x-44*k;if(l<R)x=Math.min(Math.max(x,l),R);return[x,y]};
+ function pill(){const o=$i('tpinpill');if(o)o.remove();if(tid!==null&&sel!==tid)tid=null;const it=tid!==null&&byId(tid);if(!it||!isT(it.type))return;const [cx,cy]=__pillAt(it),k=sc(),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='tpinpill';g.setAttribute('transform',`translate(${cx} ${cy+8}) scale(${k}) translate(${-cx} ${-cy-8})`);
+  g.innerHTML=`<g data-tpin="${it.id}" style="cursor:pointer"><rect x="${cx-40}" y="${cy-8}" width="62" height="16" rx="8" fill="#1e3a8a" opacity=".92" stroke="#fff" stroke-width="1"/><text x="${cx-9}" y="${cy+2.6}" font-size="6.6" font-weight="700" text-anchor="middle" fill="#fff" pointer-events="none" direction="rtl">🔌 تلامسات التايمر</text></g><g data-tpinx="1" style="cursor:pointer"><rect x="${cx+22}" y="${cy-10}" width="20" height="20" fill="transparent"/><circle cx="${cx+31}" cy="${cy}" r="7" fill="#5d6773" stroke="#fff" stroke-width="1"/><path d="M${cx+28.6},${cy-2.4} L${cx+33.4},${cy+2.4} M${cx+33.4},${cy-2.4} L${cx+28.6},${cy+2.4}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" pointer-events="none"/></g>`;svg.appendChild(g)}
+ /* الكبسة = إصبع واحد، بلا حركة، وأقل من نص ثانية. المسكة والسحب والرسم والسلك بيضلوا متل ما هنّي */
+ let T=null;const dn=new Set();
+ window.addEventListener('pointerdown',e=>{dn.add(e.pointerId);const t=e.target,cl=s=>t.closest&&t.closest(s);T=null;
+  const a=cl('[data-tpin],[data-tpinx]');if(a){e.preventDefault();e.stopImmediatePropagation();if(a.dataset.tpinx){tid=null;pill()}else{const it=byId(+a.dataset.tpin);if(it)open(it)}return}
+  if(dn.size>1||(e.pointerType==='mouse'&&e.button)||!svg.contains(t)||cl('[data-rpin],[data-rpinx],[data-wire],[data-wlab],[data-dwire],[data-wdel],[data-wdelx],[data-knob],[data-del],[data-delx],[data-arrow],[data-mdel],[data-mdelx]'))return;
+  const g=cl('[data-id]'),it=g&&byId(+g.dataset.id);if(!it||!(it.type==='relay'||isT(it.type)))return;const p=pt(e);
+  if((drawMode||wireMode)&&terms(it).some(q=>Math.hypot(q.x-p.x,q.y-p.y)<3.5))return;/* عند البرغي = سلك */
+  T={it,id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),md:drawMode||eraseMode}},true);
+ const up=e=>{dn.delete(e.pointerId);const q=T;T=null;if(!q||e.type==='pointercancel'||q.id!==e.pointerId||Date.now()-q.t>500||Math.hypot(e.clientX-q.x,e.clientY-q.y)>8)return;
+  setTimeout(()=>{if(!byId(q.it.id))return;if(q.md){selW=null;sel=q.it.id}else if(sel!==q.it.id)return;if(isT(q.it.type)){tid=q.it.id;render()}else{if(q.md)render();__rpinShow()}},0)};
+ ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,up,true));
+ let ra=0;F.addEventListener('scroll',()=>{if(ra)return;ra=requestAnimationFrame(()=>{ra=0;if($i('rpinpill'))__rpinPill();if($i('tpinpill'))pill()})},{passive:true});
+ const _r=render;render=function(){const x=_r.apply(this,arguments);pill();return x};
 })();
 </script>
 <script>
@@ -4542,7 +4596,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 /* BRANCH: فرع من نفس البرغي (متل الريلي). إذا بلّشت الرسم عسلك موجود (أو عالبرغي ومشيت معو)، الخط الجديد
    بيطلع من البرغي اللي طالع منو هالسلك، بيمشي جنبو ملزوق (الفراغ بين الحفّتين 0.5 mm)،
    وبعدين بيكمّل متل ما رسمت. إذا خلص عبرغي بيصير سلك حقيقي برقم جديد لحالو (مش رقم الشبكة).
-   عالبرغي اللي طالع منو أكتر من سلك: دايرة سودا (نقطة وصل، IEC 60617). */
+   ما في دواير سودا عالبراغي (انشالت بقرار المهندس أحمد 2026-12-24). */
 (function(){
  const GAP=0.5,flat=w=>window.__flat?__flat(w):wirePts(w);
  const P2=p=>Array.isArray(p)?{x:p[0],y:p[1]}:p;
@@ -4630,11 +4684,6 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const hide=()=>{B.style.display='none';clearTimeout(fxT)};fxT=setTimeout(hide,9000);
   B.onclick=e=>{const t=e.target.closest('button[data-f]');if(!t)return;if(t.dataset.f==='raw'){undo();toast('✏ رجّعتو متل ما رسمت.')}hide()}}
  window.__askFix=askFix;window.__straight=straight;
- /* نقطة الوصل: دايرة عالبرغي اللي عليه أكتر من سلك */
- function jn(){const o=svg.querySelector('#jn');if(o)o.remove();const c={};wires.forEach(w=>[w.a,w.b].forEach(t=>{c[t]=(c[t]||0)+1}));let h='';
-  Object.keys(c).forEach(t=>{if(c[t]<2)return;const p=termPos(t);if(!p)return;h+=`<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="none" stroke="#111" stroke-width="0.55"/><circle cx="${p.x}" cy="${p.y}" r="0.9" fill="#111"/>`});
-  if(h)svg.insertAdjacentHTML('beforeend','<g id="jn" pointer-events="none">'+h+'</g>')}
- const _r=render;render=function(){const x=_r.apply(this,arguments);try{jn()}catch(e){}return x};
  /* رقم الفرع ما يركب فوق رقم أبوه: بيتزحزح عالخط نفسو */
  const _wp=wirePts;wirePts=function(w){const q=_wp.apply(this,arguments);if(!q||!w||!w.br||typeof w.br!=='object'||!q.pts)return q;const P=q.pts;let v=true;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.min(a[0],b[0])-0.5<=q.lx&&q.lx<=Math.max(a[0],b[0])+0.5&&Math.min(a[1],b[1])-0.5<=q.my&&q.my<=Math.max(a[1],b[1])+0.5){v=Math.abs(a[0]-b[0])<0.01;break}}
