@@ -778,7 +778,7 @@ function wiresSvg(){
   const dim=selW!=null&&selW!==w.id&&wires.some(x=>x.id===selW)?' opacity="0.3"':'';
   if(selW===w.id)g+=`<polyline data-toggle="1" points="${pts}" fill="none" stroke="${wDel&&wDel.id===w.id?'#ef4444':'#facc15'}" stroke-width="${sw0+3}" stroke-linejoin="round" opacity="0.85" pointer-events="none"/>`;
   const ED=wEdge(w.color);g+=`<polyline data-wedge="${w.id}" points="${pts}" fill="none" stroke="${ED}" stroke-width="${sw0+0.5}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/>`;
-  g+=`<polyline points="${pts}" fill="none" stroke="${wCol(w.color)}" stroke-width="${sw0}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/>`+(window.__lv?__lv(w,'polyline points',pts,sw0):'');
+  g+=`<polyline points="${pts}" fill="none" stroke="${wCol(w.color)}" stroke-width="${sw0}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"${dim}/><g data-wround="${w.id}" fill="none" stroke-linejoin="round" pointer-events="none"${dim}>${wShade((k,x)=>`<polyline data-sh="1" points="${pts}" stroke-width="${k}" ${x}/>`,wCol(w.color),sw0)}</g>`/* السلك مدوّر كلو، حتى بين كشكبلين (موكاب duct_hide_round_v1) */+(window.__lv?__lv(w,'polyline points',pts,sw0):'');
   const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');
 const OB=outBody(q.pts,BD),hid=OB.s0===null;
   [q.pts,q.pts.slice().reverse()].forEach((Q,qi)=>{const C=cutDuct(Q,DS,qi?q.xb:q.xa);(hid?[C]:outBody(C,BD).ps).forEach(L=>{const PP=L.map(p=>p.join(',')).join(' '),cap=hid?'round':'butt',G1=`<g fill="none" stroke-linejoin="round" stroke-linecap="${cap}" pointer-events="none"${dim}><polyline data-wedge="${w.id}" points="${PP}" stroke="${ED}" stroke-width="${sw0}"/><polyline data-wout="${w.id}" points="${PP}" stroke="${wCol(w.color)}" stroke-width="${sw0}"/>${wShade((k,x)=>`<polyline data-sh="1" points="${PP}" stroke-width="${k}" ${x}/>`,wCol(w.color),sw0)}${window.__lv?__lv(w,'polyline points',PP,sw0):''}</g>`;/* الفرع تحت أبوه، لحتى يبين طالع منو */if(window.__wPar&&__wPar(w)!=null)gfB+=G1;else gf+=G1;})});
@@ -4869,6 +4869,8 @@ window.strokeSide=strokeSide;
  window.__live=()=>wires.filter(w=>live(w.a)).map(w=>w.id);
  b.onclick=()=>{on=!on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);render();toast(on?'⚡ الخط الأصفر = السلك عليه فولت (فاز). بلا خط ما بتعني إنو آمن للّمس: افصل وقيس أول.':'⚡ «وين الفولت؟» مطفي.')};
  const TB=window.__tb;try{if(TB&&!localStorage.getItem('petra-tb-lv')){if(b.parentNode!==TB.r1)TB.put(b,TB.r1);localStorage.setItem('petra-tb-lv','1')}}catch(_){}
+ /* «👁 أسلاك الكشكبل» عالشريط الفوقاني جنبو، مرة وحدة بس (بعدها المستخدم بيقرر) */
+ try{const d=document.getElementById('dwsh');if(TB&&d&&!localStorage.getItem('petra-tb-dw')){if(d.parentNode!==TB.r1)TB.put(d,TB.r1);localStorage.setItem('petra-tb-dw','1')}}catch(_){}
 })();
 </script>
 </body>
