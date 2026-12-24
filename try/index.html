@@ -49,9 +49,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Petra تجريبي">
 <title>نسخة تجريبية · Petra 3D</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap">
+<link rel="preload" href="fonts/noto-arabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* الخط (Noto Sans Arabic، رخصة OFL) من نفس الموقع: ملف Google كان يوقّف فتح التطبيق */
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-math.woff2) format('woff2');unicode-range:U+0302-0303,U+0305,U+0307-0308,U+0310,U+0312,U+0315,U+031A,U+0326-0327,U+032C,U+032F-0330,U+0332-0333,U+0338,U+033A,U+0346,U+034D,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+03D1,U+03D5-03D6,U+03F0-03F1,U+03F4-03F5,U+2016-2017,U+2034-2038,U+203C,U+2040,U+2043,U+2047,U+2050,U+2057,U+205F,U+2070-2071,U+2074-209F,U+20D0-20DC,U+20E1,U+20E5-20EF,U+2100-2112,U+2114-2115,U+2117-2121,U+2123-214F,U+2190,U+2192,U+2194-21AE,U+21B0-21E5,U+21F1-21F2,U+21F4-2211,U+2213-2214,U+2216-22FF,U+2308-230B,U+2310,U+2319,U+231C-2321,U+2336-237A,U+237C,U+2395,U+239B-23B7,U+23D0,U+23DC-23E1,U+2474-2475,U+25AF,U+25B3,U+25B7,U+25BD,U+25C1,U+25CA,U+25CC,U+25FB,U+266D-266F,U+27C0-27FF,U+2900-2AFF,U+2B0E-2B11,U+2B30-2B4C,U+2BFE,U+3030,U+FF5B,U+FF5D,U+1D400-1D7FF,U+1EE00-1EEFF}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-symbols.woff2) format('woff2');unicode-range:U+0001-000C,U+000E-001F,U+007F-009F,U+20DD-20E0,U+20E2-20E4,U+2150-218F,U+2190,U+2192,U+2194-2199,U+21AF,U+21E6-21F0,U+21F3,U+2218-2219,U+2299,U+22C4-22C6,U+2300-243F,U+2440-244A,U+2460-24FF,U+25A0-27BF,U+2800-28FF,U+2921-2922,U+2981,U+29BF,U+29EB,U+2B00-2BFF,U+4DC0-4DFF,U+FFF9-FFFB,U+10140-1018E,U+10190-1019C,U+101A0,U+101D0-101FD,U+102E0-102FB,U+10E60-10E7E,U+1D2C0-1D2D3,U+1D2E0-1D37F,U+1F000-1F0FF,U+1F100-1F1AE,U+1F1E6-1F1FF,U+1F30D-1F30F,U+1F315,U+1F31C,U+1F31E,U+1F320-1F32C,U+1F336,U+1F378,U+1F37D,U+1F382,U+1F393-1F39F,U+1F3A7-1F3A8,U+1F3AC-1F3AF,U+1F3C2,U+1F3C4-1F3C6,U+1F3CA-1F3CE,U+1F3D4-1F3E0,U+1F3ED,U+1F3F1-1F3F3,U+1F3F5-1F3F7,U+1F408,U+1F415,U+1F41F,U+1F426,U+1F43F,U+1F441-1F442,U+1F444,U+1F446-1F449,U+1F44C-1F44E,U+1F453,U+1F46A,U+1F47D,U+1F4A3,U+1F4B0,U+1F4B3,U+1F4B9,U+1F4BB,U+1F4BF,U+1F4C8-1F4CB,U+1F4D6,U+1F4DA,U+1F4DF,U+1F4E3-1F4E6,U+1F4EA-1F4ED,U+1F4F7,U+1F4F9-1F4FB,U+1F4FD-1F4FE,U+1F503,U+1F507-1F50B,U+1F50D,U+1F512-1F513,U+1F53E-1F54A,U+1F54F-1F5FA,U+1F610,U+1F650-1F67F,U+1F687,U+1F68D,U+1F691,U+1F694,U+1F698,U+1F6AD,U+1F6B2,U+1F6B9-1F6BA,U+1F6BC,U+1F6C6-1F6CF,U+1F6D3-1F6D7,U+1F6E0-1F6EA,U+1F6F0-1F6F3,U+1F6F7-1F6FC,U+1F700-1F80B,U+1F810-1F847,U+1F850-1F859,U+1F860-1F887,U+1F890-1F8AD,U+1F8B0-1F8BB,U+1F8C0-1F8C1,U+1F8D0-1F8D8,U+1F900-1F90B,U+1F93B,U+1F946,U+1F984,U+1F996,U+1F9E9,U+1FA00-1FA6F,U+1FA70-1FA7C,U+1FA80-1FAC6,U+1FAC8,U+1FACC-1FADD,U+1FADF-1FAEB,U+1FAEF-1FAFA,U+1FB00-1FBFF}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d232b;--mut:#5d6773;--line:#d5dae0;--acc:#0b63c5;--bad:#c62828;--warn:#b26a00;--ok:#1b7a3d;--plate:#e9ecef}
 @media (prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1d232a;--ink:#e8ecf0;--mut:#9aa5b1;--line:#333c46;--acc:#5aa2ff;--bad:#ff6b6b;--warn:#ffb454;--ok:#59d08a;--plate:#2a3139}}
 *{box-sizing:border-box}
@@ -1044,6 +1049,9 @@ function drawItem(it,bad,ghost){
  }
  return g+'</g>';
 }
+/* LIGHT IMAGES (بند 3): الرسمة بتاخد w/<الاسم>.webp (نفس البكسلات، أخف بـ 7 مرات؛ tools/light.py). الأصلية بتضل، وبترجعلها لحالها إذا الخفيفة مش موجودة. */
+const LWX=new Set(),LW=s=>s.replace(/href="([\w.-]+)\.(png|jpe?g)"/g,(m,n)=>LWX.has(n)?m:`href="w/${n}.webp" data-lw="${m.slice(6,-1)}"`);
+document.addEventListener('error',e=>{const t=e.target,o=t&&t.dataset&&t.dataset.lw;if(!o||t.getAttribute('href')===o)return;LWX.add(o.replace(/\.\w+$/,''));t.setAttribute('href',o)},true);
 const DC='#7a8494',DCOK='#2e7d32',VDT='📐 القياسات بالـ mm: الفراغ بين الكشكبلين وطول الكشكبل وبعدو عن الحفّات، والبرتقاني لحد أول قطعة. بتروح لما تكبس برّا.';
 // خطوط المسافات: ستايل ناعم، رقم بس (بلا كتابات)، وأخضر لما الجهتين متساويين (بالنص)
 function dline(v,c,a,b,t,col){
@@ -1155,7 +1163,7 @@ function render(){
  }
  if(!items.length)s+=`<text x="${PW/2}" y="${PH/2}" font-size="16" text-anchor="middle" fill="var(--mut)">اضغط «كشكبل عمودي» مرتين ثم «سكة» من المكتبة تحت</text>`;
  if(CAB&&typeof cabOver==='function')s+=cabOver();
- svg.innerHTML=s;syncTimer();
+ svg.innerHTML=LW(s);syncTimer();
   if(SIM){
   if(SIM.short.length){out.unshift(['bad','⚠ ماس كهربائي (short circuit): '+SIM.short.join(' | ')+'. لا تعتمد هذا التوصيل.']);}
   vpNote(out);
@@ -1613,10 +1621,10 @@ function openPane(n){
  if(n&&cur===n){sd.classList.remove('open');sd.dataset.p=''}
  else if(n){sd.classList.add('open');sd.dataset.p=n}
  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+sd.dataset.p));
- document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',sd.classList.contains('open')&&b.dataset.pane===sd.dataset.p));
+ document.querySelectorAll('.tb[data-pane]').forEach(b=>b.classList.toggle('on',sd.classList.contains('open')&&b.dataset.pane===sd.dataset.p));
  layout();
 }
-document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>openPane(b.dataset.pane));
+document.querySelectorAll('.tb[data-pane]').forEach(b=>b.onclick=()=>openPane(b.dataset.pane));
 /* autosave */
 const AKEY='petra-panel-sim-auto';let at=null;
 let curProj='';
@@ -3259,7 +3267,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   let best=null;nb.forEach(i=>{[i.x+i.w,i.x-w].forEach(x=>{const d=Math.abs(x-r.x);if(d<=3&&free(x)&&(!best||d<best.d))best={x,d}})});
   if(best)r.x=Math.round(best.x*100)/100;return r};
  let T=null;
- const mini=(f,a)=>{const it={x:0,y:0,w:f.part.w,h:f.part.h,amp:a};return `<svg width="${Math.round(137*f.part.w/f.part.h)}" height="137" viewBox="0 0 ${f.part.w} ${f.part.h}"><image href="${f.part.src}" x="0" y="0" width="${f.part.w}" height="${f.part.h}" preserveAspectRatio="none"/>${famPrint(it,f)}</svg>`};
+ const mini=(f,a)=>{const it={x:0,y:0,w:f.part.w,h:f.part.h,amp:a};return `<svg width="${Math.round(137*f.part.w/f.part.h)}" height="137" viewBox="0 0 ${f.part.w} ${f.part.h}"><image href="${f.part.src}" x="0" y="0" width="${f.part.w}" height="${f.part.h}" preserveAspectRatio="none"/>${famPrint(it,f)}</svg>`.replace(/^[^]*$/,LW)};
  /* داتاشيت كل منتج لحالو (من كتالوج GEYA الرسمي للموديل نفسو؛ شوف datasheets/INDEX.md) */
  const UC='§';
  /* النص اللاتيني جوّا العربي بـ bdi لحتى ما ينقلب (17.8 × 81.2 mm)، و§ = شارة «غير مؤكد» */
@@ -4470,14 +4478,24 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 (function(){
  var top=true;try{top=window.top===window}catch(e){top=false}
  if(!top||!('serviceWorker' in navigator)||location.protocol!=='https:')return;
- var bar=document.getElementById('pwaup'),ver=null;
- document.getElementById('pwaupb').onclick=function(){location.reload()};
- function sig(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h}
- function check(){fetch('./index.html',{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(t===null)return;var s=sig(t);if(ver===null)ver=s;else if(s!==ver)bar.style.display='flex'}).catch(function(){})}
- navigator.serviceWorker.register('./sw.js').then(function(reg){reg.update()}).catch(function(){});
- check();
- document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+ var bar=document.getElementById('pwaup'),t0=Date.now(),used=false,fresh=false,hid=0,KR='petra-upd';
+ ['pointerdown','keydown'].forEach(function(k){addEventListener(k,function(){used=true},true)});
+ function go(){try{if(typeof persist==='function')persist();localStorage.setItem(KR,String(Date.now()))}catch(e){}location.reload()}
+ document.getElementById('pwaupb').onclick=go;
+ /* في شي مفتوح (نافذة، كتابة، رسم سلك)؟ ما منحدّث لحالنا */
+ function calm(){var a=document.activeElement,q=function(s){var e=document.querySelector(s);return e&&getComputedStyle(e).display!=='none'};return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!q('#sdm')&&!q('#acp')&&!(typeof pend!=='undefined'&&pend)&&!window.__svBad}
+ function may(){try{return Date.now()-(+localStorage.getItem(KR)||0)>6e5}catch(e){return false}}
+ /* نسخة جديدة نزلت بالخلفية: إذا التطبيق هلّق انفتح وما انلمس، بيتحدّث لحالو؛ وإلا الشريط، أو لما ترجعلو بعد دقيقة */
+ function got(){fresh=true;if(!used&&Date.now()-t0<15000&&calm()&&may())go();else bar.style.display='flex'}
+ navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='petra-new')got()});
+ navigator.serviceWorker.register('./sw.js').then(function(reg){return reg.update()}).catch(function(){});
+ function check(){var c=navigator.serviceWorker.controller;if(c)c.postMessage('petra-check')}
+ document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();return}if(fresh&&Date.now()-hid>6e4&&calm()&&may())go();else check()});
  setInterval(check,10*60*1000);
+ /* بعد ما يهدا التطبيق: صور كل القطع بتنزل بالخلفية (مرة وحدة، حوالي 2.5 MB)، لحتى القطعة تطلع دغري وتشتغل بلا نت. مع «توفير البيانات» ما بتنزل */
+ function warm(){var c=navigator.connection;if(!navigator.onLine||c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;var L={},k,d,n;for(k in DEF){d=DEF[k];n=/^([\w.-]+)\.(png|jpe?g)$/.exec(d&&(d.img||d.src)||'');if(n){L['w/'+n[1]+'.webp']=1;L['th/'+n[1]+'.webp']=1}}['contactor_front','relay_front','knob1','knob2'].forEach(function(n){L['w/'+n+'.webp']=1});
+  var l=Object.keys(L).sort(),v=String(l.length)+l.join().length;if(localStorage.getItem('petra-warm')===v)return;var bad=0;(function next(){var u=l.shift();if(!u){if(!bad)try{localStorage.setItem('petra-warm',v)}catch(e){}return}fetch(u).then(function(r){if(!r.ok&&r.status!==404)bad=1;return r.blob()}).catch(function(){bad=1}).then(function(){if(!bad)next()})})()}
+ setTimeout(warm,9000);
 })();
 </script>
 <!-- DUCTSZ: مقاسات الكشكبل المخرّم (28 مقاس رسمي) — نافذة الاختيار، زر «📐» عالكشكبل المحدّد، زر «▭ غطا» -->
@@ -4595,6 +4613,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const _r=render;render=function(){if(FX&&!fit.classList.contains('on'))FX=null;_r.apply(this,arguments);pill();bC.style.display=items.some(i=>i.type==='duct'||i.type==='vduct')?'':'none';bC.textContent=DCOV?'▭ شيل الغطا':'▭ غطا'};
  render();
  window.__dsz={open:openDsz,resize,fitCheck,fit:()=>fit,get sz(){return DSZ},get cov(){return DCOV}};
+})();
+</script>
+<!-- DUCT COVER (بند 4): الغطا بينحفظ مع المشروع (علامة cov عالكشكبل نفسو)، فبيطلع نفسو بكل جهاز. مشروع قديم بلا علامة = بلا غطا بكل الأجهزة، وما منكتب فيه شي لحالنا. إعداد الجهاز بيضل للوحة جديدة بس. -->
+<script>
+(function(){const D=()=>items.filter(i=>i.type==='duct'||i.type==='vduct'),pref=()=>{try{return localStorage.getItem('petra-ductcov')==='1'}catch(e){return false}};let last=DCOV,first=false;
+ /* تغيّر من زر الغطا = علامة عكل الكشكبلات. وإلا منقرا من المشروع؛ وكشكبل انزاد عمشروع معلّم بياخد نفس العلامة */
+ const _r=render;render=function(){const l=D(),k=l.find(i=>i.cov!==undefined);if(DCOV!==last||first&&l.length)l.forEach(i=>{i.cov=DCOV?1:0});else if(l.length){DCOV=k?!!k.cov:false;if(k)l.forEach(i=>{if(i.cov===undefined)i.cov=DCOV?1:0})}else DCOV=pref();last=DCOV;return _r.apply(this,arguments)};
+ const _a=addItem;addItem=function(t){first=(t==='duct'||t==='vduct')&&!D().length&&DCOV;try{return _a.apply(this,arguments)}finally{first=false}};
 })();
 </script>
 <!-- VPDOC: صفحة «📄 البرمجة والداتاشيت» لساعة GPS8-03 (63A و80A) — من ورقة البيانات اللي بالعلبة -->
@@ -5779,7 +5805,7 @@ window.strokeSide=strokeSide;
    if(s[n]&&hc(s[n])===hc(v)){r.same++;continue}let m=n;if(s[n]||M&&M.p[n]){m=free(n,s);r.two++}s[m]=v;r.add++}
   try{put(s)}catch(e){throw Error('full')}refreshList();if(S)sync();return r}
  const restore=async id=>{await rpc('trash_project',{p_id:id,p_trash:false});await sync()};
- window.__acc={on:f=>subs.push(f),sync,login,password,logout,check,left,save,load,keep,openP,rename,free,restore,loc,clearBoard,busy:()=>!!busy||again,state:()=>state,user:()=>S&&{id:S.uid,em:S.em,name:M&&M.names[S.uid]||''},must:()=>must,
+ window.__acc={dump,on:f=>subs.push(f),sync,login,password,logout,check,left,save,load,keep,openP,rename,free,restore,loc,clearBoard,busy:()=>!!busy||again,state:()=>state,user:()=>S&&{id:S.uid,em:S.em,name:M&&M.names[S.uid]||''},must:()=>must,
   info:n=>M&&M.p[n]||null,names:()=>M?M.names:{},big:()=>big,trash:()=>[...trash.map(r=>({id:r.id,n:r.name})),...Object.keys(M?M.p:{}).filter(n=>M.p[n].t).map(n=>({n,local:1}))],
   toTrash:n=>{persist();if(!M.p[n])M.p[n]={id:uid(),rev:0,h:''};M.p[n].t=1;msave();if(curProj===n)clearBoard();sync()},unTrash:n=>{delete M.p[n].t;msave()},
   copy:n=>{persist();const s=loc(),c=free(n+' ('+T('نسخة','copy')+')',s);s[c]=JSON.parse(JSON.stringify(s[n]));try{put(s)}catch(e){return null}refreshList();if(S)sync();return c}};
@@ -5791,6 +5817,31 @@ window.strokeSide=strokeSide;
  /* نافذة تانية مفتوحة: خروج أو دخول هونيك بينطبق هون */
  addEventListener('storage',e=>{if(leaving)return;if(e.key===SK){const c=jget(SK);if(S&&!c){leaving=true;items=[];wires=[];curProj='';setCab(null);document.getElementById('pname').value='';lastSer=autoSer();location.reload()}else if(c&&(!S||S.uid!==c.uid))location.reload();else S=c}else if(S&&e.key===mk()&&e.newValue){const c=jget(mk());if(c)M=Object.assign({p:{},parts:{},dp:{},names:{}},c)}});
  if(S){mload();document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(sync,300)):setTimeout(sync,300)}
+})();
+</script>
+<!-- SAFETY COPY (بند 7): نسخة احتياطية كاملة عالجهاز، لحالها، قبل أول تشغيل لنسخة الحسابات وقبل كل دخول على جهاز فيه شغل مش تبع حساب. ما بتنمسح، والاستعادة بتزيد وما بتستبدل شي. -->
+<style>
+#bks{position:fixed;inset:0;z-index:74;display:none;align-items:center;justify-content:center;padding:14px;background:#0008}#bks.on{display:flex}#bks>div{background:#fff;color:#1d232b;border-radius:16px;padding:18px;width:min(520px,100%);max-height:100%;overflow:auto;font-size:16px;line-height:1.6}#bks h3{margin:0 0 4px;font-size:19px}
+#bks .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #e6eaee;padding:10px 0}#bks .r span{flex:1 1 130px}#bks small{display:block;color:#555}#bks button{font:inherit;font-weight:700;min-height:44px;border:1.5px solid #aab3bd;border-radius:10px;background:#fff;color:#1d232b;padding:6px 14px;cursor:pointer}@media print{#bks{display:none!important}}
+</style>
+<div id="bks" role="dialog" aria-modal="true" data-notr="1"></div>
+<script>
+(function(){const A=window.__acc,el=document.getElementById('bks');if(!A)return;const T=(a,e)=>window.__lang&&__lang()==='en'?e:a,X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('petra-safe',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'at'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}}));
+ const tx=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('s',m),r=f(t.objectStore('s'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})),list=()=>tx('readonly',s=>s.getAll());
+ const body=o=>JSON.stringify([o.projects,o.parts]);
+ /* بيرجع true إذا في نسخة مكتوبة ومقروءة فعلاً (أو ما في شي ينحفظ) */
+ async function take(why){await __parts.ready;const o=A.dump(),n=Object.keys(o.projects).length;if(!n&&!o.parts.length)return true;const b=body(o),L=await list();if(L.some(x=>body(JSON.parse(x.j))===b))return true;const at=Date.now();await tx('readwrite',s=>s.put({at,why,n,j:JSON.stringify(o)}));const r=(await list()).find(x=>x.at===at);return !!r&&body(JSON.parse(r.j))===b}
+ const lg=A.login;A.login=async function(){if(!A.user()){let ok=false;try{ok=await take('login')}catch(e){console.warn('safe',e)}if(!ok)throw Error('nobackup')}return lg.apply(this,arguments)};
+ const close=()=>{el.classList.remove('on');el.innerHTML=''};
+ async function show(){const L=(await list().catch(()=>[])).reverse();el.innerHTML=`<div><h3>${T('النسخ الاحتياطية على هذا الجهاز','Backups on this device')}</h3><small>${T('الاستعادة تضيف المشاريع ولا تستبدل أي مشروع موجود.','Restoring adds projects and never replaces an existing one.')}</small>${L.map(x=>{const d=new Date(x.at);return `<div class="r"><span><b><bdi>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</bdi></b><small>${x.why==='login'?T('قبل تسجيل الدخول','Before signing in'):T('قبل التحديث','Before the update')} · ${T('عدد المشاريع','Projects')}: <bdi>${x.n}</bdi></small></span><button data-b="r" data-at="${x.at}">${T('استعادة','Restore')}</button><button data-b="d" data-at="${x.at}">${T('تنزيل','Download')}</button></div>`}).join('')||`<div class="r">${T('لا توجد نسخ احتياطية.','There are no backups.')}</div>`}<div style="text-align:end;margin-top:8px"><button data-b="x">${T('إغلاق','Close')}</button></div></div>`;el.classList.add('on')}
+ el.addEventListener('click',async e=>{const b=e.target.closest('[data-b]');if(!b){if(e.target===el)close();return}if(b.dataset.b==='x')return close();const x=(await list()).find(x=>x.at===+b.dataset.at);if(!x)return;
+  if(b.dataset.b==='d'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x.j],{type:'application/json'}));a.download='petra-backup-'+new Date(x.at).toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
+  b.disabled=true;try{const r=await A.load(x.j);close();toast(T('تمت الاستعادة. المشاريع المضافة: ','Restored. Projects added: ')+r.add+(r.same?T('، موجودة سابقًا: ',', already here: ')+r.same:''))}catch(e){b.disabled=false;toast(T('تعذّرت الاستعادة: ذاكرة الجهاز ممتلئة.','Could not restore: device storage is full.'))}});
+ const pl=document.getElementById('plist');if(pl){const b=document.createElement('button');b.id='bkb';b.type='button';b.dataset.notr='1';const f=()=>{const t='🛟 '+T('النسخ الاحتياطية','Backups');if(b.textContent!==t)b.textContent=t};pl.parentNode.appendChild(b);b.onclick=show;f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
+ /* أول تشغيل لهالنسخة: قبل ما يصير أي شي */
+ setTimeout(()=>{list().then(L=>{if(!L.length&&!A.user())return take('update')}).catch(e=>console.warn('safe',e))},1200);
+ window.__safe={take,list,show};
 })();
 </script>
 <!-- ACCOUNT PAGES (2أ): الدخول، مشاريعي، السلة، قائمة الحساب، الخروج، تصدير واستيراد (موكاب accounts_v3_login و accounts_v4_changes). المحرّك بـ 86u، والاسم والشعار من 86t. -->
@@ -5823,10 +5874,10 @@ window.strokeSide=strokeSide;
  let pg='',find='',pop='',dg='',file='',lefts=[],rpt=null,tw=null,run=0;
  const dev=d=>d==='التلفون'?T('التلفون','phone'):d==='اللابتوب'?T('اللابتوب','laptop'):X(d||''),tm=t=>{const d=new Date(t),n=new Date(),h=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return (k===0?T('اليوم ','today '):k===1?T('مبارح ','yesterday '):`<bdi>${d.getDate()}/${d.getMonth()+1}</bdi> `)+`<bdi>${h}</bdi>`};
  const who=i=>[tm(i.at),B(A.names()[i.by]||'؟'),dev(i.dev)].join(T('، ',', '));
- const ST=()=>({run:['⟳ '+T('عم يحفظ…','Saving…'),''],ok:['✓ '+T('كل شي محفوظ بالحساب','Everything is saved to your account'),'ok'],off:['⚠ '+T('محفوظ عالجهاز، ناطر النت','Saved on this device, waiting for a connection'),'wn'],dead:['⚠ '+T('ادخل مرة تانية ليكمّل الحفظ بالحساب','Sign in again to keep saving to your account'),'wn'],full:['⚠ '+T('ذاكرة الجهاز مليانة، في شي ما نزل','Device storage is full; some projects were not downloaded'),'wn'],big:['⚠ '+T('مشروع أكبر من الحد، محفوظ عالجهاز بس: ','Project over the size limit, saved on this device only: ')+A.big().join('، '),'wn'],err:['⚠ '+T('محفوظ عالجهاز، والحساب ما جاوب','Saved on this device; the account did not respond'),'wn'],must:['',''],out:['','']}[A.state()]);
+ const ST=()=>({run:['⟳ '+T('جارٍ الحفظ…','Saving…'),''],ok:['✓ '+T('تم حفظ جميع التغييرات','All changes saved'),'ok'],off:['✓ '+T('تم الحفظ على الجهاز، وستتم المزامنة عند عودة الاتصال','Saved on this device; it will sync when you are back online'),''],dead:['⟳ '+T('تم الحفظ على الجهاز. سجّل الدخول لمتابعة المزامنة','Saved on this device. Sign in to continue syncing'),''],full:['⚠ '+T('ذاكرة الجهاز ممتلئة. تعذّر حفظ بعض المشاريع','Device storage is full. Some projects could not be saved'),'wn'],big:['⚠ '+T('حجم المشروع يتجاوز الحد المسموح، وهو محفوظ على الجهاز فقط: ','Project exceeds the size limit and is saved on this device only: ')+A.big().join('، '),'wn'],err:['⟳ '+T('تم الحفظ على الجهاز. تعذّر الاتصال بالحساب، وستُعاد المحاولة تلقائيًا','Saved on this device. The account could not be reached; retrying automatically'),''],must:['',''],out:['','']}[A.state()]);
  const pill=()=>{const s=ST();return s[0]?`<span class="st ${s[1]}" id="acst">${X(s[0])}</span>`:''};
- const paint=()=>{const u=A.user(),s=A.state(),t=u?(s==='ok'?'✓ ':s==='run'?'⟳ ':'⚠ ')+T('مشاريعي','My projects'):'👤 '+T('دخول','Sign in');if(b.textContent!==t)b.textContent=t;b.title=u?ST()[0]:'';b.classList.toggle('wn',!!u&&s!=='ok'&&s!=='run');const e=q('#acst');if(e){const v=ST();e.className='st '+v[1];if(e.textContent!==v[0])e.textContent=v[0]}};
- const top=(l,back)=>`<div class="top"><img src="${Bd.logo}" alt=""><b>${X(Bd.name)}</b><i>${l}</i><span class="sp"></span><button data-k="${back||'x'}">${back?T('رجوع','Back'):T('الرسمة','Drawing')} ${T('←','→')}</button><button class="av" data-k="menu" aria-label="${T('قائمة الحساب','Account menu')}">${X((A.user().name||A.user().em||'؟').trim()[0]||'؟')}</button></div>`;
+ const paint=()=>{const u=A.user(),s=A.state(),bad=!!window.__svBad||s==='full'||s==='big',t=u?(bad?'⚠ ':s==='ok'?'✓ ':'⟳ ')+T('مشاريعي','My projects'):'👤 '+T('دخول','Sign in');if(b.textContent!==t)b.textContent=t;b.title=u?ST()[0]:'';b.classList.toggle('wn',!!u&&bad);const e=q('#acst');if(e){const v=ST();e.className='st '+v[1];if(e.textContent!==v[0])e.textContent=v[0]}};
+ A.paint=paint;const top=(l,back)=>`<div class="top"><img src="${Bd.logo}" alt=""><b>${X(Bd.name)}</b><i>${l}</i><span class="sp"></span><button data-k="${back||'x'}">${back?T('رجوع','Back'):T('الرسمة','Drawing')} ${T('←','→')}</button><button class="av" data-k="menu" aria-label="${T('قائمة الحساب','Account menu')}">${X((A.user().name||A.user().em||'؟').trim()[0]||'؟')}</button></div>`;
  const eye='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
  const pw=(id,l,ac)=>`<span class="pw"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${l}" aria-label="${l}" required><button type="button" data-k="eye" aria-label="${T('إظهار كلمة السر','Show password')}">${eye}</button></span>`;
  const head=`<img src="${Bd.logo}" alt=""><h2>${X(Bd.name)}</h2>`;
@@ -5857,7 +5908,7 @@ window.strokeSide=strokeSide;
   g.innerHTML=K.map((n,j)=>{const i=A.info(n);return `<div class="c${n===curProj?' cur':''}"><button class="o" data-k="open" data-n="${X(n)}"><canvas></canvas><span class="n">${B(n)}</span><small>${i&&i.at?who(i):T('عالجهاز','On this device')}</small></button>${L.has(n)&&A.state()!=='run'?`<span class="st wn">⟳ ${T('ناطر الحفظ بالحساب','Waiting to be saved')}</span>`:''}<button class="m" data-k="dots" data-n="${X(n)}" aria-label="${T('خيارات','Options')}">⋮</button></div>`}).join('')||`<div style="grid-column:1/-1">${find?T('ما في مشروع بهالاسم.','No project with this name.'):T('ما في مشاريع لسا.','No projects yet.')}</div>`;
   [...g.querySelectorAll('canvas')].forEach((c,j)=>draw(c,s[K[j]]))}
  const err=t=>{const e=q((dg?'.dg ':'')+'.er');if(e)e.textContent=t;else toast(t)};
- const why=e=>/other/.test(e.message)?T('هالجهاز فيه شغل حساب تاني. ادخل فيه واطلع منو أول، لحتى ما يختلط الشغل.','This device holds another account’s work. Sign in to that account and sign out first.'):e.s===400||e.s===401||/invalid.*credentials/i.test(e.message)?T('الإيميل أو كلمة السر غلط.','Wrong email or password.'):e.s===429?T('جرّبت كتير. استنى شوي وجرّب مرة تانية.','Too many attempts. Wait a little and try again.'):e.net?T('ما في اتصال بالحساب. تأكد من النت وجرّب مرة تانية.','No connection to the account. Check your internet and try again.'):T('ما زبطت. جرّب مرة تانية.','It did not work. Please try again.');
+ const why=e=>/nobackup/.test(e.message)?T('تعذّر إنشاء نسخة احتياطية على هذا الجهاز، لذلك أوقفنا الدخول حفاظًا على مشاريعك. أفرغ مساحة ثم أعد المحاولة.','A backup could not be created on this device, so sign-in was stopped to protect your projects. Free up space and try again.'):/other/.test(e.message)?T('هالجهاز فيه شغل حساب تاني. ادخل فيه واطلع منو أول، لحتى ما يختلط الشغل.','This device holds another account’s work. Sign in to that account and sign out first.'):e.s===400||e.s===401||/invalid.*credentials/i.test(e.message)?T('الإيميل أو كلمة السر غلط.','Wrong email or password.'):e.s===429?T('جرّبت كتير. استنى شوي وجرّب مرة تانية.','Too many attempts. Wait a little and try again.'):e.net?T('ما في اتصال بالحساب. تأكد من النت وجرّب مرة تانية.','No connection to the account. Check your internet and try again.'):T('ما زبطت. جرّب مرة تانية.','It did not work. Please try again.');
  const open=n=>{if(n!==curProj){if(!A.keep())return dlg('msg',{t:T('الجهاز ما قدر يحفظ الرسمة المفتوحة، فما غيّرنا شي.','This device could not save the open drawing, so nothing was changed.')});persist();if(!A.loc()[n])return;A.openP(n)}close()};
  async function leave(){dlg('wait');const r=await A.check();if(dg!=='wait')return;if(r.ok)dlg('out',{all:r.all});else{lefts=r.left.length?r.left:[T('ما قدرنا نتأكد من الحساب','Could not confirm with the account')];dlg('stuck',{why:r.why})}}
  b.onclick=()=>{if(!A.user()||A.state()==='dead'){show('login');return}if(A.must()){show('first');return}find='';show('list');A.sync()};
@@ -5894,6 +5945,51 @@ window.strokeSide=strokeSide;
  paint();const go=()=>{try{const TB=window.__tb,r=TB&&TB.r1,tl=r&&r.querySelector('.ttl');if(!localStorage.getItem('petra-tb-ac')){if(TB&&b.parentNode!==r)TB.put(b,r);localStorage.setItem('petra-tb-ac','1')}if(tl&&b.parentNode===r)tl.after(b)}catch(e){}paint()};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
 })();
 </script>
+<!-- SAVE BUTTON: «💾 حفظ» وتنزيل ملف المشروع وPDF بشريط الرسمة (موكاب save_button_v1). الحفظ التلقائي متل ما هو؛ هون التأكيد إنو انكتب فعلاً عالجهاز، والرسالة. -->
+<style>
+#svb{background:#0b62d0;color:#fff;border-color:#0b62d0;font-weight:700}#svb.k{background:#1b7a3d;border-color:#1b7a3d}
+#svm{position:fixed;z-index:60;left:50%;transform:translateX(-50%);display:none;pointer-events:none;background:#e7f6ec;color:#14532d;border:1.5px solid #86c79b;border-radius:12px;padding:9px 16px;font-weight:700;font-size:15px;line-height:1.5;box-shadow:0 6px 18px #0003;text-align:center;width:max-content;max-width:calc(100vw - 24px)}
+#svm.on{display:block}#svm.b{background:#fde8e8;color:#991b1b;border-color:#e08a8a}#svm.n{background:#fff;color:#1d232b;border-color:#aab3bd}
+#svp{position:fixed;z-index:61;display:none;background:#fff;border:1.5px solid #8a94a0;border-radius:12px;box-shadow:0 10px 30px #0004;overflow:hidden}#svp.on{display:block}
+#svp button{display:block;width:100%;min-height:48px;border:0;border-radius:0;background:#fff;color:#1d232b;font-weight:700;font-size:16px;padding:12px 18px;text-align:start}#svp button+button{border-top:1px solid #e6eaee}
+@media print{#svm,#svp{display:none!important}}
+</style>
+<div id="svm" role="status" aria-live="polite" data-notr="1"></div><div id="svp" data-notr="1"><button type="button" data-svk="f"></button><button type="button" data-svk="p"></button></div>
+<script>
+(function(){const A=window.__acc,$i=id=>document.getElementById(id),top=$i('top');if(!A||!top)return;
+ const T=(a,e)=>window.__lang&&__lang()==='en'?e:a,mq=matchMedia('(min-width:760px)'),m=$i('svm'),pop=$i('svp');
+ const mk=id=>{const b=document.createElement('button');b.id=id;b.type='button';b.dataset.notr='1';b.textContent='…';top.appendChild(b);return b},sv=mk('svb'),ex=mk('svx'),fl=mk('svf');let kt=0,mt=0,run=0;
+ const say=(t,c)=>{m.className=(c||'')+' on';m.textContent=t;m.style.top=top.getBoundingClientRect().bottom+8+'px';clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('on'),c==='b'?8000:3000)};
+ const name=(b,t)=>{if(b.textContent!==t)b.textContent=t};
+ const paint=()=>{name(sv,sv.classList.contains('k')?'✓ '+T('تم الحفظ','Saved'):'💾 '+T('حفظ','Save'));name(ex,'⬇ '+T('تصدير','Export'));name(fl,'⬇ '+T('تنزيل ملف المشروع','Download project file'));ex.style.display=mq.matches?'none':'';fl.style.display=mq.matches?'':'none';name(pop.children[0],'⬇ '+T('تنزيل ملف المشروع','Download project file'));name(pop.children[1],'📄 PDF');if(mq.matches)pop.classList.remove('on')};
+ const FULL=()=>T('تعذّر الحفظ: ذاكرة الجهاز ممتلئة. نزّل ملف المشروع حتى لا تفقد عملك.','Not saved: device storage is full. Download the project file so your work is not lost.');
+ /* انكتب فعلاً؟ منقرا من ذاكرة الجهاز ومنقارن */
+ const wrote=()=>{try{if(localStorage.getItem(AKEY)!==autoSer())return false;if(!curProj)return true;const v=(store()||{})[curProj];return !!v&&JSON.stringify([v.items,v.wires,v.cab||null])===JSON.stringify([items,wires,CAB||null])}catch(e){return false}};
+ const mark=x=>{const c=!!window.__svBad!==x;window.__svBad=x;if(c&&A.paint)A.paint();return c};
+ /* الحفظ التلقائي كان يسكت إذا الذاكرة ممتلية: هلّق بينقال */
+ const p0=persist;persist=function(){if(autoSer()===lastSer)return;p0();if(wrote())mark(false);else{lastSer=null;if(mark(true))say(FULL(),'b')}};
+ async function save(){const id=++run;pop.classList.remove('on');if(!curProj&&!items.length&&!wires.length){say(T('اللوحة فارغة. لا يوجد ما يمكن حفظه.','The panel is empty; there is nothing to save.'),'n');return}
+  const kept=A.keep();if(kept){lastSer=null;persist()}if(!kept||!wrote()){mark(true);say(FULL(),'b');return}mark(false);
+  sv.classList.add('k');paint();clearTimeout(kt);kt=setTimeout(()=>{sv.classList.remove('k');paint()},2000);
+  const on=T('✓ تم الحفظ على الجهاز','✓ Saved on this device'),off=T('✓ تم الحفظ على الجهاز، وستتم المزامنة عند عودة الاتصال','✓ Saved on this device; it will sync when you are back online');
+  if(!A.user()){say(on);return}if(!navigator.onLine){say(off);return}say(on);
+  const t0=Date.now();try{do await A.sync();while(A.busy()&&Date.now()-t0<20000&&await new Promise(r=>setTimeout(()=>r(true),200)))}catch(e){}if(id!==run||!A.user())return;
+  const s=A.state();if(s==='off')say(off);else if(s==='ok'&&!A.left().includes(curProj))say(T('✓ تم الحفظ على الجهاز وفي الحساب','✓ Saved on this device and in your account'));else if(s==='dead')say(T('✓ تم الحفظ على الجهاز. سجّل الدخول لمتابعة المزامنة','✓ Saved on this device. Sign in to continue syncing'));else if(s==='big'&&A.big().includes(curProj))say(T('✓ تم الحفظ على الجهاز فقط. حجم المشروع يتجاوز الحد المسموح في الحساب','✓ Saved on this device only. The project exceeds the account size limit'),'n');else if(s==='err')say(T('✓ تم الحفظ على الجهاز. تعذّر الاتصال بالحساب، وستُعاد المحاولة تلقائيًا','✓ Saved on this device. The account could not be reached; retrying automatically'))}
+ /* ملف المشروع المفتوح بس، ومعو القطع المضافة يلي فيه. نفس صيغة «تصدير كل مشاريعي»، فبيرجع من «استيراد من ملف» */
+ function file(){pop.classList.remove('on');if(!curProj&&!items.length&&!wires.length){say(T('اللوحة فارغة. لا يوجد ما يمكن تنزيله.','The panel is empty; there is nothing to download.'),'n');return}
+  A.keep();const o=A.dump(),n=curProj||Object.keys(o.projects).pop(),v=JSON.parse(JSON.stringify({items,wires,wid,wSize,cab:CAB})),ty=new Set(v.items.map(i=>i.type));o.projects={[n]:v};o.parts=o.parts.filter(p=>ty.has(p.id));
+  const f=n.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').slice(0,80)+'.json',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=f;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);say(T('تم تنزيل الملف: ','File downloaded: ')+'\u2068'+f+'\u2069')}
+ const pdf=()=>{pop.classList.remove('on');$i('pdfbtn').click()};
+ sv.onclick=save;fl.onclick=file;ex.onclick=()=>{if(pop.classList.contains('on')){pop.classList.remove('on');return}pop.classList.add('on');const r=ex.getBoundingClientRect(),up=r.top>innerHeight/2;pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.left+r.width/2-pop.offsetWidth/2))+'px';pop.style.top=(up?r.top-pop.offsetHeight-6:r.bottom+6)+'px'};
+ pop.onclick=e=>{const b=e.target.closest('[data-svk]');if(b)b.dataset.svk==='f'?file():pdf()};document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target)&&!ex.contains(e.target))pop.classList.remove('on')},true);
+ /* يلي نزّل ملف بلا حساب بدو يقدر يرجّعو */
+ const row=$i('plist')&&$i('plist').parentNode;if(row){const b=document.createElement('button');b.id='svi';b.type='button';b.dataset.notr='1';row.appendChild(b);b.onclick=()=>$i('acf').click();const f=()=>name(b,'⬆ '+T('فتح ملف مشروع','Open a project file'));f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});mq.addEventListener('change',paint);paint();
+ /* أول مرة بس: جنب «مشاريعي». بعدها ترتيب المستخدم بيضل */
+ const go=()=>{try{const TB=window.__tb,ac=$i('acc'),pb=$i('pdfbtn');if(!TB||localStorage.getItem('petra-tb-sv'))return;[sv,ex,fl].forEach(b=>{if(b.parentNode!==TB.r1)TB.put(b,TB.r1)});if(mq.matches&&pb&&pb.parentNode===TB.r2)TB.put(pb,TB.r1);let a=ac&&ac.parentNode===TB.r1?ac:TB.r1.querySelector('.ttl');[sv,ex,fl].concat(mq.matches&&pb?[pb]:[]).forEach(b=>{if(b.parentNode===TB.r1&&a){a.after(b);a=b}});const t=JSON.parse(localStorage.getItem('petra-toolbar')||'{}');t.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(t));localStorage.setItem('petra-tb-sv','1')}catch(e){}};
+ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
+})();
+</script>
 <!-- WHEELZOOM: زوم اللابتوب: إصبعتين عالـ touchpad (wheel مع ctrlKey، وبـ Safari أحداث gesture) بيكبّروا اللوحة عند المؤشر، مش الصفحة. ومعو «ملاءمة الشاشة» ورقم الزوم. زوم التلفون بـ 36-touch-drag ما بينلمس. فحص wz.js -->
 <style>
 #zpl{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:14;direction:ltr;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0003}
@@ -5928,6 +6024,23 @@ window.strokeSide=strokeSide;
  if('ongesturestart' in window&&!navigator.maxTouchPoints){let g=1;window.addEventListener('gesturestart',e=>{e.preventDefault();g=1},{passive:false});window.addEventListener('gesturechange',e=>{e.preventDefault();const f=e.scale/g;g=e.scale;if(f>0&&onBoard(e))push(f,e.clientX,e.clientY)},{passive:false});window.addEventListener('gestureend',e=>e.preventDefault(),{passive:false})}
  pl.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='fit'){$('#fit').click();return}const r=fr.getBoundingClientRect();at(b.dataset.z==='in'?1.25:.8,r.left+fr.clientWidth/2,r.top+fr.clientHeight/2)});
  const show=()=>{const t=Math.round(Z*100)+'%';if(out.textContent!==t)out.textContent=t};new MutationObserver(show).observe(svg,{attributes:true,attributeFilter:['style']});show();
+})();
+</script>
+<!-- NO RAIL (بند 5): قطعة بدها سكة واللوحة بلا سكة: رسالة بنص الشاشة مع زر بيزيد السكة وبيركّب القطعة. -->
+<style>
+#nrl{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;padding:16px;background:#0006}#nrl.on{display:flex}
+#nrl>div{background:#fff;color:#1d232b;border-radius:16px;padding:20px;width:min(380px,100%);box-shadow:0 14px 40px #0005;text-align:center;font-size:16px;line-height:1.6}#nrl b{display:block;font-size:19px;margin-bottom:4px}
+#nrl button{font:inherit;font-weight:700;width:100%;min-height:48px;border-radius:11px;border:1.5px solid #aab3bd;background:#fff;color:#1d232b;margin-top:10px;cursor:pointer}#nrl .p{background:#0b62d0;border-color:#0b62d0;color:#fff;margin-top:16px}@media print{#nrl{display:none!important}}
+</style>
+<div id="nrl" role="dialog" aria-modal="true" aria-labelledby="nrlt" data-notr="1"></div>
+<script>
+(function(){const el=document.getElementById('nrl'),T=(a,e)=>window.__lang&&__lang()==='en'?e:a,OFF=['duct','vduct','rail','src','src1','src3','lamp','stk'];let want=null;
+ const none=t=>!!DEF[t]&&!OFF.includes(t)&&!(isU(t)&&!onRail(t))&&!items.some(i=>i.type==='rail');
+ const close=()=>{el.classList.remove('on');el.innerHTML='';want=null};
+ function show(t){want=t;el.innerHTML=`<div><b id="nrlt">${T('لا توجد سكة على اللوحة','There is no DIN rail on the panel')}</b>${T('تُركَّب هذه القطعة على سكة DIN. أضف سكة أولًا.','This part mounts on a DIN rail. Add a rail first.')}<button type="button" class="p" data-nr="add">＋ ${T('إضافة سكة وتركيب القطعة','Add a rail and mount the part')}</button><button type="button" data-nr="no">${T('إلغاء','Cancel')}</button></div>`;el.classList.add('on');el.querySelector('.p').focus()}
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-nr]');if(!b){if(e.target===el)close();return}const t=want;close();if(b.dataset.nr==='add'){autoAdd('rail');if(items.some(i=>i.type==='rail'))autoAdd(t)}});
+ document.addEventListener('keydown',e=>{if(el.classList.contains('on')&&e.key==='Escape'){close();e.stopPropagation()}},true);
+ const a=autoAdd,d=addItem;autoAdd=function(t){if(none(t))return show(t);return a.apply(this,arguments)};addItem=function(t){if(none(t))return show(t);return d.apply(this,arguments)};
 })();
 </script>
 <!-- LANGWORDS: كلمات الترجمة (عربي ⇒ إنكليزي) (لائحة بيشيّكها المهندس أحمد والاستشاري: mockups/glossary_ar_en.pdf). # = رقم. النص بلا الرموز يلي قبلو وبعدو. الشغل نفسو بـ 86z-lang -->
@@ -7279,6 +7392,8 @@ html[lang=en] :is(#tsbar,#shortbar,#vkw){border-right:0;border-left:6px solid #f
  walk(document.body);document.title=tr(document.title);window.__tr=tr;window.__miss=()=>[...miss];window.__trc=()=>[...CA];
 })();
 </script>
+<!-- EN FIT (بند 9): سطر مواصفات السلك بالإنكليزي أطول من شاشة التلفون، فبينزل على سطرين بدل ما ينقص. ورسالة #msg الصغيرة بتقعد يمين زر اللغة بدل ما تتخبّى تحتو. -->
+<style>html[lang=en] #wsel .wstd{white-space:normal}#msg{left:142px;margin-left:136px;max-width:calc(100% - 150px)}body.lsheet #msg{margin-left:0}</style>
 <!-- LIVEVOLT: «⚡ وين الفولت؟»: خط أصفر بقلب كل سلك عليه فاز (موكاب live_wires_v1، بموافقة المهندس أحمد 2026-12-23) -->
 <script>
 /* الحساب من SIM نفسو: فاز واصل دغري، أو عبر حمل (ملف، لمبة، تايمر، حامي فولت) لنقطة مقطوعة عن النول.
