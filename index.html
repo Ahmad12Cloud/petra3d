@@ -5220,6 +5220,23 @@ window.strokeSide=strokeSide;
  render();
 })();
 </script>
+<!-- LSECT: بحث المكتبة بيلاقي الأقسام يلي إلها لوحة لحالها (جنكسيون، أحمال، خزانة) وأمبير القاطع (C16). شكوى المهندس أحمد 2026-12-24 -->
+<script>
+(function(){const q=document.getElementById('lsq'),res=document.getElementById('lres'),tray=document.getElementById('tray');if(!q||!res||!tray)return;
+ const nz=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ /* [اللوحة، الاسم، كلمات البحث، كلمات بتكمّل بس (قياس أو لون)] */
+ const PN=[['vklib','🔩 جنكسيون','جنكسيون جنكسيونات جونكسيون جنكشن ترمنال روزيته terminal block viking legrand تاريض','2.5 4 6 10 16 35 70 mm² mm2 مم ملي سكه رمادي ازرق احمر اصفر اخضر برتقالي اسود pe'],['ldlib','⚡ أحمال','احمال حمل محرك محركات موتور ماتور motor load سخان سخانات مقاومه heater','امبير kw كيلو 1 3 فاز نيوترال'],['cabp','🗄 خزانة حديد','خزانه خزائن خزانات حديد كابينه rittal enclosure ax','300 380 400 500 600 700 760 800 1000 1200 210 250 350']];
+ /* محتوى اللوحات بينكتب أول مرة بفتح القسم: منفتحهن مرة، ومنرجع للقسم يلي كان */
+ const c0=curCat;CATS.forEach((c,i)=>{if(Array.isArray(c[1])&&/^(cab|u_ld_|u_vk_)/.test(c[1][0]||''))showCat(i)});showCat(c0);
+ const amps=t=>{const f=DEF[t]&&DEF[t].fam;return f&&!f.vc&&Array.isArray(f.amps)?f.amps.flatMap(a=>[a+'a',...(role(t)==='MCB'?['c'+a]:[])]):[]};
+ q.addEventListener('input',()=>{const s=nz(q.value.trim());if(!s)return;const ws=s.split(/\s+/);
+  const M=PN.filter(([,,k,x])=>{const K=k.split(' '),X=x.split(' '),hit=w=>w.length>1&&K.some(a=>a.startsWith(w));return ws.some(hit)&&ws.every(w=>hit(w)||X.some(a=>a.startsWith(w)))});
+  PN.forEach(p=>{const e=document.getElementById(p[0]);if(e)e.style.display=M.includes(p)?'':'none'});tray.style.display='';
+  /* الأمبير مكتوب جوّا العيلة مش بالاسم: C16 أو 16A */
+  if(ws.some(w=>/^c?\d+a?$/.test(w)))tray.querySelectorAll('.chip.hid:not(.tdel)').forEach(c=>{const t=c.dataset.t,d=DEF[t]||{},A=amps(t),h=nz([d.sub,d.label,d.dim,d.section,d.variant,t].join(' '));if(A.length&&ws.some(w=>A.includes(w))&&ws.every(w=>A.includes(w)||h.includes(w)))c.classList.remove('hid')});
+  const n=[...tray.querySelectorAll('.chip:not(.hid)')].length;if(M.length||n)res.textContent=[...M.map(p=>p[1]),...(n?[`${M.length?'وقطع':'نتائج البحث'}: ${n}`]:[])].join(' · ')});
+})();
+</script>
 <!-- LIVEVOLT: «⚡ وين الفولت؟»: خط أصفر بقلب كل سلك عليه فاز (موكاب live_wires_v1، بموافقة المهندس أحمد 2026-12-23) -->
 <script>
 /* الحساب من SIM نفسو: فاز واصل دغري، أو عبر حمل (ملف، لمبة، تايمر، حامي فولت) لنقطة مقطوعة عن النول.
