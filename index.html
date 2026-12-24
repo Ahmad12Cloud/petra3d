@@ -5428,6 +5428,39 @@ window.strokeSide=strokeSide;
  const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>is(d)?{x:d.x,w:d.w,y:d.y+.12*d.h,h:.71*d.h}:d))};
  render()})();
 </script>
+<!-- TWOSRC: تنبيه «مصدرين موصولين ببعض»: تغذيتين باسمين مختلفين واصلين لنفس نقطة الفاز (بطلب المهندس أحمد 2026-12-24). بينبّه بس، ما بيفصل قاطع (الفصل ناطر جواب الاستشاري، بند 5). برّا الحساب: النيوترال (بند 4)، والتغذية بلا اسم -->
+<style>#tsbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:64;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ff1744;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:14px;line-height:1.6;direction:rtl;width:max-content;max-width:min(94vw,440px)}#tsbar p{margin:0}#tsbar p+p{margin-top:5px;font-size:13px;color:#c9d3df}#tsbar div{display:flex;gap:8px;margin-top:8px}#tsbar button{border:0;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:700;background:#37474f;color:#fff}#tsbar button[data-q=where]{background:#c62828}#tsbar button[data-q=x]{margin-inline-start:auto}</style>
+<div id="tsbar" role="alert"></div>
+<script>
+(function(){const B=document.getElementById('tsbar');let NW=null,OFF='',why=false,at=null;
+ const I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`,And=a=>a.map(I).join(' و');
+ /* كل مجموعة تاغات (Set) = نقطة كهربائية وحدة: إذا عليها فاز من اسمين مختلفين ← موصولين ببعض */
+ function ties(r){const M=new Map();items.forEach(i=>{if(!i.fd||!i.fd.src)return;(i.fd.map||[]).forEach(([k])=>{if(!isLine(k))return;const s=r.tagsOf(i.id+':'+k);if(!s.size)return;if(!M.has(s))M.set(s,{n:new Map(),k:new Set()});const q=M.get(s);q.n.set(i.fd.src.toUpperCase(),i.fd.src);q.k.add(k)})});
+  const n=new Set(),k=new Set();M.forEach(q=>{if(q.n.size>1){q.n.forEach(x=>n.add(x));q.k.forEach(x=>k.add(x))}});return n.size?{n:[...n].sort(),k:[...k].sort()}:null}
+ const frz=(en,ws)=>{const W=wires;if(ws)wires=ws;try{return!!ties(simulate({en}))}finally{wires=W}};
+ /* مين واصلهم: كونتاكتورات مسكّرة إذا فتحت وحدة منهم بينفصلوا، وإلا السلك يلي كمّل الوصلة */
+ function find(r){const en=Object.assign({},r.en),K=items.filter(i=>role(i.type)==='K'&&en[i.id]&&!frz(Object.assign({},en,{[i.id]:false})));if(K.length)return{K:K.map(i=>i.id)};
+  const L=wires.slice().sort((a,b)=>a.id-b.id);let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;if(frz(en,L.slice(0,m)))hi=m;else lo=m+1}return{K:[],w:L[lo-1]&&L[lo-1].id}}
+ const lbl=i=>{const s=items.filter(x=>x.type===i.type);return I(((DEF[i.type]||{}).label||'').split(' · ')[0])+(s.length>1?' رقم '+I(String(s.indexOf(i)+1)):'')};
+ const wn=id=>{const w=wires.find(w=>w.id===id);return w&&w.num!==''&&w.num!=null?'السلك '+I(String(w.num)):'سلك بلا رقم'};
+ const by=f=>f.K.length>1?`كونتاكتورات مسكّرة سوا: ${f.K.map(id=>lbl(byId(id))).join('، ')}`:f.K.length?`الكونتاكتور ${lbl(byId(f.K[0]))} المسكّر`:f.w?`${wn(f.w)} هو يلي كمّل الوصلة`:'التغذيتين عنفس النقطة';
+ const WHY='كل مصدر إلو توقيتو. إذا انوصلوا ببعض بلا تزامن، بيمرق بيناتهم تيار كبير فيه يحرق المولّد والأسلاك. وإذا كهربا الشبكة مقطوعة، المولّد بيرجّع كهربا عالخط برّا، وفيها خطر عحياة يلي عم يصلّحو.',FIX='لازم مصدر واحد بس يوصل كل مرة: قفل تبادلي (<bdi dir="ltr">interlock</bdi>) بين الكونتاكتورين، أو مفتاح تحويل (<bdi dir="ltr">changeover</bdi>).';
+ const sig=t=>t.n.join('|')+'#'+t.k.join()+'#'+wires.map(w=>w.id+w.a+w.b).join()+'#'+items.map(i=>i.id+(i.on?'1':'0')+(SIM.en[i.id]?'1':'0')).join();
+ function card(){if(!NW||OFF===NW.s){B.style.display='none';return}const h=`<p><b>⚠ مصدرين موصولين ببعض: ${And(NW.t.n)}</b></p><p>على ${And(NW.t.k)}. افصل قاطع واحد منهم.</p>${at?`<p>📍 ${by(NW.f)}.</p>`:''}${why?`<p>💡 ${WHY}</p><p>✅ ${FIX}</p>`:''}<div><button type="button" data-q="where">📍 وين؟</button><button type="button" data-q="why">💡 ليش؟</button><button type="button" data-q="x" aria-label="سكّر">✕</button></div>`;if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block'}
+ B.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||!NW)return;const k=b.dataset.q;if(k==='x')OFF=NW.s;else if(k==='why')why=!why;else{at=!at;if(at)show()}render()};
+ const box=()=>{const f=NW.f;if(f.K.length){const m=f.K.map(byId).filter(Boolean);return m.length&&[Math.min(...m.map(i=>i.x)),Math.min(...m.map(i=>i.y)),Math.max(...m.map(i=>i.x+i.w)),Math.max(...m.map(i=>i.y+i.h))]}const w=wires.find(w=>w.id===f.w),q=w&&wirePts(w);if(!q)return null;const X=q.pts.map(p=>p[0]),Y=q.pts.map(p=>p[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+ function show(){const b=box(),F=$('#frame'),m=svg.getScreenCTM();if(!b||!m)return;const o=svg.createSVGPoint();o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.35)}
+ function draw(){if(!NW||!at||OFF===NW.s)return;let h=NW.f.K.map(byId).filter(Boolean).map(i=>`<rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/>`).join('');const w=!NW.f.K.length&&wires.find(w=>w.id===NW.f.w),q=w&&wirePts(w);if(q)h+=`<polyline points="${q.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff1744" stroke-opacity=".45" stroke-width="${odOf(w)+4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(h)svg.insertAdjacentHTML('beforeend','<g id="tsmk" data-toggle="0" pointer-events="none">'+h+'</g>')}
+ const _r=render;render=function(){const x=_r.apply(this,arguments);try{const t=SIM&&!SIM.short.length?ties(SIM):null;
+  if(t){const s=sig(t);if(!NW||NW.s!==s){if(!NW){why=false;at=null;if(navigator.vibrate)navigator.vibrate(60)}NW={t,s,f:find(SIM)}}}
+  else if(NW){NW=null;OFF='';if(SIM&&!SIM.short.length)toast('✓ المصدرين انفصلوا عن بعض.')}card();draw()}catch(e){window.__twosrcErr=String(e&&e.stack||e)}return x};
+ /* وبلائحة «🔍 فحص كهربائي» كمان: الحساب وكل القواطع ON بالورقة بس */
+ const _v=window.__vkElec;window.__vkElec=function(){const O=_v?_v.apply(this,arguments):[],K=items.filter(i=>role(i.type)==='MCB'),o=K.map(i=>i.on);K.forEach(i=>i.on=true);try{const r=simulate(),t=r.short.length?null:ties(r);if(!t)return O;const f=find(r),i=f.K.length&&byId(f.K[0]);
+   return[...O,{k:'twosrc',...(i?{tm:i.id+':'+terms(i)[0].k}:{w:f.w}),t:`مصدرين موصولين ببعض: ${And(t.n)}`,s:by(f),d:`${And(t.n)} واصلين لنفس النقطة على ${And(t.k)}.`,h:WHY,f:FIX}]}finally{K.forEach((i,j)=>i.on=o[j])}};
+ window.__twosrc=()=>NW&&{n:NW.t.n,k:NW.t.k,K:NW.f.K,w:NW.f.w};
+})();
+</script>
 <!-- LIVEVOLT: «⚡ وين الفولت؟»: خط أصفر بقلب كل سلك عليه فاز (موكاب live_wires_v1، بموافقة المهندس أحمد 2026-12-23) -->
 <script>
 /* الحساب من SIM نفسو: فاز واصل دغري، أو عبر حمل (ملف، لمبة، تايمر، حامي فولت) لنقطة مقطوعة عن النول.
