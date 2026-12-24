@@ -5144,7 +5144,7 @@ window.strokeSide=strokeSide;
  render();layout();
 })();
 </script>
-<!-- TERMBLOCK: جنكسيون السكة (Legrand Viking 3، من 2.5 لـ 70 mm²): مقاس، لون، صورة الجنب، تركيب عالسكة. موكاب terminals_v2، بموافقة المهندس أحمد والاستشاري 2026-12-24. كل رقم من datasheets/TERMINAL_BLOCKS.md -->
+<!-- TERMBLOCK: جنكسيون السكة (Legrand Viking 3، من 2.5 لـ 95 mm²): مقاس، لون، صورة الجنب، تركيب عالسكة. موكاب terminals_v2، بموافقة المهندس أحمد والاستشاري 2026-12-24. كل رقم من datasheets/TERMINAL_BLOCKS.md -->
 <style>
 #vkc{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:58dvh;overflow:auto;z-index:63;display:none;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0006;padding:0 14px calc(14px + env(safe-area-inset-bottom));direction:rtl;font-size:14.5px;line-height:1.6}#vkc.show{display:block}
 #vkc .h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;padding:11px 0 8px;z-index:1}#vkc .h span{flex:1}#vkc .h button{width:36px;height:36px;padding:0;border-radius:50%;font-size:15px;font-weight:700}
@@ -5160,27 +5160,27 @@ window.strokeSide=strokeSide;
 (function(){const D=document.getElementById('vkc'),B=document.getElementById('vkw'),tray=document.getElementById('tray');if(!D||!B||!tray)return;
  const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),L=x=>`<bdi dir="ltr">${E(x)}</bdi>`;
  /* ===== الأرقام: datasheets/TERMINAL_BLOCKS.md (F00902EN/03 والتأريض F00914EN/01): عرض، طول، A، V، سلك مرن، سلك قاسي، صورة الجنب، [أرقام ألوان الكتالوج] ===== */
- const T={2.5:[5,52.2,24,800,'0.25–2.5','0.25–4','s',{grey:60,blue:'00',orange:20,red:30,pe:70}],4:[6,52.2,32,800,'0.25–4','0.25–6','s',{grey:61,blue:'01',orange:21,red:31,green:77,pe:71}],6:[8,52.2,41,800,'0.25–6','0.5–10','s',{grey:62,blue:'02',green:78,pe:72}],10:[10,52.2,57,800,'2.5–10','1.5–16','m',{grey:63,blue:'03',pe:73}],16:[12,57.1,76,800,'4–16','1.5–25','l',{grey:64,blue:'04',green:98,pe:74}],35:[15,57.1,125,800,'4–35','2.5–50','l',{grey:65,blue:'05',green:99,pe:75}],70:[22,64.6,192,1000,'16–70','25–95','x',{grey:66}]};
+ const T={2.5:[5,52.2,24,800,'0.25–2.5','0.25–4','s',{grey:60,blue:'00',orange:20,red:30,pe:70}],4:[6,52.2,32,800,'0.25–4','0.25–6','s',{grey:61,blue:'01',orange:21,red:31,green:77,pe:71}],6:[8,52.2,41,800,'0.25–6','0.5–10','s',{grey:62,blue:'02',green:78,pe:72}],10:[10,52.2,57,800,'2.5–10','1.5–16','m',{grey:63,blue:'03',pe:73}],16:[12,57.1,76,800,'4–16','1.5–25','l',{grey:64,blue:'04',green:98,pe:74}],35:[15,57.1,125,800,'4–35','2.5–50','l',{grey:65,blue:'05',green:99,pe:75}],70:[22,64.6,192,1000,'16–70','25–95','x',{grey:66}],95:[24,86,245,800,'16–95','16–95','t95',{grey:18,blue:19,pe:20}]};/* 95: Compact power block، F04286EN */
  const PEA={10:57,16:76,35:125};/* أمبير IEC للتأريض: الداتاشيت عاطي 10 و16 و35 بس */
- const SZ=['2.5','4','6','10','16','35','70'],C={grey:['#d0d3d4','رمادي','GREY'],blue:['#1084c8','أزرق','BLUE'],red:['#cc2830','أحمر','RED'],yellow:['#f6c810','أصفر','YELLOW'],green:['#348e42','أخضر','GREEN'],orange:['#fa7a16','برتقالي','ORANGE'],black:['#3a3c3f','أسود','BLACK'],pe:['#f2cd12','تأريض أصفر/أخضر','PE']},CK=Object.keys(C);
+ const SZ=['2.5','4','6','10','16','35','70','95'],C={grey:['#d0d3d4','رمادي','GREY'],blue:['#1084c8','أزرق','BLUE'],red:['#cc2830','أحمر','RED'],yellow:['#f6c810','أصفر','YELLOW'],green:['#348e42','أخضر','GREEN'],orange:['#fa7a16','برتقالي','ORANGE'],black:['#3a3c3f','أسود','BLACK'],pe:['#f2cd12','تأريض أصفر/أخضر','PE']},CK=Object.keys(C);
  const mix=(h,t,k)=>{const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return`rgb(${a.map(v=>Math.round(v+(t-v)*k)).join()})`};
  /* المنظر من قدّام: رسم بقياسات الداتاشيت (نفس الموكاب) */
  function front(w,l,c){const pe=c==='pe',h=C[c][0],F=k=>mix(h,0,k),H=k=>mix(h,255,k),r=Math.min(w*.4,l*.085),R=(a,b,f,i=0)=>`<rect x="${i}" y="${a*l}" width="${w-2*i}" height="${(b-a)*l}" fill="${f}"/>`,SC=cy=>`<circle cx="${w/2}" cy="${cy}" r="${r*1.12}" fill="${F(.3)}"/><circle cx="${w/2}" cy="${cy}" r="${r}" fill="${F(.62)}"/><circle cx="${w/2}" cy="${cy}" r="${r*.8}" fill="url(#q)"/><rect x="${w/2-r*.68}" y="${cy-r*.12}" width="${r*1.36}" height="${r*.24}" fill="#30383e"/>`;
   const half=m=>{const Z=(a,b,f,i)=>R(m?1-b:a,m?1-a:b,f,i);let g=Z(0,.06,F(.34))+Z(0,.045,F(.52),w*.17)+Z(.06,.075,H(.3))+Z(.075,.155,F(.16))+Z(.083,.148,'#fff',w*.09);for(let i=0;i<4;i++)g+=Z(.158+i*.012,.166+i*.012,i%2?F(.22):H(.28));return g+Z(.206,.415,h)+Z(.206,.212,H(.4))+Z(.408,.415,F(.35))};
   const P=pe?`<g opacity=".78" fill="#2f8f46"><path d="M0 ${.2*l}l${w} ${.05*l}v${.07*l}l-${w} ${.03*l}z"/><path d="M0 ${.62*l}l${w} -${.03*l}v${.05*l}l-${w} ${.06*l}z"/><path d="M0 ${.77*l}l${w} ${.03*l}v${.04*l}h-${w}z"/></g>`:'';
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${l}" width="${w*12}" height="${l*12}"><defs><linearGradient id="q" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafcfd"/><stop offset=".5" stop-color="#bcc6cb"/><stop offset="1" stop-color="#7f8b92"/></linearGradient></defs>${R(0,1,F(.4))}${R(.415,.585,F(.45))}${R(.44,.56,F(.3),w*.12)}<rect x="${w*.2}" y="${.455*l}" width="${w*.6}" height="${.09*l}" fill="url(#q)"/>${half(0)}${half(1)}${P}${SC(.3*l)}${SC(.7*l)}<rect width="${w*.1}" height="${l}" fill="#fff" opacity=".28"/><rect x="${w*.9}" width="${w*.1}" height="${l}" fill="#000" opacity=".2"/></svg>`}
- const ty=(s,c)=>'u_vk_'+s.replace('.','_')+'_'+c,isV=i=>!!(i&&typeof i.type==='string'&&i.type.startsWith('u_vk_')),szOf=i=>DEF[i.type].vk[0],coOf=i=>DEF[i.type].vk[1],can=(s,c)=>c!=='pe'||s!=='70',TY=[];
+ const ty=(s,c)=>'u_vk_'+s.replace('.','_')+'_'+c,isV=i=>!!(i&&typeof i.type==='string'&&i.type.startsWith('u_vk_')),szOf=i=>DEF[i.type].vk[0],coOf=i=>DEF[i.type].vk[1],can=(s,c)=>c!=='pe'||s!=='70',TY=[],no=(s,n)=>(s==='95'?'0301':'0371')+n;
  SZ.forEach(s=>CK.forEach(c=>{if(!can(s,c))return;const [w,l,,,,,,R]=T[s],n=R[c],t=ty(s,c);TY.push(t);
-  DEF[t]={w,h:l,label:n!==undefined?`Legrand 0371${n} · ${s} mm²`:`Legrand Viking 3 · ${s} mm²`,sub:`جنكسيون ${s} mm² ${C[c][1]}${n===undefined?' (لون مش بالكتالوج)':''}`,nameEn:`${c==='pe'?'PE ':''}SCREW TERMINAL BLOCK ${s} SQMM${c==='pe'?'':' '+C[c][2]}`,dim:`${w}×${l}`,rail:true,kind:'term',builtin:1,vk:[s,c],terms:[{k:'1',x:w/2,y:.3*l},{k:'2',x:w/2,y:.7*l}],src:'data:image/svg+xml,'+encodeURIComponent(front(w,l,c))}}));
+  DEF[t]={w,h:l,label:n!==undefined?`Legrand ${no(s,n)} · ${s} mm²`:`Legrand Viking 3 · ${s} mm²`,sub:`جنكسيون ${s} mm² ${C[c][1]}${n===undefined?' (لون مش بالكتالوج)':''}`,nameEn:`${c==='pe'?'PE ':''}SCREW TERMINAL BLOCK ${s} SQMM${c==='pe'?'':' '+C[c][2]}`,dim:`${w}×${l}`,rail:true,kind:'term',builtin:1,vk:[s,c],terms:[{k:'1',x:w/2,y:(s==='95'?.2756:.3)*l},{k:'2',x:w/2,y:(s==='95'?.672:.7)*l}],src:s==='95'?`vk/f95_${c}.webp`:'data:image/svg+xml,'+encodeURIComponent(front(w,l,c))}}));
  /* البرغيين موصولين ببعض دايماً: نفس طريق وصلات الباب الثابتة (المحاكاة، اتجاه التغذية، الحمل) */
  const _dc=window.doorClosed;window.doorClosed=function(){const r=typeof _dc==='function'?_dc.apply(this,arguments):[];return items.some(isV)?r.concat(items.filter(isV).map(i=>[i.id+':1',i.id+':2'])):r};
  /* الاسم عالملصق الأبيض: فوق وتحت */
  const nameOf=i=>i.vkn!=null?i.vkn:coOf(i)==='pe'?'PE':'';
- const _di=drawItem;drawItem=function(it){const g=_di.apply(this,arguments),n=isV(it)?nameOf(it):'';if(!n)return g;const fs=Math.min(it.h*.05,it.w*1.45/Math.max(2,n.length)),k=g.lastIndexOf('</g>');return g.slice(0,k)+[.1155,.8845].map(y=>`<text data-vkn="${it.id}" direction="ltr" x="${it.x+it.w/2}" y="${it.y+y*it.h+fs*.36}" font-size="${fs.toFixed(2)}" font-weight="700" font-family="Arial" text-anchor="middle" fill="#111" pointer-events="none">${E(n)}</text>`).join('')+g.slice(k)};
+ const _di=drawItem;drawItem=function(it){const g=_di.apply(this,arguments),n=isV(it)&&szOf(it)!=='95'?nameOf(it):'';if(!n)return g;const fs=Math.min(it.h*.05,it.w*1.45/Math.max(2,n.length)),k=g.lastIndexOf('</g>');return g.slice(0,k)+[.1155,.8845].map(y=>`<text data-vkn="${it.id}" direction="ltr" x="${it.x+it.w/2}" y="${it.y+y*it.h+fs*.36}" font-size="${fs.toFixed(2)}" font-weight="700" font-family="Arial" text-anchor="middle" fill="#111" pointer-events="none">${E(n)}</text>`).join('')+g.slice(k)};
  /* ===== البطاقة: صورة الجنب والأرقام ===== */
  let S='10',K='red',N=1,id=null;
- const img=(s,c)=>`vk/${c==='pe'?(+s<=10?'s':'l'):T[s][6]}_${c}.webp`,dot=c=>c==='pe'?'linear-gradient(135deg,#f2cd12 50%,#2f8f46 50%)':C[c][0];
- function info(s,c){const [w,,A,V,fx,so,,R]=T[s],pe=c==='pe',a=pe?PEA[s]:A,n=R[c];return`<div class="vkp"><img src="${img(s,c)}" alt="${E(DEF[ty(s,c)].sub)}"></div><div class="vkt"><b>${L(s+' mm²')} · ${C[c][1]}</b><span>${L((a?a+' A · ':'')+V+' V · IEC 60947-7-'+(pe?2:1))}</span><span>العرض ${L(w+' mm')} · سلك مرن ${L(fx+' mm²')} · سلك قاسي ${L(so+' mm²')}</span><small>${n!==undefined?`رقم الكتالوج ${L('Legrand 0371'+n)}`:'هاللون مش بكتالوج هالمقاس. لوّنّا صورة المنتج نفسها.'}${pe?' · معدنو بيمسك بالسكة وبيأرّضها.':''}</small></div>`}
+ const img=(s,c)=>`vk/${c==='pe'&&s!=='95'?(+s<=10?'s':'l'):T[s][6]}_${c}.webp`,dot=c=>c==='pe'?'linear-gradient(135deg,#f2cd12 50%,#2f8f46 50%)':C[c][0];
+ function info(s,c){const [w,,A,V,fx,so,,R]=T[s],pe=c==='pe',a=pe?PEA[s]:A,n=R[c];return`<div class="vkp"><img src="${img(s,c)}" alt="${E(DEF[ty(s,c)].sub)}"></div><div class="vkt"><b>${L(s+' mm²')} · ${C[c][1]}</b><span>${L((a?a+' A'+(s==='95'?' Cu / 220 A Al':'')+' · ':'')+V+' V · IEC 60947-7-'+(pe?2:1))}</span><span>العرض ${L(w+' mm')}${s==='95'?` · سلك نحاس أو ألمنيوم ${L(fx+' mm²')}`:` · سلك مرن ${L(fx+' mm²')} · سلك قاسي ${L(so+' mm²')}`}</span><small>${n!==undefined?`رقم الكتالوج ${L('Legrand '+no(s,n))}`:'هاللون مش بكتالوج هالمقاس. لوّنّا صورة المنتج نفسها.'}${pe?' · معدنو بيمسك بالسكة وبيأرّضها.':''}</small></div>`}
  const cols=(s,c)=>`<div class="vkl">اختار اللون</div><div class="vkq">${CK.filter(k=>can(s,k)).map(k=>`<button type="button" data-v="c" data-c="${k}" class="${k===c?'on':''}" style="background:${dot(k)}" aria-label="${C[k][1]}"></button>`).join('')}</div>`;
  const P=document.createElement('div');P.id='vklib';P.style.display='none';tray.parentNode.insertBefore(P,tray);
  function lib(){P.innerHTML=`<div class="vkl">المقاس ${L('(mm²)')}</div><div class="vks">${SZ.map(s=>`<button type="button" data-v="s" data-s="${s}" class="${s===S?'on':''}">${L(s)}</button>`).join('')}</div>${cols(S,K)}${info(S,K)}<div class="vkb"><span class="n"><button type="button" data-v="n" data-d="-1" aria-label="نقّص">−</button><b>${N}</b><button type="button" data-v="n" data-d="1" aria-label="زيد">＋</button></span><button type="button" class="go" data-v="go">ركّبو عالسكة</button></div>`}
@@ -5217,7 +5217,7 @@ window.strokeSide=strokeSide;
  let Q=null;const dn=new Set();
  window.addEventListener('pointerdown',e=>{dn.add(e.pointerId);Q=null;const t=e.target,cl=s=>t.closest&&t.closest(s);if(dn.size>1||(e.pointerType==='mouse'&&e.button)||!svg.contains(t)||cl('[data-wire],[data-wlab],[data-dwire],[data-wdel],[data-wdelx],[data-del],[data-delx],[data-side],[data-arrow],[data-mdel],[data-mdelx]'))return;const g=cl('[data-id]'),i=g&&byId(+g.dataset.id);if(!isV(i)||eraseMode)return;const p=pt(e);if((drawMode||wireMode)&&(cl('[data-term]')||terms(i).some(q=>Math.hypot(q.x-p.x,q.y-p.y)<Math.max(4,i.w*.45))))return;Q={i,id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}},true);
  ['pointerup','pointercancel'].forEach(k=>window.addEventListener(k,e=>{dn.delete(e.pointerId);const q=Q;Q=null;if(!q||k==='pointercancel'||q.id!==e.pointerId||Date.now()-q.t>500||Math.hypot(e.clientX-q.x,e.clientY-q.y)>8)return;setTimeout(()=>{if(byId(q.i.id))open(byId(q.i.id))},0)},true));
- window.__vk={add,open,shut,ty,types:TY,bad:peBad,img,T};
+ window.__vk={nameOf,add,open,shut,ty,types:TY,bad:peBad,img,T};
  render();
 })();
 </script>
@@ -5297,10 +5297,22 @@ window.strokeSide=strokeSide;
 </script>
 <!-- VKSIZE: قياس الجنكسيون مكتوب عالمربّع المعدني بنصو (6 / mm²). موكاب terminal_size_v1 «أ»، بموافقة المهندس أحمد 2026-12-24 -->
 <script>
-(function(){const _d=drawItem;drawItem=function(it){const g=_d.apply(this,arguments),v=it&&DEF[it.type]&&DEF[it.type].vk;if(!v)return g;
+(function(){const _d=drawItem;drawItem=function(it){const g=_d.apply(this,arguments),v=it&&DEF[it.type]&&DEF[it.type].vk;if(!v||v[0]==='95')return g;/* الـ 95 بـ 86h */
  const n=String(v[0]),f=Math.min(it.w*.36,2.9),f1=n.length>1?f*.82:f,cx=it.x+it.w/2,cy=it.y+it.h/2,k=g.lastIndexOf('</g>');if(k<0)return g;
  const t=(y,s,x)=>`<text x="${cx}" y="${y.toFixed(2)}" font-size="${s.toFixed(2)}">${x}</text>`;
  return g.slice(0,k)+`<g data-vks="${it.id}" direction="ltr" font-weight="700" font-family="Arial" text-anchor="middle" fill="#111" pointer-events="none">${t(cy+f1*.12,f1,n)}${t(cy+f*.72,f*.5,'mm²')}</g>`+g.slice(k)};render()})();
+</script>
+<!-- TERM95: جنكسيون 95 mm² (Legrand Viking 3 Compact power block 030118/19/20): الصورة الرسمية من قدّام، ملصق القياس والأسماء، والسلك فوق إجر التثبيت لحد الغطا. موكاب terminal95_v1، بموافقة المهندس أحمد 2026-12-24 -->
+<script>
+(function(){const is=i=>!!(i&&DEF[i.type]&&DEF[i.type].vk&&DEF[i.type].vk[0]==='95'),E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const _d=drawItem;drawItem=function(it){let g=_d.apply(this,arguments);if(!is(it))return g;
+  g=g.replace(/<rect [^>]*fill="none" stroke="#00000055"[^>]*\/>/,'');/* الشكل مش مستطيل: بلا إطار (الإطار الأحمر للتصادم بيضل) */
+  const cx=it.x+it.w/2,n=__vk.nameOf(it),T=(y,s,t,a='')=>`<text ${a} direction="ltr" x="${cx}" y="${y.toFixed(2)}" font-size="${s.toFixed(2)}" font-weight="700" font-family="Arial" text-anchor="middle" fill="#111" pointer-events="none">${t}</text>`,B=(y,w,h)=>`<rect x="${cx-w/2}" y="${(y-h/2).toFixed(2)}" width="${w}" height="${h}" rx=".5" fill="#fff" stroke="#90a4ae" stroke-width=".25" pointer-events="none"/>`;
+  const m=it.y+.4645*it.h,f=Math.min(3.8,16/Math.max(2,n.length)),k=g.lastIndexOf('</g>');if(k<0)return g;
+  return g.slice(0,k)+B(m,13.2,7.6)+`<g data-vks="${it.id}">${T(m+.55,3.9,'95')}${T(m+3,2,'mm²')}</g>`+(n?[.178,.79].map(q=>{const y=it.y+q*it.h;return B(y,14,5.2)+T(y+f*.36,f,E(n),`data-vkn="${it.id}"`)}).join(''):'')+g.slice(k)};
+ /* السلك بيوقف عند الغطا (12% لـ 83% من الطول)، مش عند حفّة إجر التثبيت */
+ const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>is(d)?{x:d.x,w:d.w,y:d.y+.12*d.h,h:.71*d.h}:d))};
+ render()})();
 </script>
 <!-- LIVEVOLT: «⚡ وين الفولت؟»: خط أصفر بقلب كل سلك عليه فاز (موكاب live_wires_v1، بموافقة المهندس أحمد 2026-12-23) -->
 <script>
