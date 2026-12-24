@@ -3312,7 +3312,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  const L=x=>`<bdi dir="ltr">${E(x)}</bdi>`;
  const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r.length?r:[[]]};
  function parts(){const g=new Map(),add=(k,o)=>{const x=g.get(k);if(x)x.n++;else g.set(k,Object.assign({n:1},o))};
-  items.forEach(it=>{if(it.type==='src')return;const d=DEF[it.type]||{};
+  items.forEach(it=>{if(it.type==='src'||isLd(it))return;const d=DEF[it.type]||{};
    if(it.type==='rail'){add('rail'+it.w,{name:'سكة DIN',model:`TS35 · ${Math.round(it.w)} mm`,at:'جوّا'});return}
    if(it.type==='duct'||it.type==='vduct'){const z=it.dz||[25,40],len=Math.round(it.type==='duct'?it.w:it.h);add(it.type+z+len,{name:it.type==='duct'?'كشكبل مخرّم أفقي':'كشكبل مخرّم عمودي',model:`${z[0]}×${z[1]} · ${len} mm`,at:'جوّا'});return}
    const name=it.name||d.sub||d.label||it.type,model=(d.label&&d.label!==name?d.label:'')+(it.amp?` · ${d.fam&&window.famA?famA(d.fam,it.amp):'C'+it.amp}`:'')+(it.v&&/^aux/.test(it.type)?'':'');
@@ -3435,12 +3435,12 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* التاغات: Q قواطع، K كونتاكتورات، KA ريليهات، KT تايمرات، VP حماية فولتاج، OF ملحقات، H لمبات، X0 المصدر */
  function tagsOf(){const T={},cnt={},nx=p=>p+(cnt[p]=(cnt[p]||0)+1);
   const doorH=(window.__door&&__door.list?__door.list():[]).filter(d=>/^H/.test(d.tag)).length;cnt.H=doorH;
-  const pre=it=>{const t=it.type,d=DEF[t]||{},k=d.kind||'';if(/^src/.test(t))return'X';if(t==='rail'||t==='duct'||t==='vduct')return'';if(t==='lamp')return'H';if(isT(t)||k==='timer')return'KT';if(t==='relay'||k==='relay')return'KA';const r=role(t);if(r==='MCB')return'Q';if(r==='K')return'K';if(r==='OF'||/^aux/.test(t))return'OF';if(r==='VP')return'VP';return'A'};
+  const pre=it=>{const t=it.type,d=DEF[t]||{},k=d.kind||'';if(/^src/.test(t))return'X';if(isLd(it))return{m:'M',h:'EH',a:'LD'}[t[5]];if(t==='rail'||t==='duct'||t==='vduct')return'';if(t==='lamp')return'H';if(isT(t)||k==='timer')return'KT';if(t==='relay'||k==='relay')return'KA';const r=role(t);if(r==='MCB')return'Q';if(r==='K')return'K';if(r==='OF'||/^aux/.test(t))return'OF';if(r==='VP')return'VP';return'A'};
   [...items].sort((a,b)=>Math.abs(a.y-b.y)>20?a.y-b.y:a.x-b.x).forEach(it=>{const p=pre(it);if(p)T[it.id]='-'+(p==='X'?'X1':nx(p))});return T}
  const EN={contactor:'CONTACTOR 4P',mcb:'MCB 4P',timer:'ON-DELAY TIMER RELAY 2CO',timer1:'ON-DELAY TIMER RELAY 1CO',relay:'RELAY 14 PIN + SOCKET',aux:'AUXILIARY CONTACT 2NC',auxno:'AUXILIARY CONTACT 2NO',auxmix:'AUXILIARY CONTACT 1NO+1NC',lamp:'PILOT LAMP Ø22'};
  const DK={lamp:'PILOT LAMP',pbg:'PUSH BUTTON START (GREEN)',pbr:'PUSH BUTTON STOP (RED)',sel2:'SELECTOR SWITCH 0-1',sel3:'SELECTOR SWITCH 1-0-2'},LCE={W:'WHITE',G:'GREEN',R:'RED',Y:'YELLOW',B:'BLUE'};
  function boq(TG){const g=new Map(),add=(key,o)=>{const x=g.get(key);if(x){x.n++;if(o.tag&&x.tags.indexOf(o.tag)<0)x.tags.push(o.tag)}else g.set(key,Object.assign({n:1,tags:o.tag?[o.tag]:[]},o))};
-  items.forEach(it=>{const t=it.type,d=DEF[t]||{};if(/^src/.test(t))return;
+  items.forEach(it=>{const t=it.type,d=DEF[t]||{};if(/^src/.test(t)||isLd(it))return;
    if(t==='rail'){add('rail'+Math.round(it.w),{en:`DIN RAIL TS35 · ${Math.round(it.w)} mm`,ar:'سكة DIN',b:'—',code:'TS35'});return}
    if(t==='duct'||t==='vduct'){const z=it.dz||[25,40],len=Math.round(t==='duct'?it.w:it.h);add(t+z+len,{en:`SLOTTED WIRE DUCT ${z[0]}x${z[1]} · ${len} mm`,ar:t==='duct'?'كشكبل مخرّم أفقي':'كشكبل مخرّم عمودي',b:'—',code:`${z[0]}x${z[1]}`});return}
    const en0=(d.nameEn?String(d.nameEn).split(' – ')[0]:EN[t]||String(d.sub||t)).toUpperCase(),A1=it.amp?(d.fam&&d.fam.vc?famA(d.fam,it.amp):'C'+it.amp):'',amp=A1?` · ${A1}`:'';
@@ -3495,7 +3495,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const sc=Math.min(boxW/PW,boxH/PH),W=PW*sc,H=PH*sc,ox=two?30+(boxW-W)/2:60+(boxW-W)/2,oy=top+(boxH-H)/2;
   s+=T(ox+W/2,20,'INSIDE VIEW',4,G,'middle','bold')+TA(ox+W/2,26,'المنظر من جوّا (الصاجة)',2.8,G,'m');
   s+=RC(ox,oy,W,H,K,.35);
-  window.__sdLSC=sc;items.forEach(it=>{s+=`<g data-l="${/duct/.test(it.type)?'DUCT':it.type==='rail'?'RAIL':'DEVICE'}">`+part(it,ox+it.x*sc,oy+it.y*sc,sc,TG[it.id])+'</g>'});
+  window.__sdLSC=sc;items.forEach(it=>{if(isLd(it))return;s+=`<g data-l="${/duct/.test(it.type)?'DUCT':it.type==='rail'?'RAIL':'DEVICE'}">`+part(it,ox+it.x*sc,oy+it.y*sc,sc,TG[it.id])+'</g>'});
   s+=dimH(ox,ox+W,oy-4,`${Math.round(PW)} mm`)+dimV(oy,oy+H,ox+W+5,`${Math.round(PH)} mm`);
   s+=T(ox,oy+H+5,`MOUNTING PLATE ${Math.round(PW)}x${Math.round(PH)} mm`,2.3,K)+TA(ox+W,oy+H+5,'صاجة التركيب',2.3,GR,'r');
   if(two){const cs=Math.min(150/CAB.W,boxH/CAB.H),cW=CAB.W*cs,cH=CAB.H*cs,cx=225+(165-cW)/2,cy=top+(boxH-cH)/2;
@@ -3836,16 +3836,16 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     الكشكبل العمودي اللي بطول الصاجة بيتبع الصاجة لحالو (setCab)، فطولو ما بيكبّر القياس المطلوب */
  let sug=false;
  const flexV=i=>i.type==='vduct'&&Math.abs(i.h-(PH-20))<0.5;
- function work(){const its=items.filter(i=>!i.fd);if(!its.length)return null;let l=1e9,t=1e9,r=-1e9,b=-1e9,b0=-1e9;
+ function work(){const its=items.filter(i=>!i.fd&&!isLd(i));if(!its.length)return null;let l=1e9,t=1e9,r=-1e9,b=-1e9,b0=-1e9;
   its.forEach(i=>{l=Math.min(l,i.x);r=Math.max(r,i.x+i.w);b0=Math.max(b0,i.y+i.h);if(flexV(i))return;t=Math.min(t,i.y);b=Math.max(b,i.y+i.h)});
-  wires.forEach(w=>(w.path||[]).forEach(q=>{l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1])}));
+  wires.forEach(w=>[w.a,w.b].some(t=>isLd(byId(+t.split(':')[0])))||(w.path||[]).forEach(q=>{l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1])}));
   if(b<t){t=0;b=0}return{l,t,r,b,w:r-l,h:b-t}}
  function suggest(){const k=work();if(!k)return null;const S=AX.slice().sort((a,b)=>a[1]*a[2]-b[1]*b[2]||a[3]-b[3]),f=(kw,kh)=>S.find(a=>a[4]+0.01>=k.w*kw&&a[5]+0.01>=k.h*kh);
   const a=f(1,1),c=f(1.2,1.2);return{k,a,c:c&&a&&(c[1]!==a[1]||c[2]!==a[2])?c:null}}
  /* إذا الشغل بيساع بس مكانو طالع برّا الصاجة: بينزاح كلو سوا (القطع ومسارات الأسلاك والرسم) للنص */
  function moveIn(A){const k=work();if(!k||k.w>A[4]+0.01||k.h>A[5]+0.01)return false;
   const dx=k.l<0||k.r>A[4]?(A[4]-k.w)/2-k.l:0,dy=k.t<0||k.b>A[5]?(A[5]-k.h)/2-k.t:0;if(!dx&&!dy)return false;
-  items.forEach(i=>{if(i.fd)return;const fl=flexV(i);i.x+=dx;if(!fl)i.y+=dy});wires.forEach(w=>{if(w.path)w.path=w.path.map(q=>[q[0]+dx,q[1]+dy])});marks.forEach(m=>m.forEach(q=>{q.x+=dx;q.y+=dy}));return true}
+  items.forEach(i=>{if(i.fd||isLd(i))return;const fl=flexV(i);i.x+=dx;if(!fl)i.y+=dy});wires.forEach(w=>{if(w.path)w.path=w.path.map(q=>[q[0]+dx,q[1]+dy])});marks.forEach(m=>m.forEach(q=>{q.x+=dx;q.y+=dy}));return true}
  const D=(...v)=>`<bdi dir="ltr">${v.join('×')}</bdi>`;
  function sugHtml(){const R=suggest(),X='<button type="button" class="sgx" aria-label="إغلاق">✕</button>';if(!R)return '';
   const k=R.k,top=`<b>قياس شغلك: ${D(Math.ceil(k.w-0.01),Math.ceil(k.h-0.01))} mm</b><div class="m">القطع مع السكك والكشكبلات</div>`;
@@ -3875,7 +3875,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(b.classList.contains('cno')){setCab(null);Z=1;layout();render();draw();toast('انشالت الخزانة، ورجع اللوح 549×770.');return}
   if(b.classList.contains('cgo')){const A=AX.find(a=>a[0]===pick);if(!A){toast('اختار مقاس الخزانة أول.');return}
    const [n,W,H,D,mw,mh,doors,lk,ip]=A,mvd=moveIn(A);sug=false;setCab({n,W,H,D,mw,mh,doors,lock:lk,ip,hinge:doors>1?'L':hinge,open:false});
-   const out=items.filter(i=>!i.fd&&(i.x<-0.01||i.y<-0.01||i.x+i.w>PW+0.01||i.y+i.h>PH+0.01)).length;
+   const out=items.filter(i=>!i.fd&&!isLd(i)&&(i.x<-0.01||i.y<-0.01||i.x+i.w>PW+0.01||i.y+i.h>PH+0.01)).length;
    const sd=document.getElementById('side');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib');
    Z=1;layout();render();draw();
    toast(`انركّبت الخزانة \u2066AX ${n}\u2069، قياسها \u2066${W}×${H}×${D} mm\u2069، وصاجتها \u2066${mw}×${mh} mm\u2069. اكبس عالقفل أو «🚪 افتح الباب» لتشتغل جوّا.`+(mvd?' زحت الشغل كلو سوا لنص الصاجة ليساع.':'')+(out?` ⚠ في ${out} قطعة طالعة برّا الصاجة الجديدة.`:''))}
@@ -4961,6 +4961,182 @@ window.strokeSide=strokeSide;
  window.__elec=check;
  /* عالشريط الفوقاني بعد «وين الفولت؟»، مرة وحدة بس (بعدها المستخدم بيقرر) */
  document.addEventListener('DOMContentLoaded',()=>{const TB=window.__tb,v=document.getElementById('tlv'),d=document.getElementById('dwsh');try{if(!TB||localStorage.getItem('petra-tb-ec'))return;if(b.parentNode!==TB.r1){TB.put(b,TB.r1);if(d&&v&&d.parentNode===TB.r1&&d.previousElementSibling===v){TB.put(d,TB.r1);TB.put(d,TB.r1)}}localStorage.setItem('petra-tb-ec','1')}catch(_){}});
+})();
+</script>
+<!-- LOAD: أحمال حقيقية تحت التابلو (محرك، سخّان، حمل بالأمبير): المستخدم بيضيف القياسات بـ «＋»، والتطبيق بيحكم عالقاطع والسلك والكونتاكتور والإقلاع. موكاب load_v1، بموافقة المهندس أحمد 2026-12-24. كل رقم من datasheets/LOAD_DATA.md -->
+<style>
+#ldc{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:58dvh;overflow:auto;z-index:63;display:none;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0006;padding:0 14px calc(14px + env(safe-area-inset-bottom));direction:rtl;font-size:14.5px;line-height:1.6}#ldc.show{display:block}
+#ldc .h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;font-weight:700;font-size:16.5px;padding:11px 0 8px;z-index:1}#ldc .h span{flex:1}#ldc .h button{width:36px;height:36px;padding:0;border-radius:50%;font-size:15px;font-weight:700}
+#ldc .r{display:flex;gap:9px;align-items:center;border-radius:11px;padding:5px 11px;margin-bottom:6px;color:#17212b}#ldc .r i{font-style:normal;font-size:18px}#ldc .r b{display:block}#ldc .r small{display:block;font-size:13px}
+.ldg{background:#e3f3e5}.ldb{background:#fde4e4}.ldw{background:#fff3cd}.ldn{background:#e8edf1}
+#ldc .bx{border-radius:11px;padding:8px 11px;margin:8px 0;color:#17212b}#ldc .big{background:#e3f2fd;color:#17212b;border-radius:11px;padding:7px 12px;margin:8px 0;font-size:17px;font-weight:700}#ldc .big small{display:block;font-weight:400;font-size:12.5px}
+#ldc .ln{display:flex;align-items:center;gap:8px;padding:3px 0}#ldc .ln span{flex:1}#ldc .ln b{min-width:56px;text-align:center}#ldc .ln button{width:42px;height:36px;padding:0;font-size:19px;font-weight:700}
+#ldc .bt{display:flex;gap:8px;margin-top:10px}#ldc .bt button{flex:1;border-radius:11px;padding:10px 4px;font-weight:700;font-size:14px}#ldc .bt .p{background:#2e7d32;color:#fff;border-color:#2e7d32}#ldc .bt .s{background:#c62828;color:#fff;border-color:#c62828}#ldc .bt .y{background:#fff3cd;color:#17212b;border:1.5px solid #e0b000}
+#ldc bdi{white-space:nowrap}#ldc .nt{font-size:12.3px;opacity:.78;margin-top:8px}
+.ldl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}.ldl .v{display:inline-flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.ldl .v.on{border-color:#1565c0;box-shadow:0 0 0 1.5px #1565c0}.ldl .v button{border:0;border-radius:0;padding:8px 10px;font-weight:700;font-size:14.5px}.ldl .v .d{padding:8px 9px;color:#c62828;border-inline-start:1px solid var(--line)}.ldl .add{background:#1565c0;color:#fff;border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:14.5px}
+.ldf{border:1.5px solid #1565c0;border-radius:12px;padding:9px 11px;margin:4px 0 9px}.ldf label{display:flex;align-items:center;gap:8px;margin-bottom:7px}.ldf label span{flex:1}.ldf input{width:110px;font-size:17px;padding:7px 9px;direction:ltr;text-align:center}.ldf small{display:block;margin-bottom:7px;opacity:.85}.ldf .er{color:#c62828;font-weight:700;opacity:1}.ldf div{display:flex;gap:8px}.ldf div button{flex:1;padding:9px;font-weight:700;border-radius:10px}.ldf div .ok{background:#2e7d32;color:#fff;border-color:#2e7d32}
+#ldlib{direction:rtl;font-size:14.5px}#ldlib .k{border:1.5px solid var(--line);border-radius:13px;padding:8px 11px;margin:8px 0}#ldlib .k>b{display:flex;align-items:center;gap:9px;font-size:16px}#ldlib .k svg{width:46px;height:34px;flex:none;background:#fff;border-radius:7px}#ldlib .t{font-weight:700;margin-top:5px;font-size:13.5px}
+</style>
+<div id="ldc" role="dialog" aria-label="الحمل"></div>
+<script>
+(function(){const D=document.getElementById('ldc'),F=document.getElementById('frame'),tray=document.getElementById('tray');if(!D||!F||!tray)return;
+ const L=x=>`<bdi dir="ltr">${String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</bdi>`,n1=x=>String(Math.round(x*10)/10),A_=x=>L(n1(x)+' A');
+ /* ===== الأرقام: datasheets/LOAD_DATA.md ===== */
+ const MOT={0.06:.2,0.09:.3,0.12:.44,0.18:.6,0.25:.85,0.37:1.1,0.55:1.5,0.75:1.9,1.1:2.7,1.5:3.6,2.2:4.9,3:6.5,4:8.5,5.5:11.5,7.5:15.5,11:22,15:29,18.5:35,22:41,30:55,37:66,45:80,55:97,75:132};/* Legrand Table G.1، 400V */
+ const IZ={1.5:[15.5,17.5],2.5:[21,24],4:[28,32],6:[36,41],10:[50,57],16:[68,76],25:[89,96]};/* Nexans H07V-K: [3 فاز، فاز واحد] عـ 30°C */
+ const TK={25:1.03,30:1,35:.94,40:.87,45:.79,50:.71,55:.61};/* Eland */
+ const MAG={B:[3,5],C:[5,10],D:[10,20]},ST=[5,8];/* ABB IEC/EN 60898، وإقلاع DOL من دليل Legrand */
+ const LG7B={16:10,25:10,40:22,63:30};/* Legrand CX³: AC-7b */
+ const PHN={1:'1 فاز (L + N)',3:'3 فاز',4:'3 فاز + نيوترال'},KN={m:'محرك',h:'سخّان / مقاومة',a:'حمل بالأمبير'},KT={m:{1:['L','N'],3:['U','V','W'],4:['U','V','W','N']},h:{1:['L','N'],3:['L1','L2','L3'],4:['L1','L2','L3','N']}};KT.a=KT.h;
+ const XS={2:[18,42],3:[14,30,46],4:[9,23,37,51]},W=60,H=58,ROW=92;
+ const sym=(k,p)=>k==='m'?`<circle cx="30" cy="37" r="15.5" fill="#fff" stroke="#17212b" stroke-width="1.6"/><text x="30" y="38.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial" fill="#17212b">M</text><text x="30" y="47.5" text-anchor="middle" font-size="8" font-family="Arial" fill="#17212b" direction="ltr">${p>1?3:1}~</text>`:k==='h'?'<path d="M6 37H14M46 37H54" stroke="#17212b" stroke-width="1.6"/><rect x="14" y="30" width="32" height="14" fill="#fff" stroke="#17212b" stroke-width="1.6"/>':'<rect x="15" y="25" width="30" height="25" rx="3" fill="#fff" stroke="#17212b" stroke-width="1.6"/><text x="30" y="42.5" text-anchor="middle" font-size="14" font-weight="700" font-family="Arial" fill="#17212b">A</text>';
+ const TY=[];['m','h','a'].forEach(k=>[1,3,4].forEach(p=>{const t='u_ld_'+k+p,K=KT[k][p],X=XS[K.length];TY.push(t);
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${X.map((x,i)=>`<circle cx="${x}" cy="6" r="2.4" fill="#fff" stroke="#37474f" stroke-width=".9"/><text x="${x}" y="15.5" text-anchor="middle" font-size="6.2" font-weight="700" font-family="Arial" fill="#263238">${K[i]}</text>`).join('')}${sym(k,p)}</svg>`;
+  DEF[t]={w:W,h:H,label:KN[k]+' '+PHN[p],sub:KN[k]+' '+PHN[p],nameEn:{m:'MOTOR',h:'HEATER',a:'LOAD'}[k],dim:'',rail:false,kind:'load',builtin:1,ld:[k,p],terms:K.map((q,i)=>({k:q,x:X[i],y:6})),src:'data:image/svg+xml,'+encodeURIComponent(s)}}));
+ const isLd=window.isLd=i=>!!(i&&typeof i.type==='string'&&i.type.startsWith('u_ld_')),K_=i=>i.type[5],P_=i=>+i.type[6],lds=()=>items.filter(isLd);
+ const inom=i=>{const k=K_(i);return k==='h'?i.kw*1000/(P_(i)===1?230:400*Math.sqrt(3)):+i.a||0},cur=i=>inom(i)*(i.pc||100)/100;
+ const vTxt=v=>v.kw!=null?v.kw+' kW':v.a+' A',name=i=>`${KN[K_(i)]} ${PHN[P_(i)]} · ${L(vTxt(i))}`;
+ /* ===== المكان: تحت حفّة اللوح أو الخزانة، صف أو أكتر. y بينحسب دايماً ===== */
+ const LY=()=>CAB?PH+(CAB.H-CAB.mh)/2+44:PH+34,yOf=r=>LY()+r*ROW,rows=()=>lds().reduce((m,i)=>Math.max(m,(i.lr||0)+1),0);
+ const _vb=VB;VB=function(){const v=_vb(),n=rows();if(n)v.h=Math.max(v.h,yOf(n-1)+H+24-v.y);return v};
+ const free=(x,r,id)=>!lds().some(o=>o.id!==id&&(o.lr||0)===r&&x<o.x+o.w+6&&x+W+6>o.x);
+ let NX=null;const _sn=snap;snap=function(it,cx,cy){if(!isLd(it))return _sn.apply(this,arguments);if(NX&&it.kw===undefined&&it.a===undefined)Object.assign(it,NX);
+  const r=Math.max(0,Math.min(rows(),Math.round((cy-H/2-LY())/ROW))),x=Math.max(0,Math.min(PW-W,Math.round(cx-W/2)));return free(x,r,it.id)?{x,y:yOf(r),lr:r}:null};
+ const _cm=commit;commit=function(it,res){const o=_cm.apply(this,arguments);if(isLd(it)&&res.lr!==undefined)it.lr=res.lr;return o};
+ /* الحمل برّا اللوح: ما بيدخل بفحص التصادم ولا بقياسات القطع */
+ const _an=analyze;analyze=function(){const I=items;if(!I.some(isLd))return _an.apply(this,arguments);items=I.filter(i=>!isLd(i));try{return _an.apply(this,arguments)}finally{items=I}};
+ const _dm=dimsSvg;dimsSvg=function(r){return isLd(r)?'':_dm.apply(this,arguments)};
+ function addLoad(k,p,v){for(let r=0;r<20;r++)for(let x=20;x<=PW-W;x+=2)if(free(x,r)){NX=Object.assign({pc:100},v);const n=nid;try{addItem('u_ld_'+k+p,x+W/2,yOf(r)+H/2)}finally{NX=null}const it=byId(n);if(it){layout();render()}return it}return null}
+ /* ===== الطريق من الحمل للمصدر: نفس التلامسات يلي بيسكّرها الحساب (13-simulate) ===== */
+ function edges(){const E=[],en=SIM.en,PL=[['1','2'],['3','4'],['5','6'],['7','8']];wires.forEach(w=>E.push([w.a,w.b,{w}]));if(typeof doorClosed==='function')doorClosed().forEach(([a,b])=>E.push([a,b,{door:1}]));
+  items.forEach(i=>{const ks=terms(i).map(t=>t.k),u=(a,b)=>{if(ks.includes(a)&&ks.includes(b))E.push([i.id+':'+a,i.id+':'+b,{it:i}])};if(i.fd)(i.fd.map||[]).forEach(([a,b])=>E.push([i.id+':'+a,i.fd.m+':'+b,{fd:1}]));
+   if((i.type==='mcb'&&i.on)||(i.type==='contactor'&&en[i.id]))PL.forEach(p=>u(p[0],p[1]));
+   if(i.type==='relay')[1,2,3,4].forEach(k=>u(String(k+8),String(en[i.id]?k+4:k)));
+   if(isT(i.type)){const e=!!(TMR[i.id]&&TMR[i.id].on);tCts(i).forEach(([c,nc,no])=>u(c,e?no:nc))}
+   if(isU(i.type)){const ro=role(i.type),e=!!en[i.id],pr=()=>pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)u(a,b)}),dash=()=>ks.forEach(k=>{if(ks.includes(k+"'"))u(k,k+"'")});
+    if(ro==='K'){const NC=DEF[i.type].fam&&DEF[i.type].fam.nc;PL.forEach(p=>{const n=Array.isArray(NC)?NC.includes(p[0]):!!NC;if(n?!e:e)u(p[0],p[1])});pr()}
+    if(ro==='MCB'&&i.on){PL.forEach(p=>u(p[0],p[1]));dash()}if(ro==='VP'&&i.on&&e)dash();
+    if(ro==='R'){if(ks.includes('9')&&ks.includes('13'))[1,2,3,4].forEach(k=>u(String(k+8),String(e?k+4:k)));else pr()}}
+   if(isAux(i)){const c=byId(i.attach),e=c?!!en[c.id]:false;auxPairs(i).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)u(a,b)})}});return E}
+ function graph(){const G=new Map(),put=(a,b,x)=>{if(!G.has(a))G.set(a,[]);G.get(a).push([b,x])};edges().forEach(([a,b,x])=>{put(a,b,x);put(b,a,x)});return G}
+ function path(G,t){const S=new Set();items.forEach(i=>{if(i.type==='src')terms(i).forEach(q=>S.add(i.id+':'+q.k))});const pv=new Map([[t,null]]),Q=[t];for(let h=0;h<Q.length;h++){const n=Q[h];if(S.has(n)&&n!==t){const o=[];let c=n;while(pv.get(c)){const [p,x]=pv.get(c);o.push(x);c=p}return o}(G.get(n)||[]).forEach(([m,x])=>{if(!pv.has(m)){pv.set(m,[n,x]);Q.push(m)}})}return null}/* مرتّب من المصدر للحمل */
+ /* ===== هل الحمل واصلو كهربا صح؟ ===== */
+ function feed(i){const k=KT[K_(i)][P_(i)],id=q=>i.id+':'+q,p=P_(i),tg=k.map(q=>[...SIM.tagsOf(id(q))]),un=k.filter(q=>!wires.some(w=>w.a===id(q)||w.b===id(q))),J=a=>a.map(L).join(' و');
+  if(SIM.short.length)return{e:'في قصر باللوحة. صلّحو أول.'};
+  if(un.length===k.length)return{e:'الحمل مش موصول. وصّل أسلاكو من تحت الكونتاكتور أو القاطع.'};if(un.length)return{e:`${un.length>1?'البراغي':'البرغي'} ${J(un)} ${un.length>1?'ما عليهن سلك':'ما عليه سلك'}.`};
+  if(tg.every(t=>!t.length))return{e:'ما واصلو كهربا. شغّل القاطع، وإذا في كونتاكتور شغّلو كمان.'};
+  const lo=k.filter((q,j)=>!tg[j].length);if(lo.length)return{e:`ما في كهربا على ${J(lo)}.${p>1&&K_(i)==='m'&&!lo.includes('N')?' المحرك بفاز ناقص بيحمى وبيحترق.':''}`};
+  if(p===1){const v=volt(new Set(tg[0]),new Set(tg[1]));if(v===400)return{e:`واصلو ${L('400V')} (فازين)، وهو ${L('230V')}. بيحترق.`};if(v!==230)return{e:`الطرفين عنفس ${tg[0][0]==='N'?'النول':'الفاز'}، فما في فولت بيناتهن.`}}
+  else{if(tg.slice(0,3).some(t=>t.includes('N')))return{e:'النول واصل عبرغي فاز.'};if(p===4&&tg[3][0]!=='N')return{e:`برغي ${L('N')} واصل عليه فاز مش نول.`};if(new Set(tg.slice(0,3).map(t=>t[0])).size<3)return{e:'نفس الفاز واصل على برغيين. لازم 3 فازات مختلفة.'}}
+  return{ok:1,k}}
+ /* ===== الحكم ===== */
+ let TC=30;try{const t=+localStorage.getItem('petra-load-temp');if(TK[t])TC=t}catch(_){}
+ const RUN=new Map();/* id ← {pow} ، ما بينحفظ */
+ const ampOf=b=>{const f=DEF[b.type]&&DEF[b.type].fam;return+b.amp||(f&&+f.def)||(b.type==='mcb'?16:0)},crv=b=>{const f=DEF[b.type]&&DEF[b.type].fam;return b.type==='mcb'?'C':(f&&f.curve)||''},lbl=i=>L((DEF[i.type].label||'').split(' · ')[0]);
+ const kr=c=>{if(c.type==='contactor')return[63,20];const m=/CX³.*?\b(16|25|40|63)A\b/.exec(DEF[c.type].sub||DEF[c.type].label||'')||/\b(16|25|40|63)A\b/.exec(DEF[c.type].nameEn||'');return m&&/legrand/i.test(DEF[c.type].label+DEF[c.type].nameEn)?[+m[1],LG7B[m[1]]]:null};
+ function net(){const G=graph(),R=[];lds().forEach(i=>{if(!RUN.has(i.id))return;const f=feed(i);if(!f.ok)return;const ps=f.k.map(q=>path(G,i.id+':'+q));if(ps.some(p=>!p))return;R.push({i,I:cur(i),ps,k:f.k,m:K_(i)==='m',one:P_(i)===1})});
+  /* تيار كل سلك وكل قطب: جمع الأحمال الشغّالة يلي بتمرق فيه. نول 3 فاز متوازن = بلا تيار */
+  const C=new Map();R.forEach(r=>r.ps.forEach((p,j)=>{const N=SIM.tagsOf(r.i.id+':'+r.k[j]).has('N');if(N&&!r.one)return;p.forEach((x,q)=>{const key=x.w?'w'+x.w.id:x.it?'i'+x.it.id+'/'+j2(p,q,x):null;if(!key)return;let c=C.get(key);if(!c)C.set(key,c={x,I:0,M:0,N,one:true,rs:[],bk:[]});c.I+=r.I;if(r.m)c.M+=r.I;c.one=c.one&&r.one;c.rs.push(r);
+   const up=p.slice(0,q).filter(y=>y.it&&role(y.it.type)==='MCB').map(y=>y.it),dn=p.slice(q+1).filter(y=>y.it&&role(y.it.type)==='MCB').map(y=>y.it);c.bk.push([up,dn])})}));
+  /* نول مشترك بين فازات مختلفة: التيارات بتنقص من بعض، ما بتنجمع. I = أكبر فاز، S = الجمع العادي (أسوأ حد) */
+  C.forEach(c=>{if(!c.N)return;const F=new Map();c.rs.forEach(q=>{const f=phs(q);F.set(f,(F.get(f)||0)+q.I)});if(F.size>1){c.S=c.I;c.I=Math.max(...F.values());c.M=Math.min(c.M,c.I)}});return{R,C}}
+ const phs=r=>{const j=r.k.findIndex(q=>!SIM.tagsOf(r.i.id+':'+q).has('N'));return[...SIM.tagsOf(r.i.id+':'+r.k[Math.max(0,j)])][0]},mcbs=p=>p.filter(y=>y.it&&role(y.it.type)==='MCB').map(y=>y.it);
+ /* القطب: مفتاحو من السلك يلي بيوصلو، لحتى فازات نفس القاطع ما تنجمع */
+ const j2=(p,q)=>{for(let k=q-1;k>=0;k--)if(p[k].w)return'w'+p[k].w.id;for(let k=q+1;k<p.length;k++)if(p[k].w)return'v'+p[k].w.id;return'0'};
+ const izOf=(w,one)=>{const t=IZ[w.g];return t?t[one?1:0]*TK[TC]:0};
+ function judge(i,N){N=N||net();const r=N.R.find(x=>x.i===i);if(!r)return null;const O=[],add=(lv,b,s,x)=>O.push(Object.assign({lv,b,s},x)),mine=[...N.C.values()].filter(c=>c.rs.includes(r));
+  const by=ro=>{const m=new Map();mine.forEach(c=>{if(c.x.it&&ro(c.x.it)){const o=m.get(c.x.it);if(!o||c.I>o.I||c.M>o.M)m.set(c.x.it,{I:Math.max(c.I,o?o.I:0),M:Math.max(c.M,o?o.M:0)})}});return[...m]};
+  const sh=c=>c>r.I+0.05?' (مع باقي الأحمال)':'';
+  const B=by(x=>role(x.type)==='MCB');if(!B.length)add('bad','ما في قاطع بهالدارة','لازم قاطع يحمي السلك.');
+  B.forEach(([b,c])=>{const In=ampOf(b),q=c.I/In,nm=`القاطع ${L((crv(b)||'')+(In||''))}`;if(!In)return add('unk',`القاطع ${lbl(b)}`,'ما عنا رقم الأمبير.');if(q<=1+1e-9)return add('ok',nm,`${A_(c.I)} من ${A_(In)}${sh(c.I)}`);
+   const mg=MAG[crv(b)];add('bad',nm+' صغير',`${A_(c.I)} = ${L(Math.round(q*100)+'%')}${sh(c.I)}: زايد عليه، ${mg&&q>=mg[1]?'وبيفصل فوراً.':q>=1.45-1e-9?'وبيفصل بأقل من ساعة.':q>1.13+1e-9?'وممكن يفصل خلال ساعة.':'وما بيفصل!'}`,{b_:b,q})});
+  /* الأسلاك: كل مقاس سطر. ما بيتحمّل ← بيحمى؛ القاطع أكبر من السلك ← مش محمي */
+  const G=new Map();mine.forEach(c=>{if(!c.x.w)return;const w=c.x.w,k=w.g||0;if(!G.has(k))G.set(k,[]);const z=izOf(w,c.one);
+   /* يلي بيحمي السلك: أصغر قاطع قبلو، أو مجموع القواطع بعدو إذا كل حمل عليه قاطع */
+   /* سلك النول: بيحميه قاطع الفاز تبع نفس الحمل */
+   const pp=c.N?c.rs.map(q=>mcbs(q.ps[q.k.findIndex(k=>!SIM.tagsOf(q.i.id+':'+k).has('N'))]||[])):null,bk=pp?pp.map(m=>[m,c.S?[]:m.slice(-1)]):c.bk;
+   const up=bk.reduce((s,x)=>s?s.filter(b=>x[0].includes(b)):x[0],null)||[],a=up.map(ampOf).filter(Boolean),D_=bk.every(x=>x[1].length)?[...new Set(bk.map(x=>x[1][0]))].reduce((s,b)=>s+(ampOf(b)||1e9),0):1e9;const In=Math.min(...a,D_);
+   G.get(k).push({c,w,z,In:In<1e8?In:0,hot:z&&c.I>z+1e-9,np:z&&up.length&&In<1e8&&In>z+1e-9})});
+  const nums=a=>{const n=a.map(x=>x.w.num).filter(x=>x!==''&&x!=null).sort((x,y)=>String(x).localeCompare(String(y),'en',{numeric:true}));return n.length?`${n.length>1?'أسلاك':'سلك'} ${n.map(L).join('، ')}: `:''};
+  [...G].sort((a,b)=>a[0]-b[0]).forEach(([g,a])=>{const nm=`السلك ${L(g+' mm²')}`;if(!g)return add('unk','سلك بلا مقاس',nums(a)+'اكتب المقاس لحتى نحكم.');if(!IZ[g])return add('unk',nm,`${nums(a)}ما في رقم لهالمقاس بالجدول، فما منحكم.`);
+   const hot=a.filter(x=>x.hot),np=a.filter(x=>!x.hot&&x.np),mx=a.filter(x=>!x.hot&&!x.np&&x.c.S>x.z+1e-9);if(mx.length)add('unk',`النول المشترك ${L(g+' mm²')}`,`${nums(mx)}عليه أحمال من فازات مختلفة. التيارات بتنقص من بعضها، فما منحكم بالجمع العادي.`);if(hot.length){const z=Math.min(...hot.map(x=>x.z)),I=Math.max(...hot.map(x=>x.c.I));add('bad',nm+' بيحمى',`${nums(hot)}${A_(I)}، وآخرو ${A_(z)}`)}
+   if(np.length)add('bad',nm+' مش محمي',`${nums(np)}آخرو ${A_(Math.min(...np.map(x=>x.z)))}، والقاطع ${A_(Math.max(...np.map(x=>x.In)))}: السلك بيحمى قبل ما القاطع يفصل.`);
+   if(!hot.length&&!np.length&&mx.length<a.length){const z=Math.min(...a.map(x=>x.z)),In=Math.max(...a.map(x=>x.In));add('ok',nm,`بيحمل ${A_(z)}${In?`، والقاطع ${A_(In)} بيحميه`:''}`)}});
+  by(x=>role(x.type)==='K').forEach(([c,q])=>{const v=kr(c),nm=`الكونتاكتور ${lbl(c)}`;if(!v)return add('unk',nm,'ما عنا أرقامو.');const e=q.M>v[1]+1e-9;if(e)add('bad',nm+' صغير',`${A_(q.M)}، وللمحرك آخرو ${A_(v[1])} (مش ${A_(v[0])})`);else if(q.I>v[0]+1e-9)add('bad',nm+' صغير',`${A_(q.I)}، وآخرو ${A_(v[0])}`);else add('ok',nm,q.M?`للمحرك آخرو ${A_(v[1])} (مش ${A_(v[0])})`:`آخرو ${A_(v[0])} للسخّانات`)});
+  by(x=>isT(x.type)||role(x.type)==='R'||isAux(x)).forEach(([x,q])=>{const mx=isT(x.type)?16:x.type==='relay'?5:0,nm=`${isT(x.type)?'تلامس التايمر':isAux(x)?`تلامس ${L('O+F')}`:'تلامس الريلي'} ${lbl(x)}`;if(mx&&q.I>mx+1e-9)add('bad',nm+' صغير',`${A_(q.I)}، وآخرو ${A_(mx)}. الحمل بيمرق بكونتاكتور، مش بالتلامس.`);else if(!mx||q.M)add('unk',nm,`ما عنا رقم${mx?'و للمحركات':''}. الأصح: التلامس يشغّل كونتاكتور، والحمل عالكونتاكتور.`);else add('ok',nm,`آخرو ${A_(mx)}`)});
+  by(x=>role(x.type)==='VP').forEach(([x,q])=>{const mx=vpMax(x);add(q.I>mx?'bad':'ok',`حماية الفولت ${lbl(x)}${q.I>mx?' صغيرة':''}`,`${A_(q.I)} من ${A_(mx)}`)});
+  if(r.m){const a=inom(i);B.forEach(([b,c])=>{const In=ampOf(b),m=MAG[crv(b)];if(!In||!m)return;const o=Math.max(0,c.I-r.I),hi=o+a*ST[1],lo=o+a*ST[0];if(hi<=m[0]*In+1e-9)add('ok','الإقلاع',`لحد ${A_(hi)}، والقاطع ${L(crv(b)+In)} ما بيفصل فوراً تحت ${A_(m[0]*In)}`);else if(lo>=m[1]*In-1e-9)add('bad','الإقلاع بيفصل القاطع',`من ${A_(lo)}، والقاطع ${L(crv(b)+In)} بيفصل فوراً من ${A_(m[1]*In)}`,{b_:b,st:1,q:lo/In});else add('warn','الإقلاع',`لحد ${A_(hi)}: القاطع ${L(crv(b)+In)} ممكن يفصل فوراً`)});
+   add('unk','حماية المحرك نفسو',`القاطع بيحمي السلك. المحرك بدو كمان أوفرلود (${L('thermal relay')}) معيّر على ${A_(a)}.`,{info:1})}
+  return{r,O}}
+ /* الحل: أصغر قاطع C بيحمل الحمل وإقلاعو، وأصغر سلك بيحمي حالو منو */
+ function fix(i){const I=cur(i),a=inom(i),m=K_(i)==='m',In=[6,10,16,20,25,32,40,50,63].find(x=>x>=I&&(!m||a*ST[1]<=x*5+1e-9));if(!In)return`هالحمل برّا القواطع يلي بالمكتبة (آخرها ${L('63 A')}). بدو قاطع أكبر (${L('MCCB')}) وسلك أكبر.`;
+  const g=Object.keys(IZ).map(Number).sort((x,y)=>x-y).find(x=>IZ[x][P_(i)===1?1:0]*TK[TC]>=In);const k=m?[[20,'GYHC-63 (GEYA)'],[30,'CX³ 63A (Legrand)']].find(x=>I<=x[0]):I<=63?[63,'GYHC-63 (GEYA)']:null;
+  return`مثلاً لهالحمل لحالو: قاطع ${L('C'+In)}، ${g?`وسلك ${L(g+' mm²')}`:'وسلك أكبر من يلي بالجدول'}، ${k?`وكونتاكتور متل ${L(k[1])}`:'وكونتاكتور أكبر من يلي بالمكتبة'}.${m?` ${In>I*1.45?'القاطع كبير لحتى يمرّق الإقلاع، فالأوفرلود ضروري للمحرك.':''}`:''}`}
+ /* ===== القياسات يلي بيضيفها المستخدم ===== */
+ const LK='petra-load-list';let LS={};try{const v=JSON.parse(localStorage.getItem(LK)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))LS=v}catch(_){}
+ const list=t=>(Array.isArray(LS[t])?LS[t]:[]).filter(v=>v&&(v.kw>0||v.a>0)),save=()=>{try{localStorage.setItem(LK,JSON.stringify(LS))}catch(_){}},eq=(a,b)=>a.kw===b.kw&&(a.a||0)===(b.a||0);
+ let fm=null,dl=null;/* fm: الفورم المفتوح {t,w,er,kw,a} · dl: تأكيد الحذف */
+ const num=s=>{const v=parseFloat(String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫،,]/g,'.').trim());return v>0&&v<=2000?Math.round(v*100)/100:0};
+ function vals(t,sel_){const k=t[5];return`<div class="ldl">${list(t).map((v,j)=>`<span class="v${sel_&&eq(v,sel_)?' on':''}"><button type="button" data-l="use" data-t="${t}" data-j="${j}">${L(vTxt(v))}${k==='m'&&t[6]==='1'?` · ${A_(v.a)}`:''}</button>${sel_?'':`<button type="button" class="d" data-l="del" data-t="${t}" data-j="${j}" aria-label="احذف القياس">${dl===t+j?'متأكد؟':'✕'}</button>`}</span>`).join('')}<button type="button" class="add" data-l="add" data-t="${t}">＋ ${L(k==='a'?'A':'kW')}</button></div>${fm&&fm.t===t?form():''}`}
+ function form(){const k=fm.t[5],p=fm.t[6],T=k==='m'&&p!=='1';return`<div class="ldf">${k==='a'?'':`<label><span>القدرة (${L('kW')})</span><input data-l="kw" inputmode="decimal" autocomplete="off" value="${fm.kw||''}"></label>`}${k==='h'?'':`<label><span>التيار (${L('A')})</span><input data-l="a" inputmode="decimal" autocomplete="off" value="${fm.a||''}"></label>`}<small>${k==='h'?'التيار بينحسب لحالو من القدرة.':k==='a'?'اكتب الأمبير المكتوب عاللوحة تبع الجهاز.':T?'إذا القدرة بجدول المحركات، التيار بينكتب لحالو. وإذا لا، اكتبو من لوحة المحرك.':'محرك 1 فاز: اكتب التيار من لوحة المحرك.'}</small>${fm.er?`<small class="er">${fm.er}</small>`:''}<div><button type="button" class="ok" data-l="ok">✓ ضيف</button><button type="button" data-l="no">إلغاء</button></div></div>`}
+ function submit(){const k=fm.t[5],p=fm.t[6],kw=k==='a'?undefined:num(fm.kw),tb=k==='m'&&p!=='1'?MOT[kw]:0,a=k==='h'?undefined:num(fm.a)||tb||0;
+  if(k!=='a'&&!kw)fm.er='اكتب القدرة بالأرقام.';else if(k!=='h'&&!a)fm.er=k==='m'&&p!=='1'?'هالقدرة مش بجدول المحركات. اكتب التيار من لوحة المحرك.':'اكتب التيار بالأرقام.';else{const v=k==='h'?{kw}:k==='a'?{a}:{kw,a};const l=LS[fm.t]=list(fm.t);if(!l.some(x=>eq(x,v))){l.push(v);l.sort((x,y)=>(x.kw||x.a)-(y.kw||y.a))}save();fm=null;return v}return null}
+ /* ===== قسم المكتبة «أحمال» ===== */
+ const P=document.createElement('div');P.id='ldlib';P.style.display='none';tray.parentNode.insertBefore(P,tray);
+ function lib(){P.innerHTML='<div style="font-size:13px;opacity:.85">اكبس ＋ وضيف القياس يلي بدك ياه. وبعدها كبسة عالقياس بتحطو تحت التابلو.</div>'+['m','h','a'].map(k=>`<div class="k"><b><svg viewBox="0 18 60 38">${sym(k,3)}</svg>${KN[k]}</b>${[1,3,4].map(p=>`<div class="t">${PHN[p]}</div>${vals('u_ld_'+k+p)}`).join('')}</div>`).join('')}
+ CAT0.push(Object.assign(['⚡ أحمال',TY.slice()],{orig:'⚡ أحمال'}));
+ const _sc=showCat;showCat=function(i){_sc.apply(this,arguments);const c=CATS[i],on=!!(c&&Array.isArray(c[1])&&c[1].some(t=>TY.includes(t)));P.style.display=on?'':'none';if(on){tray.style.display='none';fm=dl=null;lib()}};
+ buildCats();
+ /* ===== البطاقة ===== */
+ let id=null,set=true,hl=0,trip=null;const it=()=>id===null?null:byId(id);
+ const LIM=()=>`<div class="nt">الحساب على ${L(TC+'°C')}، وبلا تأثير كترة الأسلاك جوّا الكشكبل (بتخفّف تحمّل السلك)، وبلا فحص ${L('PE')}. مش شهادة مطابقة للمواصفات.</div>`;
+ function draw(){const i=it();if(!i)return;const k=K_(i),on=RUN.has(i.id),hd=`<div class="h"><span>${name(i)}</span><button type="button" data-l="x" aria-label="سكّر">✕</button></div>`;let h=hd;
+  if(set||!on){const ks=Object.keys(TK).map(Number);h+=vals(i.type,{kw:i.kw,a:i.a})+`<div class="big">بيسحب ${A_(cur(i))}<small>${k==='h'?`${P_(i)===1?`القدرة ÷ ${L('230V')}`:`القدرة ÷ (${L('√3 × 400V')})`}`:k==='m'&&P_(i)>1&&MOT[i.kw]===i.a?'من جدول تيار المحركات (دليل Legrand)':'من لوحة الجهاز (nameplate)'}${(i.pc||100)!==100&&k==='m'?' · تقريبي، لأن التحميل مش 100%':''}</small></div>
+   <div class="ln"><span>نسبة التحميل</span><button type="button" data-l="pc" data-v="-10">−</button><b>${L((i.pc||100)+'%')}</b><button type="button" data-l="pc" data-v="10">＋</button></div><div class="ln"><span>حرارة المكان</span><button type="button" data-l="tc" data-v="-1"${TC===ks[0]?' disabled':''}>−</button><b>${L(TC+'°C')}</b><button type="button" data-l="tc" data-v="1"${TC===ks[ks.length-1]?' disabled':''}>＋</button></div>
+   <div class="bt"><button type="button" class="p" data-l="run">${on?'✓ شوف النتيجة':'▶ شغّل الحمل'}</button><button type="button" data-l="rm">${dl==='rm'?'متأكد تشيلو؟':'🗑 شيل الحمل'}</button></div>`}
+  else{const T=trip&&trip.id===i.id?trip:null,f=feed(i),J=T?T.J:f.ok?judge(i):null;
+   if(!J)h+=`<div class="bx ldw">⚠ ${f.e||'ما قدرنا نلاقي طريق الكهربا لهالحمل.'}</div>`;
+   else{const bad=J.O.some(x=>x.lv==='bad'),un=J.O.some(x=>x.lv==='unk'&&!x.info),w=J.O.some(x=>x.lv==='warn');if(T)h+=`<div class="bx ldb">⚡ <b>القاطع ${L(T.n)} فصل</b> ${T.st?'وقت الإقلاع.':'من الحمل الزايد. (بالحقيقة بياخد لحد ساعة، هون سرّعناها.)'}</div>`;
+    h+=`<div style="font-weight:700;font-size:16.5px;margin-bottom:7px;color:${bad?'#d32f2f':un||w?'#b26a00':'#2e7d32'}">${bad?`❌ اللوحة ما بتحمل ${A_(J.r.I)}`:un?'⚠ ما قدرنا نحكم عكل شي':w?'⚠ بتحمل، بس في تنبيه':`✅ القاطع والسلك بيحملوا ${A_(J.r.I)}`}</div>`;
+    const V={ok:['✅','ldg'],bad:['❌','ldb'],warn:['⚠️','ldw'],unk:['ℹ️','ldn']};h+=J.O.map(x=>`<div class="r ${V[x.lv][1]}" data-lv2="${x.lv}"><i>${V[x.lv][0]}</i><div><b>${x.b}</b><small>${x.s}</small></div></div>`).join('');
+    if((bad||w)&&hl)h+=`<div class="bx ldw">💡 <b>تلميح:</b> القاطع لازم يكون قدّ تيار الحمل أو أكبر، والسلك لازم يتحمّل قدّ القاطع أو أكتر.${K_(i)==='m'?` والكونتاكتور إلو رقم خاص للمحركات (${L('AC-7b')}).`:''}</div>`;if((bad||w)&&hl>1)h+=`<div class="bx ldg">✅ <b>الحل:</b> ${fix(i)}</div>`;h+=LIM();
+    if((bad||w)&&hl<2)h+=`<div class="bt"><button type="button" class="y" data-l="hint">${hl?'✅ فرجيني الحل':'💡 تلميح'}</button></div>`}
+   h+=`<div class="bt"><button type="button" class="s" data-l="stop">⏹ طفّي الحمل</button><button type="button" data-l="set">⚙ غيّر الحمل</button></div>`}
+  if(D._h!==h){const a=document.activeElement,fk=a&&D.contains(a)&&a.dataset.l,st=D.scrollTop;D.innerHTML=D._h=h;D.scrollTop=st;if(fk==='kw'||fk==='a'){const e=D.querySelector(`input[data-l="${fk}"]`);if(e)e.focus()}}}
+ function view(){const i=it();if(!i||!D.classList.contains('show'))return;const f0=F.getBoundingClientRect(),c=D.getBoundingClientRect();svg.style.marginBottom=Math.max(0,f0.bottom-c.top)+'px';const o=svg.createSVGPoint();o.x=i.x+W/2;o.y=i.y+H+12;const q=o.matrixTransform(svg.getScreenCTM()),b=Math.min(f0.bottom,c.top);if(q.x<f0.left+40||q.x>f0.right-40)F.scrollLeft+=q.x-(f0.left+f0.width/2);if(q.y>b-4||q.y<f0.top+90)F.scrollTop+=q.y-(b-6)}
+ function open(i,s){const e=document.querySelector('#ecp.show [data-e="x"]');if(e)e.click();id=i.id;set=s;hl=0;fm=dl=null;D._h='';draw();D.classList.add('show');D.scrollTop=0;view()}
+ const shut=()=>{D.classList.remove('show');id=null;fm=dl=null;svg.style.marginBottom=''};
+ function act(e,lb){const t=e.target.closest('button[data-l]');if(!t)return;const k=t.dataset.l,i=it(),re=()=>lb?lib():(draw(),view());if(k!=='del'&&k!=='rm')dl=null;
+  if(k==='add'){fm=fm&&fm.t===t.dataset.t?null:{t:t.dataset.t};re();const q=(lb?P:D).querySelector('.ldf input');if(q)q.focus({preventScroll:false});return}
+  if(k==='no'){fm=null;return re()}
+  if(k==='ok'){const v=submit();if(v&&!lb&&i){Object.assign(i,v);render()}return re()}
+  if(k==='del'){const key=t.dataset.t+t.dataset.j;if(dl!==key)dl=key;else{LS[t.dataset.t]=list(t.dataset.t).filter((_,j)=>j!==+t.dataset.j);save();dl=null}return re()}
+  if(k==='use'){const v=list(t.dataset.t)[+t.dataset.j];if(!v)return;if(lb){const n=addLoad(t.dataset.t[5],+t.dataset.t[6],v),sd=document.getElementById('side');if(!n)return toast('ما في محل فاضي تحت التابلو.');if(sd.classList.contains('open')&&sd.dataset.p==='lib')openPane('lib');toast('الحمل انحط تحت التابلو. وصّل أسلاكو، وبعدين شغّلو.');return open(n,true)}Object.assign(i,v);trip=null;render();return re()}
+  if(!i)return shut();
+  if(k==='x')return shut();if(k==='pc'){i.pc=Math.max(10,Math.min(200,(i.pc||100)+ +t.dataset.v));trip=null;render()}
+  if(k==='tc'){const ks=Object.keys(TK).map(Number);TC=ks[Math.max(0,Math.min(ks.length-1,ks.indexOf(TC)+ +t.dataset.v))];try{localStorage.setItem('petra-load-temp',TC)}catch(_){}render()}
+  if(k==='run'){if(!RUN.has(i.id))RUN.set(i.id,{});set=false;hl=0;D.scrollTop=0;render()}if(k==='stop'){RUN.delete(i.id);trip=null;set=true;render()}if(k==='set')set=true;if(k==='hint')hl++;
+  if(k==='rm'){if(dl!=='rm')dl='rm';else{RUN.delete(i.id);removeItem(i.id);shut();layout();render();return}}re()}
+ D.onclick=e=>act(e,false);P.onclick=e=>act(e,true);
+ [D,P].forEach(z=>{z.addEventListener('input',e=>{const t=e.target;if(!fm||!t.dataset.l)return;fm[t.dataset.l]=t.value.replace(/[<>"&]/g,'');if(t.dataset.l==='a')fm.am=!!t.value;if(t.dataset.l==='kw'&&fm.t[5]==='m'&&fm.t[6]!=='1'&&!fm.am){const a=MOT[num(t.value)]||'',q=z.querySelector('input[data-l="a"]');fm.a=a;if(q)q.value=a}});
+  z.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.l&&fm){e.preventDefault();z.querySelector('[data-l="ok"]').click()}})});
+ const te=document.getElementById('tec');if(te)te.addEventListener('click',shut,true);
+ /* ===== الفصل: بس لما يكون أكيد (≥1.45In، أو الإقلاع كلو فوق حد الفصل الفوري) ===== */
+ let tm=null;
+ function live(){const N=net(),now=new Set(N.R.map(r=>r.i.id));let best=null;RUN.forEach((s,k)=>{if(!byId(k)){RUN.delete(k);return}const p=now.has(k);if(p&&!s.pow){s.st=1;if(trip&&trip.id===k)trip=null}if(!p)s.st=0;s.pow=p});
+  N.R.forEach(r=>{const J=judge(r.i,N);r.J=J;J.O.forEach(x=>{if(!x.b_||(x.st?!RUN.get(r.i.id).st:x.q<1.45-1e-9))return;if(!best||(x.st||0)>(best.x.st||0)||((x.st||0)===(best.x.st||0)&&x.q>best.x.q))best={r,x,J}})});
+  if(best){if(!tm)tm=setTimeout(()=>{tm=null;fire()},best.x.st?700:3500)}else if(tm){clearTimeout(tm);tm=null}live.b=best;
+  if(!best||!best.x.st)RUN.forEach(s=>{if(s.pow&&s.st&&!tm)s.st=0});return N}
+ function fire(){live();const q=live.b;if(!q)return;if(tm){clearTimeout(tm);tm=null}const b=q.x.b_;trip={id:q.r.i.id,J:q.J,n:crv(b)+ampOf(b),st:q.x.st};b.on=false;animMcb(b);if(navigator.vibrate)navigator.vibrate(60);if(id===null||id===trip.id){const i=byId(trip.id);if(id===null)open(i,false);else{set=false;draw()}}render()}
+ function marks_(N){const LV={bad:'#c62828',warn:'#c77700',unk:'#c77700',ok:'#2e7d32'};svg.insertAdjacentHTML('beforeend','<g id="ldmk" pointer-events="none">'+lds().map(i=>{const r=N&&N.R.find(x=>x.i===i),T=trip&&trip.id===i.id?trip.J:null,O=(T||(r&&r.J)||{O:[]}).O,c=T||r?LV[O.some(x=>x.lv==='bad')?'bad':O.some(x=>x.lv==='warn')?'warn':O.some(x=>x.lv==='unk'&&!x.info)?'unk':'ok']:'#37474f';
+  return`${T||r?`<rect data-ldst="${i.id}" x="${i.x}" y="${i.y}" width="${W}" height="${H}" rx="2" fill="none" stroke="${c}" stroke-width="2.2"/>`:''}<text x="${i.x+W/2}" y="${i.y+H+10}" text-anchor="middle" direction="ltr" font-size="8.2" font-weight="700" fill="${c}" style="paint-order:stroke;stroke:#fff;stroke-width:2px">${i.kw!=null?n1(i.kw)+' kW · ':''}${n1(cur(i))} A</text>`}).join('')+'</g>')}
+ let LR=0;const _r=render;render=function(){lds().forEach(i=>{i.y=yOf(i.lr||0);i.x=Math.max(0,Math.min(PW-W,i.x))});const n=rows();if(n!==LR){LR=n;layout()}const x=_r.apply(this,arguments);try{if(n){const N=RUN.size&&SIM?live():null;marks_(N)}else if(RUN.size)RUN.clear();if(id!==null){if(!it())shut();else draw()}}catch(e){window.__loadErr=String(e&&e.stack||e)}return x};
+ /* كبسة عالحمل = بطاقتو (إصبع واحد، بلا حركة). عند البرغي بوضع السلك/الرسم = سلك */
+ let T=null;const dn=new Set();
+ window.addEventListener('pointerdown',e=>{dn.add(e.pointerId);T=null;const t=e.target,cl=s=>t.closest&&t.closest(s);if(dn.size>1||(e.pointerType==='mouse'&&e.button)||!svg.contains(t)||cl('[data-wire],[data-wlab],[data-wdel],[data-wdelx],[data-del],[data-delx],[data-side],[data-term]'))return;const g=cl('[data-id]'),i=g&&byId(+g.dataset.id);if(!isLd(i)||eraseMode)return;const p=pt(e);if((drawMode||wireMode)&&p.y<i.y+18)return;T={i,id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()}},true);
+ ['pointerup','pointercancel'].forEach(k=>window.addEventListener(k,e=>{dn.delete(e.pointerId);const q=T;T=null;if(!q||k==='pointercancel'||q.id!==e.pointerId||Date.now()-q.t>500||Math.hypot(e.clientX-q.x,e.clientY-q.y)>8)return;setTimeout(()=>{if(byId(q.i.id))open(q.i,!RUN.has(q.i.id))},0)},true));
+ window.__load={add:addLoad,rate:kr,judge:i=>judge(i),feed,run:(i,v)=>{v===false?RUN.delete(i.id):RUN.set(i.id,{});render()},fix,open,shut,cur,edges,types:TY,get trip(){return trip},temp:t=>{if(t)TC=t;return TC},iz:IZ,mot:MOT};
+ render();layout();
 })();
 </script>
 <!-- LIVEVOLT: «⚡ وين الفولت؟»: خط أصفر بقلب كل سلك عليه فاز (موكاب live_wires_v1، بموافقة المهندس أحمد 2026-12-23) -->
