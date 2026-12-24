@@ -3015,6 +3015,65 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  window.__feed2={start,stop,COL:()=>COL,openPk,on:()=>on};
 })();
 </script>
+<!-- FEEDNAMES: «⚡ تغذية» ← قائمة التغذيات: «＋ زيد تغذية» (اسم بيكتبو المستخدم + النوع) ← «ركّبها» ← القاطع ← من فوق / من تحت. الاسم بيبيّن عند القاطع، وبالمخطط كل اسم مصدر لحالو (موكاب source_names_ui_v2، بموافقة المهندس أحمد 2026-12-24). بيستعمل attachFeed وألوان FEED2 متل ما هنن -->
+<style>
+#fns,#fnb{position:fixed;z-index:72;left:8px;right:8px;bottom:12px;display:none;background:#1C1D21;color:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 26px #0008;font-size:15px;max-width:460px;margin:auto}
+#fns{max-height:72vh;overflow:auto}#fns .h,#fnb .h{color:#D6A01A;font-weight:700;margin-bottom:9px;font-size:16px;display:flex;align-items:center}#fns .h span,#fnb .h span{flex:1}
+#fns button,#fnb button{border:0;border-radius:10px;padding:10px;font:inherit;background:#333a44;color:#fff}#fns button.u,#fnb button.u{background:#1e6fd9;font-weight:700}
+#fns .f{display:flex;align-items:center;gap:7px;background:#2a2f37;border-radius:11px;padding:7px 9px;margin-bottom:7px}#fns .f i{width:12px;height:30px;border-radius:4px;flex:none}#fns .f div{flex:1;min-width:0;line-height:1.4}#fns .f b{display:block;overflow-wrap:anywhere}#fns .f small,#fns .l,#fns .n{color:#cfd6e0;font-size:13px}#fns .f button{padding:8px 10px;white-space:nowrap}
+#fns .l{margin:10px 0 5px}#fns .n{margin-top:6px;line-height:1.6}#fns .add{width:100%;background:none;border:2px dashed #D6A01A;color:#D6A01A;font-weight:700}
+#fns input{width:100%;box-sizing:border-box;background:#fff;color:#111;border:2px solid #1e6fd9;border-radius:10px;padding:10px 12px;font:inherit;font-weight:700}
+#fns .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}#fns .g button{border:2px solid #3b4350;background:#2a2f37;padding:8px 4px;line-height:1.5}#fns .g b{display:block;font-size:14px}#fns .g small{direction:ltr;display:block;color:#cfd6e0}#fns .g .on{border-color:#fff;background:#1e6fd9}#fns .g button:disabled{opacity:.4}
+#fns .r,#fnb .r{display:flex;gap:8px;margin-top:11px}#fns .r button,#fnb .r button{flex:1}#fns .er{color:#ffb4a8;font-size:13.5px;min-height:20px;margin-top:6px}
+</style>
+<div id="fns" role="dialog" aria-label="التغذيات"></div><div id="fnb"></div>
+<script>
+(function(){
+ const tb=document.querySelector('.tb[data-pane="feed"]');if(!tb||!window.__feed2)return;
+ const KY='petra-srcs',TY={n3:['3 فاز + نيوترال','L1 L2 L3 N'],p3:['3 فاز','L1 L2 L3'],p1:['سنجل فاز','L N']},CL=['#c2410c','#1e63d6','#15803d','#7e22ce','#0f766e','#be185d','#92650a','#475569'];
+ let LS=[];try{const q=JSON.parse(localStorage.getItem(KY)||'[]');if(Array.isArray(q))LS=q.filter(f=>f&&typeof f.name==='string'&&f.name&&TY[f.t])}catch(e){}
+ const save=()=>{try{localStorage.setItem(KY,JSON.stringify(LS))}catch(e){}},eq=(a,b)=>a.toUpperCase()===b.toUpperCase(),bd=n=>`<bdi>${fesc(n)}</bdi>`;
+ const sh=$('#fns'),bar=$('#fnb');let ed=null,ask=-1,mode=null;/* mode={f,m}: عم يختار القاطع */
+ const on_=n=>items.filter(i=>i.fd&&i.fd.src&&eq(i.fd.src,n)),freeC=()=>CL.find(c=>!LS.some(f=>f.c===c))||CL[LS.length%CL.length];
+ /* مشروع جاي من جهاز تاني: الأسماء يلي عاللوحة بتنزاد عالقائمة */
+ const sync=()=>{let n=0;items.forEach(i=>{const d=i.fd;if(!d||!d.src||LS.some(f=>eq(f.name,d.src)))return;LS.push({name:d.src,t:TY[d.nt]?d.nt:d.p==='4P'?'n3':d.p==='3P'?'p3':'p1',c:d.nc||freeC()});n++});if(n)save()};
+ const poles=m=>Math.max(...[0,1].map(u=>terms(m).filter(t=>t.up===u).length)),need={n3:4,p3:3,p1:1},fit=(m,t)=>poles(m)>=need[t],nOf=(m,u)=>terms(m).filter(t=>t.up===u).length;
+ function list(){sync();ed=null;const un=items.filter(i=>i.fd&&!i.fd.src).length;
+  sh.innerHTML='<div class="h"><span>⚡ التغذيات</span><button data-x="1" aria-label="سكّر">✕</button></div>'+LS.map((f,i)=>{const k=on_(f.name).length;return `<div class="f"><i style="background:${f.c}"></i><div><b>${bd(f.name)}</b><small>${TY[f.t][0]}${k?` · مركّبة${k>1?' ×'+k:''}`:''}</small></div>${ask===i?`<button data-del="${i}" style="background:#c62828">متأكد؟ احذف</button><button data-no="1">لأ</button>`:`<button class="u" data-put="${i}">ركّبها ⚡</button><button data-ed="${i}" aria-label="تعديل">✎</button><button data-ask="${i}" aria-label="حذف">🗑</button>`}</div>`}).join('')+
+   (ask>=0&&LS[ask]&&on_(LS[ask].name).length?'<div class="n">هالتغذية مركّبة: الحذف بيشيلها عن القاطع كمان.</div>':'')+(un?`<div class="n">في ${un===1?'تغذية بلا اسم':un+' تغذيات بلا اسم'} عاللوحة. لتسمّيها: زيد الاسم هون وركّبو عالقاطع نفسو.</div>`:'')+'<button class="add" data-add="1">＋ زيد تغذية</button>';show(sh)}
+ function form(i){const f=LS[i]||{name:'',t:'n3'},k=i>=0&&on_(f.name).length;ed={i,t:f.t,k};
+  sh.innerHTML=`<div class="h"><span>${i>=0?'✎ عدّل التغذية':'＋ زيد تغذية'}</span></div><div class="l">اسم التغذية (بتكتبو إنت)</div><input id="fnn" dir="auto" maxlength="20" autocomplete="off" aria-label="اسم التغذية"><div class="l">النوع</div><div class="g">${Object.entries(TY).map(([q,v])=>`<button data-t="${q}" class="${q===f.t?'on':''}"${k&&q!==f.t?' disabled':''}><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>${k?'<div class="n">النوع ما بيتغيّر وهي مركّبة: شيلها عن القاطع أول.</div>':''}<div class="er" role="alert"></div><div class="r"><button class="u" data-ok="1">${i>=0?'احفظ':'زيد'}</button><button data-back="1">إلغاء</button></div>`;
+  show(sh);const e=$('#fnn');e.value=f.name;try{e.focus()}catch(_){}}
+ function show(e){sh.style.display=e===sh?'block':'none';bar.style.display=e===bar?'block':'none';tb.classList.toggle('on',!!e)}
+ function close(){mode=null;ask=-1;ed=null;show(null);const c=$('#fcp');if(c)c.style.display='none';render()}
+ function open(){if(__feed2.on())__feed2.stop();const sd=$('#side');if(sd.classList.contains('open'))openPane(sd.dataset.p);sel=null;selW=null;mode=null;ask=-1;render();sync();LS.length?list():form(-1)}
+ function ok(){const e=$('#fnn'),n=e.value.replace(/\s+/g,' ').trim(),er=sh.querySelector('.er');if(!n){er.textContent='اكتب اسم التغذية أول.';return}
+  if(LS.some((f,j)=>j!==ed.i&&eq(f.name,n))){er.textContent='هالاسم موجود. نفس الاسم = نفس المصدر؛ ركّبو على أكتر من قاطع إذا بدك.';return}
+  if(ed.i>=0){const f=LS[ed.i],o=on_(f.name);f.name=n;f.t=ed.t;o.forEach(i=>{i.fd.src=i.fd.name=n});if(o.length)render()}else LS.push({name:n,t:ed.t,c:freeC()});save();list()}
+ function put(i){const f=LS[i];if(!items.some(brk)){toast('ما في قاطع عاللوح. زيد قاطع من المكتبة أول.');return}if(!items.some(m=>brk(m)&&fit(m,f.t))){toast(`ما في قاطع أقطابو بتكفّي ${TY[f.t][0]}.`);return}mode={f,m:null};pick()}
+ function pick(){const f=mode.f,m=mode.m;bar.innerHTML=`<div class="h"><span>⚡ ${bd(f.name)}: ${m?'من وين بتفوت؟':'اختار القاطع'}</span><button data-c="1" aria-label="ألوان الشرطان">🎨</button>&nbsp;<button data-x="1" aria-label="إلغاء">✕</button></div>`+(m?`<div class="r"><button class="u" data-u="1"${nOf(m,1)>=need[f.t]?'':' disabled'}>⬆ من فوق</button><button data-u="0"${nOf(m,0)>=need[f.t]?'':' disabled'}>⬇ من تحت</button></div>`:'<div>اكبس على قاطع مضوّي بالأزرق.</div>');show(bar);render()}
+ function mount(up){const {f,m}=mode,n=nOf(m,up?1:0),p=f.t==='n3'?'4P':f.t==='p3'?'3P':n>1?'2P':'1P',C=__feed2.COL();
+  attachFeed({name:f.name,p,col:{L1:C.L1,L2:C.L2,L3:C.L3,N:C.N,L:C.L1}},m,up);const it=items.find(i=>i.fd&&i.fd.m===m.id);if(it)Object.assign(it.fd,{st:'A',src:f.name,nc:f.c,nt:f.t});sel=null;selW=null;close();
+  toast(`«${f.name}» ركبت من ${up?'فوق':'تحت'}: ${(FPH[p]||[]).join(' ')}.${p==='1P'?' القاطع قطب واحد، فالنيوترال ما بيمرق فيه.':''} شغّلو من زر «القاطع».`)}
+ window.addEventListener('click',e=>{if(!tb.contains(e.target))return;e.stopImmediatePropagation();e.preventDefault();sh.style.display==='block'||bar.style.display==='block'?close():open()},true);
+ sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.x)close();else if(d.add)form(-1);else if(d.ed!==undefined)form(+d.ed);else if(d.ask!==undefined){ask=+d.ask;list()}else if(d.no){ask=-1;list()}
+  else if(d.del!==undefined){const f=LS[+d.del],o=on_(f.name);LS.splice(+d.del,1);save();ask=-1;o.forEach(i=>removeItem(i.id));if(o.length){sel=null;selW=null;render()}list()}
+  else if(d.put!==undefined)put(+d.put);else if(d.t){ed.t=d.t;sh.querySelectorAll('[data-t]').forEach(q=>q.classList.toggle('on',q===b))}else if(d.ok)ok();else if(d.back)LS.length?list():close()});
+ sh.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fnn')ok()});
+ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mode)return;if(b.dataset.x)close();else if(b.dataset.c)$('#fpbc').onclick();else if(b.dataset.u&&mode.m)mount(b.dataset.u==='1')});
+ /* كبسة على القاطع وقت الاختيار (وما بتشغّلو ولا بتحرّكو) */
+ const hit=e=>mode&&$('#frame').contains(e.target)&&e.target.closest('[data-id],[data-toggle]');
+ window.addEventListener('pointerdown',e=>{const g=hit(e);if(!g)return;let it=byId(+(g.dataset.id||g.dataset.toggle));if(it&&it.fd)it=byId(it.fd.m);e.stopImmediatePropagation();e.preventDefault();
+  if(!it||!brk(it)){toast('هاي مش قاطع. اكبس على قاطع مضوّي.');return}if(!fit(it,mode.f.t)){toast(`أقطاب هالقاطع ما بتكفّي ${TY[mode.f.t][0]}.`);return}mode.m=it;pick()},true);
+ ['pointerup','click'].forEach(t=>window.addEventListener(t,e=>{if(hit(e))e.stopImmediatePropagation()},true));
+ const _r=render;render=function(){const r=_r.apply(this,arguments);if(mode){const L=mode.m?[byId(mode.m.id)].filter(Boolean):items.filter(m=>brk(m)&&fit(m,mode.f.t));svg.insertAdjacentHTML('beforeend','<g class="fnhl" pointer-events="none">'+L.map(m=>`<rect x="${m.x-1.5}" y="${m.y-1.5}" width="${m.w+3}" height="${m.h+3}" rx="2" fill="none" stroke="#1e6fd9" stroke-width="${mode.m?2.2:1.4}" stroke-dasharray="4 2.5"/>`).join('')+'</g>')}return r};
+ /* الاسم عند الشرطان: جوّا عرض القاطع، بين الكشكبل والقاطع */
+ const _fd=feedDraw;feedDraw=function(it){const g=_fd.apply(this,arguments),n=it.fd&&it.fd.src;if(!g||!n)return g;const m=byId(it.fd.m),S=feedSegs(it);if(!m||!S.length)return g;const up=!!it.fd.up,fs=Math.min(5.2,(m.w-3)/(Math.max(3,n.length)*.7)),h=fs+2.6,w=Math.min(m.w-.6,n.length*fs*.7+4),x=m.x+m.w/2,e=S[0][1],y=up?e+6.6+h/2:e-6.6-h/2;
+  return g+`<g data-fname="${it.id}" pointer-events="none"><rect x="${(x-w/2).toFixed(2)}" y="${(y-h/2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="1.4" fill="${it.fd.nc||'#475569'}" stroke="#fff" stroke-width=".5"/><text x="${x}" y="${(y+fs*.36).toFixed(2)}" font-size="${fs.toFixed(2)}" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,'Noto Sans Arabic',sans-serif">${fesc(n)}</text></g>`};
+ window.__fnames={open,close,list:()=>LS,on:()=>!!mode};
+})();
+</script>
 <!-- NOTE: «💬 ملاحظة»: بتكتب ملاحظة، بتأشّر على محل بالتابلو، والتطبيق بيعمل صورة + نص + بيانات القطع وبيفتح المشاركة (Share) أو بينسخ -->
 <style>
 #nts{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1C1D21;color:#fff;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0005;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;font-size:14px}
@@ -3569,14 +3628,15 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const P={},F=x=>{while(P[x]!==undefined&&P[x]!==x)x=P[x];return x},U=(a,b)=>{a=F(a);b=F(b);if(a!==b)P[a]=b};
   const wireAt={};wires.forEach(w=>{U(w.a,w.b);(wireAt[w.a]=wireAt[w.a]||[]).push(w);(wireAt[w.b]=wireAt[w.b]||[]).push(w)});
   const SRC=items.filter(i=>/^src/.test(i.type)),sup={};
-  SRC.forEach(s=>{let tm=[];try{tm=terms(s)}catch(e){}tm.forEach(q=>{const id=s.id+':'+q.k;if(sup[q.k])U(id,sup[q.k]);else sup[q.k]=id;if(s.fd&&s.fd.map){const m=s.fd.map.find(p=>p[0]===q.k);if(m)U(id,s.fd.m+':'+m[1])}})});
-  const PH=['L','L1','L2','L3','N'].filter(k=>sup[k]),railNet={},railOf={};PH.forEach(k=>{railNet[k]=F(sup[k]);railOf[F(sup[k])]=k});const NN=sup.N?F(sup.N):null;
+  const SG=[],gOf=s=>{const n=s.fd&&s.fd.src;let g=n&&SG.find(q=>q.name===n);if(!g)SG.push(g={name:n||'',src:[],ph:[]});g.src.push(s);return SG.indexOf(g)};
+  SRC.forEach(s=>{const gi=gOf(s);let tm=[];try{tm=terms(s)}catch(e){}tm.forEach(q=>{const id=s.id+':'+q.k,k=gi+'|'+q.k;if(sup[k])U(id,sup[k]);else{sup[k]=id;SG[gi].ph.push(q.k)}if(s.fd&&s.fd.map){const m=s.fd.map.find(p=>p[0]===q.k);if(m)U(id,s.fd.m+':'+m[1])}})});
+  const PO=['L','L1','L2','L3','N'],PH=[];SG.forEach((g,i)=>PO.forEach(k=>{if(sup[i+'|'+k])PH.push(i+'|'+k)}));const railNet={},railOf={},pk=k=>k.split('|')[1],pg_=k=>+k.split('|')[0],MX=Math.max(1,...SG.map(g=>g.ph.length)),ryOf=k=>YR0+PH.filter(q=>pg_(q)===pg_(k)).indexOf(k)*5;PH.forEach(k=>{railNet[k]=F(sup[k]);railOf[F(sup[k])]=k});const NN=null;
   /* العناصر اللي ما عليها ولا سلك ما بتنرسم (بتبيّن بجدول تماسات الكويل) */
   const live=t=>wireAt[t]||Object.values(sup).some(id=>F(id)===F(t)&&id!==t);
   for(let i=E.length-1;i>=0;i--){const e=E[i];if(!live(e.ta)&&!live(e.tb)){(E.spare=E.spare||[]).push(e);E.splice(i,1)}}
   if(!E.length)return[];
   /* لون كل شبكة: فاز/نيوترال إذا وصلتلها التغذية عبر قاطع/حماية/قطب كونتاكتور، وإلا خط تحكّم */
-  const cls={};PH.forEach(k=>{cls[railNet[k]]=k});
+  const cls={};PH.forEach(k=>{cls[railNet[k]]=pk(k)});
   let ch=true;while(ch){ch=false;E.forEach(e=>{if(!e.pass)return;const a=F(e.ta),b=F(e.tb);if(cls[a]&&!cls[b]){cls[b]=cls[a];ch=true}else if(cls[b]&&!cls[a]){cls[a]=cls[b];ch=true}})}
   const COL=Object.assign({},CPRE.petra,(meta.col&&typeof meta.col==='object')?meta.col:{});window.__sdCOL=COL;const colOf=n=>COL[cls[n]||'C']||COL.C;
   /* تقسيم لدوائر: كل مرّة منلاقي أقصر طريق من شبكة مرسومة لشبكة مرسومة تانية (أولها النيوترال) عبر عناصر مش مرسومة */
@@ -3584,9 +3644,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const done=new Set(),drawn=new Set(PH.map(k=>railNet[k])),branches=[];
   const rails=new Set(drawn);
   /* مرحلة الباور: الأقطاب (قواطع، حماية) اللي نازلة من خطوط التغذية */
-  {let q=[...rails],seen=new Set(q);while(q.length){const n=q.shift();(adj[n]||[]).forEach(i=>{const e=E[i];if(!e.pass||done.has(i)||e.f==='K')return;const o=e.na===n?e.nb:e.na;if(drawn.has(o))return;done.add(i);drawn.add(o);const path=[{i,to:o}];let cur=o;/* قطب الكونتاكتور الرئيسي نازل تحت القاطع بنفس العامود */for(let g=0;g<4;g++){const kk=(adj[cur]||[]).find(j=>!done.has(j)&&E[j].f==='K'&&E[j].pass&&!drawn.has(E[j].na===cur?E[j].nb:E[j].na));if(kk===undefined)break;const o2=E[kk].na===cur?E[kk].nb:E[kk].na;done.add(kk);drawn.add(o2);path.push({i:kk,to:o2});cur=o2}branches.push({s:n,path,end:null,power:1});if(!seen.has(o)){seen.add(o);q.push(o)}})}}
+  {const st=[];[...rails].forEach(n=>(adj[n]||[]).forEach(i=>{const e=E[i];if(!e.pass||done.has(i)||e.f!=='Q')return;const o=e.na===n?e.nb:e.na;if(drawn.has(o))return;done.add(i);drawn.add(o);const br={s:n,path:[{i,to:o}],end:null,power:1};branches.push(br);st.push(br)}));
+   for(let g=0;g<3;g++)st.forEach(br=>{if(br.end||br.stop)return;const cur=br.path[br.path.length-1].to,oth=j=>E[j].na===cur?E[j].nb:E[j].na,c=(adj[cur]||[]).filter(j=>!done.has(j)&&E[j].pass&&E[j].f!=='Q');let k=c.find(j=>!drawn.has(oth(j)));if(k===undefined)k=c.find(j=>E[j].f==='K');if(k===undefined){br.stop=1;return}const o=oth(k);done.add(k);br.path.push({i:k,to:o});if(drawn.has(o))br.end=o;else drawn.add(o)})}
   /* خطوط النيوترال تحت: كل شبكة نيوترال طالعة من قاطع، وكمان N التغذية إذا في حمل عليها مباشرة */
-  const BOT=[];Object.keys(cls).forEach(n=>{if(cls[n]==='N'&&n!==NN&&drawn.has(n))BOT.push(n)});if(NN&&(adj[NN]||[]).some(i=>!done.has(i)))BOT.push(NN);
+  const BOT=[];Object.keys(cls).forEach(n=>{if(cls[n]==='N'&&n!==NN&&drawn.has(n)&&(adj[n]||[]).some(i=>!done.has(i)))BOT.push(n)});if(NN&&(adj[NN]||[]).some(i=>!done.has(i)))BOT.push(NN);
   const botSet=new Set(BOT);
   function bfs(starts){/* من كل شبكة مرسومة، عبر شبكات مش مرسومة */let best=null;
    for(const s of starts){const prev={},q=[];(adj[s]||[]).forEach(i=>{if(done.has(i))return;const e=E[i],o=e.na===s?e.nb:e.na;if(o===s)return;if(prev[o]===undefined){prev[o]={i,from:s};q.push(o)}});
@@ -3597,32 +3658,41 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     const cand={s,path,end};if(!best||(botSet.has(end)&&!botSet.has(best.end))||(!!end&&!best.end))best=cand;if(botSet.has(end))break}
    return best}
   let guard=0;
-  while(done.size<E.length&&guard++<500){const order=[...PH.filter(k=>k!=='N').map(k=>railNet[k]),...[...drawn].filter(n=>!rails.has(n)&&!botSet.has(n)),...BOT,...(NN?[NN]:[])];let b=bfs(order);
+  while(done.size<E.length&&guard++<500){const order=[...PH.filter(k=>pk(k)!=='N').map(k=>railNet[k]),...[...drawn].filter(n=>!rails.has(n)&&!botSet.has(n)),...BOT,...(NN?[NN]:[])];let b=bfs(order);
    if(!b||!b.path.length){/* جزيرة مش موصولة بالتغذية: منبلّش من أول عنصر باقي */const i=E.findIndex((e,j)=>!done.has(j));if(i<0)break;const e=E[i];drawn.add(e.na);b=bfs([e.na]);if(!b||!b.path.length){done.add(i);branches.push({s:e.na,path:[{i,to:e.nb}],end:null,island:1});drawn.add(e.nb);continue}b.island=1}
    b.path.forEach(p=>{done.add(p.i);drawn.add(p.to)});branches.push(b)}
   /* الرسم */
-  const X0=38,XM=392,YR0=34,YN=196,YBR=k=>YN-k*5,YS=YR0+PH.length*5+6,pages=[],pos={},epos={};let pg=null,cx=0;
-  let pwrN=0;const newPage=()=>{pwrN=0;pg={s:'',cols:[],first:{},lastX:X0};pages.push(pg);cx=X0+8};newPage();
+  const X0=38,XM=392,YR0=34,YN=196,YBR=k=>YN-k*5,YS=YR0+MX*5+6,pages=[],pos={},epos={};let pg=null,cx=0;
+  let pwrN=0,gLast=-1;const secN=new Set();const newPage=()=>{pwrN=0;gLast=-1;pg={sec:[],s:'',cols:[],first:{},lastX:X0};pages.push(pg);cx=X0+8};newPage();
   const pi=()=>pages.length-1,colRef=x=>Math.max(0,Math.min(9,Math.floor((x-14)/39.2)));
   const tagSeen={};
   const wlab=(tid,x,y,up)=>{const ws=wireAt[tid]||[];if(!ws.length)return'';const t0=ws.map(w=>w.num).filter(n=>n!==''&&n!=null).map(n=>(pi()+2)+'-'+n);const t=t0.length>2?t0[0]+' +'+(t0.length-1):t0.join(',');return t?T(x+.9,y,t,2.2,'#c026d3','start','bold').replace('<text','<text stroke="#fff" stroke-width=".7" paint-order="stroke"'):''};
-  branches.forEach(br=>{const path=br.path;if(!path.length)return;
-   const need=PITCH;if(cx+need>XM){newPage()}const x=cx;cx+=PITCH;
+  /* حدود الرسم: ولا رمز بينزل عن أول خط نيوترال تحت. يلي ما بيساع، أو خطو الأفقي بدو يمرق فوق رمز تاني، بيكمّل بعامود جديد من فوق بسهم ومرجع (/لوحة.عامود) عالجهتين */
+  const YL=YBR(Math.max(0,BOT.length-1))-3,BX=[],outs={},HH=n=>n*(3+EH)+(n-1)*5;
+  const HR=[],free=(xa,xb,yy,n)=>{const a=Math.min(xa,xb),b=Math.max(xa,xb);if(BX.some(q=>q.p===pi()&&q.x>a+.1&&q.x<b-.1&&yy>q.y0&&yy<q.y1)||HR.some(q=>q.p===pi()&&q.n!==n&&Math.abs(q.y-yy)<1.6&&q.b>a-1&&q.a<b+1)||Object.keys(pos).some(k=>k!==n&&pos[k].p===pi()&&Math.abs(pos[k].y-yy)<1.6&&pos[k].x>a-1&&pos[k].x<b+1))return false;HR.push({p:pi(),y:yy,a,b,n});return true};
+  const outRef=(n,x)=>{const o=pos[n];if(!o||rails.has(n)||botSet.has(n))return;const k=o.p+'|'+r1(o.x)+'|'+r1(o.y);(outs[k]=outs[k]||{o,l:[]}).l.push(`/${pi()+2}.${colRef(x)}`)};
+  const nName=n=>{const nb=BOT.filter(z=>z!==NN);return n===NN?'N':nb.length>1?"N'"+(nb.indexOf(n)+1):"N'"};
+  const inRef=(n,x,y,c)=>{const sp=pos[n];pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c}" stroke-width=".35"/>`+WL(x,y-1.4,x,y,c)+(sp?T(x+1.2,y-2.2,`/${sp.p+2}.${sp.c}`,1.9,K):'');outRef(n,x)};
+  branches.forEach(br=>{if(br.path.length===1&&br.end&&!rails.has(br.s)&&!botSet.has(br.s)&&!botSet.has(br.end)&&!rails.has(br.end)){const e=E[br.path[0].i];if(e.pass&&e.na===br.end)br=Object.assign({},br,{s:br.end,end:br.s,path:[{i:br.path[0].i,to:br.s}]})}/* الدخول فوق دايماً */
+   const path=br.path;if(!path.length)return;
+   const gi=rails.has(br.s)?pg_(railOf[br.s]):-1;const ns=gi>=0&&gi!==gLast;if(ns)cx+=cx>X0+8.1?24:4;if(cx+PITCH>XM){newPage();if(gi>=0)cx+=4}if(gi>=0&&gi!==gLast){pg.sec.push({gi,a:cx,b:cx,re:secN.has(gi)});secN.add(gi);gLast=gi}/* كل مصدر بقسم لحالو؛ وإذا رجع نفس المصدر بعد غيرو: قسم تاني بلا أطراف مكررة */let x=cx;cx+=PITCH;
    const s=br.s,sp=pos[s];let y,c0=colOf(s);
-   if(rails.has(s)){const ry=YR0+PH.indexOf(railOf[s])*5;pg.s+=`<circle cx="${r1(x)}" cy="${ry}" r=".8" fill="${colOf(s)}"/>`;
+   if(rails.has(s)){const ry=ryOf(railOf[s]);pg.sec[pg.sec.length-1].b=x;pg.s+=`<circle cx="${r1(x)}" cy="${ry}" r=".8" fill="${colOf(s)}"/>`;
     /* خطوط التغذية اللي تحت: جسر صغير وين الخط بيقطع */
-    PH.forEach((k,j)=>{const yy=YR0+j*5;if(yy>ry)pg.s+=`<rect x="${r1(x-1.3)}" y="${yy-.5}" width="2.6" height="1" fill="#fff"/><path d="M${r1(x-1.3)},${yy} a1.3,1.3 0 0 1 2.6,0" fill="none" stroke="${colOf(railNet[k])}" stroke-width=".4"/>`});
+    PH.filter(k=>pg_(k)===gi).forEach(k=>{const yy=ryOf(k);if(yy>ry)pg.s+=`<rect x="${r1(x-1.3)}" y="${yy-.5}" width="2.6" height="1" fill="#fff"/><path d="M${r1(x-1.3)},${yy} a1.3,1.3 0 0 1 2.6,0" fill="none" stroke="${colOf(railNet[k])}" stroke-width=".4"/>`});
     pg.s+=WL(x,ry,x,YS,c0);y=YS}
-   else if(botSet.has(s)){y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+T(x+1.2,y-2.2,s===NN?'N':"N'",1.9,c0)}
-   else if(sp&&sp.p===pi()){pg.s+=WL(sp.x,sp.y,x,sp.y,c0)+`<circle cx="${r1(sp.x)}" cy="${r1(sp.y)}" r=".8" fill="${K}"/>`+WL(x,sp.y,x,sp.y+4,c0);y=sp.y+4}
-   else{const ref=sp?`/${sp.p+2}.${sp.c}`:'';y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+WL(x,y-1.4,x,y,c0)+(ref?T(x+1.2,y-2.2,ref,1.9,K):'')}
+   else if(botSet.has(s)){y=YS;pg.s+=`<path d="M${r1(x-1)},${y-3} l1,1.6 l1,-1.6" fill="none" stroke="${c0}" stroke-width=".35"/>`+T(x+1.2,y-2.2,nName(s),1.9,c0)}
+   else if(sp&&sp.p===pi()&&sp.y+4+HH(path.length)<=YL&&free(sp.x,x,sp.y,s)){pg.s+=WL(sp.x,sp.y,x,sp.y,c0)+`<circle cx="${r1(sp.x)}" cy="${r1(sp.y)}" r=".8" fill="${K}"/>`+WL(x,sp.y,x,sp.y+4,c0);y=sp.y+4}
+   else{y=YS;inRef(s,x,y,c0)}
    path.forEach((p,k)=>{const e=E[p.i],fromA=e.nb===p.to,top=fromA?e.a:e.b,bot=fromA?e.b:e.a,tTop=fromA?e.ta:e.tb,tBot=fromA?e.tb:e.ta;
+    if(k&&y+3+EH>YL){/* ما عاد يساع: كمّل بعامود جديد */const n=path[k-1].to;if(cx+PITCH>XM)newPage();x=cx;cx+=PITCH;y=YS;inRef(n,x,y,colOf(n))}
+    BX.push({p:pi(),x,y0:y+1,y1:y+3+EH+3.4});
     if(!(br.power&&k>0))pg.s+=wlab(tTop,x,y+2.6);
     const sym=e.kind==='coil'?elCoil(0,top,bot,e.dev.p==='KT'):e.kind==='nc'?elNC(0,top,bot,e.f):e.kind==='lamp'?elLamp(0,top,bot,e.dev.col):e.kind==='xt'?elXT(0,top,bot):e.kind==='box'?elBox(0,top,bot,e.txt||''):elNO(0,top,bot,e.f);
     pg.s+=`<g transform="translate(${r1(x)} ${r1(y+3)}) scale(${SCS})">${sym}${e.act?ACT[e.act](0):''}</g>`;
     if(y>YS-1&&k===0||true)pg.s+=WL(x,y,x,y+3,colOf(F(tTop)));
     const lx=x-(e.act?11:e.kind==='lamp'?7.4:e.kind==='coil'||e.kind==='box'?5.8:4.2),my=y+3+EH/2;
-    pg.s+=T(lx,my,e.dev.tag,2.5,C,'end','bold');
+    pg.s+=T(lx,my,e.dev.tag,2.5,C,'end','bold').replace('<text','<text stroke="#fff" stroke-width=".9" paint-order="stroke"');
     epos[p.i]={p:pi(),c:colRef(x),x,y:y+3};
     if(e.kind==='coil')pg.s+='';
     if(e.dev.amp&&e.f==='Q')pg.s+=T(lx,my+3.2,e.dev.amp,1.9,K,'end');
@@ -3632,36 +3702,40 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
     if(k<path.length-1){pg.s+=WL(x,y,x,y+5,cN);pos[p.to]={p:pi(),x,y:y+2.5,c:colRef(x)};y+=5}
     else{const t=br.end;
      if(botSet.has(t)){const ry=YBR(BOT.indexOf(t));pg.s+=WL(x,y,x,ry,cN)+`<circle cx="${r1(x)}" cy="${ry}" r=".8" fill="${cN}"/>`}
-     else if(t&&pos[t]&&pos[t].p===pi()&&pos[t].y>=y){pg.s+=WL(x,y,x,pos[t].y,cN)+WL(x,pos[t].y,pos[t].x,pos[t].y,cN)+`<circle cx="${r1(pos[t].x)}" cy="${r1(pos[t].y)}" r=".8" fill="${K}"/>`}
-     else if(t&&rails.has(t)&&t!==NN){pg.s+=WL(x,y,x,y+4,cN)+T(x+1,y+7,'→ '+railOf[t],2,cN)}
-     else if(t&&pos[t]){pg.s+=WL(x,y,x,y+3,cN)+`<path d="M${r1(x-1)},${r1(y+3)} l1,1.6 l1,-1.6" fill="none" stroke="${cN}" stroke-width=".35"/>`+T(x+1.2,y+6.5,`/${pos[t].p+2}.${pos[t].c}`,1.9,K)}
-     else if(br.power){const dy=4+(pwrN++%4)*3.2;pg.s+=WL(x,y,x,y+dy,cN);pos[p.to]=pos[p.to]||{p:pi(),x,y:y+dy,c:colRef(x)}}
+     else if(t&&pos[t]&&pos[t].p===pi()&&pos[t].y>=y&&free(x,pos[t].x,pos[t].y,t)){pg.s+=WL(x,y,x,pos[t].y,cN)+WL(x,pos[t].y,pos[t].x,pos[t].y,cN)+`<circle cx="${r1(pos[t].x)}" cy="${r1(pos[t].y)}" r=".8" fill="${K}"/>`}
+     else if(t&&rails.has(t)&&t!==NN){pg.s+=WL(x,y,x,y+4,cN)+T(x+1,y+7,'→ '+pk(railOf[t]),2,cN)}
+     else if(t&&pos[t]){pg.s+=WL(x,y,x,y+3,cN)+`<path d="M${r1(x-1)},${r1(y+3)} l1,1.6 l1,-1.6" fill="none" stroke="${cN}" stroke-width=".35"/>`+T(x+1.2,y+6.5,`/${pos[t].p+2}.${pos[t].c}`,1.9,K);outRef(t,x)}
+     else if(br.power&&e.kind==='xt'){pg.s+=WL(x,y,x,y+3,cN)+`<circle cx="${r1(x)}" cy="${r1(y+4)}" r="1" fill="#fff" stroke="${cN}" stroke-width=".3"/>`+T(x,y+8.4,'LOAD',1.9,GR,'middle');pos[p.to]=pos[p.to]||{p:pi(),x,y:y+4,c:colRef(x)}}
+     else if(br.power){let dy=4;for(let q=0;q<8;q++){dy=4+q*3;if(y+dy>YL){dy=4;break}if(!Object.keys(pos).some(k=>pos[k].p===pi()&&Math.abs(pos[k].y-y-dy)<1.6))break}/* كل طرف نازل بمستوى لحالو */pg.s+=WL(x,y,x,y+dy,cN);pos[p.to]=pos[p.to]||{p:pi(),x,y:y+dy,c:colRef(x)}}
      else{pg.s+=WL(x,y,x,y+3,cN)+`<circle cx="${r1(x)}" cy="${r1(y+4)}" r="1" fill="#fff" stroke="${cN}" stroke-width=".3"/>`;pos[p.to]=pos[p.to]||{p:pi(),x,y:y+4,c:colRef(x)}}}});
    pg.lastX=x});
+  Object.values(outs).forEach(({o,l})=>{const t=[...new Set(l)];pages[o.p].s+=`<circle cx="${r1(o.x)}" cy="${r1(o.y)}" r=".8" fill="${K}"/>`;t.forEach((z,i)=>{pages[o.p].s+=T(o.x-1.5,o.y+.7+i*2.3,z,1.9,K,'end')})});
   /* ربط ميكانيكي (خط متقطع) بين أقطاب نفس القطعة اللي جنب بعض */
-  E.forEach((e,i)=>{const a=epos[i];if(!a||e.kind==='coil')return;E.forEach((f,j)=>{if(j<=i||f.dev!==e.dev||f.kind==='coil')return;const b=epos[j];if(!b||b.p!==a.p||Math.abs(b.y-a.y)>.1||Math.abs(b.x-a.x)>PITCH+.1)return;pages[a.p].s+=L(Math.min(a.x,b.x)+.4,a.y+7.4*SCS,Math.max(a.x,b.x)-4.5,a.y+7.4*SCS,K,.22,'1 .8')})});
+  E.forEach((e,i)=>{const a=epos[i];if(!a||e.kind==='coil'||e.kind==='box')return;E.forEach((f,j)=>{if(j<=i||f.dev!==e.dev||f.kind==='coil')return;const b=epos[j];if(!b||b.p!==a.p||Math.abs(b.y-a.y)>.1||Math.abs(b.x-a.x)>PITCH+.1)return;{const y9=a.y+7.4*SCS;pages[a.p].s=L(Math.min(a.x,b.x)+.4,y9,Math.max(a.x,b.x)-4.5,y9,K,.22,'1 .8')+pages[a.p].s}})});
   /* تحت كل كويل: جدول تماساتو مع مكانها (/لوحة.عامود)، وجنب كل تماس: مكان الكويل */
   E.forEach((e,i)=>{if(e.kind!=='coil')return;const cp=epos[i];if(!cp)return;const g=pages[cp.p];let yy=YN+4.5;const rows=[...E.map((f,j)=>({f,j})),...(E.spare||[]).map(f=>({f,j:-1}))].filter(z=>z.f.dev===e.dev&&z.f.kind!=='coil').sort((a,b)=>parseFloat(a.f.a)-parseFloat(b.f.a));
    g.s+=L(cp.x-2,YN+1.6,cp.x+16,YN+1.6,K,.2);
    rows.sort((a,b)=>(epos[b.j]?1:0)-(epos[a.j]?1:0)).slice(0,4).forEach(({f,j})=>{const q=epos[j],nc=f.kind==='nc';g.s+=nc?sl(cp.x-1,yy-2.4,cp.x-1,yy-1)+sl(cp.x-1,yy-1,cp.x+.6,yy-1)+sl(cp.x-1,yy+2,cp.x+.9,yy-1.6):sl(cp.x-1,yy-2.4,cp.x-1,yy-1.2)+sl(cp.x-1,yy-1.2,cp.x+1,yy+1.4)+sl(cp.x-1,yy+1.4,cp.x-1,yy+2.2);
     g.s+=T(cp.x+2,yy+.7,`${f.a}-${f.b}`,1.8,G)+T(cp.x+9.5,yy+.7,q?`/${q.p+2}.${q.c}`:'—',1.8,q?K:GR);yy+=4});
    rows.forEach(({j})=>{const q=epos[j];if(!q)return;pages[q.p].s+=T(q.x-4.2,q.y+EH/2+3.2,`/${cp.p+2}.${cp.c}`,1.9,K,'end')})});
+  window.__schG={HR,BX,pos,n:pages.length};
   /* خطوط التغذية والإطار لكل لوحة */
   const out=[];
   pages.forEach((g,k)=>{let s='';const xe=Math.max(g.lastX+8,X0+30),more=k<pages.length-1;
-   PH.forEach((ph,j)=>{const yy=YR0+j*5,c=colOf(railNet[ph]);s+=WL(X0-10,yy,xe,yy,c)+T(xe+(more?3:1.5),yy+.8,ph,2.4,c,'start','bold');if(more)s+=`<path d="M${xe},${yy-1.2} l2,1.2 l-2,1.2" fill="none" stroke="${c}" stroke-width=".35"/>`});
+   g.sec.forEach(q=>{const gi=q.gi,G0=SG[gi],xa=q.a-21,xb=q.b+6,nm=G0.name||('SUPPLY '+(gi+1)),ks=PH.filter(z=>pg_(z)===gi);
+    const fc=(G0.src[0].fd&&G0.src[0].fd.nc)||'#374151',fz=Math.min(4,(xb-xa+4)/(nm.length*.66)),w=Math.max(26,nm.length*fz*.64+8);
+    s+=`<rect x="${r1((xa+xb)/2-w/2)}" y="13.5" width="${r1(w)}" height="6.6" rx="1" fill="${fc}"/>`+(/[\u0600-\u06ff]/.test(nm)?TA((xa+xb)/2,18.2,nm,fz,'#fff','m','bold'):T((xa+xb)/2,16.8+fz*.35,nm,fz,'#fff','middle','bold'));
+    s+=`<rect x="${r1(xa-6)}" y="22" width="${r1(xb-xa+12)}" height="${r1(YS-22-1)}" rx="1.5" fill="none" stroke="${fc}" stroke-width=".3" stroke-dasharray="2.4 1.2"/>`;
+    if(!q.re)s+=T(xa-4,27.4,('-X'+(gi+1)),2.4,C,'start','bold');
+    ks.forEach((z,j)=>{const yy=ryOf(z),c=colOf(railNet[z]),xx=xa+j*3.6+4;s+=WL(xx,yy,xb,yy,c)+T(xb+1.2,yy+.8,pk(z),2.3,c,'start','bold');if(!q.re)s+=RC(xx-1.2,26.5+0,2.4,2.4,K,.3,'#fff')+T(xx,25.7,String(j+1),1.6,G,'middle')+WL(xx,28.9,xx,yy,c)+`<circle cx="${r1(xx)}" cy="${yy}" r=".6" fill="${c}"/>`})});
    BOT.forEach((n,j)=>{const yy=YBR(j),c=colOf(n),nb=BOT.filter(z=>z!==NN),nm=n===NN?'N':(nb.length>1?"N'"+(nb.indexOf(n)+1):"N'");let x0=X0-10;
-    const pp=pos[n];if(n!==NN&&pp&&pp.p===k){x0=pp.x;s+=WL(pp.x,pp.y,pp.x,yy,c)}
-    if(n===NN&&k===0){const ty=YR0+PH.indexOf('N')*5;s+=WL(X0-10,ty,X0-10,yy,c)+`<circle cx="${X0-10}" cy="${ty}" r=".7" fill="${c}"/>`}
+    const pp=pos[n];if(n!==NN&&pp&&pp.p===k){if(BX.some(q=>q.p===k&&Math.abs(q.x-pp.x)<.1&&q.y0>pp.y-3)){s+=T(x0-1.5,yy+.7,`/${pp.p+2}.${pp.c}`,1.9,K,'end');g.s+=`<circle cx="${r1(pp.x)}" cy="${r1(pp.y)}" r=".8" fill="${c}"/>`+T(pp.x-1.5,pp.y+.7,nm,1.9,c,'end','bold')}else{x0=pp.x;s+=WL(pp.x,pp.y,pp.x,yy,c)}}
     s+=WL(x0,yy,xe,yy,c)+`<circle cx="${r1(x0)}" cy="${yy}" r=".7" fill="${c}"/>`+T(xe+(more?3:1.5),yy+.8,nm,2.4,c,'start','bold');if(more)s+=`<path d="M${xe},${yy-1.2} l2,1.2 l-2,1.2" fill="none" stroke="${c}" stroke-width=".35"/>`});
-   if(k===0&&(PH.length||NN)){/* صف أطراف الدخول -X1 */const ks=[...PH],tg=(TG[SRC[0]&&SRC[0].id]||'-X1');
-    s+=T(18,24.6,tg,2.6,C,'start','bold');ks.forEach((kk,j)=>{const xx=X0-6+j*0,yy=kk==='N'?YN:YR0+PH.indexOf(kk)*5;});
-    ks.forEach((kk,j)=>{const xx=26+j*4.5;s+=RC(xx-1.3,26.5,2.6,2.6,K,.3,'#fff')+T(xx,25.6,String(j+1),1.6,G,'middle');const yy=YR0+PH.indexOf(kk)*5,c=colOf(railNet[kk]);s+=WL(xx,29.1,xx,yy,c)+`<circle cx="${xx}" cy="${yy}" r=".7" fill="${c}"/>`+WL(xx,yy,X0-10,yy,c)})}
    if(!PH.length)s+=T(210,40,'NO SUPPLY IN PROJECT',2.6,R,'middle')+TA(210,45,'ما في مصدر كهربا بالمشروع',2.4,R,'m');
    /* جدول Designation تحت (متل رسومات الشركة) */
    const ty=223;s+=L(14,ty,406,ty,G,.35);['Designation','Type','Rating','Catalogue'].forEach((h,r)=>{s+=T(16,ty+4.6+r*6.6,h,2.3,G,'start','bold');if(r)s+=L(14,ty+r*6.6,406,ty+r*6.6,K,.15)});
    const fs=Object.values(g.first).sort((a,b)=>a.x-b.x);let lastX=-99;fs.forEach(f=>{let xx=Math.max(f.x,lastX+PITCH);if(xx>400)return;lastX=xx;f={x:xx,dev:f.dev};const d=f.dev,v=[d.tag,fit(d.en,11),d.amp||(d.col||'—'),fit(String(d.code).replace(/^(GEYA|Legrand)\s+/i,'').replace(/\s*·.*$/,''),11)];v.forEach((t,r)=>{s+=T(f.x,ty+4.6+r*6.6,t,1.9,r?K:C,'middle',r?'normal':'bold')})});
-   s+=T(210,20,'POWER & CONTROL DIAGRAM',4,G,'middle','bold')+TA(210,26,'المخطط الكهربائي (IEC 60617)',2.8,G,'m');
+   if(!g.sec.some(q=>q.b>322))s+=T(398,17,'POWER & CONTROL DIAGRAM',3.4,G,'end','bold')+TA(398,22,'المخطط الكهربائي (IEC 60617)',2.5,G,'r');
    s+=T(24,221,'/n.c = SHEET.COLUMN · WIRE No = SHEET-No',1.9,GR)+TA(396,221,'‎/n.c‎ = لوحة.عامود · رقم السلك = لوحة-رقم',1.9,GR,'r');
    out.push(s+g.s)});
   return out}
