@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206625/12 21:43\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206625/12 22:25\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -554,9 +554,10 @@ function simulate(fz){/* fz={en}: وضع التلامسات مجمّد (بلا �
  items.forEach(it=>terms(it).forEach(t=>{const id=it.id+':'+t.k;T.set(id,ids.length);ids.push(id)}));
  if(typeof doorTermIds==='function')doorTermIds().forEach(id=>{T.set(id,ids.length);ids.push(id)});
  const en={};items.forEach(i=>{const ro=role(i.type);if(ro==='K'||ro==='R'||ro==='VP')en[i.id]=false});if(fz)Object.assign(en,fz.en);
- let res=null,osc=false;
- for(let n=0;n<12;n++){
-  const par=ids.map((_,i)=>i);
+ let res=null,osc=false;const H=[],LC={};/* H: آخر دورات لما الدارة بتتذبذب */
+ /* بعد 12 دورة بلا ثبات: قطعة وحدة بتتحرّك كل مرة، متل الحقيقة (كونتاكتورين بقفل متبادل، واحد بيسبق). إذا ضلت تتحرّك = تذبذب حقيقي */
+ for(let n=0;n<52;n++){
+  const e0=n>39&&!fz?{...en}:null,par=ids.map((_,i)=>i);
   const find=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
   const uni=(a,b)=>{a=T.get(a);b=T.get(b);if(a===undefined||b===undefined)return;par[find(a)]=find(b)};
   wires.forEach(w=>uni(w.a,w.b));if(typeof doorClosed==='function')doorClosed().forEach(([a,b])=>uni(a,b));items.forEach(i=>{if(i.fd)(i.fd.map||[]).forEach(([a,b])=>uni(i.id+':'+a,i.fd.m+':'+b))});
@@ -577,18 +578,21 @@ function simulate(fz){/* fz={en}: وضع التلامسات مجمّد (بلا �
   items.filter(i=>i.type==='src').forEach(sx=>terms(sx).forEach(t=>{if(isLine(t.k)&&srcV(sx,t.k)<=0)return;const r=find(T.get(sx.id+':'+t.k));if(!tag.has(r))tag.set(r,new Set());tag.get(r).add(t.k)}));
   const tagsOf=id=>{const x=T.get(id);return x===undefined?new Set():(tag.get(find(x))||new Set())};
   if(fz)return{tagsOf,tag,find,T};
-  let ch=false;
-  items.filter(i=>i.type==='contactor').forEach(c=>{const e=volt(tagsOf(c.id+':A1'),tagsOf(c.id+':A2'))>0;if(e!==en[c.id]){en[c.id]=e;ch=true}});
-  items.filter(i=>i.type==='relay').forEach(c=>{const e=volt(tagsOf(c.id+':13'),tagsOf(c.id+':14'))>0;if(e!==en[c.id]){en[c.id]=e;ch=true}});
+  let ch=false,CH=[];const mv=(id,e)=>{ch=true;if(n<12)en[id]=e;else CH.push([id,e])};
+  items.filter(i=>i.type==='contactor').forEach(c=>{const e=volt(tagsOf(c.id+':A1'),tagsOf(c.id+':A2'))>0;if(e!==en[c.id])mv(c.id,e)});
+  items.filter(i=>i.type==='relay').forEach(c=>{const e=volt(tagsOf(c.id+':13'),tagsOf(c.id+':14'))>0;if(e!==en[c.id])mv(c.id,e)});
   items.filter(i=>isU(i.type)).forEach(c=>{const ro=role(c.type),ks=uKeys(c);let e;
    if(ro==='K'||ro==='R'){const [a,b]=ks.includes('A1')?['A1','A2']:['13','14'];e=coilOK(c,volt(tagsOf(c.id+':'+a),tagsOf(c.id+':'+b)))}
    else if(ro==='VP')e=!!(c.on&&c.vclosed);
    else return;
    if(ro==='K'&&c.hm==='I')e=true;else if(ro==='K'&&c.hm==='O')e=false;
-   if(e!==en[c.id]){en[c.id]=e;ch=true}});
+   if(e!==en[c.id])mv(c.id,e)});
   res={tagsOf,en,tag,find,T};
-  if(!ch){osc=false;break}osc=true;
+  if(CH.length){const x=CH.reduce((a,b)=>(LC[b[0]]||0)<(LC[a[0]]||0)?b:a);en[x[0]]=x[1];LC[x[0]]=n}
+  if(e0)H.push([res,e0]);if(!ch){osc=false;break}osc=true;
  }
+ /* تذبذب: كان يوقف بنص الدورة (اللمبة مضوية والأطراف بلا فولت). هلّق حالة وحدة صادقة: يلي فيها القصر إذا في، وإلا يلي الكونتاكتور فيها واصل. oscK = مين عم يفصل ويوصل. فحص es */
+ if(osc){const w=([r,e])=>([...r.tag.values()].some(s=>s.size>1)?1e3:0)+Object.values(e).filter(Boolean).length,b=H.reduce((a,x)=>w(x)>w(a)?x:a);res=b[0];res.en=b[1];res.oscK=Object.keys(b[1]).filter(k=>H.some(x=>x[1][k]!==b[1][k])).map(Number)}
  const short=[];res.tag.forEach(set=>{if(set.size>1)short.push([...set].join(' ↔ '))});
  res.short=short;res.osc=osc;
  res.coilV={};items.filter(i=>i.type==='contactor'||(isU(i.type)&&isK(i))).forEach(c=>res.coilV[c.id]=volt(res.tagsOf(c.id+':A1'),res.tagsOf(c.id+':A2')));
@@ -5324,14 +5328,17 @@ window.strokeSide=strokeSide;
   const on=new Map(),put=(t,w)=>{if(!on.has(t))on.set(t,[]);on.get(t).push(w)};wires.forEach(w=>{put(w.a,w);put(w.b,w)});const fed=new Set(items.flatMap(i=>i.fd?(i.fd.map||[]).map(([,x])=>i.fd.m+':'+x):[]));
   if(r.short.length){const S=wires.slice().sort((a,c)=>a.id-c.id);let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(sim(S.slice(0,m)).short.length)hi=m;else lo=m+1}const w=S[lo-1]||null,p=r.short[0].split(' ↔ ').sort(),z=p.map(L).join(' و');
    add('bad','short',{w:w&&w.id,t:`قصر بين ${z}`,s:w?wn(w)+' هو يلي كمّل القصر':'بالتغذية نفسها',d:`${z} موصولين ببعض دغري، بلا حمل بيناتهن.`,h:'اللمبة أو البوبين لازم يكون بين الطرفين. إذا السلك وصّل الطرفين ببعض لحالو، التيار بيصير كبير كتير.',f:w?`شيل ${wn(w)} أو غيّر طرفو. إذا هو صح، الغلط بسلك تاني عنفس الطريق.`:'راجع وصلة التغذية.'})}
-  wires.filter(w=>w.color==='PE').forEach(w=>{const t=tg(w.a);if(!t.length)return;const n=t.every(x=>x==='N');add('bad','pe',{w:w.id,t:`سلك أصفر/أخضر عليه ${n?'نول':'فاز'}`,s:`${wn(w)} · ${[it(w.a),it(w.b)].map(i=>i?(kind(i)||lbl(i)):String(w.a[0]+w.b[0]).includes('F')?'طرف فاضي':'الباب').join(' ← ')}`,d:`${wn(w)} لونو لون التأريض، وواصل عليه ${t.map(L).join(' و')}.`,h:`الأصفر/أخضر محجوز للتأريض ${L('PE')} بس. مين بيلمسو بيفكّرو آمن.`,f:`إذا هالسلك ${n?'نول':'فاز'}، غيّر لونو. وإذا هو تأريض، شيلو من هالبرغي ووصّلو بالتأريض.`})});
+  const E=__es.scan(),jn=a=>a.map(L).join(' و');
+  if(!r.short.length&&E.short){const w=E.short.w,z=jn(E.short.p);add('bad','short',{w:w&&w.id,t:`قصر بين ${z}`,s:w?wn(w)+' هو يلي كمّل القصر':'بالتغذية نفسها',d:`توصيل مباشر بين ${z} من دون حمل. يحدث القصر عند تشغيل ${E.short.on.map(nm).join(' و')}.`,h:'اللمبة أو البوبين لازم يكون بين الطرفين. إذا السلك وصّل الطرفين ببعض لحالو، التيار بيصير كبير كتير.',f:w?`شيل ${wn(w)} أو غيّر طرفو. إذا هو صح، الغلط بسلك تاني عنفس الطريق.`:'راجع وصلة التغذية.'})}
+  E.self.forEach(({i,a,k})=>{const NC=L('NC'),X=L('O+F');add('bad','self',{tm:(a||i).id+':'+k,t:`${kind(i)} يقطع تغذيته عن نفسه`,s:a?`${nm(i)} · ملحق ${X} مركّب عليه`:`${nm(i)} · عبر تلامس ${NC} التابع له`,d:`تغذية ملف ${nm(i)} تمر عبر تلامس ${NC} يعمل معه. عندما يوصل ينقطع ملفه، فيفصل ثم يوصل من جديد باستمرار.`,h:`في القفل المتبادل يمر الملف عبر تلامس ${NC} من القطعة الأخرى، لا من القطعة نفسها.`,f:a?`انقل ملحق ${X} إلى يسار الكونتاكتور الآخر، أو مرّر سلك الملف عبر ملحق الكونتاكتور الآخر.`:`مرّر سلك الملف عبر تلامس ${NC} من القطعة الأخرى.`})});
+  wires.filter(w=>w.color==='PE').forEach(w=>{const t=[...new Set([...tg(w.a),...E.tags(w.a)])].sort();if(!t.length)return;const n=t.every(x=>x==='N');add('bad','pe',{w:w.id,t:`سلك أصفر/أخضر عليه ${n?'نول':'فاز'}`,s:`${wn(w)} · ${[it(w.a),it(w.b)].map(i=>i?(kind(i)||lbl(i)):String(w.a[0]+w.b[0]).includes('F')?'طرف فاضي':'الباب').join(' ← ')}`,d:`${wn(w)} لونو لون التأريض، وواصل عليه ${t.map(L).join(' و')}.`,h:`الأصفر/أخضر محجوز للتأريض ${L('PE')} بس. مين بيلمسو بيفكّرو آمن.`,f:`إذا هالسلك ${n?'نول':'فاز'}، غيّر لونو. وإذا هو تأريض، شيلو من هالبرغي ووصّلو بالتأريض.`})});
   if(window.__kwElec)__kwElec().forEach(x=>add('warn','loose',x));
   if(window.__vkElec)__vkElec().forEach(x=>add('bad','vkpe',x));
   items.forEach(i=>{const c=coil(i);if(!c)return;const [A,B]=c.map(k=>i.id+':'+k),h=[A,B].map(t=>on.has(t)||fed.has(t));if(!h[0]&&!h[1])return;const T=isT(i.type),rv=T?0:(isU(i.type)&&coilV(i))||230,part=T?'التايمر':'البوبين',go=T?`طرف عالفاز، والتاني عالنول ${L('N')}`:rv<200?`الطرفين على مصدر ${L(rv+'V')}`:rv>300?'كل طرف على فاز مختلف':`طرف عالفاز عن طريق قاطع التحكّم، والتاني عالنول ${L('N')}`,V=T?'':` ${L(rv+'V')}`;
    if(h[0]!==h[1]){const k=c[h[0]?1:0],o=c[h[0]?0:1];return add('bad','one',{tm:i.id+':'+k,t:`${T?'تغذية التايمر ناقصها':'بوبين ناقصو'} طرف`,s:`${nm(i)} · الطرف ${L(k)}`,d:`${nm(i)}: في سلك على ${L(o)}، وما في سلك على ${L(k)}.`,h:`${part} متل اللمبة: بدو طريق يفوت منو التيار وطريق يرجع منو.`,f:`${part}${V}: ${go}. الناقص هون هو ${L(k)}.`})}
-   const a=tg(A),d=tg(B);if(a.length!==1||d.length!==1)return;
+   const a=tg(A),d=tg(B),bv=v=>v&&(T?v>240:v===400&&rv<300||rv<200||v<300&&rv>300);if(a.length!==1||d.length!==1){if(a.length<2&&d.length<2){const v=E.volts(i).find(bv);if(v)VB(v)}return}
    if(a[0]===d[0])return add('bad','same',{tm:A,t:`${T?'التايمر':'البوبين'} ما بيوصلو فولت`,s:`${nm(i)} · الطرفين عنفس ${a[0]==='N'?'النول':'الفاز'}`,d:`${nm(i)}: ${L(c[0])} و${L(c[1])} التنين واصلين على ${L(a[0])}.`,h:'الفولت هو فرق بين نقطتين. إذا الطرفين عنفس النقطة، الفرق صفر.',f:`${part}${V}: ${go}.`});
-   const v=volt(new Set(a),new Set(d));if(v&&(T?v>240:v===400&&rv<300||rv<200||v<300&&rv>300))add('bad','volt',{tm:A,t:`فولت غلط على ${part}`,s:`${nm(i)} · واصلو ${L(v+'V')}`,d:`${nm(i)}: واصل ${L(v+'V')}، و${part} ${T?'آخرو '+L('240V'):L(rv+'V')}.`,h:`بين فازين ${L('400V')}، وبين فاز ونول ${L('230V')}. قارن مع يلي مكتوب عالقطعة.`,f:`${part}${V}: ${go}.`})});
+   const v=volt(new Set(a),new Set(d));if(bv(v))VB(v);function VB(v){add('bad','volt',{tm:A,t:`فولت غلط على ${part}`,s:`${nm(i)} · واصلو ${L(v+'V')}`,d:`${nm(i)}: واصل ${L(v+'V')}، و${part} ${T?'آخرو '+L('240V'):L(rv+'V')}.`,h:`بين فازين ${L('400V')}، وبين فاز ونول ${L('230V')}. قارن مع يلي مكتوب عالقطعة.`,f:`${part}${V}: ${go}.`})}});
   /* دليل GEYA GRT8-A&B: أكبر سلك 1×2.5 أو 2×1.5 mm² */
   on.forEach((ws,t)=>{const i=it(t);if(!i)return;const g=Math.max(...ws.map(w=>+w.g||0));if(isT(i.type)&&(g>2.5||(ws.length===2&&g>1.5))){const w=ws.find(x=>+x.g===g);add('warn','size',{tm:t,t:'سلك أكبر من يلي بيساعو البرغي',s:`${wn(w)} · ${L(g+' mm²')} على ${nm(i)}`,d:`${nm(i)}، البرغي ${L(key(t))}: ${ws.length===2?'سلكين، الأكبر':wn(w)} ${L(g+' mm²')}.`,h:'كل برغي إلو أكبر مقاس سلك، ومكتوب بداتاشيت القطعة.',f:`دليل ${L('GEYA GRT8')}: سلك واحد لحد ${L('2.5 mm²')}، أو سلكين لحد ${L('1.5 mm²')}. وتأكد إنو القاطع يلي قبلو مناسب للمقاس الجديد.`})}
    if(ws.length>2&&i.type!=='src')add('note','many',{tm:t,t:`${L(ws.length)} ${ws.length>10?'سلك':'أسلاك'} عبرغي واحد`,s:`${nm(i)} · الطرف ${L(key(t))}`,d:`${nm(i)}، البرغي ${L(key(t))}: عليه ${ws.map(w=>w.num!==''&&w.num!=null?L(w.num):'بلا رقم').join('، ')}.`,h:'كل ما زادوا الأسلاك تحت البرغي، صعب ينشدّوا كلهن منيح.',f:'فرّع من برغي تاني عنفس النقطة، أو استعمل روزيتة توزيع. وشوف بداتاشيت القطعة كم سلك بيساع برغيها.'})});
@@ -5346,7 +5353,7 @@ window.strokeSide=strokeSide;
   else if(cur>=0){const x=R[cur],n=R.length;h=hd(`${IC[x.lv]} ${n>1?`${L(cur+1)} من ${L(n)}: `:''}${x.t}`)+`<div>${x.d}</div>`+(hint?`<div class="bx w">💡 <b>تلميح:</b> ${x.h}</div>`+(hint>1?`<div class="bx g">✅ <b>الحل:</b> ${x.f}</div>`:''):'')+
    `<div class="bt">${stale?re:!hint?'<button type="button" class="y" data-e="hint">💡 تلميح</button>':hint<2?'<button type="button" class="y" data-e="fix">✅ فرجيني الحل</button>':re}<button type="button" data-e="list">☰ اللائحة</button>${n>1?'<button type="button" class="p" data-e="next">التالي ◀</button>':''}</div>`}
   else if(R.length){const c=k=>R.filter(x=>x.lv===k).length,N=['bad','warn','note'].map(c);h=hd(T)+`<div class="ct"><b style="background:${N[0]?C.bad:'#2e7d32'}">${cnt(N[0],'خطأ واحد','خطأين','أخطاء')}</b><b style="background:${C.warn}">${cnt(N[1],'تنبيه واحد','تنبيهين','تنبيهات')}</b><b style="background:${C.note}">${cnt(N[2],'ملاحظة وحدة','ملاحظتين','ملاحظات')}</b></div>`+R.map((x,i)=>`<div class="rw" data-k="${x.k}" style="border-right-color:${C[x.lv]}"><div><b>${x.t}</b><small>${x.s}</small></div><button type="button" class="go" data-e="go" data-i="${i}">👁 وين؟</button></div>`).join('')+(N[0]?'':LIM)+'<div class="nt">الفحص ما بيصلّح شي لحالو، وما بيغيّر ولا سلك.</div>'}
-  else h=hd(T)+`<div class="bx g" style="font-weight:700;font-size:var(--fb)">✅ ما لقينا أخطاء بهالفحوصات</div><div style="margin-top:8px"><b>شو انفحص:</b><ul><li>قصر بين ${L('L–N')} أو ${L('L–L')}</li><li>سلك أو جنكسيون أصفر/أخضر عليه فاز أو نول</li><li>بوبين ناقصو طرف، أو فولتو غلط</li><li>مقاس السلك مقابل برغي التايمر</li><li>أكتر من سلكين عبرغي واحد</li><li>سلك طرفو فاضي</li></ul></div>`+LIM;
+  else h=hd(T)+`<div class="bx g" style="font-weight:700;font-size:var(--fb)">✅ ما لقينا أخطاء بهالفحوصات</div><div style="margin-top:8px"><b>شو انفحص:</b><ul><li>قصر بين ${L('L–N')} أو ${L('L–L')}</li><li>سلك أو جنكسيون أصفر/أخضر عليه فاز أو نول</li><li>بوبين ناقصو طرف، أو فولتو غلط</li><li>كونتاكتور أو ريلي يقطع تغذيته عن نفسه</li><li>مقاس السلك مقابل برغي التايمر</li><li>أكتر من سلكين عبرغي واحد</li><li>سلك طرفو فاضي</li></ul></div>`+LIM;
   if(D._h!==h){D.innerHTML=D._h=h;D.scrollTop=0}D.classList.add('show')}
  /* المؤشّر: إطار القطعة وسهم «هون» عالبرغي، أو خط متقطّع عالسلك. بس والبطاقة مفتوحة. data-toggle ← ما بيطلع بالـ PDF */
  const box=x=>{if(x.tm){const i=it(x.tm);return i&&[i.x,i.y,i.x+i.w,i.y+i.h]}const w=wires.find(w=>w.id===x.w),q=w&&wirePts(w);if(!q)return null;const X=q.pts.map(p=>p[0]),Y=q.pts.map(p=>p[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
@@ -5364,6 +5371,34 @@ window.strokeSide=strokeSide;
  window.__elec=check;
  /* عالشريط الفوقاني بعد «وين الفولت؟»، مرة وحدة بس (بعدها المستخدم بيقرر) */
  document.addEventListener('DOMContentLoaded',()=>{const TB=window.__tb,v=document.getElementById('tlv'),d=document.getElementById('dwsh');try{if(!TB||localStorage.getItem('petra-tb-ec'))return;if(b.parentNode!==TB.r1){TB.put(b,TB.r1);if(d&&v&&d.parentNode===TB.r1&&d.previousElementSibling===v){TB.put(d,TB.r1);TB.put(d,TB.r1)}}localStorage.setItem('petra-tb-ec','1')}catch(_){}});
+})();
+</script>
+<!-- ELECSTATES: حالات اللوحة للفحص الكهربائي: القواطع والحماية ON، وكل كونتاكتور/ريلي/تايمر واصلو فولت بينسكّر لحالو (ويلي بيتغذّى من بعدو معو). بلاها الفحص ما كان يشوف القصر بعد الكونتاكتور (صور المهندس أحمد 35 و36). بالورقة بس: كل شي بيرجع متل ما كان. فحص es -->
+<script>
+(function(){const R=i=>role(i.type),dev=()=>items.filter(i=>R(i)==='K'||R(i)==='R'||isT(i.type));
+ const coil=i=>{const k=terms(i).map(t=>t.k),c=k.includes('A1')?['A1','A2']:['13','14'];return c.every(x=>k.includes(x))?c:null};
+ /* f(run) والقواطع والحماية ON؛ run(on,ws) = الشبكة ويلي بـ on مشغّلين وبس */
+ function frozen(f){const P=items.filter(i=>['MCB','VP'].includes(R(i))),o=P.map(i=>i.on),T=items.filter(i=>isT(i.type)),t=T.map(i=>TMR[i.id]),W=wires,D=dev();P.forEach(i=>i.on=true);
+  const run=(on,ws)=>{const en={};D.forEach(i=>en[i.id]=on.includes(i));P.forEach(i=>{if(R(i)==='VP')en[i.id]=true});T.forEach((i,k)=>TMR[i.id]={...(t[k]||{}),on:on.includes(i)});wires=ws||W;return simulate({en})};
+  try{return f(run,D)}finally{P.forEach((i,k)=>i.on=o[k]);T.forEach((i,k)=>{if(t[k])TMR[i.id]=t[k];else delete TMR[i.id]});wires=W}}
+ /* وضع فيه أكتر من قطعة شغّالة بينحسب بس إذا كويلاتهم بيضلوا واصلين سوا بشي وضع للريلي والتايمر. القفل المتبادل بيمنع، والكويل يلي لسا ما توصّل مجهول */
+ const V=(i,r)=>{const c=coil(i);return c?volt(r.tagsOf(i.id+':'+c[0]),r.tagsOf(i.id+':'+c[1])):0};
+ function states(run,D){const K=D.filter(i=>R(i)==='K'),X=D.filter(i=>R(i)!=='K'),CB=X.length<6?[...Array(1<<X.length).keys()].map(m=>X.filter((_,j)=>m>>j&1)):[[],...X.map(x=>[x]),X],mix=(on,c)=>[...new Set([...on,...c])],wired=new Set(),cut=new Set();
+  [[],...K.map(k=>[k])].forEach(o=>CB.forEach(c=>{const on=mix(o,c),r=run(on);D.forEach(i=>{if(V(i,r)){wired.add(i);if(!on.includes(i)&&!V(i,run([...on,i])))cut.add(i)}})}));
+  const can=(on,all)=>{const w=on.filter(i=>wired.has(i)&&!cut.has(i));if(all&&on.some(i=>!wired.has(i)))return false;return !w.length||CB.some(c=>{const r=run(mix(on,c));return w.every(i=>V(i,r))})};
+  const live=r=>{const M=new Map();D.forEach(i=>{const C=coil(i)||[],o=new Set(),t=new Set();[i,...(R(i)==='K'?auxOf(i):[])].forEach(x=>terms(x).forEach(q=>{if(x===i&&(C.includes(q.k)||q.k==='S'))return;const g=r.tagsOf(x.id+':'+q.k);if(g.size)t.add(x.id+':'+q.k);g.forEach(z=>o.add(z))}));M.set(i,{o,t})});return M};
+  const r0=run([]),O=[{on:[],r:r0,l:live(r0)}],S=new Set();O[0].next=D.filter(i=>O[0].l.get(i).o.size).map(i=>[i,0]);
+  for(let k=0;k<O.length&&O.length<300;k++)O[k].next.forEach(([d,all])=>{const on=[...O[k].on,d],key=on.map(i=>i.id).sort().join();if(S.has(key)||O.length>=300)return;S.add(key);if(on.length>1&&!can(on,all))return;const r=run(on),l=live(r),P=O[k].l;
+   /* بعدها: قطعة وصلها فاز أو نول جديد (ورا بعض)، أو برغي جديد (بس إذا الكويلات موصّلة) */
+   O.push({on,r,l,next:D.filter(i=>!on.includes(i)).map(i=>[i,[...l.get(i).o].some(z=>!P.get(i).o.has(z))?0:[...l.get(i).t].some(z=>!P.get(i).t.has(z))?1:-1]).filter(q=>q[1]>=0)})});return O}
+ const two=r=>{for(const s of r.tag.values())if(s.size>1)return[...s].sort();return null};
+ /* {short:{on,p,w}|null, self:[{i,a,k}], tags(t):كل يلي ممكن يوصل لهالطرف, volts(i):فولتات الكويل الممكنة} */
+ function scan(){return frozen((run,D)=>{const O=states(run,D);let short=null;const h=O.find(s=>two(s.r));if(h){const L=wires.slice().sort((a,b)=>a.id-b.id);let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;if(two(run(h.on,L.slice(0,m))))hi=m;else lo=m+1}short={on:h.on,p:two(h.r),w:L[lo-1]||null}}
+  const self=[];
+  D.filter(i=>!isT(i.type)&&coil(i)).forEach(i=>{const s=O.find(s=>!s.on.includes(i)&&V(i,s.r)>0&&!V(i,run([...s.on,i])));if(!s)return;const a=auxOf(i).find(a=>{const c=a.attach;a.attach=null;try{return V(i,run([...s.on,i]))>0}finally{a.attach=c}})||null;self.push({i,a,k:a?terms(a)[0].k:coil(i)[0]})});
+  const C=new Map(D.map(i=>[i.id,[...new Set(O.map(s=>V(i,s.r)))]]));
+  return{short,self,n:O.length,tags:t=>[...new Set(O.flatMap(s=>[...s.r.tagsOf(t)]))].sort(),volts:i=>C.get(i.id)||[]}})}
+ window.__es={scan};
 })();
 </script>
 <!-- LOAD: أحمال حقيقية تحت التابلو (محرك، سخّان، حمل بالأمبير): المستخدم بيضيف القياسات بـ «＋»، والتطبيق بيحكم عالقاطع والسلك والكونتاكتور والإقلاع. موكاب load_v1، بموافقة المهندس أحمد 2026-12-24. كل رقم من datasheets/LOAD_DATA.md -->
@@ -5744,6 +5779,26 @@ window.strokeSide=strokeSide;
  const _v=window.__vkElec;window.__vkElec=function(){const O=_v?_v.apply(this,arguments):[],K=items.filter(i=>role(i.type)==='MCB'),o=K.map(i=>i.on);K.forEach(i=>i.on=true);try{const r=simulate(),t=r.short.length?null:ties(r);if(!t)return O;const f=find(r),i=f.K.length&&byId(f.K[0]);
    return[...O,{k:'twosrc',...(i?{tm:i.id+':'+terms(i)[0].k}:{w:f.w}),t:`مصدرين موصولين ببعض: ${And(t.n)}`,s:by(f),d:`${And(t.n)} واصلين لنفس النقطة على ${And(t.k)}.`,h:WHY,f:FIX}]}finally{K.forEach((i,j)=>i.on=o[j])}};
  window.__twosrc=()=>NW&&{n:NW.t.n,k:NW.t.k,K:NW.f.K,w:NW.f.w};
+})();
+</script>
+<!-- CHATTER: تنبيه «الكونتاكتور يفصل ويوصل باستمرار» (موكاب chatter_alert_v1، موافقة المهندس أحمد 2026-12-25). بيطلع لحالو لما SIM.osc، والسبب من __es.scan. بينبّه بس، ما بيغيّر شي. فحص ch -->
+<style>#chbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:64;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ff1744;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:var(--fb);line-height:1.5;direction:rtl;width:max-content;max-width:min(94vw,440px);box-sizing:border-box}#chbar p{margin:0}#chbar p+p{margin-top:5px;color:#c9d3df}#chbar div{display:flex;gap:8px;margin-top:8px}#chbar button{border:0;border-radius:10px;padding:8px 13px;min-height:48px;min-width:48px;font-size:var(--fb);font-weight:700;background:#37474f;color:#fff}#chbar button[data-c=where]{background:#c62828}#chbar button[data-c=x]{margin-inline-start:auto}html[lang=en] #chbar{direction:ltr;border-right:0;border-left:6px solid #ff1744}</style>
+<div id="chbar" role="alert"></div>
+<script>
+(function(){const B=document.getElementById('chbar');let N=null,OFF='',at=false,fix=false;const I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`;
+ const lbl=i=>{const s=items.filter(x=>x.type===i.type);return I(((DEF[i.type]||{}).label||'').split(' · ')[0])+(s.length>1?' رقم '+I(String(s.indexOf(i)+1)):'')};
+ const sig=()=>SIM.oscK.join()+'#'+wires.map(w=>w.id+w.a+w.b).join()+'#'+items.map(i=>i.id+':'+(i.attach||'')+(i.on?1:0)).join();
+ function find(){const S=__es.scan().self.filter(s=>SIM.oscK.includes(s.i.id)),s=S.find(s=>s.a)||S[0];if(s)return{i:s.i.id,a:s.a&&s.a.id,self:true};const d=SIM.oscK.map(byId).filter(Boolean),i=d.find(i=>role(i.type)==='K')||d[0];return i?{i:i.id,a:null,self:false}:null}
+ const other=q=>['shortbar','tsbar'].some(k=>{const e=document.getElementById(k);return e&&getComputedStyle(e).display!=='none'});
+ function card(){const i=N&&N.f&&byId(N.f.i);if(!i||OFF===N.s||other()){B.style.display='none';return false}const X=I('O+F'),a=N.f.a;
+  const h=`<p><b>⚠ ${role(i.type)==='K'?'الكونتاكتور':'الريلي'} ${lbl(i)} يفصل ويوصل باستمرار</b></p><p>${a?`ملحق ${X} مركّب عليه، ويقطع الكهرباء عن ملفه.`:N.f.self?'تلامسه يقطع الكهرباء عن ملفه.':'تنقطع الكهرباء عن ملفه كلما وصل.'}</p>${fix?`<p>${a?`✅ انقل ملحق ${X} إلى يسار الكونتاكتور الآخر.`:'✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى.'}</p>`:''}<div><button type="button" data-c="where">📍 أين السبب؟</button><button type="button" data-c="fix">✅ الحل</button><button type="button" data-c="x" aria-label="إغلاق">✕</button></div>`;
+  if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block';return true}
+ const tgt=()=>N&&N.f&&byId(N.f.a||N.f.i);
+ function show(){const i=tgt(),F=$('#frame'),m=svg.getScreenCTM();if(!i||!m)return;const o=svg.createSVGPoint();o.x=i.x+i.w/2;o.y=i.y+i.h/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.3)}
+ B.onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!N)return;const k=b.dataset.c;if(k==='x')OFF=N.s;else if(k==='fix')fix=!fix;else{at=!at;if(at)show()}render()};
+ const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(SIM&&SIM.osc&&SIM.oscK&&SIM.oscK.length){const s=sig();if(!N||N.s!==s){if(!N){at=fix=false;if(navigator.vibrate)navigator.vibrate(60)}N={s,f:find()}}}else if(N){N=null;OFF=''}
+  if(card()&&at){const i=tgt();svg.insertAdjacentHTML('beforeend',`<g id="chmk" data-toggle="0" pointer-events="none"><rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/></g>`)}}catch(e){window.__chErr=String(e&&e.stack||e)}return x};
+ window.__chatter=()=>N&&N.f;
 })();
 </script>
 <!-- WIRELEN: «✂ أطوال الأسلاك»: طول القص = الطريق المرسوم + زيادة عند كل طرف (10 سم، وبتتغيّر). موكاب wire_length_v1، بموافقة المهندس أحمد 2026-12-24.
@@ -7720,6 +7775,47 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 </script>
 <!-- FEEDWORDS: ترجمة نصوص تغذية أجهزة الحماية (57b)، لازم تيجي بعد 86y2 -->
 <script>(function(){const l=document.getElementById('lwords2'),w=document.getElementById('fvwords');if(l&&w)l.textContent+='\n'+w.textContent})()</script>
+<!-- ELECWORDS: ترجمة الفحص الكهربائي الجديد (86b0 و86b) وتنبيه الفصل والوصل (86k2) -->
+<script type="text/plain" id="eswords">
+توصيل مباشر بين ⇒ Direct connection between
+من دون حمل. يحدث القصر عند تشغيل الكونتاكتور ⇒ with no load between them. The short circuit occurs when these are on: the contactor
+والكونتاكتور ⇒ and the contactor
+تغذية ملف الكونتاكتور ⇒ The coil supply of the contactor
+من دون حمل. يحدث القصر عند تشغيل الريلي ⇒ with no load between them. The short circuit occurs when these are on: the relay
+والريلي ⇒ and the relay
+تغذية ملف الريلي ⇒ The coil supply of the relay
+من دون حمل. يحدث القصر عند تشغيل التايمر ⇒ with no load between them. The short circuit occurs when these are on: the timer
+والتايمر ⇒ and the timer
+تغذية ملف التايمر ⇒ The coil supply of the timer
+الكونتاكتور يقطع تغذيته عن نفسه ⇒ The contactor cuts its own coil supply
+الريلي يقطع تغذيته عن نفسه ⇒ The relay cuts its own coil supply
+· ملحق ⇒ · auxiliary
+مركّب عليه ⇒ mounted on it
+· عبر تلامس ⇒ · through its own contact
+التابع له ⇒ (built in)
+تمر عبر تلامس ⇒ passes through a contact
+يعمل معه. عندما يوصل ينقطع ملفه، فيفصل ثم يوصل من جديد باستمرار. ⇒ that moves with it. When it closes, its coil loses supply, so it keeps opening and closing.
+في القفل المتبادل يمر الملف عبر تلامس ⇒ In an interlock, the coil passes through the contact
+من القطعة الأخرى، لا من القطعة نفسها. ⇒ of the other device, not its own.
+انقل ملحق ⇒ Move the auxiliary
+إلى يسار الكونتاكتور الآخر، أو مرّر سلك الملف عبر ملحق الكونتاكتور الآخر. ⇒ to the left side of the other contactor, or route the coil wire through the auxiliary of the other contactor.
+مرّر سلك الملف عبر تلامس ⇒ Route the coil wire through the contact
+من القطعة الأخرى. ⇒ of the other device.
+كونتاكتور أو ريلي يقطع تغذيته عن نفسه ⇒ Contactor or relay that cuts its own coil supply
+⚠ الكونتاكتور ⇒ ⚠ The contactor
+⚠ الريلي ⇒ ⚠ The relay
+يفصل ويوصل باستمرار ⇒ keeps opening and closing
+ملحق ⇒ The auxiliary
+مركّب عليه، ويقطع الكهرباء عن ملفه. ⇒ is mounted on it and cuts its coil supply.
+تلامسه يقطع الكهرباء عن ملفه. ⇒ Its own contact cuts its coil supply.
+تنقطع الكهرباء عن ملفه كلما وصل. ⇒ Its coil loses supply each time it closes.
+✅ انقل ملحق ⇒ ✅ Move the auxiliary
+إلى يسار الكونتاكتور الآخر. ⇒ to the left side of the other contactor.
+✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى. ⇒ ✅ Route the coil wire through a contact of the other device.
+📍 أين السبب؟ ⇒ 📍 Where is the cause?
+✅ الحل ⇒ ✅ Solution
+</script>
+<script>(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('eswords').textContent})();</script>
 <!-- GLC1: كونتاكتور GEYA GLC1 الأبيض (الدرجة A) 40 و50 و65 و80: اختيار الدرجة، الفرق بين A وB، والداتاشيت. موكاب glc1_grades_v1، بموافقة المهندس أحمد 2026-12-25. الأرقام: كتالوج GEYA 2026-07 (ص 02–08)، والفرق من موقع GEYA.
      ناطر رد الاستشاري (docs/CONSULTANT_GLC1_GRADES.md): عمر التلامسات وعدد التشغيل بالساعة مش مكتوبين هون بقصد -->
 <style>
