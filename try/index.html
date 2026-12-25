@@ -5059,7 +5059,7 @@ window.strokeSide=strokeSide;
  function build(){const E=[],m=new Map(),par=new Map();
   const KS=new Map(),stk=t=>{if(!KS.has(t))KS.set(t,window.__stk(t));return KS.get(t)};
   wires.forEach(w=>{const q=_wr(w);if(!q)return;[['a',w.a],['b',w.b]].forEach(([n,t])=>{if(RLN[w.id+n])return;const sk=stk(t);const it=itOf(t),T=termPos(t);if(!it||!T)return;const P=n==='a'?q.pts:q.pts.slice().reverse(),B=w.br&&typeof w.br==='object'&&(w.br.fwd?w.a:w.b)===t&&(w.br.fwd?'a':'b')===n,
-     /* زحزحة الفرع من البرغي لجنب أبوه مش «طلعة»: حتى لو وصلت لبرّا القطعة، السلك بيطلع بجهة أبوه */stub=(sk&&[1,2].find(j=>P.length>j+1&&Math.abs(P[j][1]-P[0][1])<0.1&&Math.abs(P[j][0]-P[0][0])>0.3&&Math.abs(P[j+1][0]-P[j][0])<0.05&&(P[j+1][1]-P[j][1])*(sk.up?-1:1)>0&&P[j][0]>it.x-8&&P[j][0]<it.x+it.w+8/* زحزحة صغيرة لحارتو وبعدها نازل: مش طالع بالعرض */))||(B?[1,2].find(j=>P.length>j+1&&Math.abs(Math.hypot(P[j][0]-P[0][0],P[j][1]-P[0][1])-Math.abs(w.br.off))<0.2)||0:0)/* [1,2]: التقريب ممكن يزيد نقطة 0.02 mm */,x=exit(P,it,stub+1);if(!x)return;
+     /* زحزحة الفرع من البرغي لجنب أبوه مش «طلعة»: حتى لو وصلت لبرّا القطعة، السلك بيطلع بجهة أبوه */su=sk?(sk.up?-1:1):B&&window.__pun&&__pun(it)?Math.sign(T.y-it.y-it.h/2):0,stub=(su&&[1,2].find(j=>P.length>j+1&&Math.abs(P[j][1]-P[0][1])<0.1&&Math.abs(P[j][0]-P[0][0])>0.3&&Math.abs(P[j+1][0]-P[j][0])<0.05&&(P[j+1][1]-P[j][1])*su>0&&P[j][0]>it.x-8&&P[j][0]<it.x+it.w+8/* زحزحة صغيرة لحارتو وبعدها نازل: مش طالع بالعرض */))||(B?[1,2].find(j=>P.length>j+1&&Math.abs(Math.hypot(P[j][0]-P[0][0],P[j][1]-P[0][1])-Math.abs(w.br.off))<0.2)||0:0)/* [1,2]: التقريب ممكن يزيد نقطة 0.02 mm */,x=exit(P,it,stub+1);if(!x)return;
     const c0=x.k?T.y:T.x;let turn=0,D=0;for(let i=x.i+1;i<P.length;i++){const v=P[i][x.k]-P[x.i][x.k];D+=Math.abs(P[i][1-x.k]-P[i-1][1-x.k]);if(Math.abs(v)>0.5){turn=Math.sign(v);break}}
     E.push(Object.assign(x,{w,n,t,T:c0,c1:x.c,B,wd:odOf(w),turn,D:Math.abs(x.z-x.e)+D,sk:sk&&x.k===0&&x.d===(sk.up?-1:1)?sk:null,S:[T.x,T.y],g:t+'|'+x.k+x.d}))})});
   const G=new Map();E.forEach(e=>(G.get(e.g)||G.set(e.g,[]).get(e.g)).push(e));const done=[];
@@ -5073,7 +5073,15 @@ window.strokeSide=strokeSide;
    const push=(e,s)=>done.forEach(o=>{if(o.g===e.g||o.k!==e.k||itOf(o.t)!==it||s*(o.c-e.c)<-0.01||s*(o.T-e.T)<-0.01)return;const need=(o.wd+e.wd)/2;if(s*(o.c-e.c)>=need-(o.w===e.w?0.4/* طرف الجمبر نفسو: أقل من هيك ما بيبين */:0.01))return;const a=[Math.min(o.e,o.z),Math.max(o.e,o.z)],b=[Math.min(e.e,e.z),Math.max(e.e,e.z)];if(Math.min(a[1],b[1])-Math.max(a[0],b[0])<=0.5)return;o.c=e.c+s*need;push(o,s)});
    R.sort((p,q)=>q.D-p.D||p.w.id-q.w.id).forEach(e=>{const at=s=>M.c+s*(ed[s]+JG+e.wd/2);const sd=e.w.sd&&e.w.sd[e.t];if(!sd&&busy(e,at(e.s))&&!busy(e,at(-e.s)))e.s=-e.s;e.no=e.tight=false;e.c=at(e.s);push(e,e.s);ed[e.s]+=JG+e.wd;e.root=M.w.id;if(!par.has(e.w.id))par.set(e.w.id,M.w.id);done.push(e)})});
   /* حارات القطعة: كل سلك بفراغ 0.5 mm عن جارو وجوّا عرض القطعة. الأصلي وفروعو كتلة وحدة (المسافة بيناتهن ما بتتغيّر). ما بيساعوا ← الفراغ بيخفّ، وآخر شي بيطلعوا برّا العرض، بس ما بيركبوا */
-  const SG=new Map();G.forEach(L=>{const s=L[0].sk;if(!s)return;const k=s.it.id+'|'+s.up;(SG.get(k)||SG.set(k,[]).get(k)).push(L)});
+  /* برغي بعمود برغي قدرة (A1/A2 بـ GLC1 وCX³): سلكو لازق جنب سلك القدرة وفروعو بنفس الفراغ JG. sk.by = البرغي الجار، sk.bs = الجهة (−1 شمال) */
+  G.forEach(L=>{const s=L[0].sk;if(!s||!s.by)return;const o=[...G.values()].find(q=>q[0].t===s.by&&q[0].k===0&&q[0].d===L[0].d);if(!o)return;const S=s.bs||-1,c=S*(Math.max(...o.map(e=>S*e.c+e.wd/2))+JG+Math.max(...L.map(e=>S*(L[0].c-e.c)+e.wd/2))),d=c-L[0].c;L.by=1;L.forEach(e=>{e.c+=d;e.T=c})});
+  /* كل قطب مع سلك الملف يلي جنبو = كتلة وحدة، فراغها ما بيتغيّر. الكتل بتنزاح بس إذا ركبت على بعض أو طلعت برّا عرض القطعة */
+  const BK=new Map();G.forEach(L=>{if(!L.by)return;const s=L[0].sk,k=s.it.id+'|'+L[0].d;if(!BK.has(k))BK.set(k,[s.it,L[0].d])});
+  BK.forEach(([it,d])=>{const A=[...G.values()].filter(q=>q[0].k===0&&q[0].d===d&&itOf(q[0].t)===it),Q=A.filter(q=>!q.by&&!q[0].sk).map(q=>{const E=[...q,...A.filter(z=>z.by&&z[0].sk.by===q[0].t).flat()];return{E,l:Math.min(...E.map(e=>e.c-e.wd/2)),r:Math.max(...E.map(e=>e.c+e.wd/2)),z:0}}).sort((p,q)=>p.l+p.r-q.l-q.r),n=Q.length,x0=it.x+0.03,x1=it.x+it.w-0.03,sum=Q.reduce((s,q)=>s+q.r-q.l,0),gp=n>1?Math.max(0,Math.min(JG,(x1-x0-sum)/(n-1))):0,mv=(q,v)=>{q.l+=v;q.r+=v;q.z+=v};
+   for(let k=0;k<600;k++){let mx=0;for(let i=1;i<n;i++){const v=Q[i-1].r+gp-Q[i].l;if(v>1e-4){mv(Q[i],v/2);mv(Q[i-1],-v/2);mx=Math.max(mx,v)}}if(mx<1e-3)break}
+   let m=x0;Q.forEach(q=>{if(q.l<m)mv(q,m-q.l);m=q.r+gp});if(sum+gp*(n-1)<=x1-x0+0.01){m=x1;Q.slice().reverse().forEach(q=>{if(q.r>m)mv(q,m-q.r);m=q.l-gp})}
+   Q.forEach(q=>{if(Math.abs(q.z)>0.005)q.E.forEach(e=>{e.c+=q.z;if(A.some(z=>z.by&&z.includes(e)))e.T+=q.z})})});
+  const SG=new Map();G.forEach(L=>{const s=L[0].sk;if(!s||L.by/* مكانو محدد جنب القطب: ما بيتقرّب */)return;const k=s.it.id+'|'+s.up;(SG.get(k)||SG.set(k,[]).get(k)).push(L)});
   SG.forEach(A=>{const it=A[0][0].sk.it,x0=it.x+0.05,x1=it.x+it.w-0.05,Q=A.map(L=>({L,c:L[0].T,l:Math.max(...L.map(e=>L[0].c-e.c+e.wd/2)),r:Math.max(...L.map(e=>e.c-L[0].c+e.wd/2))})).sort((p,q)=>p.c-q.c),n=Q.length,sum=Q.reduce((s,q)=>s+q.l+q.r,0),gp=n>1?Math.max(0,Math.min(JG,(x1-x0-sum)/(n-1))):0;
    for(let k=0;k<600;k++){let mx=0;for(let i=1;i<n;i++){const d=Q[i-1].c+Q[i-1].r+gp+Q[i].l-Q[i].c;if(d>1e-4){Q[i].c+=d/2;Q[i-1].c-=d/2;mx=Math.max(mx,d)}}if(mx<1e-3)break}
    let m=x0;Q.forEach(q=>{q.c=Math.max(q.c,m+q.l);m=q.c+q.r+gp});if(sum+gp*(n-1)<=x1-x0+0.01){m=x1;Q.slice().reverse().forEach(q=>{q.c=Math.min(q.c,m-q.r);m=q.c-q.l-gp})}
@@ -5111,6 +5119,15 @@ window.strokeSide=strokeSide;
  const _ws=wiresSvg;wiresSvg=function(){sync();hold++;try{return _ws.apply(this,arguments)}finally{hold--}};
  const _dt=ductTidy;ductTidy=function(){sync();hold++;try{return _dt.apply(this,arguments)}finally{hold--}};
 })();
+</script>
+<!-- PWRUNDER: كونتاكتور Legrand CX³: سلك القدرة من تحت متل القواطع (دغري، وبيوقف عند الحفّة)، والخط الناعم بس لـ A1/A2، لازقين جنب سلك القطب 0.5 mm. بأمر المهندس أحمد 2026-12-25 -->
+<script>
+(function(){const cx=i=>!!i&&DEF[i.type]&&DEF[i.type].kind==='cmod'&&/CX³/.test(DEF[i.type].label||''),_k=window.__stk;
+ /* فرع سلك القدرة بهالقطع ممكن يطلع شعرة برّا العرض، وبيضل فرع (82-wire-jog) */window.__pun=cx;
+ window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!cx(r.it))return r;if(!/^A/.test(r.T.k))return null;
+  const T=terms(r.it).filter(q=>!!q.up===r.up),o=T.find(q=>!/^A/.test(q.k)&&Math.abs(q.x-r.T.x)<3&&Math.abs(q.y-r.T.y)>4);if(!o)return null;
+  /* لجوّا القطعة، إلا إذا الطرفين التنين بدهم نفس المحل (موديل 17.8 mm): كلو شمال */
+  const s=r.it.w>=20&&r.T.x<r.it.x+r.it.w/2?1:-1;return Object.assign({},r,{x:()=>r.T.x,by:r.it.id+':'+o.k,bs:s})}})();
 </script>
 <script>
 /* SIDEASK: «شمال / يمين؟» دايماً لما يكون عالبرغي سلك تاني (حتى لو جهة القلم مبيّنة: هي المقترح): زرّين جنب البرغي نفسو. المقترح عليه ✓ والسلك مرسوم عليه،
@@ -5375,7 +5392,7 @@ window.strokeSide=strokeSide;
  let TC=30;try{const t=+localStorage.getItem('petra-load-temp');if(TK[t])TC=t}catch(_){}
  const RUN=new Map();/* id ← {pow} ، ما بينحفظ */
  const ampOf=b=>{const f=DEF[b.type]&&DEF[b.type].fam;return+b.amp||(f&&+f.def)||(b.type==='mcb'?16:0)},crv=b=>{const f=DEF[b.type]&&DEF[b.type].fam;return b.type==='mcb'?'C':(f&&f.curve)||''},lbl=i=>L((DEF[i.type].label||'').split(' · ')[0]);
- const kr=c=>{if(c.type==='contactor')return[63,20];const m=/CX³.*?\b(16|25|40|63)A\b/.exec(DEF[c.type].sub||DEF[c.type].label||'')||/\b(16|25|40|63)A\b/.exec(DEF[c.type].nameEn||'');return m&&/legrand/i.test(DEF[c.type].label+DEF[c.type].nameEn)?[+m[1],LG7B[m[1]]]:null};
+ const kr=c=>{if(c.type==='contactor')return[63,20];if(DEF[c.type].ac)return DEF[c.type].ac;/* GLC1: AC-1 وAC-3 من كتالوج GEYA 2026-07 */const m=/CX³.*?\b(16|25|40|63)A\b/.exec(DEF[c.type].sub||DEF[c.type].label||'')||/\b(16|25|40|63)A\b/.exec(DEF[c.type].nameEn||'');return m&&/legrand/i.test(DEF[c.type].label+DEF[c.type].nameEn)?[+m[1],LG7B[m[1]]]:null};
  function net(){const G=graph(),R=[];lds().forEach(i=>{if(!RUN.has(i.id))return;const f=feed(i);if(!f.ok)return;const ps=f.k.map(q=>path(G,i.id+':'+q));if(ps.some(p=>!p))return;R.push({i,I:cur(i),ps,k:f.k,m:K_(i)==='m',one:P_(i)===1})});
   /* تيار كل سلك وكل قطب: جمع الأحمال الشغّالة يلي بتمرق فيه. نول 3 فاز متوازن = بلا تيار */
   const C=new Map();R.forEach(r=>r.ps.forEach((p,j)=>{const N=SIM.tagsOf(r.i.id+':'+r.k[j]).has('N');if(N&&!r.one)return;p.forEach((x,q)=>{const key=x.w?'w'+x.w.id:x.it?'i'+x.it.id+'/'+j2(p,q,x):null;if(!key)return;let c=C.get(key);if(!c)C.set(key,c={x,I:0,M:0,N,one:true,rs:[],bk:[]});c.I+=r.I;if(r.m)c.M+=r.I;c.one=c.one&&r.one;c.rs.push(r);
@@ -7457,6 +7474,126 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 بين فازين ⇒ Between two phases
 وبين فاز ونول ⇒ between phase and neutral
 قارن مع يلي مكتوب عالقطعة ⇒ Compare with the marking on the part
+</script>
+<!-- GLC1: كونتاكتور GEYA GLC1 الأبيض (الدرجة A) 40 و50 و65 و80: اختيار الدرجة، الفرق بين A وB، والداتاشيت. موكاب glc1_grades_v1، بموافقة المهندس أحمد 2026-12-25. الأرقام: كتالوج GEYA 2026-07 (ص 02–08)، والفرق من موقع GEYA.
+     ناطر رد الاستشاري (docs/CONSULTANT_GLC1_GRADES.md): عمر التلامسات وعدد التشغيل بالساعة مش مكتوبين هون بقصد -->
+<style>
+#g1s{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;max-height:88dvh;overflow:auto;overscroll-behavior:contain;z-index:82;display:none;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0006;padding:14px 16px calc(16px + env(safe-area-inset-bottom));direction:rtl;font-size:var(--fb);line-height:1.5}
+#g1s.on{display:block}
+html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:scaleX(-1)}
+#g1s .g1h{display:flex;align-items:center;gap:8px;position:sticky;top:-14px;background:var(--card);padding:6px 0;z-index:1}
+#g1s .g1h b{font-size:var(--ft);flex:1}
+#g1s .g1h button{border:0;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:var(--fb);flex:none}
+#g1s .g1n{font-size:var(--fn);color:var(--mut)}
+#g1s .g1c{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+#g1s .g1c.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+#g1s .g1c img{width:92px;height:auto;flex:none}
+#g1s .g1c b,#g1s .g1x b{display:block}
+#g1s .g1b{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:24px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink);font-size:var(--fb);font-weight:700}
+#g1s .g1b.go{background:var(--acc);color:#fff}
+#g1s table{width:100%;border-collapse:collapse;margin-top:8px}
+#g1s td,#g1s th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:start;vertical-align:top}
+#g1s td:first-child{color:var(--mut);font-size:var(--fn);width:36%}
+#g1s tr.d td{background:color-mix(in srgb,#ffb300 14%,transparent)}
+#g1s .g1x{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+#g1s .g1p{display:block;height:170px;margin:4px auto}
+</style>
+<div id="g1s" role="dialog" aria-label="كونتاكتور GLC1"></div>
+<script type="text/plain" id="g1words">
+كونتاكتور GLC1 ⇒ GLC1 contactor
+كونتاكتور GEYA GLC1 ⇒ GEYA GLC1 contactors
+كونتاكتور صناعي، أبيض (الدرجة A) ⇒ Industrial contactor, white (grade A)
+كونتاكتور {}، الدرجة A أبيض، فضة 85%، ملف {} ⇒ Contactor {}, grade A white, 85% silver, coil {}
+أقطاب ⇒ poles
+التيار ⇒ Current
+الأبيض – الدرجة A ⇒ White – grade A
+الرمادي – الدرجة B ⇒ Grey – grade B
+الأبيض A ⇒ White A
+الرمادي B ⇒ Grey B
+للتشغيل المتكرر أو تيار الإقلاع العالي ⇒ For frequent switching or high inrush current
+للتشغيل العادي والمشاريع محدودة التكلفة ⇒ For standard switching duty and cost-driven projects
+فضة التلامسات ⇒ Contact silver
+غير متاح للإضافة بعد ⇒ Not available to add yet
+ما الفرق بينهما؟ ⇒ What is the difference?
+الداتاشيت ⇒ Datasheet
+إضافة الأبيض إلى اللوحة ⇒ Add the white one to the board
+ما الفرق بين A وB؟ ⇒ What is the difference between A and B?
+حامل التلامس (الأحجام 09–18 فقط) ⇒ Contact carrier (sizes 09–18 only)
+نحاس ⇒ Copper
+فولاذ ⇒ Steel
+الاستعمال ⇒ Use
+تشغيل متكرر أو تيار إقلاع أعلى ⇒ Frequent switching or higher inrush
+تشغيل عادي وتكلفة أقل ⇒ Standard duty, lower cost
+فولت الملف ⇒ Coil voltage
+طريقة التثبيت ⇒ Mounting
+واحد للدرجتين ⇒ Same for both grades
+واحدة للدرجتين ⇒ Same for both grades
+كيف تختار؟ ⇒ How to choose?
+اسأل: كم مرة سيعمل ويتوقف في الساعة؟ كلما زاد العدد، كان الأبيض أنسب. ⇒ Ask: how many times per hour will it start and stop? The higher the number, the better the white grade fits.
+انتبه ⇒ Note
+لم تنشر GEYA رقم عمر كهربائي مستقلًا لكل درجة. ⇒ GEYA has not published a separate electrical life figure for each grade.
+المصدر: صفحة GLC1 في موقع GEYA، بتاريخ 2026-12-25. ⇒ Source: the GLC1 page on the GEYA website, 2026-12-25.
+القدرة عند 380 V ⇒ Power at 380 V
+التيار AC-3 / AC-1 ⇒ Current AC-3 / AC-1
+فولت الملف المتناوب ⇒ AC coil voltages
+فولت الملف المستمر ⇒ DC coil voltages
+الملف في هذا البرنامج ⇒ Coil used in this simulator
+التلامسات المساعدة ⇒ Auxiliary contacts
+الأطراف ⇒ Terminals
+طرف A2 مكرر فوق وتحت، والبرنامج يستعمل السفلي. ⇒ Terminal A2 is repeated at the top and bottom; the simulator uses the bottom one.
+القياس (عرض × ارتفاع × عمق) ⇒ Size (width × height × depth)
+سلك مرن، سلك واحد ⇒ Flexible wire, one wire
+عزم الشد ⇒ Tightening torque
+التثبيت ⇒ Mounting type
+سكة DIN 35 أو براغي ⇒ DIN rail 35 or screws
+عند الشراء ⇒ When buying
+اطلب كتابة الدرجة في الفاتورة، ولا تعتمد على اللون وحده. ⇒ Ask for the grade to be written on the invoice. Do not rely on the colour alone.
+الأرقام من كتالوج GEYA 2026-07، الصفحات 02–08، وهي واحدة للدرجتين. نسبة الفضة من موقع GEYA. ⇒ Figures are from the GEYA catalogue 2026-07, pages 02–08, and are the same for both grades. The silver percentage is from the GEYA website.
+عرض الرمادي B ⇒ Show the grey B
+عرض الأبيض A ⇒ Show the white A
+رجوع ⇒ Back
+إغلاق ⇒ Close
+</script>
+<script>
+(function(){const E=document.getElementById('g1s'),lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('g1words').textContent;
+ const l=x=>`<bdi dir="ltr">${x}</bdi>`;
+ /* AC-3, AC-1, kW عند 380V, عرض، ارتفاع، عمق، سلك، عزم */
+ const M={40:[40,60,18.5,79,128,116,'2.5–25',5],50:[50,80,22,79,128,116,'2.5–25',5],65:[65,80,30,79,128,116,'2.5–25',5],80:[80,100,37,87,128,127,'4–50',9]};
+ /* البراغي على صورة الموديل نفسها (px من صورتو الأصلية). 13 و21 فوق، 14 و22 تحت حسب الكتابة على الوجه، وA1/A2 من رسمة الكتالوج ص06 */
+ const T4={A1:[180,66],'1':[73,126],'3':[196,126],'5':[320,126],'21':[402,107],'13':[410,150],'2':[77,571],'4':[198,571],'6':[322,571],'14':[412,549],'22':[402,584],A2:[396,612]};
+ const T5={A1:[208,81],'1':[86,157],'3':[229,157],'5':[374,157],'21':[473,131],'13':[480,182],'2':[87,681],'4':[231,681],'6':[377,681],'14':[479,651],'22':[471,692],A2:[463,722]};
+ const T6={A1:[238,91],'1':[94,172],'3':[247,172],'5':[413,172],'21':[508,144],'13':[519,200],'2':[98,734],'4':[251,734],'6':[405,734],'14':[519,700],'22':[508,745],A2:[499,777]};
+ const T8={A1:[237,62],'1':[97,150],'3':[264,150],'5':[433,150],'21':[535,158],'13':[541,205],'2':[100,730],'4':[266,730],'6':[433,729],'14':[541,664],'22':[540,701],A2:[535,745]};
+ const id=n=>'u_glc1_'+n+'a',N={};
+ Object.keys(M).forEach(n=>{const m=M[n],b=n==='80',s={40:.16298,50:.14055,65:.13072,80:.13614}[n],x0=b?1.5:1.2,y0=b?4.23:6.8,T={40:T4,50:T5,65:T6,80:T8}[n];N[id(n)]=n;
+  window.__parts.reg({id:id(n),name:'كونتاكتور صناعي، أبيض (الدرجة A) – GEYA GLC1-'+n+'11',nameEn:`Contactor 3P ${m[0]}A AC-3, Grade A white, 85% Ag, coil 220V AC – GEYA GLC1-${n}11`,model:'GEYA GLC1-'+n+'11',section:'كونتاكتور GEYA GLC1',kind:'cind',w:m[3],h:m[4],rail:true,src:'glc1_'+n+'a.webp',builtin:1,
+   terms:Object.keys(T).map(k=>({k,x:+(x0+T[k][0]*s).toFixed(2),y:+(y0+T[k][1]*s).toFixed(2)}))});
+  DEF[id(n)].sub=`كونتاكتور ${m[0]}A، الدرجة A أبيض، فضة 85%، ملف 220V AC`;DEF[id(n)].glc1=n;DEF[id(n)].ac=[m[1],m[0]]});
+ const is=i=>!!(i&&N[i.type]);
+ /* الصورة بمقياس الوجه الحقيقي، والقاعدة الورانية (128 mm) أطول منو: السلك بيوقف عند الوجه */
+ const FT={40:16.9,50:18.3,65:19.2,80:15.1};/* حفّة الوش الأبيض من فوق (mm)، بعد القاعدة السودا، لسلك القدرة بس */
+ const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>{if(!is(d))return d;const n=N[d.type],T=terms(d),e=[P[0],P[P.length-1]],t=e.some(q=>q&&T.some(z=>/^[135]$/.test(z.k)&&Math.hypot(z.x-q[0],z.y-q[1])<.1))?FT[n]:n==='80'?5:7.5;return{x:d.x,w:d.w,y:d.y+t,h:d.h-t-(n==='80'?5:10.5)}}))};
+ /* سلك القدرة (1–6) بيفوت من تحت متل القواطع، وما بينرسم على وش القطعة. الخط الناعم لحد البرغي بس لـ A1/A2 و13–22 (براغي فوق بعض). بقرارو 2026-12-25. A1 لازق جنب سلك قطب 3 بفراغ 0.5 mm */
+ const _k=window.__stk;window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!is(r.it))return r;const k=r.T.k;if(/^[1-6]$/.test(k))return null;if(k!=='A1')return r;return Object.assign({},r,{x:()=>r.T.x,by:r.it.id+':3'})};
+ let n=null,pg='pick',gr='a',add=true,t0=0;
+ const top=(t,back)=>`<div class="g1h">${back?'<button data-g1="back" aria-label="رجوع">›</button>':''}<b>${t}</b><button data-g1="x" aria-label="إغلاق">✕</button></div>`;
+ const row=(a,b,c,d)=>`<tr${d?' class="d"':''}><td>${a}</td><td>${b}</td>${c===undefined?'':`<td>${c}</td>`}</tr>`;
+ function pick(){const m=M[n],c=(g,t,u,s)=>`<div class="g1c${g==='a'?' on':''}"><img src="ds/glc1_${n}${g}_34.webp" alt=""><div><b>${t}</b><div>${u}</div><div class="g1n"><span>فضة التلامسات</span> ${l(s)}</div>${g==='b'?'<div class="g1n">غير متاح للإضافة بعد</div>':''}</div></div>`;
+  return top(l('GEYA GLC1-'+n))+`<div class="g1n">${l('3P · '+m[0]+' A (AC-3) · '+m[2]+' kW / 380 V')}</div>`+c('a','الأبيض – الدرجة A','للتشغيل المتكرر أو تيار الإقلاع العالي','85%')+c('b','الرمادي – الدرجة B','للتشغيل العادي والمشاريع محدودة التكلفة','40%')+`<button class="g1b" data-g1="diff">ما الفرق بينهما؟</button><button class="g1b" data-g1="ds">الداتاشيت</button>${add?'<button class="g1b go" data-g1="add">إضافة الأبيض إلى اللوحة</button>':''}`}
+ function diff(){const S='واحد للدرجتين';return top('ما الفرق بين A وB؟',1)+`<table><tr><th></th><th>الأبيض A</th><th>الرمادي B</th></tr>${row('فضة التلامسات',`<b>${l('85%')}</b>`,`<b>${l('40%')}</b>`,1)}${row('حامل التلامس (الأحجام 09–18 فقط)','نحاس','فولاذ',1)}${row('الاستعمال','تشغيل متكرر أو تيار إقلاع أعلى','تشغيل عادي وتكلفة أقل',1)}${[['التيار',S],['فولت الملف',S],['طريقة التثبيت','واحدة للدرجتين']].map(([a,b])=>`<tr><td>${a}</td><td colspan="2">${b}</td></tr>`).join('')}</table><div class="g1x"><b>كيف تختار؟</b><div>اسأل: كم مرة سيعمل ويتوقف في الساعة؟ كلما زاد العدد، كان الأبيض أنسب.</div></div><div class="g1x"><b>انتبه</b><div>لم تنشر GEYA رقم عمر كهربائي مستقلًا لكل درجة.</div></div><p class="g1n">المصدر: صفحة GLC1 في موقع GEYA، بتاريخ 2026-12-25.</p>`}
+ function ds(){const m=M[n],A=gr==='a';return top(l('GLC1-'+n+'11'),1)+`<img class="g1p" src="ds/glc1_${n}${gr}_34.webp" alt=""><b>${A?'الأبيض – الدرجة A':'الرمادي – الدرجة B'}</b><table>${row('فضة التلامسات',`<b>${l(A?'85%':'40%')}</b>`)}${row('التيار AC-3 / AC-1',l(m[0]+' A / '+m[1]+' A'))}${row('القدرة عند 380 V',l(m[2]+' kW'))}${row('فولت الملف المتناوب',l('24, 36, 110, 220, 380 V'))}${row('فولت الملف المستمر',l('24, 110, 220 V'))}${A?row('الملف في هذا البرنامج',l('220 V AC')):''}${row('التلامسات المساعدة',l('1NO + 1NC'))}${row('الأطراف',l('1/L1 3/L2 5/L3')+'<br>'+l('2/T1 4/T2 6/T3')+'<br>'+l('13-14 NO · 21-22 NC')+'<br>'+l('A1 · A2')+(A?'<div class="g1n">طرف A2 مكرر فوق وتحت، والبرنامج يستعمل السفلي.</div>':''))}${row('القياس (عرض × ارتفاع × عمق)',l(m[3]+' × '+m[4]+' × '+m[5]+' mm'))}${row('سلك مرن، سلك واحد',l(m[6]+' mm²'))}${row('عزم الشد',l(m[7]+' N·m'))}${row('التثبيت','سكة DIN 35 أو براغي')}</table><div class="g1x"><b>عند الشراء</b><div>اطلب كتابة الدرجة في الفاتورة، ولا تعتمد على اللون وحده.</div></div><p class="g1n">الأرقام من كتالوج GEYA 2026-07، الصفحات 02–08، وهي واحدة للدرجتين. نسبة الفضة من موقع GEYA.</p><button class="g1b" data-g1="sw">${A?'عرض الرمادي B':'عرض الأبيض A'}</button>`}
+ const draw=()=>{E.innerHTML={pick,diff,ds}[pg]();E.scrollTop=0};
+ const shut=()=>{E.classList.remove('on');n=null};
+ function open(t,o){if(!N[t])return;n=N[t];o=o||{};pg=o.pg||'pick';gr='a';add=!o.info;t0=Date.now();draw();E.classList.add('on')}
+ E.addEventListener('pointerdown',e=>e.stopPropagation());
+ E.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-t0<450)return;const b=e.target.closest('[data-g1]');if(!b)return;const k=b.dataset.g1;
+  if(k==='x')return shut();if(k==='add'){const t=id(n);shut();return autoAdd(t)}
+  if(k==='sw')gr=gr==='a'?'b':'a';else{pg=k==='back'?'pick':k;gr='a'}draw()});
+ /* كبسة على الكرت بالمكتبة = اختيار الدرجة */
+ window.addEventListener('pointerup',e=>{if(!tdrag||tdrag.moved||!N[tdrag.type]||Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)>=10)return;const t=tdrag.type;tdrag=null;ghost.style.display='none';lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(c=>c.classList.remove('armed'));open(t)},true);
+ /* مسكة ثانيتين على القطعة: «الداتاشيت» مع حذف وتحريك */
+ const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!is(it))return;const H=document.getElementById('hm'),b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g1i=it.id;H.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type,{info:1,pg:'ds'})})};
+ window.__glc1={open,shut,ids:Object.keys(N)};render()})();
 </script>
 <!-- LANGEN: زر «EN / عربي» (موكاب lang_v1، بموافقة المهندس أحمد 2026-12-24). العربي = التطبيق متل ما هو بلا أي شغل زيادة. EN: كل نص عربي بيطلع عالشاشة بيتبدّل من لائحة 86y، بلا لمس باقي الملفات. ما بيلمس: الطباعة #prt (أصلاً باللغتين)، نص المستخدم (bdi، ملاحظات، ستيكرات، أسماء) -->
 <style>
