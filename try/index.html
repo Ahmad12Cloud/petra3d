@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206625/12 22:25\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206625/12 23:56\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -195,7 +195,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 </div>
 <div id="work">
   <aside id="side">
-    <div class="pane" id="p-lib"><b>المكتبة</b> <button id="libx" aria-label="إغلاق" style="float:inline-end;background:#c62828;color:#fff;border-color:#c62828;padding:2px 10px;font-weight:700">✕</button><div class="note">الـ O+F يركب لحاله على يسار أقرب كونتاكتور على يمينه. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال.</div><div id="catlist"></div><div id="catnew" class="row" style="display:none;margin-top:4px;flex-wrap:nowrap"><input id="catname" placeholder="اسم القسم (مثلاً قواطع مفردة)" style="flex:1;min-width:0;padding:5px 8px;font-size:var(--fn)"><button id="catok" class="pri" style="padding:5px 10px;font-size:var(--fn)">زيد</button><button id="catno" style="padding:5px 10px;font-size:var(--fn)">إلغاء</button></div><div id="tray"></div></div>
+    <div class="pane" id="p-lib"><b>المكتبة</b> <button id="libx" aria-label="إغلاق" style="float:inline-end;background:#c62828;color:#fff;border-color:#c62828;padding:2px 10px;font-weight:700">✕</button><div class="note">يُركَّب ملحق O+F على يمين الكونتاكتور الموجود على يساره. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال.</div><div id="catlist"></div><div id="catnew" class="row" style="display:none;margin-top:4px;flex-wrap:nowrap"><input id="catname" placeholder="اسم القسم (مثلاً قواطع مفردة)" style="flex:1;min-width:0;padding:5px 8px;font-size:var(--fn)"><button id="catok" class="pri" style="padding:5px 10px;font-size:var(--fn)">زيد</button><button id="catno" style="padding:5px 10px;font-size:var(--fn)">إلغاء</button></div><div id="tray"></div></div>
     <div class="pane" id="p-set"><b>ضبط</b>
       <div class="row" id="nudge" style="margin-top:6px"><b>تحريك بدقة:</b>
     <button data-d="0,-10">↑10</button><button data-d="0,-1">↑1</button><button data-d="0,1">↓1</button><button data-d="0,10">↓10</button>
@@ -265,7 +265,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   <b>أطراف التوصيل:</b> الكونتاكتور A1/A2 و1-8: كتالوج GEYA GYHC ص5 + صورتك. القاطع GYM9H 4P: 1 3 5 7 فوق و2 4 6 8 تحت، مطبوعة على صورة القاطع نفسها. الأطراف 1-2 و3-4 و5-6 و7-8 أقطاب كل واحد (مغلقة عند ON). المصدر واللمبة: قطع افتراضية للتجربة (مش من GEYA). برغي O+F مقابل كل رقم تقديري. التوصيل بخطوط مستقيمة بزوايا قائمة وما بيتجنب القطع بعد.<br>
   <b>أنواع O+F:</b> GEYA بتبيعه بثلاث تركيبات: 2NO و2NC و1NO+1NC (إعلان متجر GEYA الرسمي على eBay، مش الكتالوج). الترقيم: رقم الآحاد 1-2 = NC و3-4 = NO، والعشرات = رقم التسلسل (دليل Siemens وABB). عليه: 2NC = 11-12 و21-22، و2NO = 13-14 و23-24. المتوفر بالمكتبة: 2NC و2NO و1NO+1NC. نوع 1NO+1NC: أطرافه 11-12 (NC) و23-24 (NO) حسب صورة GEYA الرسمية للمنتج (الرمز المطبوع على القطعة). تنبيه: صورة إعلان GEYA المكتوب عليها «2NO» مطبوع عليها 11-12 و21-22 مع رمزين NC، فالاسم بالإعلان مش متسق مع الرمز، واعتمدت الرمز والترقيم.<br>
   <b>صورة O+F:</b> 2NC و2NO: صور GEYA الرسمية من موقع geya.net (OF-11-21 وOF-13-23، دقة منخفضة). 1NO+1NC: صورة متجر GEYA الرسمي على eBay. على اللوح: مستطيل 9×81 mm بالضبط (الواجهة الأمامية حسب رسم كتالوج GEYA ص8) مع اسم النوع وأرقام الأطراف فقط. الصور بالمكتبة بزاوية 3/4 للتعرّف على الشكل مش للقياس، وما انقصّت ولا انرسمت. ما لقيت من GEYA ملف CAD أو صورة أمامية، فبراغي الأطراف مش مرسومة لأن مكانها ما بيتحدد من المصادر.<br>
-  <b>غير مؤكد:</b> أي جهة (يمين/يسار) يركب عليها <bdi dir="ltr">O+F</bdi> بالكتالوج، لذلك النموذج يسمح بالجهتين. موقع اللوح داخل الخزنة ما رسمته. الكشكبلات العمودية على الجانبين، والسكة بتتمدد بينهم وتترك 25 mm من كل جهة. مسافة 25 mm بين القطع والكشكبل قاعدة تصميم عامة (25 إلى 50 mm) مش من GEYA.
+  <b>غير مؤكد:</b> موقع اللوح داخل الخزنة ما رسمته. الكشكبلات العمودية على الجانبين، والسكة بتتمدد بينهم وتترك 25 mm من كل جهة. مسافة 25 mm بين القطع والكشكبل قاعدة تصميم عامة (25 إلى 50 mm) مش من GEYA.
 </div>
 
     </div>
@@ -402,6 +402,8 @@ function bounds(){let l=10,r=PW-10;items.filter(i=>i.type==='vduct').forEach(d=>
 function fitRails(){const b=bounds();items.forEach(i=>{if(i.type==='rail'){if(i.auto===false){i.x=Math.max(i.x,b.l);const rr=Math.min(i.x+i.w,b.r);i.w=Math.max(60,rr-i.x)}else{i.x=b.l+25;i.w=Math.max(60,b.r-b.l-50)}}else if(i.type==='duct'){i.x=b.l;i.w=Math.max(60,b.r-b.l)}})}
 function auxOf(c){return items.filter(i=>isAux(i)&&i.attach===c.id)}
 function sideAux(c,s){return auxOf(c).filter(a=>a.side===s)}
+/* حرف الكونتاكتور اليمين بعد ملحقاتو (المحل يلي بيركب فيه الملحق الجاي) */
+let ofFull=false;const ofEdge=(c,ex)=>c.x+c.w+sideAux(c,'R').filter(a=>a.id!==ex).reduce((s,a)=>s+a.w,0);
 function groupIds(it){return isK(it)?[it.id,...auxOf(it).map(a=>a.id)]:[it.id]}
 /* تبديل قطعتين عالسكك: بيجرّب الأماكن، وبيقبل بس إذا ما في تداخل وكل وحدة جوّا سكتها */
 function swapPlan(it,T){const OR=byId(it.rail),TR=byId(T.rail);if(!OR||!TR)return null;
@@ -446,24 +448,14 @@ function snap(it,cx,cy){
   return{x:left+L,y:railCY(r)-it.h/2,rail:r.id};
  }
  if(isAux(it)){
-  const W=it.w,cs=items.filter(c=>isK(c)&&c.rail===r.id),mid=c=>c.x+c.w/2,y=railCY(r)-it.h/2;
-  const others=items.filter(i=>i.rail===r.id&&i.id!==it.id);
-  if(cs.length){
-   // القاعدة: الـ O+F يركب على الجهة اليسرى من أقرب كونتاكتور على يمينه
-   const right=cs.filter(c=>mid(c)>cx).sort((p,q)=>mid(p)-mid(q))[0];
-   if(right){
-    const nL=auxOf(right).filter(z=>z.id!==it.id&&z.side==='L').reduce((a,z)=>a+z.w,0);
-    const gl=right.x-nL,x=gl-W;
-    const lnb=Math.max(r.x,...others.filter(i=>i.x+i.w<=gl+0.01).map(i=>i.x+i.w));
-    const d=Math.max(0,lnb-x);
-    const mr=Math.max(...others.filter(i=>i.x>=gl-0.01).map(i=>i.x+i.w));
-    if(mr+d<=r.x+r.w+0.01)return{x:x+d,y,rail:r.id,attach:right.id,side:'L',shift:d>0?{from:gl,d}:null};
-   }
-   // ما في كونتاكتور على يمينه (أو ما في مكان): الجهة اليمنى من آخر كونتاكتور على يساره
-   const left=cs.filter(c=>mid(c)<=cx).sort((p,q)=>mid(q)-mid(p))[0]||cs[cs.length-1];
-   const nR=auxOf(left).filter(z=>z.id!==it.id&&z.side==='R').reduce((a,z)=>a+z.w,0),x=left.x+left.w+nR;
-   if(resolve(r,x,W,[it.id])===x)return{x,y,rail:r.id,attach:left.id,side:'R',shift:null};
-   return null;
+  /* القاعدة (المهندس أحمد 2026-12-26): ملحق O+F بيركب على يمين الكونتاكتور بس، يعني على الكونتاكتور يلي على شمالو. أبداً مش عشمال كونتاكتور. القطع يلي بعدو بتزيح قد ما بيلزم بس */
+  const W=it.w,y=railCY(r)-it.h/2,mid=c=>c.x+c.w/2,on=items.filter(i=>i.rail===r.id&&i.id!==it.id),cs=on.filter(isK),rd=v=>Math.round(v*10)/10;ofFull=false;
+  const c=cs.filter(k=>mid(k)<=cx).sort((p,q)=>mid(q)-mid(p))[0]||cs.find(k=>cx>=k.x&&cx<=k.x+k.w);
+  if(c&&!on.some(i=>i.id!==c.id&&i.attach!==c.id&&mid(i)>c.x+c.w&&mid(i)<=cx)){
+   const x=ofEdge(c,it.id),push=[];let e=x+W;
+   on.filter(i=>i.id!==c.id&&!(i.attach===c.id&&i.side==='R')&&i.x>=x-0.6).sort((p,q)=>p.x-q.x).every(i=>{if(i.x>=e-0.01)return false;push.push({ids:[i.id],dx:rd(e-i.x)});e+=i.w;return true});
+   if(e>r.x+r.w+0.01){ofFull=true;return null}
+   return{x,y,rail:r.id,attach:c.id,side:'R',push};
   }
   const x=resolve(r,cx-W/2,W,[it.id]);
   return x===null?null:{x,y,rail:r.id,attach:null,side:null};
@@ -471,7 +463,7 @@ function snap(it,cx,cy){
 }
 function relayout(c){
  ['L','R'].forEach(s=>{
-  let o=0;sideAux(c,s).forEach(a=>{a.x=s==='R'?c.x+c.w+o:c.x-o-a.w;o+=a.w;a.y=c.y+(c.h-a.h)/2;a.rail=c.rail});
+  let o=0;sideAux(c,s).sort((a,b)=>s==='R'?a.x-b.x:b.x-a.x).forEach(a=>{a.x=s==='R'?c.x+c.w+o:c.x-o-a.w;o+=a.w;a.y=c.y+(c.h-a.h)/2;a.rail=c.rail});
  });
 }
 function commit(it,res){
@@ -481,7 +473,7 @@ function commit(it,res){
   items.filter(i=>i.rail===it.id).forEach(i=>{i.y+=dy});
  }
  it.x=res.x;it.y=res.y;if(res.w!==undefined)it.w=res.w;
- if(isAux(it)){it.rail=res.rail;it.attach=res.attach;it.side=res.side}
+ if(isAux(it)){const o=byId(it.attach);it.rail=res.rail;it.attach=res.attach;it.side=res.side;if(o)relayout(o)}
  if(isK(it)){it.rail=res.rail;relayout(it)}
  if(onRail(it.type))it.rail=res.rail;
  if(it.type==='vduct')fitRails();
@@ -491,10 +483,10 @@ function addItem(type,cx,cy){
  const it={v:type==='aux'?(av||'NC'):undefined,ph:ph,on:(type==='mcb'||role(type)==='MCB'||role(type)==='VP')?false:undefined,id:nid++,type,x:0,y:0,w:d.w,h:d.h,rail:null,attach:null,side:null};
  if(isT(type)){it.rng=1;it.pct=100}
  const r=snap(it,cx,cy);
+ if(!r&&ofFull&&isAux(it)){toast('لا يوجد مكان على يمين الكونتاكتور لملحق O+F.');nid--;return}
  if(!r){toast(DEF[type].img||type==='aux'?'حطها قريب من سكة. ضيف سكة أول.':(type==='vduct'?'هالجهة فيها كشكبل.':'ما انحطت.'));nid--;return}
  if(it.type==='duct'||it.type==='vduct')it.dz=DSZ.slice();
  items.push(it);commit(it,r);
- if(isAux(it)&&!it.attach)toast('O+F انحطت لحالها على السكة (بدون كونتاكتور).');
  sel=it.id;render();
 }
 function removeItem(id){
@@ -503,6 +495,7 @@ function removeItem(id){
  if(it.type==='rail')kill=kill.concat(items.filter(i=>i.rail===id).map(i=>i.id));
  if(isK(it))items.filter(a=>a.attach===id).forEach(a=>{a.attach=null;a.side=null});
  items=items.filter(i=>!kill.includes(i.id));
+ if(isAux(it)&&byId(it.attach))relayout(byId(it.attach));
  wires=wires.filter(w=>!kill.some(k=>w.a.startsWith(k+':')||w.b.startsWith(k+':')));
  if(it.type==='vduct')fitRails();
  if(kill.includes(sel))sel=null;
@@ -958,7 +951,7 @@ function analyze(){
  }
  items.forEach(a=>{
   if(a.x<-0.01||a.y<-0.01||a.x+a.w>PW+0.01||a.y+a.h>PH+0.01){bad.add(a.id);out.push(['bad',`${DEF[a.type].label} طالعة برا اللوح`])}
-  if(a.type==='aux'&&!a.attach)out.push(['warn','O+F بدون كونتاكتور (ما بتشتغل لحالها)']);
+  if(isAux(a)&&!a.attach)out.push(['warn','يُركَّب ملحق O+F على يمين الكونتاكتور. لا يوجد كونتاكتور ملاصق على يساره، لذلك لا يعمل.']);
  });
  items.filter(a=>a.rail).forEach(a=>{const r=byId(a.rail);if(r&&(a.x<r.x-0.01||a.x+a.w>r.x+r.w+0.01)){bad.add(a.id);out.push(['bad',`${DEF[a.type].label} خارج السكة`])}});
  const near=new Set();
@@ -973,7 +966,6 @@ function analyze(){
  if(items.some(i=>i.type==='relay'))out.push(['warn','الريلي GR5-Y4CLGT: صورة أمامية مستقيمة (صورة المتجر). الأرقام 1-3 و5-8 و9-12 مقروءة بالتكبير من السوكت. الرقم 4 و13 و14 (الصف الأخير) غير مقروءة: موضعها بالاستنتاج وترتيب 13/14 تقديري. الأبعاد ≈29×71 mm تقديرية (من عرض غطاء الريلي 21 mm حسب كتالوج GEYA HH54P، ومتوافقة مع سوكت Omron 73×29.5)، مش رسم GEYA. ترقيم الأطراف (COM 9-12، NO 5-8، NC 1-4، ملف 13-14) من داتاشيت GEYA GR5 (نفس Omron MY4). الملف مُعتمد 230V AC حسب طلبه، لكن الصورة مطبوع عليها «…2VDC» وLED أخضر (ملف DC): يلزم تأكيد جهد ملف قطعتك الحقيقية. LED المطفي مرسوم بالبرنامج مش مصوّر.']);
  if(items.some(i=>isT(i.type)))out.push(['warn','التايمر: 90×18×64 mm من دليل GEYA. الصورة مشدودة عمودياً حوالي 10% لتطابق الارتفاع 90.']);
  if(!out.length)out.push(['ok',items.length?'ما في تصادم ولا طلوع عن اللوح.':'اللوح فاضي.']);
- if(nC&&items.some(i=>i.type==='aux'&&i.attach))out.push(['warn','جهة تركيب O+F غير مؤكدة من كتالوج GEYA.']);
  return{bad,out};
 }
 function drawItem(it,bad,ghost){
@@ -1363,8 +1355,9 @@ function autoAdd(type){
  }
  const sc=byId(sel);
  let cl=items.filter(i=>isK(i)&&i.rail===r.id);
- let c=sc&&isK(sc)?sc:(cl.filter(k=>!auxOf(k).length).pop()||cl.pop());
- if(c){addItem(type,c.x-d.w/2,railCY(r));return}
+ const at=k=>[k.x+k.w+d.w/2,railCY(byId(k.rail)||r)],ok=k=>snap({type:'aux',id:-1,w:d.w,h:d.h},...at(k));
+ const L=sc&&isK(sc)?[sc]:[...cl.filter(k=>!auxOf(k).length).reverse(),...cl.filter(k=>auxOf(k).length).reverse()],c=L.find(ok)||L[0];
+ if(c){addItem(type,...at(c));return}
  const on=items.filter(i=>i.rail===r.id);addItem(type,(on.length?Math.max(...on.map(i=>i.x+i.w)):r.x)+d.w/2+4,railCY(r));
 }
 /* tray */
@@ -1554,10 +1547,8 @@ window.addEventListener('pointerup',e=>{
  if(drag){
   const it=drag.it;
   if(preview){
-   const wasAux=isAux(it);
    commit(it,preview.res);if(preview.swap){commit(preview.swap.T,preview.swap.b);toast('تبدّلوا: كل قطعة صارت محل التانية.')}
-   if(wasAux&&!it.attach)toast('O+F بدون كونتاكتور.');
-  }else if(!drag.mv){}else if(drag.bad){const T=drag.bad;const nm=i=>{const d=DEF[i.type]||{};return '\u2066'+((d.fam&&d.fam.code)||d.label||i.type)+' · '+i.w+' mm\u2069'};toast(`حجم القاطع مش مناسب للتبديل: ${nm(it)} مع ${nm(T)}، وما في مكان فاضي كافي. فضّي مكان أول.`)}else if(it.type!=='duct'&&it.type!=='rail'){toast('ما قدرت أحطها هون (ما في مكان فاضي على السكة).')}
+  }else if(!drag.mv){}else if(isAux(it)&&ofFull){ofFull=false;toast('لا يوجد مكان على يمين الكونتاكتور لملحق O+F.')}else if(drag.bad){const T=drag.bad;const nm=i=>{const d=DEF[i.type]||{};return '\u2066'+((d.fam&&d.fam.code)||d.label||i.type)+' · '+i.w+' mm\u2069'};toast(`حجم القاطع مش مناسب للتبديل: ${nm(it)} مع ${nm(T)}، وما في مكان فاضي كافي. فضّي مكان أول.`)}else if(it.type!=='duct'&&it.type!=='rail'){toast('ما قدرت أحطها هون (ما في مكان فاضي على السكة).')}
   drag=null;preview=null;render();
  }
 });
@@ -5330,7 +5321,7 @@ window.strokeSide=strokeSide;
    add('bad','short',{w:w&&w.id,t:`قصر بين ${z}`,s:w?wn(w)+' هو يلي كمّل القصر':'بالتغذية نفسها',d:`${z} موصولين ببعض دغري، بلا حمل بيناتهن.`,h:'اللمبة أو البوبين لازم يكون بين الطرفين. إذا السلك وصّل الطرفين ببعض لحالو، التيار بيصير كبير كتير.',f:w?`شيل ${wn(w)} أو غيّر طرفو. إذا هو صح، الغلط بسلك تاني عنفس الطريق.`:'راجع وصلة التغذية.'})}
   const E=__es.scan(),jn=a=>a.map(L).join(' و');
   if(!r.short.length&&E.short){const w=E.short.w,z=jn(E.short.p);add('bad','short',{w:w&&w.id,t:`قصر بين ${z}`,s:w?wn(w)+' هو يلي كمّل القصر':'بالتغذية نفسها',d:`توصيل مباشر بين ${z} من دون حمل. يحدث القصر عند تشغيل ${E.short.on.map(nm).join(' و')}.`,h:'اللمبة أو البوبين لازم يكون بين الطرفين. إذا السلك وصّل الطرفين ببعض لحالو، التيار بيصير كبير كتير.',f:w?`شيل ${wn(w)} أو غيّر طرفو. إذا هو صح، الغلط بسلك تاني عنفس الطريق.`:'راجع وصلة التغذية.'})}
-  E.self.forEach(({i,a,k})=>{const NC=L('NC'),X=L('O+F');add('bad','self',{tm:(a||i).id+':'+k,t:`${kind(i)} يقطع تغذيته عن نفسه`,s:a?`${nm(i)} · ملحق ${X} مركّب عليه`:`${nm(i)} · عبر تلامس ${NC} التابع له`,d:`تغذية ملف ${nm(i)} تمر عبر تلامس ${NC} يعمل معه. عندما يوصل ينقطع ملفه، فيفصل ثم يوصل من جديد باستمرار.`,h:`في القفل المتبادل يمر الملف عبر تلامس ${NC} من القطعة الأخرى، لا من القطعة نفسها.`,f:a?`انقل ملحق ${X} إلى يسار الكونتاكتور الآخر، أو مرّر سلك الملف عبر ملحق الكونتاكتور الآخر.`:`مرّر سلك الملف عبر تلامس ${NC} من القطعة الأخرى.`})});
+  E.self.forEach(({i,a,k})=>{const NC=L('NC'),X=L('O+F');add('bad','self',{tm:(a||i).id+':'+k,t:`${kind(i)} يقطع تغذيته عن نفسه`,s:a?`${nm(i)} · ملحق ${X} مركّب عليه`:`${nm(i)} · عبر تلامس ${NC} التابع له`,d:`تغذية ملف ${nm(i)} تمر عبر تلامس ${NC} يعمل معه. عندما يوصل ينقطع ملفه، فيفصل ثم يوصل من جديد باستمرار.`,h:`في القفل المتبادل يمر الملف عبر تلامس ${NC} من القطعة الأخرى، لا من القطعة نفسها.`,f:a?`انقل ملحق ${X} إلى يمين الكونتاكتور الآخر، أو مرّر سلك الملف عبر ملحق الكونتاكتور الآخر.`:`مرّر سلك الملف عبر تلامس ${NC} من القطعة الأخرى.`})});
   wires.filter(w=>w.color==='PE').forEach(w=>{const t=[...new Set([...tg(w.a),...E.tags(w.a)])].sort();if(!t.length)return;const n=t.every(x=>x==='N');add('bad','pe',{w:w.id,t:`سلك أصفر/أخضر عليه ${n?'نول':'فاز'}`,s:`${wn(w)} · ${[it(w.a),it(w.b)].map(i=>i?(kind(i)||lbl(i)):String(w.a[0]+w.b[0]).includes('F')?'طرف فاضي':'الباب').join(' ← ')}`,d:`${wn(w)} لونو لون التأريض، وواصل عليه ${t.map(L).join(' و')}.`,h:`الأصفر/أخضر محجوز للتأريض ${L('PE')} بس. مين بيلمسو بيفكّرو آمن.`,f:`إذا هالسلك ${n?'نول':'فاز'}، غيّر لونو. وإذا هو تأريض، شيلو من هالبرغي ووصّلو بالتأريض.`})});
   if(window.__kwElec)__kwElec().forEach(x=>add('warn','loose',x));
   if(window.__vkElec)__vkElec().forEach(x=>add('bad','vkpe',x));
@@ -5786,12 +5777,12 @@ window.strokeSide=strokeSide;
 <div id="chbar" role="alert"></div>
 <script>
 (function(){const B=document.getElementById('chbar');let N=null,OFF='',at=false,fix=false;const I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`;
- const lbl=i=>{const s=items.filter(x=>x.type===i.type);return I(((DEF[i.type]||{}).label||'').split(' · ')[0])+(s.length>1?' رقم '+I(String(s.indexOf(i)+1)):'')};
+ const lbl=i=>{const k=role(i.type)==='K'&&window.__tags&&__tags()[i.id];if(k)return I(k.replace(/^-/,''));const s=items.filter(x=>x.type===i.type);return I(((DEF[i.type]||{}).label||'').split(' · ')[0])+(s.length>1?' رقم '+I(String(s.indexOf(i)+1)):'')};
  const sig=()=>SIM.oscK.join()+'#'+wires.map(w=>w.id+w.a+w.b).join()+'#'+items.map(i=>i.id+':'+(i.attach||'')+(i.on?1:0)).join();
  function find(){const S=__es.scan().self.filter(s=>SIM.oscK.includes(s.i.id)),s=S.find(s=>s.a)||S[0];if(s)return{i:s.i.id,a:s.a&&s.a.id,self:true};const d=SIM.oscK.map(byId).filter(Boolean),i=d.find(i=>role(i.type)==='K')||d[0];return i?{i:i.id,a:null,self:false}:null}
  const other=q=>['shortbar','tsbar'].some(k=>{const e=document.getElementById(k);return e&&getComputedStyle(e).display!=='none'});
  function card(){const i=N&&N.f&&byId(N.f.i);if(!i||OFF===N.s||other()){B.style.display='none';return false}const X=I('O+F'),a=N.f.a;
-  const h=`<p><b>⚠ ${role(i.type)==='K'?'الكونتاكتور':'الريلي'} ${lbl(i)} يفصل ويوصل باستمرار</b></p><p>${a?`ملحق ${X} مركّب عليه، ويقطع الكهرباء عن ملفه.`:N.f.self?'تلامسه يقطع الكهرباء عن ملفه.':'تنقطع الكهرباء عن ملفه كلما وصل.'}</p>${fix?`<p>${a?`✅ انقل ملحق ${X} إلى يسار الكونتاكتور الآخر.`:'✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى.'}</p>`:''}<div><button type="button" data-c="where">📍 أين السبب؟</button><button type="button" data-c="fix">✅ الحل</button><button type="button" data-c="x" aria-label="إغلاق">✕</button></div>`;
+  const h=`<p><b>⚠ ${role(i.type)==='K'?'الكونتاكتور':'الريلي'} ${lbl(i)} يفصل ويوصل باستمرار</b></p><p>${a?`ملحق ${X} مركّب عليه، ويقطع الكهرباء عن ملفه.`:N.f.self?'تلامسه يقطع الكهرباء عن ملفه.':'تنقطع الكهرباء عن ملفه كلما وصل.'}</p>${fix?`<p>${a?`✅ انقل ملحق ${X} إلى يمين الكونتاكتور الآخر.`:'✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى.'}</p>`:''}<div><button type="button" data-c="where">📍 أين السبب؟</button><button type="button" data-c="fix">✅ الحل</button><button type="button" data-c="x" aria-label="إغلاق">✕</button></div>`;
   if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block';return true}
  const tgt=()=>N&&N.f&&byId(N.f.a||N.f.i);
  function show(){const i=tgt(),F=$('#frame'),m=svg.getScreenCTM();if(!i||!m)return;const o=svg.createSVGPoint();o.x=i.x+i.w/2;o.y=i.y+i.h/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.3)}
@@ -5799,6 +5790,43 @@ window.strokeSide=strokeSide;
  const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(SIM&&SIM.osc&&SIM.oscK&&SIM.oscK.length){const s=sig();if(!N||N.s!==s){if(!N){at=fix=false;if(navigator.vibrate)navigator.vibrate(60)}N={s,f:find()}}}else if(N){N=null;OFF=''}
   if(card()&&at){const i=tgt();svg.insertAdjacentHTML('beforeend',`<g id="chmk" data-toggle="0" pointer-events="none"><rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/></g>`)}}catch(e){window.__chErr=String(e&&e.stack||e)}return x};
  window.__chatter=()=>N&&N.f;
+})();
+</script>
+<!-- OFRIGHT: ملحق O+F على يمين الكونتاكتور بس (موكاب of_right_v2، قرار المهندس أحمد 2026-12-26). علامة دايمة «تابع لـ K1»، وتصليح المشاريع القديمة (side:'L') مرة وحدة مع «رجوع»، وتنبيه غير مركّب/ما في محل. القاعدة نفسها بـ snap (11). فحص ofr -->
+<style>#ofbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:63;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ff9100;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:var(--fb);line-height:1.5;direction:rtl;width:max-content;max-width:min(94vw,440px);box-sizing:border-box}#ofbar.k{border-right-color:#1565c0}#ofbar p{margin:0}#ofbar p+p{color:#c9d3df}#ofbar div{display:flex;gap:8px;margin-top:8px}#ofbar button{border:0;border-radius:10px;padding:8px 15px;min-height:48px;min-width:48px;font-size:var(--fb);font-weight:700;background:#37474f;color:#fff}#ofbar button.p{background:#1565c0}#ofbar button[data-of=x]{margin-inline-start:auto}html[lang=en] #ofbar{direction:ltr;border-right:0;border-left:6px solid #ff9100}html[lang=en] #ofbar.k{border-left-color:#1565c0}</style>
+<div id="ofbar" role="alert"></div>
+<script>
+(function(){const B=document.getElementById('ofbar'),I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`,X=I('O+F');let N=null,OFF='',mk=null;
+ const nm=(T,id)=>(T[id]||'').replace(/^-/,'')||'K',same=(a,b)=>Math.abs(a-b)<=0.6,ks=a=>items.filter(k=>isK(k)&&k.rail===a.rail),oth=(a,k)=>items.filter(i=>i.rail===a.rail&&i.id!==a.id&&i.id!==k.id);
+ /* الملحق القديم عشمال الكونتاكتور K2: إذا في كونتاكتور لازق على شمالو (أو بفراغ أصغر من عرض الملحق) ← بيصير تابع إلو. وإلا بينتقل ليمين كونتاكتورو نفسو إذا المحل فاضي. وإلا ما بيتحرّك شي */
+ function place(a){const c=byId(a.attach),L=ks(a).filter(k=>k.x<a.x&&k.id!==c.id).sort((p,q)=>q.x-p.x)[0];
+  if(L){const e=ofEdge(L,a.id),g=a.x-e;if(g>=-0.6&&g<=a.w+0.01&&!oth(a,L).some(i=>i.attach!==L.id&&i.x>=e-0.6&&i.x<a.x-0.01))return{c:L,x:e}}
+  const e=ofEdge(c,a.id),r=byId(a.rail);if(r&&e+a.w<=r.x+r.w+0.01&&!oth(a,c).some(i=>!(i.attach===c.id&&i.side==='R')&&i.x<e+a.w-0.01&&i.x+i.w>e+0.01))return{c,x:e};return null}
+ function fix(){const S=items.filter(a=>isAux(a)&&a.side==='L'&&!a.ofk&&byId(a.attach)).sort((p,q)=>p.x-q.x);if(!S.length)return;
+  if(urest){S.forEach(a=>a.ofk=1);return}/* «رجوع» من الشريط: متل زر «رجوع» بالبطاقة */
+  const T=__tags(),D=[];S.forEach(a=>{const p=place(a);if(!p)return;const o={id:a.id,x:a.x,at:a.attach,f:nm(T,a.attach),t:nm(T,p.c.id)};Object.assign(a,{x:p.x,attach:p.c.id,side:'R'});D.push(o)});if(D.length)N={D}}
+ function back(){if(N)N.D.forEach(o=>{const a=byId(o.id);if(a&&byId(o.at))Object.assign(a,{x:o.x,attach:o.at,side:'L',ofk:1})});N=null}
+ /* ملحق حر صار لازق على يمين كونتاكتور: بيركب */
+ function adopt(){items.forEach(a=>{if(!isAux(a)||byId(a.attach)||!a.rail)return;const k=ks(a).find(k=>same(ofEdge(k,a.id),a.x));if(k)Object.assign(a,{attach:k.id,side:'R',x:ofEdge(k,a.id)});else{a.attach=null;a.side=null}})}
+ const other=()=>drawMode||wireMode||eraseMode/* ما بتغطّي محل الرسم */||['shortbar','tsbar','chbar'].some(k=>{const e=document.getElementById(k);return e&&getComputedStyle(e).display!=='none'});
+ function card(A){let h='',k=0;const T=__tags(),bad=A.filter(a=>a.side==='L'&&!a.ofk),free=A.filter(a=>!a.attach),q=bad.concat(free).map(a=>a.id).join();mk=null;
+  if(N&&(N.D=N.D.filter(o=>{const a=byId(o.id);return a&&a.side==='R'})).length){const D=N.D,one=D.length===1,mv=D.filter(o=>o.f!==o.t);k=1;
+   h=`<p><b>صحّحنا مكان ملحق ${X}</b></p><p>${one?(mv.length?`الملحق يُركَّب على يمين الكونتاكتور، فأصبح تابعاً لـ ${I(D[0].t)} بدلاً من ${I(D[0].f)}. لم تتغيّر الأسلاك.`:`الملحق يُركَّب على يمين الكونتاكتور، فنقلناه إلى يمين ${I(D[0].t)}. لم تتغيّر توصيلات الأسلاك.`):`عدد الملحقات: ${I(D.length)}. الملحق يُركَّب على يمين الكونتاكتور. لم تتغيّر توصيلات الأسلاك.`}</p><div><button type="button" class="p" data-of="ok">حسناً</button><button type="button" data-of="back">↶ رجوع</button></div>`}
+  else if(q&&OFF!==q){const a=bad[0]||free[0],c=bad[0]&&nm(T,a.attach);mk=a.id;
+   h=c?`<p><b>⚠ لا يوجد مكان على يمين ${I(c)}</b></p><p>يُركَّب ملحق ${X} على يمين الكونتاكتور. لم نغيّر شيئاً. أفرغ ${I(a.w+' mm')} على يمين ${I(c)}، ثم انقل الملحق.</p>`:`<p><b>⚠ يُركَّب ملحق ${X} على يمين الكونتاكتور</b></p><p>لا يوجد كونتاكتور ملاصق على يساره، لذلك لا يعمل.</p>`;
+   h+='<div><button type="button" data-of="where">📍 أين؟</button><button type="button" data-of="x" aria-label="إغلاق">✕</button></div>'}
+  B._q=q;if(!h||other()){B.style.display='none';return}
+  if(B._h!==h)B.innerHTML=B._h=h;B.classList.toggle('k',!!k);B.style.display='block'}
+ function show(){const i=byId(mk),F=$('#frame'),m=svg.getScreenCTM();if(!i||!m)return;const o=svg.createSVGPoint();o.x=i.x+i.w/2;o.y=i.y+i.h/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.3)}
+ B.onclick=e=>{const b=e.target.closest('[data-of]');if(!b)return;const k=b.dataset.of;if(k==='ok')N=null;else if(k==='back')back();else if(k==='x')OFF=B._q;else{show();return}render()};
+ /* العلامة: مربّع صغير بالفراغ تحت رسمة التلامسات (الأرقام 11-12 و23-24 والنوع بيضلوا مبيّنين)، وسهم على الكونتاكتور التابع إلو */
+ function tags(A){const T=__tags(),en=window.__lang&&__lang()==='en';let s='';A.forEach(a=>{const c=byId(a.attach),L=a.side==='L',col=c&&!L?'#1565c0':'#d84315',t=c?(L?(en?['Left','side']:['على','اليسار']):[en?'On':'تابع لـ',nm(T,c.id)]):(en?['Not','fitted']:['غير','مركّب']),k=c&&!L,x=a.x+a.w/2,y=a.y+a.h*(a.type==='aux'?.655:.61),h=11.4;
+   s+=(c?`<path d="${L?`M${a.x+a.w-.6} ${y+3} l5.4 2.8 l-5.4 2.8z`:`M${a.x+.6} ${y+3} l-5.4 2.8 l5.4 2.8z`}" fill="${col}"/>`:'')+`<g data-oft="${a.id}"><rect x="${a.x+.3}" y="${y}" width="${a.w-.6}" height="${h}" rx="1.4" fill="${col}"/><text x="${x}" y="${y+4}" font-size="2.9" font-weight="700" text-anchor="middle" fill="#fff" direction="${en?'ltr':'rtl'}">${t[0]} </text><text x="${x}" y="${y+(k?9.8:8.6)}" font-size="${k?(t[1].length>2?4:5.4):2.9}" font-weight="700" text-anchor="middle" fill="#fff" direction="${en||k?'ltr':'rtl'}">${t[1]}</text></g>`});
+  if(s)svg.insertAdjacentHTML('beforeend',`<g id="oftg" data-toggle="0" pointer-events="none">${s}</g>`)}
+ const _r=render;render=function(){const idle=!drag&&!preview;try{if(idle){fix();adopt()}}catch(e){window.__ofErr=String(e&&e.stack||e)}
+  const x=_r.apply(this,arguments);try{const A=items.filter(isAux);if(!preview)tags(A);if(A.length||B.style.display==='block')card(A)}catch(e){window.__ofErr=String(e&&e.stack||e)}return x};
+ ['#dtog','#wm','#der'].forEach(q=>{const b=$(q);if(b)b.addEventListener('click',()=>{const A=items.filter(isAux);if(A.length)card(A)})});
+ render();
 })();
 </script>
 <!-- WIRELEN: «✂ أطوال الأسلاك»: طول القص = الطريق المرسوم + زيادة عند كل طرف (10 سم، وبتتغيّر). موكاب wire_length_v1، بموافقة المهندس أحمد 2026-12-24.
@@ -6374,7 +6402,7 @@ window.strokeSide=strokeSide;
 ملاءمة ⇒ Fit
 حذف ⇒ Delete
 مسح الكل ⇒ Clear all
-الـ O+F يركب لحاله على يسار أقرب كونتاكتور على يمينه. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال ⇒ The O+F snaps to the left side of the nearest contactor on its right. On a phone: tap a part twice to place it. Scroll up/down to see more. The library stays open while you work on the panel
+يُركَّب ملحق O+F على يمين الكونتاكتور الموجود على يساره. بالتلفون: اضغط على القطعة مرتين لتنحط. اسحب لفوق/تحت لتشوف الباقي. المكتبة بتضل مفتوحة والتابلو شغّال ⇒ The O+F auxiliary mounts on the right side of the contactor to its left. On a phone: tap a part twice to place it. Scroll up/down to see more. The library stays open while you work on the panel
 مستعملة مؤخراً ⇒ Recently used
 أدوات ⇒ Tools
 كشكبلات ⇒ Wiring ducts
@@ -6759,7 +6787,6 @@ PDF للطباعة والإرسال، بالإنكليزي والعربي، بإ
 حطها قريب من سكة. ضيف سكة أول. ⇒ Place it near a rail. Add a rail first.
 هالجهة فيها كشكبل. ⇒ There is a duct on this side.
 ما انحطت. ⇒ Not placed.
-O+F انحطت لحالها على السكة (بدون كونتاكتور). ⇒ O+F was placed alone on the rail (without a contactor).
 ⚠ الكشكبل ما عاد يساع كل الأسلاك جنب بعض، فصاروا طبقات. كبّر الكشكبل ليضل كل سلك لحالو. ⇒ ⚠ The duct can no longer hold all wires side by side, so they are now in layers. Enlarge the duct to keep each wire separate.
 سلك واحد ⇒ 1 wire
 سلكين ⇒ 2 wires
@@ -6769,11 +6796,9 @@ O+F انحطت لحالها على السكة (بدون كونتاكتور). ⇒
 {}: اكبس «حذف» لتحذفو، أو ✕ لتلغي. ⇒ {}: tap “Delete” to delete it, or ✕ to cancel.
 تصادم: {} مع {} ⇒ Collision: {} with {}
 {} طالعة برا اللوح ⇒ {} is outside the panel
-O+F بدون كونتاكتور (ما بتشتغل لحالها) ⇒ O+F without a contactor (it does not work on its own)
 {} خارج السكة ⇒ {} is off the rail
 ما في تصادم ولا طلوع عن اللوح. ⇒ No collisions and nothing outside the panel.
 اللوح فاضي. ⇒ The panel is empty.
-جهة تركيب O+F غير مؤكدة من كتالوج GEYA. ⇒ The O+F mounting side is not confirmed by the GEYA catalogue.
 صورة مش محمّلة ⇒ image not loaded
 مصدر #P · #V ~ ⇒ #P source · #V ~
 مصدر ⁦#P · #V ~⁩ ⇒ #P source · #V ~
@@ -6852,7 +6877,6 @@ V، بيحترق) ⇒ V, it will burn)
 التابلو صار يتحرّك: اسحبه بإصبعك. ⇒ The panel can now move: drag it with your finger.
 اضغط مرتين لإضافة القطعة. ⇒ Tap twice to add the part.
 تبدّلوا: كل قطعة صارت محل التانية. ⇒ Swapped: each part took the other's place.
-O+F بدون كونتاكتور. ⇒ O+F without a contactor.
 حجم القاطع مش مناسب للتبديل: {} مع {}، وما في مكان فاضي كافي. فضّي مكان أول. ⇒ The sizes do not allow a swap: {} with {}, and there is not enough free space. Make room first.
 ما قدرت أحطها هون (ما في مكان فاضي على السكة). ⇒ Could not place it here (no free space on the rail).
 🔍 زووم: مقفل ⇒ 🔍 Zoom: locked
@@ -7798,7 +7822,7 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 في القفل المتبادل يمر الملف عبر تلامس ⇒ In an interlock, the coil passes through the contact
 من القطعة الأخرى، لا من القطعة نفسها. ⇒ of the other device, not its own.
 انقل ملحق ⇒ Move the auxiliary
-إلى يسار الكونتاكتور الآخر، أو مرّر سلك الملف عبر ملحق الكونتاكتور الآخر. ⇒ to the left side of the other contactor, or route the coil wire through the auxiliary of the other contactor.
+إلى يمين الكونتاكتور الآخر، أو مرّر سلك الملف عبر ملحق الكونتاكتور الآخر. ⇒ to the right side of the other contactor, or route the coil wire through the auxiliary of the other contactor.
 مرّر سلك الملف عبر تلامس ⇒ Route the coil wire through the contact
 من القطعة الأخرى. ⇒ of the other device.
 كونتاكتور أو ريلي يقطع تغذيته عن نفسه ⇒ Contactor or relay that cuts its own coil supply
@@ -7810,10 +7834,31 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 تلامسه يقطع الكهرباء عن ملفه. ⇒ Its own contact cuts its coil supply.
 تنقطع الكهرباء عن ملفه كلما وصل. ⇒ Its coil loses supply each time it closes.
 ✅ انقل ملحق ⇒ ✅ Move the auxiliary
-إلى يسار الكونتاكتور الآخر. ⇒ to the left side of the other contactor.
+إلى يمين الكونتاكتور الآخر. ⇒ to the right side of the other contactor.
 ✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى. ⇒ ✅ Route the coil wire through a contact of the other device.
 📍 أين السبب؟ ⇒ 📍 Where is the cause?
 ✅ الحل ⇒ ✅ Solution
+لا يوجد مكان على يمين الكونتاكتور لملحق O+F. ⇒ There is no space on the right side of the contactor for the O+F auxiliary.
+يُركَّب ملحق O+F على يمين الكونتاكتور. لا يوجد كونتاكتور ملاصق على يساره، لذلك لا يعمل. ⇒ The O+F auxiliary mounts on the right side of the contactor. There is no contactor next to its left side, so it does not work.
+صحّحنا مكان ملحق ⇒ We corrected the position of the auxiliary
+الملحق يُركَّب على يمين الكونتاكتور، فأصبح تابعاً لـ ⇒ The auxiliary mounts on the right side of the contactor, so it now follows
+بدلاً من ⇒ instead of
+. لم تتغيّر الأسلاك. ⇒ . The wires did not change.
+الملحق يُركَّب على يمين الكونتاكتور، فنقلناه إلى يمين ⇒ The auxiliary mounts on the right side of the contactor, so we moved it to the right of
+. لم تتغيّر توصيلات الأسلاك. ⇒ . The wire connections did not change.
+عدد الملحقات: ⇒ Number of auxiliaries:
+. الملحق يُركَّب على يمين الكونتاكتور. لم تتغيّر توصيلات الأسلاك. ⇒ . The auxiliary mounts on the right side of the contactor. The wire connections did not change.
+حسناً ⇒ OK
+↶ رجوع ⇒ ↶ Undo
+⚠ لا يوجد مكان على يمين ⇒ ⚠ No space on the right of
+يُركَّب ملحق ⇒ The auxiliary
+على يمين الكونتاكتور. لم نغيّر شيئاً. أفرغ ⇒ mounts on the right side of the contactor. We did not change anything. Free up
+على يمين ⇒ on the right of
+، ثم انقل الملحق. ⇒ , then move the auxiliary.
+⚠ يُركَّب ملحق ⇒ ⚠ The auxiliary
+على يمين الكونتاكتور ⇒ mounts on the right side of the contactor
+لا يوجد كونتاكتور ملاصق على يساره، لذلك لا يعمل. ⇒ There is no contactor next to its left side, so it does not work.
+📍 أين؟ ⇒ 📍 Where?
 </script>
 <script>(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('eswords').textContent})();</script>
 <!-- GLC1: كونتاكتور GEYA GLC1 الأبيض (الدرجة A) 40 و50 و65 و80: اختيار الدرجة، الفرق بين A وB، والداتاشيت. موكاب glc1_grades_v1، بموافقة المهندس أحمد 2026-12-25. الأرقام: كتالوج GEYA 2026-07 (ص 02–08)، والفرق من موقع GEYA.
