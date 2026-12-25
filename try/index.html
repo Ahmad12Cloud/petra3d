@@ -326,8 +326,10 @@ DEF.lamp={w:30,h:30,label:'لمبة إشارة',sub:'لمبة إشارة',dim:'�
 DEF.relay={w:29,h:71,label:'GEYA GR5-Y4CLGT',sub:'ريلي 14 بن + سوكت',dim:'≈29×71 تقديري',img:'relay_front.png'};
 const RLT={'3':[11.1,6.9,1],'2':[17.9,6.9,1],'1':[24.7,6.9,1],'8':[3.9,14,1],'7':[10.9,14,1],'6':[17.9,14,1],'5':[24.9,14,1],'12':[4.3,53.7,0],'11':[11.1,53.7,0],'10':[17.9,53.7,0],'9':[24.7,53.7,0],'4':[4.3,61.8,0],'13':[11.5,61.8,0],'14':[17.9,61.8,0]};
 const RNG=[['1s',1],['10s',10],['1m',60],['10m',600],['1h',3600],['10h',36000],['1d',86400],['10d',864000],['ON',0],['OFF',0]];
-const TIMG={W:152,H:690,k1:{x:58,y:326,r:24,base:201,a0:149.5,st:27},k2:{x:79,y:389,r:24,base:20,a0:156.8}};
-const k1ang=i=>TIMG.k1.a0+TIMG.k1.st*i, k2ang=p=>TIMG.k2.a0+(p-10)*2.5;
+const TIMG={W:152,H:690,k1:{x:58,y:326,r:24,base:211,at:[149.1,174.5,200.3,226.4,253.6,281.5,309.8,337.7,365.4,393]},k2:{x:79,y:389,r:24,base:31,at:[157.7,182.2,205.8,230.1,254.4,280.7,305.9,331.8,357.8,384.5]}};
+/* base = زاوية السهم بصورة البرغي نفسها؛ at = زاوية كل شرطة مطبوعة عالتايمر من مركز البرغي (مقيوسة من timer.png وtimer_a1.png). السهم لازم يأشّر على الشرطة بالضبط. فحص kd.js */
+const kAt=(A,v)=>{const i=Math.max(0,Math.min(A.length-2,Math.floor(v)));return A[i]+(A[i+1]-A[i])*(v-i)},kVal=(A,g)=>{const m=A[0]+((g-A[0])%360+360)%360,n=A.length-1;if(m>=A[n])return m-A[n]<A[0]+360-m?n:0;let i=0;while(m>=A[i+1])i++;return i+(m-A[i])/(A[i+1]-A[i])};
+const k1ang=i=>kAt(TIMG.k1.at,i), k2ang=p=>kAt(TIMG.k2.at,(p-10)/10);
 function fmt(sec){
  const r=n=>String(Math.round(n*100)/100);
  if(sec<60)return r(sec)+' s';if(sec<3600)return r(sec/60)+' min';if(sec<86400)return r(sec/3600)+' h';return r(sec/86400)+' d';
@@ -1463,8 +1465,8 @@ function knobTo(e){
  const it=kd.it,T=TIMG,p=pt(e),k=kd.k===1?T.k1:T.k2;
  const px=(p.x-it.x)/(it.w/T.W)-k.x,py=(p.y-it.y)/(it.h/T.H)-k.y;
  const ang=(Math.atan2(py,px)*180/Math.PI+360)%360;
- if(kd.k===1){let d=(ang-T.k1.a0+360)%360;if(d>243)d=d>301?0:243;it.rng=Math.max(0,Math.min(9,Math.round(d/27)))}
- else{let d=(ang-T.k2.a0+360)%360;if(d>225)d=d>292.5?0:225;it.pct=Math.round((10+d/2.5)*2)/2}
+ if(kd.k===1)it.rng=Math.round(kVal(T.k1.at,ang));
+ else it.pct=Math.round((10+kVal(T.k2.at,ang)*10)*2)/2;
 }
 window.addEventListener('pointermove',e=>{
  if(ptrs.has(e.pointerId)){const q=ptrs.get(e.pointerId);q.x=e.clientX;q.y=e.clientY}
@@ -7769,6 +7771,14 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  window.addEventListener('pointerdown',e=>{document.body.classList.toggle('mfl',e.pointerType==='mouse');if(e.pointerType==='mouse'&&inF(e))put(e.clientX,e.clientY,0,0)},true);
  const TP=document.getElementById('tpin'),SD=document.getElementById('side'),was=new Map(),mo=()=>{if(!document.body.classList.contains('mfl'))return;const it=byId(sel);[[TP,TP.classList.contains('show'),TP.firstElementChild],[SD,SD.classList.contains('open')&&SD.dataset.p==='set',SD]].forEach(([k,on,P])=>{const o=was.get(k);was.set(k,on);if(on&&!o&&it&&isT(it.type))clear(it,P)})};
  [TP,SD].forEach(x=>new MutationObserver(mo).observe(x,{attributes:true,attributeFilter:['class','data-p']}));
+ /* ── الشرايط الطويلة (الشريط الفوقاني، أقسام المكتبة): سحب بالزر الشمال أو الدولاب بيمشّيها يمين وشمال. الكبسة العادية ما بتتغيّر، والسحب ما بيفتح الزر يلي تحتو (طلب المهندس أحمد 2026-12-25) */
+ const strip=t=>{for(let e=t&&t.closest&&!F.contains(t)&&!t.closest('.chip,input,select,textarea,#frame')?t:null;e&&e!==document.body;e=e.parentElement)if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&!(e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)))return e;return null};
+ let B=null,noClick=0;
+ window.addEventListener('pointerdown',e=>{noClick=0;B=null;if(e.pointerType!=='mouse'||e.button)return;const el=strip(e.target);if(el)B={el,id:e.pointerId,x:e.clientX,l:el.scrollLeft,on:false}},true);
+ window.addEventListener('pointermove',e=>{if(!B||e.pointerId!==B.id)return;if(!(e.buttons&1)){B=null;document.body.classList.remove('mpan');return}const dx=e.clientX-B.x;if(!B.on&&Math.abs(dx)<=8)return;B.on=true;document.body.classList.add('mpan');B.el.scrollLeft=B.l-dx},true);
+ ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,()=>{if(B&&B.on){noClick=Date.now();document.body.classList.remove('mpan')}B=null},true));
+ window.addEventListener('click',e=>{if(noClick&&Date.now()-noClick<300){e.preventDefault();e.stopImmediatePropagation()}noClick=0},true);
+ window.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const el=strip(e.target);if(!el)return;e.preventDefault();el.scrollLeft+=e.deltaY*(e.deltaMode?30:1)*(getComputedStyle(el).direction==='rtl'?-1:1)},{passive:false,capture:true});
  /* ── شو تحت المؤشر؟ (كل كبسة بتعيد الرسم، فمنسأل الشاشة نفسها) */
  function under(x,y){const p=at(x,y),T0=document.elementFromPoint(x,y);if(!T0)return{k:'ui'};const wi=wireAt({target:T0,clientX:x,clientY:y});if(wi!=null&&wires.some(w=>w.id===wi))return{k:'wire',id:wi};for(const t of document.elementsFromPoint(x,y)){if(!svg.contains(t)||t===svg)continue;const c=s=>t.closest(s);let g;
    if(c('#rpinpill,#tpinpill,#vpdocpill,#dszpill,[data-del],[data-delx],[data-arrow],[data-handle],[data-wdel],[data-wdelx]'))return{k:'ui'};
