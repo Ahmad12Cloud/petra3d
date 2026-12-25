@@ -1,6 +1,6 @@
 /* Service Worker النسخة التجريبية: بيشتغل بس جوّا /try/، وما بيستعمل Cache Storage أبداً (هيداك مشترك مع الأساسي، والأساسي بيمسح منو كل شي مش إلو).
    نسخ «بلا نت» محفوظة بقاعدة لحالها. التطبيق بيفتح فوراً من المحفوظ وبيتحدّث بالخلفية، متل الأساسي (app/sw.js). */
-const DB='petra3d-try:sw',SC=self.registration.scope,CORE=['./','./manifest.webmanifest','./brand/petra_logo_flat.png','./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-700.woff2', './fonts/plex-latin-400.woff2', './fonts/plex-latin-700.woff2'];
+const DB='petra3d-try:sw',SC=self.registration.scope,CORE=['./','./manifest.webmanifest','./brand/petra_logo_flat.png','./fonts/noto-pdf-arabic-400.woff2', './fonts/noto-pdf-arabic-700.woff2', './fonts/noto-pdf-latin-400.woff2', './fonts/noto-pdf-latin-700.woff2', './fonts/noto-pdf-latin-ext-400.woff2', './fonts/noto-pdf-latin-ext-700.woff2', './fonts/noto-pdf-math-400.woff2', './fonts/noto-pdf-math-700.woff2', './fonts/noto-pdf-symbols-400.woff2', './fonts/noto-pdf-symbols-700.woff2'];
 let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();dbp=null};ok(r.result)};r.onerror=()=>{dbp=null;no(r.error)}}));
 const op=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('f',m),r=f(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}));
 const keyOf=u=>{u=new URL(u,SC);const p=u.origin+u.pathname;return p.replace(/index\.html$/,'')};
