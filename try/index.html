@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 00:32\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 01:00\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -6127,7 +6127,7 @@ window.strokeSide=strokeSide;
  window.__safe={take,list,show};
 })();
 </script>
-<!-- LIVESYNC: وضع القواطع بين أجهزة نفس الحساب + Supabase Realtime (رقم 1 و2 من docs/PLAN_SYNC، بأمر المهندس أحمد 2026-12-26). قاعدة البيانات: tools/db/upgrade_sync.sql
+<!-- LIVESYNC: وضع القواطع وزر تشغيل GPS8 بين أجهزة نفس الحساب + Supabase Realtime (رقم 1 و2 من docs/PLAN_SYNC، بأمر المهندس أحمد 2026-12-26). قاعدة البيانات: tools/db/upgrade_sync.sql
      القواعد: رسالة خفيفة لحالها بلا حفظ المشروع · آخر كبسة بوقت السيرفر (الجهاز بيبعت «من كم انكبست» بس) · الفصل لحالو بيوصل وبلا حلقة · السؤال كل 3 ث احتياط · إذا القاعدة لسا ما تحدّثت: التطبيق متل قبل. فحص syq وrun -->
 <script>
 (function(){
@@ -6136,7 +6136,9 @@ window.strokeSide=strokeSide;
  const hold=new Map(),ro=new Set(),ov=new Set();/* ro: شغّال من الجهاز التاني · ov: وضعو إجا من برّا، و«رجوع» ما بيغيّرو */
  /* c: يلي بنعرفو من الحساب {مشروع:{قاطع:[شغّال,رقم]}} · q: كبسات ناطرة، آخر وحدة لكل قاطع. محفوظين: كبسة بلا نت ما بتضيع إذا تسكّر */
  const mem=()=>{const u=A.user();if(!u)return null;if(!D||D.u!==u.id){try{D=JSON.parse(localStorage.getItem(K)||'null')}catch(e){D=null}if(!D||D.u!==u.id||!D.c||!D.q)D={u:u.id,c:{},q:{}}}return D},keep=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
- const brk=()=>items.filter(i=>role(i.type)==='MCB'),pid=()=>{const m=curProj&&A.user()&&A.info(curProj);return m&&m.rev&&!m.t?m.id:null};
+ const isV=i=>role(i.type)==='VP',brk=()=>items.filter(i=>role(i.type)==='MCB'||isV(i)),pid=()=>{const m=curProj&&A.user()&&A.info(curProj);return m&&m.rev&&!m.t?m.id:null};
+ /* GPS8 (VP): زر التشغيل بس، والعدّ لكل جهاز لحالو. بيشتغل لحالو لما ترجع الكهربا (vpTick، الورقة)، وهاد مش كبسة: ما بيغلب وضع أحدث. pw: كان عليه كهربا بآخر رسمة؟ lp: آخر كبسة هون */
+ const pw=new Map();let lp=0;
  const has=(P,i)=>!!(D.q[P]&&D.q[P][i]);
  /* ===== كبسة أو فصل ===== */
  function put(P,i,on,w,b){const q=D.q[P]=D.q[P]||{},c=(D.c[P]||{})[i],p=q[i]&&!(fl&&fl.q[i]===q[i])?q[i]:null;q[i]={on,w:p&&p.w==='tap'?'tap':w,t:Date.now(),p:performance.now(),s:SES,b:b!==undefined?b:p?p.b:c?c[1]:0};keep();setTimeout(send,0)}
@@ -6148,17 +6150,19 @@ window.strokeSide=strokeSide;
  function pre(){
   /* اسم جديد لنفس الرسمة (نفس المصفوفة) مش فتح مشروع: الكبسة يلي معو بتنحسب */
   const nw=curProj!==cp,ar=arr;arr=items;if(nw)setTimeout(ask,0);
-  if(A.loading()||nw&&(ar!==items||cp===undefined)){cp=curProj;base=new Map();[...hold.keys()].forEach(unhold);ov.clear();ro.clear();if(mem()&&pid())take(pid());brk().forEach(i=>base.set(i.id,!!i.on));return}
+  if(A.loading()||nw&&(ar!==items||cp===undefined)){cp=curProj;base=new Map();[...hold.keys()].forEach(unhold);ov.clear();ro.clear();if(mem()&&pid())take(pid());brk().forEach(i=>{base.set(i.id,!!i.on);if(isV(i))pw.set(i.id,!!i.pw0)});return}
   cp=curProj;
   const B=brk(),P=mem()?pid():null;
   if(urest)B.forEach(i=>{if(ov.has(i.id)&&base.has(i.id))i.on=base.get(i.id)});
-  B.forEach(i=>{const o=base.get(i.id),v=!!i.on;if(o===v)return;base.set(i.id,v);if(!P)return;if(o===undefined){const c=(D.c[P]||{})[i.id];if(!c||c[0]!==v)note(P,i.id,v,'tap')}else note(P,i.id,v,act||urest?'tap':'trip')});
+  B.forEach(i=>{const o=base.get(i.id),v=!!i.on;if(o===v)return;base.set(i.id,v);if(!P)return;if(o===undefined){const c=(D.c[P]||{})[i.id];if(!c||c[0]!==v)note(P,i.id,v,'tap')}else{const w=act||urest||isV(i)&&!(v&&!pw.get(i.id))?'tap':'trip';if(w==='tap')lp=Date.now();note(P,i.id,v,w)}});B.forEach(i=>{if(isV(i))pw.set(i.id,!!i.pw0)});
   if(base.size>B.length){const s=new Set(B.map(i=>i.id));[...base.keys()].forEach(k=>{if(!s.has(k)){base.delete(k);unhold(k)}})}}
  const _r=render;render=function(){try{pre()}catch(e){window.__runErr=String(e&&e.stack||e)}return _r.apply(this,arguments)};
  ['pointerdown','pointermove','pointerup','click','keydown'].forEach(t=>addEventListener(t,()=>{lt=Date.now();if(!act){act=true;setTimeout(()=>act=false,0)}},true));
  /* ===== يلي بيوصل ===== */
  function recv(P,R,all){const o=D.c[P]||{},c=all?{}:o;let k=!D.c[P];R.forEach(([i,on,n])=>{const x=o[i];if(!all&&x&&x[1]>=n)return;c[i]=[on,n];if(x&&x[1]===n&&x[0]===on)return;k=1;if(P===pid())unhold(i)});D.c[P]=c;if(k)keep()}
- function take(P,f){const c=D.c[P]||{};let k=0;brk().forEach(i=>{const x=c[i.id];if(!x||has(P,i.id)||hold.has(i.id)||!!i.on===x[0])return;i.on=x[0];base.set(i.id,x[0]);ov.add(i.id);x[0]?ro.add(i.id):ro.delete(i.id);if(f)f(i);k++});return k}
+ function take(P,f){const c=D.c[P]||{};let k=0;brk().forEach(i=>{const x=c[i.id];if(!x||has(P,i.id)||hold.has(i.id)||!!i.on===x[0])return;i.on=x[0];base.set(i.id,x[0]);ov.add(i.id);x[0]?ro.add(i.id):ro.delete(i.id);if(f&&!isV(i))f(i);k++});
+  /* الوضع إجا من برّا (أو المشروع هلّق انفتح): الكهربا يلي وصلت للـ GPS8 معو ما بتشغّلو من جديد، وضعو بيجي من صاحب الكبسة */
+  if(!f||k&&Date.now()-lp>500)brk().forEach(i=>{if(isV(i)&&c[i.id]&&!has(P,i.id)){i.pw0=true;pw.set(i.id,true)}});return k}
  function apply(){const P=pid();if(P&&take(P,animMcb)){ucur=ser();render()}}
  /* ===== الإرسال: طلب واحد كل مرة ===== */
  const gone=e=>e.s===404||/PGRST20[25]|42P01|42883/.test(e.c||'');
@@ -8646,5 +8650,34 @@ html[lang=en] :is(#tsbar,#shortbar,#vkw){border-right:0;border-left:6px solid #f
 })();
 </script>
 <style>body{padding-top:24px!important}#acp{top:24px}#tbadd{top:80px}#ntbar{top:32px}</style>
+<!-- UPTIME: قياس خطوات التحديث، للمهندس أحمد بس. بالنسخة التجريبية فقط (tools/try/build.py)، وما بيبيّن إلا عالجهاز يلي انفتح عليه الرابط مع ‎?time=1‎ (و‎?time=0‎ بيشيلو). بيقيس وما بيصلّح شي. بينشال بعد ما ينعرف السبب. فحص upt.js -->
+<script>
+(function(){const K='petra-upt',q=new URLSearchParams(location.search).get('time');try{if(q==='1')localStorage.setItem(K,'1');if(q==='0'){[K,K+'-r',K+'-g'].forEach(k=>localStorage.removeItem(k))}}catch(e){}
+ if(localStorage.getItem(K)!=='1'||window.top!==window)return;const sw=navigator.serviceWorker;if(!sw)return;
+ const S=document.createElement('style');S.textContent='#utm{position:fixed;left:8px;bottom:8px;z-index:98;direction:rtl;font-size:var(--fn);line-height:1.5;color:#1d232b}#utm button{font:inherit;font-weight:700;border:1px solid #c5ccd3;border-radius:10px;padding:6px 12px;background:#fff;color:#1d232b;cursor:pointer}#utm>div{display:none;background:#fff;border:1px solid #c5ccd3;border-radius:14px;padding:12px;margin-bottom:6px;width:min(360px,calc(100vw - 16px));box-sizing:border-box;max-height:70vh;overflow:auto;box-shadow:0 8px 28px #0004}#utm.on>div{display:block}#utm h4{margin:10px 0 2px;font-size:var(--fn)}#utm h4:first-child{margin-top:0}#utm p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:3px 0;border-bottom:1px solid #eceff2}#utm p.mx{background:#fff0c2;font-weight:700}#utm p.sm{font-weight:700}#utm bdi{white-space:nowrap}#utm .rw{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}';document.head.appendChild(S);
+ const B=document.createElement('div');B.id='utm';B.setAttribute('data-notr','');B.innerHTML='<div></div><button type="button">⏱ قياس التحديث</button>';document.body.appendChild(B);const D=B.firstChild;
+ let R={};try{R=JSON.parse(localStorage.getItem(K+'-r'))||{}}catch(e){}
+ const sec=x=>'\u2066'+(Math.max(0,x)/1000).toFixed(2)+'\u2069 ثانية',keep=()=>{try{localStorage.setItem(K+'-r',JSON.stringify(R))}catch(e){}};
+ const T={c:'فحص التحديث',f:'قياس كامل مع تنزيل النسخة',o:'فتح النسخة الجديدة'};
+ function draw(){let h='';['c','f','o'].forEach(k=>{const r=R[k];if(!r)return;const m=Math.max(...r.s.map(x=>x[1]));h+=`<h4>${T[k]} · \u2066${new Date(r.at).toLocaleTimeString('en-GB')}\u2069</h4>`+r.s.map(x=>`<p${x[1]===m&&m>300?' class="mx"':''}><span>${x[0]}</span><bdi>${sec(x[1])}</bdi></p>`).join('')+`<p class="sm"><span>المجموع</span><bdi>${sec(r.s.reduce((a,x)=>a+x[1],0))}</bdi></p>`+(r.n?`<div>${r.n}</div>`:'')});
+  D.innerHTML=(h||'لا توجد قياسات بعد. اضغط «تحديث» في الشريط، أو «قياس كامل».')+'<div class="rw"><button type="button" data-u="f">قياس كامل</button><button type="button" data-u="c">نسخ النتائج</button></div>'}
+ draw();B.lastChild.onclick=()=>{draw();B.classList.toggle('on')};
+ /* وقفة الشاشة: أطول فراغ بين دقّتين والقياس ماشي */
+ let click=0,lag=0,lt=0,bz=false;setInterval(()=>{const n=performance.now();if(lt)lag=Math.max(lag,n-lt-50);lt=n},50);const start=()=>{click=Date.now();lag=0};
+ function got(k,m){const e=Date.now(),t0=click||m.rcv,s=[];if(click)s.push(['بدء خدمة التحديث',m.rcv-t0]);
+  if(m.join)s.push(['انتظار فحص سابق لم ينته',Math.max(0,m.end-m.rcv)]);
+  else{s.push(['انتظار رد الموقع',(m.hdr||m.end)-m.go]);if(m.body)s.push(['تنزيل النسخة',m.body-m.hdr]);if(m.cmp)s.push(['قراءة النسخة المحفوظة ومقارنتها',m.cmp-m.body]);if(m.put)s.push(['حفظ النسخة الجديدة',m.put-m.cmp])}
+  s.push(['وصول النتيجة إلى الشاشة',e-m.end]);const o=performance.getEntriesByType('resource').filter(x=>performance.timeOrigin+x.responseEnd>=t0).length;
+  R[k]={at:t0,s,n:[m.kb?`الحجم: \u2066${m.kb} KB\u2069`:'',lag>200?'توقفت الشاشة: '+sec(lag):'',o?`تنزيلات أخرى في الوقت نفسه: \u2066${o}\u2069`:'',m.s==='err'?'لم يكتمل الفحص.':''].filter(Boolean).join(' · ')};click=0;keep();draw();if(s.length)B.classList.add('on')}
+ addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ugb');if(!b)return;if(/nw/.test(b.className))click=Date.now();else if(!/bz/.test(b.className))start()},true);
+ sw.addEventListener('message',e=>{const m=e.data;if(m&&m.petra==='time'){if(m.k==='f'){bz=false;got('f',m)}else if(click&&m.rcv>=click)got('c',m)}});
+ D.addEventListener('click',e=>{const u=e.target.dataset&&e.target.dataset.u;if(u==='f'&&!bz&&sw.controller){bz=true;setTimeout(()=>bz=false,60000);e.target.textContent='جارٍ القياس…';start();sw.controller.postMessage('petra-time')}
+  else if(u==='c')navigator.clipboard.writeText(D.innerText.replace(/\n(قياس كامل|نسخ النتائج)\n?/g,'\n').trim()).then(()=>{e.target.textContent='تم النسخ'},()=>{})});
+ /* إعادة الفتح بعد التحديث: من الكبسة لحد ما يجهز التطبيق */
+ addEventListener('pagehide',()=>{const b=document.getElementById('ugb');if(b&&(/nw/.test(b.className)||/جارٍ التحديث/.test(b.textContent)))try{localStorage.setItem(K+'-g',JSON.stringify([click||Date.now(),Date.now()]))}catch(e){}});
+ let g=null;try{g=JSON.parse(localStorage.getItem(K+'-g'));localStorage.removeItem(K+'-g')}catch(e){}
+ if(g)addEventListener('load',()=>requestAnimationFrame(()=>setTimeout(()=>{const n=performance.getEntriesByType('navigation')[0],o=performance.timeOrigin,e=Date.now();R.o={at:g[0],s:[['حفظ المشروع وإغلاق النسخة القديمة',g[1]-g[0]],['قراءة النسخة الجديدة من الجهاز',o+n.responseEnd-g[1]],['تشغيل التطبيق',e-o-n.responseEnd]]};keep();draw();B.classList.add('on')},0)))
+})();
+</script>
 </body>
 </html>
