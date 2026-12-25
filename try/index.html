@@ -49,9 +49,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Petra تجريبي">
 <title>نسخة تجريبية · Petra 3D</title>
-<link rel="preload" href="fonts/noto-arabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* الخط (Noto Sans Arabic، رخصة OFL) من نفس الموقع: ملف Google كان يوقّف فتح التطبيق */
+/* الخط الأساسي IBM Plex Sans Arabic، وNoto احتياط للرموز (رخصة OFL للتنين)، من نفس الموقع: ملف Google كان يوقّف فتح التطبيق */
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;size-adjust:105%;font-display:swap;src:url(fonts/plex-arabic-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;size-adjust:105%;font-display:swap;src:url(fonts/plex-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;size-adjust:105%;font-display:swap;src:url(fonts/plex-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;size-adjust:105%;font-display:swap;src:url(fonts/plex-arabic-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;size-adjust:105%;font-display:swap;src:url(fonts/plex-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;size-adjust:105%;font-display:swap;src:url(fonts/plex-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
 @font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-math.woff2) format('woff2');unicode-range:U+0302-0303,U+0305,U+0307-0308,U+0310,U+0312,U+0315,U+031A,U+0326-0327,U+032C,U+032F-0330,U+0332-0333,U+0338,U+033A,U+0346,U+034D,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+03D1,U+03D5-03D6,U+03F0-03F1,U+03F4-03F5,U+2016-2017,U+2034-2038,U+203C,U+2040,U+2043,U+2047,U+2050,U+2057,U+205F,U+2070-2071,U+2074-209F,U+20D0-20DC,U+20E1,U+20E5-20EF,U+2100-2112,U+2114-2115,U+2117-2121,U+2123-214F,U+2190,U+2192,U+2194-21AE,U+21B0-21E5,U+21F1-21F2,U+21F4-2211,U+2213-2214,U+2216-22FF,U+2308-230B,U+2310,U+2319,U+231C-2321,U+2336-237A,U+237C,U+2395,U+239B-23B7,U+23D0,U+23DC-23E1,U+2474-2475,U+25AF,U+25B3,U+25B7,U+25BD,U+25C1,U+25CA,U+25CC,U+25FB,U+266D-266F,U+27C0-27FF,U+2900-2AFF,U+2B0E-2B11,U+2B30-2B4C,U+2BFE,U+3030,U+FF5B,U+FF5D,U+1D400-1D7FF,U+1EE00-1EEFF}
 @font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(fonts/noto-arabic-symbols.woff2) format('woff2');unicode-range:U+0001-000C,U+000E-001F,U+007F-009F,U+20DD-20E0,U+20E2-20E4,U+2150-218F,U+2190,U+2192,U+2194-2199,U+21AF,U+21E6-21F0,U+21F3,U+2218-2219,U+2299,U+22C4-22C6,U+2300-243F,U+2440-244A,U+2460-24FF,U+25A0-27BF,U+2800-28FF,U+2921-2922,U+2981,U+29BF,U+29EB,U+2B00-2BFF,U+4DC0-4DFF,U+FFF9-FFFB,U+10140-1018E,U+10190-1019C,U+101A0,U+101D0-101FD,U+102E0-102FB,U+10E60-10E7E,U+1D2C0-1D2D3,U+1D2E0-1D37F,U+1F000-1F0FF,U+1F100-1F1AE,U+1F1E6-1F1FF,U+1F30D-1F30F,U+1F315,U+1F31C,U+1F31E,U+1F320-1F32C,U+1F336,U+1F378,U+1F37D,U+1F382,U+1F393-1F39F,U+1F3A7-1F3A8,U+1F3AC-1F3AF,U+1F3C2,U+1F3C4-1F3C6,U+1F3CA-1F3CE,U+1F3D4-1F3E0,U+1F3ED,U+1F3F1-1F3F3,U+1F3F5-1F3F7,U+1F408,U+1F415,U+1F41F,U+1F426,U+1F43F,U+1F441-1F442,U+1F444,U+1F446-1F449,U+1F44C-1F44E,U+1F453,U+1F46A,U+1F47D,U+1F4A3,U+1F4B0,U+1F4B3,U+1F4B9,U+1F4BB,U+1F4BF,U+1F4C8-1F4CB,U+1F4D6,U+1F4DA,U+1F4DF,U+1F4E3-1F4E6,U+1F4EA-1F4ED,U+1F4F7,U+1F4F9-1F4FB,U+1F4FD-1F4FE,U+1F503,U+1F507-1F50B,U+1F50D,U+1F512-1F513,U+1F53E-1F54A,U+1F54F-1F5FA,U+1F610,U+1F650-1F67F,U+1F687,U+1F68D,U+1F691,U+1F694,U+1F698,U+1F6AD,U+1F6B2,U+1F6B9-1F6BA,U+1F6BC,U+1F6C6-1F6CF,U+1F6D3-1F6D7,U+1F6E0-1F6EA,U+1F6F0-1F6F3,U+1F6F7-1F6FC,U+1F700-1F80B,U+1F810-1F847,U+1F850-1F859,U+1F860-1F887,U+1F890-1F8AD,U+1F8B0-1F8BB,U+1F8C0-1F8C1,U+1F8D0-1F8D8,U+1F900-1F90B,U+1F93B,U+1F946,U+1F984,U+1F996,U+1F9E9,U+1FA00-1FA6F,U+1FA70-1FA7C,U+1FA80-1FAC6,U+1FAC8,U+1FACC-1FADD,U+1FADF-1FAEB,U+1FAEF-1FAFA,U+1FB00-1FBFF}
@@ -61,7 +67,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1d232a;--ink:#e8ecf0;--mut:#9aa5b1;--line:#333c46;--acc:#5aa2ff;--bad:#ff6b6b;--warn:#ffb454;--ok:#59d08a;--plate:#2a3139}}
 *{box-sizing:border-box}
 #cv{font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -175,6 +181,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   <button id="tgau">⌀ مقاسات</button>
   <button id="tlv">⚡ وين الفولت؟</button>
   <button id="tec">🔍 فحص كهربائي</button>
+  <button id="twlen" data-notr="1">✂ أطوال الأسلاك</button>
   <button class="tb" data-pane="feed">⚡ تغذية</button>
   <button class="tb" data-pane="stk">🏷 ستيكرات</button>
   <button id="wm">〰 توصيل</button>
@@ -3880,13 +3887,14 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   return out}
  /* PDFTEXT: وضوح النص بالـ PDF بس (الـ DXF بيضل متل ما هو: طبقاتو بتنعرف من لون النص). خط بلا زوايد موجود عالأندرويد والكمبيوتر، والصغير أكبر، والفاتح أغمق.
     السبب: Consolas مش موجود عالتلفون فبيتبدّل بخط رفيع. موكاب pdf_font_v1. فحص pf.js */
- const PFF="Roboto,Arial,'Liberation Sans','Noto Sans Arabic',sans-serif",PFC={'#6b7280':'#222','#16a34a':'#0b6b2e','#0891b2':'#075985','#c026d3':'#86198f','#1e63d6':'#1746a2'};
+ const PFF="'IBM Plex Sans Arabic',Roboto,Arial,'Liberation Sans','Noto Sans Arabic',sans-serif",PFC={'#6b7280':'#222','#16a34a':'#0b6b2e','#0891b2':'#075985','#c026d3':'#86198f','#1e63d6':'#1746a2'};
  const PFS=v=>v<=1.7?2.1:v<=2?2.35:v<=2.3?2.6:v<=2.6?2.8:v<=2.8?3:v;
  function clearText(root){const cx=document.createElement('canvas').getContext('2d');
   root.querySelectorAll('.sdp text').forEach(t=>{if(t.closest('[data-wv],[data-pd]'))return;
    const c=(t.getAttribute('fill')||'').toLowerCase(),v=+t.getAttribute('font-size')||0,s=t.textContent,ar=/[\u0600-\u06ff]/.test(s),b=t.getAttribute('font-weight')==='bold';if(PFC[c])t.setAttribute('fill',PFC[c]);
-   if(!ar)t.setAttribute('font-family',PFF);if(!v||t.closest('g[transform]'))return;/* أرقام براغي المخطط: حجمها كبير أصلاً (×1.6) */
+   t.setAttribute('font-family',PFF);if(!v||t.closest('g[transform]'))return;/* أرقام براغي المخطط: حجمها كبير أصلاً (×1.6) */
    let n=PFS(v);if(!ar&&s.length>3){cx.font=(b?'bold ':'')+'100px '+PFF;n=Math.max(Math.min(n,Math.max(2.1,v*.92)),Math.min(n,s.length*.6*v*1.04/(cx.measureText(s).width/100)))}else if(ar)n=Math.min(n,v*1.12);
+   if(ar&&c!=='#16a34a'&&!t.hasAttribute('dy'))t.setAttribute('dy',r1(-n*.1));/* Plex العربي بينزل تحت السطر أكتر: ما يلمس خط الجدول */
    t.setAttribute('font-size',r1(n))})}
  /* WVOVER: صفحة «اللوحة كاملة» بمنظر الأسلاك: أسماء القطع بخط كبير بدل أرقام الأسلاك (صغيرة وما بتنقرا)، وجنب كل صف رقم صفحة تكبيرو. الأرقام بصفحات التكبير. موكاب pdf_overview_v1. فحص wo.js */
  function wvTags(c){const TG=tagsOf();c.querySelectorAll('[data-wlab]').forEach(e=>e.remove());let s='';
@@ -3964,10 +3972,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   return n}
  function wireSheetsReal(W){const per=20,ch=[];for(let i=0;i<W.length;i+=per)ch.push(W.slice(i,i+per));if(!ch.length)ch.push([]);
   const cols=[40,80,170,260,340,362,400];
-  return ch.map(rows=>{let s=table(40,16,cols,[['WIRE No','رقم السلك'],['FROM','من'],['TO','لـ'],['COLOR','اللون'],['SECTION','المقطع'],['LENGTH ≈','الطول التقريبي']],rows,10.5,()=>'');
-   rows.forEach((r,k)=>{const y=16+11+k*10.5;s+=T(60,y+7,r.num!==''?r.num:'—',3,'#c026d3','middle','bold')+T(84,y+7,r.a,2.9,K)+T(174,y+7,r.b,2.9,K)+`<circle cx="267" cy="${r1(y+5.6)}" r="1.8" fill="${E(wColL(r.col))}" stroke="#555" stroke-width=".15"/>`+(r.col==='PE'?`<path d="M${r1(267-1.2)},${r1(y+5.6+1.2)} A1.7,1.7 0 0 1 ${r1(267+1.2)},${r1(y+5.6-1.2)} Z" fill="#ffd600"/>`:'')+T(271,y+5,r.ce||'—',2.4,K)+TA(337,y+9.2,r.ca,2.3,GR,'r')+T(351,y+7,r.g,2.6,K,'middle')+T(381,y+7,insLen(r.w),2.6,K,'middle')});
+  return ch.map(rows=>{let s=table(40,16,cols,[['WIRE No','رقم السلك'],['FROM','من'],['TO','لـ'],['COLOR','اللون'],['SECTION','المقطع'],['CUT LENGTH ≈','طول القص التقريبي']],rows,10.5,()=>'');
+   rows.forEach((r,k)=>{const y=16+11+k*10.5;s+=T(60,y+7,r.num!==''?r.num:'—',3,'#c026d3','middle','bold')+T(84,y+7,r.a,2.9,K)+T(174,y+7,r.b,2.9,K)+`<circle cx="267" cy="${r1(y+5.6)}" r="1.8" fill="${E(wColL(r.col))}" stroke="#555" stroke-width=".15"/>`+(r.col==='PE'?`<path d="M${r1(267-1.2)},${r1(y+5.6+1.2)} A1.7,1.7 0 0 1 ${r1(267+1.2)},${r1(y+5.6-1.2)} Z" fill="#ffd600"/>`:'')+T(271,y+5,r.ce||'—',2.4,K)+TA(337,y+9.2,r.ca,2.3,GR,'r')+T(351,y+7,r.g,2.6,K,'middle')+T(381,y+7,__wlen.mm(r.w),2.6,K,'middle')});
    if(!rows.length)s+=TA(210,36,'ما في أسلاك بالمشروع',3,GR,'m');
-   s+=T(40,241.4,'FROM = FEED SIDE · TO = LOAD SIDE',2.2,GR)+TA(400,241.4,'«من» = جهة التغذية · «لـ» = جهة الحمل',2.2,GR,'r')+TA(400,245.4,'الطول تقريبي من الرسمة، بلا الزيادة للتوصيل',2.2,GR,'r')+T(40,245.4,'LENGTH: APPROX. FROM DRAWING, NO CONNECTION ALLOWANCE',2.2,GR);
+   s+=T(40,241.4,'FROM = FEED SIDE · TO = LOAD SIDE',2.2,GR)+TA(400,241.4,'«من» = جهة التغذية · «لـ» = جهة الحمل',2.2,GR,'r')+TA(400,245.4,`طول القص التقريبي = الطول المرسوم + \u2066${__wlen.ext()} mm\u2069 عند كل طرف`,2.2,GR,'r')+T(40,245.4,`CUT LENGTH (APPROX.) = DRAWN PATH + ${__wlen.ext()} mm AT EACH END`,2.2,GR);
    return s})}
  let ST=null;
  function pageStyle(){if(ST)ST.remove();ST=document.createElement('style');ST.id='sdps';const a3=opt.paper==='A3';
@@ -3975,7 +3983,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   else ST.textContent=a3?`@media print{@page{size:A3 portrait;margin:8mm}#prt .pg{height:403mm}#prt .pg svg.plate{max-height:350mm}#prt .pg{font-size:12pt}}`:'';
   document.body.appendChild(ST)}
  function clean(){if(ST){ST.remove();ST=null}}
- window.__sd.style=pageStyle;window.__sd.clean=clean;
+ window.__sd.wires=()=>wlist(tagsOf());window.__sd.style=pageStyle;window.__sd.clean=clean;
  window.addEventListener('afterprint',clean);
  $i('sdx').onclick=close;M.addEventListener('click',e=>{if(e.target===M)close()});
  $i('sdgo').onclick=()=>{F.forEach(f=>{meta[f]=$i('sd_'+f).value.trim()});meta.cpre=$i('sd_cpre').value;meta.col={};CK.forEach(([k])=>{meta.col[k]=$i('sdc_'+k).value});meta.type=opt.type;meta.paper=opt.paper;meta.sheets=opt.sheets.slice();meta.wv=1;try{localStorage.setItem(KEY,JSON.stringify(meta))}catch(e){}
@@ -4071,9 +4079,9 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData></worksheet>`}
  function exportXLSX(meta,B,W){
   const b=[['No','Tag','Description','الوصف','Brand','Catalogue No','Qty']].concat(B.map((x,i)=>[i+1,(x.tags||[]).join(', '),x.en,x.ar,x.b,x.code,x.n]));
-  const w=[['Wire No','From','To','Colour','اللون','Section']].concat(W.map(x=>[x.num===''?'—':(isNaN(+x.num)?String(x.num):+x.num),x.a,x.b,x.ce||'',x.ca||'',x.g]));
+  const w=[['Wire No','From','To','Colour','اللون','Section','Drawn (m)','Cut length (m)']].concat(W.map(x=>[x.num===''?'—':(isNaN(+x.num)?String(x.num):+x.num),x.a,x.b,x.ce||'',x.ca||'',x.g,...__wlen.xls(x.w)]));
   const info=[['Field','Value'],['Project',meta.proj||''],['Client',meta.cli||''],['Designation',meta.des||'PANEL-01'],['Designer',meta.dsg||''],['Checked',meta.chk||''],['Date',new Date().toISOString().slice(0,10)],['Company','PETRA POWER ENERGY']];
-  const S=[['BOQ',b,[6,14,46,30,12,18,7]],['Wire List',w,[10,22,22,12,12,12]],['Info',info,[14,40]]];
+  const S=[['BOQ',b,[6,14,46,30,12,18,7]],['Wire List',w,[10,22,22,12,12,12,12,16]],['Info',info,[14,40]]];
   const f=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${S.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${S.map((s,i)=>`<sheet name="${s[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
@@ -5650,6 +5658,45 @@ window.strokeSide=strokeSide;
  window.__twosrc=()=>NW&&{n:NW.t.n,k:NW.t.k,K:NW.f.K,w:NW.f.w};
 })();
 </script>
+<!-- WIRELEN: «✂ أطوال الأسلاك»: طول القص = الطريق المرسوم + زيادة عند كل طرف (10 سم، وبتتغيّر). موكاب wire_length_v1، بموافقة المهندس أحمد 2026-12-24.
+     ما في تخمين: طرف حر، أو سلك الباب، أو طرفو على رمز مصدر/حمل (مش قطعة باللوحة) = «غير محسوب». الزيادة بتنحفظ مع المشروع (علامة xt بالـ mm عالأسلاك)، وبلا علامة = 100. فحص wl -->
+<style>
+#wlp{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:620px;max-height:72dvh;overflow:auto;z-index:64;display:none;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0006;padding:0 14px calc(14px + env(safe-area-inset-bottom));font-size:15px;line-height:1.6}#wlp.show{display:block}
+#wlp .h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;padding:11px 0 8px;z-index:1}#wlp .h span{flex:1}#wlp button{min-width:44px;min-height:44px;padding:0;border-radius:10px;font-size:19px;font-weight:700}#wlp .h button{border-radius:50%;font-size:15px}
+#wlp .f{display:flex;align-items:center;gap:8px;border:1.5px solid var(--acc);border-radius:12px;padding:8px 10px;margin-bottom:10px}#wlp .f label{flex:1}#wlp input{width:62px;min-height:44px;font:inherit;font-size:18px;font-weight:700;text-align:center;direction:ltr;box-sizing:border-box;border-radius:10px}
+#wlp table{border-collapse:collapse;width:100%}#wlp th,#wlp td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:start}#wlp th{color:var(--mut);font-weight:400;font-size:13.5px}#wlp bdi{white-space:nowrap;unicode-bidi:isolate}#wlp i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #8888;margin-inline-end:5px;vertical-align:-1px}#wlp td.c{font-weight:700}#wlp td.x{color:var(--warn);font-size:13.5px}#wlp h4{margin:16px 0 4px;font-size:16px}#wlp tr.t td{font-weight:700}#wlp .n{font-size:13.5px;color:var(--mut);margin-top:8px}@media print{#wlp{display:none!important}}
+</style>
+<div id="wlp" role="dialog" aria-labelledby="wlh" data-notr="1"></div>
+<script>
+(function(){const D=document.getElementById('wlp'),b=document.getElementById('twlen'),DEF0=100,T=(a,e)=>window.__lang&&__lang()==='en'?e:a,X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),L=s=>`<bdi dir="ltr">${X(s)}</bdi>`,m=v=>(v/1000).toFixed(2);
+ const ext=()=>{const w=wires.find(w=>w.xt!=null);return w?w.xt:DEF0};
+ const real=t=>{const q=/^(\d+):/.exec(t||''),i=q&&byId(+q[1]);return !!i&&!/^src/.test(i.type)&&!isLd(i)};
+ /* الطول المرسوم بالـ mm (لفوق لأقرب 1 سم)، أو null إذا ما منعرفو */
+ function drawn(w){if(!w||!real(w.a)||!real(w.b))return null;const a=termPos(w.a),z=termPos(w.b);if(!a||!z)return null;const P=w.path||[],p=[[a.x,a.y],...P,[z.x,z.y]];let l=0;if(!P.length)l=Math.abs(a.x-z.x)+Math.abs(a.y-z.y);else for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return Math.ceil(l/10-1e-6)*10}
+ const cut=w=>{const l=drawn(w);return l===null?null:l+2*ext()};
+ window.__wlen={ext,drawn,cut,mm:w=>{const c=cut(w);return c===null?'—':c+' mm'},xls:w=>{const l=drawn(w);return l===null?['—','not calculated']:[l/1000,(l+2*ext())/1000]}};
+ function set(v){v=Math.max(0,Math.min(100,Math.round(+v||0)))*10;if(v===ext())return draw();wires.forEach(w=>{w.xt=v});render()}
+ /* سلك جديد بياخد نفس زيادة المشروع */
+ const _r=render;let sg='';render=function(){const k=wires.find(w=>w.xt!=null);if(k&&wires.some(w=>w.xt==null)){const v=k.xt;wires.forEach(w=>{if(w.xt==null)w.xt=v})}const x=_r.apply(this,arguments);if(D.classList.contains('show')&&sig()!==sg)draw();return x};
+ const sig=()=>JSON.stringify([wires.map(w=>[w.id,w.a,w.b,w.path,w.num,w.g,w.color,w.xt]),items.map(i=>[i.id,i.x,i.y])]);
+ const dot=c=>`<i style="background:${c==='PE'?'linear-gradient(90deg,#2e9d57 50%,#ffd600 50%)':X(c)}"></i>`,end=t=>/FREE/.test(t)?T('طرف حر','Free end'):L(t.replace(/^-/,''));
+ function draw(){sg=sig();const W=__sd.wires(),G=new Map();let no=0,all=0,cnt=0;
+  const rows=W.map(r=>{const l=drawn(r.w),c=cut(r.w);if(c===null)no++;else{const k=r.g+'|'+r.col,q=G.get(k)||{g:r.g,c:r.col,ca:r.ca,ce:r.ce,n:0,t:0};q.n++;q.t+=c;all+=c;cnt++;G.set(k,q)}return `<tr data-w="${r.w.id}"><td>${dot(r.col)}${L(r.num===''?'—':r.num)}<td>${end(r.a)}<td>${end(r.b)}`+(c===null?`<td>—<td class="x">${T('غير محسوب','Not calculated')}`:`<td>${L(m(l)+' m')}<td class="c">${L(m(c)+' m')}`)+'</tr>'}).join('');
+  const tot=[...G.values()].sort((a,z)=>parseFloat(z.g)-parseFloat(a.g)||z.t-a.t).map(q=>`<tr><td>${L(q.g)}<td>${dot(q.c)}${X(T(q.ca,q.ce))}<td>${L(q.n)}<td class="c">${L(m(q.t)+' m')}</tr>`).join(''),st=D.scrollTop,fc=document.activeElement&&D.contains(document.activeElement)&&document.activeElement.dataset.k;
+  D.dir=T('rtl','ltr');D.innerHTML=`<div class="h"><span id="wlh">✂ ${T('أطوال الأسلاك','Wire lengths')}</span><button type="button" data-k="x" aria-label="${T('إغلاق','Close')}">✕</button></div>`+(W.length?`<div class="f"><label for="wli">${T('الزيادة عند كل طرف','Allowance at each end')}</label><button type="button" data-k="-" aria-label="${T('إنقاص','Decrease')}">−</button><input id="wli" data-k="i" type="number" inputmode="numeric" min="0" max="100" step="1" value="${ext()/10}"><span>${T('سم','cm')}</span><button type="button" data-k="+" aria-label="${T('زيادة','Increase')}">+</button></div>
+  <table class="a"><tr><th>${T('السلك','Wire')}<th>${T('من','From')}<th>${T('إلى','To')}<th>${T('المرسوم','Drawn')}<th>${T('طول القص','Cut length')}</tr>${rows}</table><div class="n">${T('طول القص = الطول المرسوم + الزيادة عند الطرفين. الأطوال تقريبية.','Cut length = drawn length + allowance at both ends. Lengths are approximate.')}${no?`<br>${T('أسلاك غير محسوبة:','Wires not calculated:')} ${L(no)}. ${T('أحد طرفيها ليس على قطعة داخل اللوحة.','One end is not on a part inside the panel.')}`:''}</div>
+  ${cnt?`<h4>${T('إجمالي السلك المطلوب','Total wire required')}</h4><table class="b"><tr><th>${T('المقطع','Section')}<th>${T('اللون','Colour')}<th>${T('عدد الأسلاك','Wires')}<th>${T('الإجمالي','Total')}</tr>${tot}<tr class="t"><td>${T('المجموع','Total')}<td><td>${L(cnt)}<td>${L(m(all)+' m')}</tr></table>`:''}`:`<div class="n">${T('لا توجد أسلاك في المشروع.','There are no wires in this project.')}</div>`);
+  D.scrollTop=st;if(fc){const e=D.querySelector(`[data-k="${fc}"]`);if(e)e.focus({preventScroll:true})}}
+ const shut=()=>{D.classList.remove('show')};
+ if(b)b.onclick=()=>{if(D.classList.contains('show'))return shut();document.querySelectorAll('#ecp.show [data-e="x"],#ldc.show [data-l="x"]').forEach(e=>e.click());draw();D.classList.add('show');D.scrollTop=0};
+ ['tec'].forEach(i=>{const e=document.getElementById(i);if(e)e.addEventListener('click',shut,true)});
+ D.addEventListener('click',e=>{const t=e.target.closest('button[data-k]');if(!t)return;const k=t.dataset.k;if(k==='x')return shut();set(ext()/10+(k==='+'?1:-1))});
+ D.addEventListener('change',e=>{if(e.target.dataset.k==='i')set(e.target.value)});
+ if(b){const f=()=>{const t='✂ '+T('أطوال الأسلاك','Wire lengths');if(b.textContent!==t)b.textContent=t;if(D.classList.contains('show'))draw()};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
+ /* أول مرة: عالشريط الفوقاني بعد «فحص كهربائي»، وبعدها المستخدم بيقرر */
+ document.addEventListener('DOMContentLoaded',()=>{const TB=window.__tb;try{if(!TB||!b||localStorage.getItem('petra-tb-wl'))return;if(b.parentNode!==TB.r1)TB.put(b,TB.r1);localStorage.setItem('petra-tb-wl','1')}catch(_){}});
+})();
+</script>
 <!-- BRAND: اسم التطبيق وشعارو لشاشات الحساب، من هون بس (اسم التطبيق ممكن يتغيّر). اسم الأيقونة المنزّلة بـ app/manifest.webmanifest و src/00-page-css.html -->
 <script>window.__brand={name:'Petra 3D',logo:'brand/petra_logo_flat.png',file:'petra3d'};</script>
 <!-- ACCOUNT ENGINE (2أ، موافقة المهندس أحمد 2026-12-24): دخول وخروج، وحفظ ومزامنة مشاريع الشخص مع Supabase الجديد تبع Petra 3D. الشاشات بـ 86v.
@@ -5882,7 +5929,7 @@ window.strokeSide=strokeSide;
  const pw=(id,l,ac)=>`<span class="pw"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${l}" aria-label="${l}" required><button type="button" data-k="eye" aria-label="${T('إظهار كلمة السر','Show password')}">${eye}</button></span>`;
  const head=`<img src="${Bd.logo}" alt=""><h2>${X(Bd.name)}</h2>`;
  const P={
-  login:()=>`<div class="lg"><form data-f="login">${head}<div class="er"></div><input id="ace" class="em" type="email" autocomplete="username" placeholder="${T('الإيميل','Email')}" aria-label="${T('الإيميل','Email')}" value="${X(A.user()?A.user().em:'')}" required>${pw('acw',T('كلمة السر','Password'),'current-password')}<button class="p">${T('دخول','Sign in')}</button><button type="button" class="x" data-k="x">${T('ارجع للرسمة','Back to the drawing')}</button><small>${T('الحسابات بدعوة بس.<br>نسيت كلمة السر؟ احكي مع المهندس أحمد.','Accounts are by invitation only.<br>Forgot your password? Contact Eng. Ahmad.')}</small></form></div>`,
+  login:()=>`<div class="lg"><form data-f="login">${head}<div class="er"></div><input id="ace" class="em" type="email" autocomplete="username" placeholder="${T('الإيميل','Email')}" aria-label="${T('الإيميل','Email')}" value="${X(A.user()?A.user().em:'')}" required>${pw('acw',T('كلمة السر','Password'),'current-password')}<button class="p">${T('دخول','Sign in')}</button><button type="button" class="x" data-k="x">${T('ارجع للرسمة','Back to the drawing')}</button><button type="button" class="fg" data-pwhelp="1">${T('نسيت كلمة السر؟','Forgot password?')}</button><small>${T('الحسابات بالدعوة فقط.','Accounts are by invitation only.')}</small></form></div>`,
   first:()=>`<div class="lg"><form data-f="first">${head}<div>${T('اختار كلمة سر جديدة، إلك بس.','Choose a new password, just for you.')}</div><div class="er"></div>${pw('ac1',T('كلمة السر الجديدة','New password'),'new-password')}${pw('ac2',T('عيدها مرة تانية','Repeat it'),'new-password')}<button class="p">${T('احفظ وادخل','Save and continue')}</button><button type="button" class="x" data-k="x">${T('بعدين','Later')}</button></form></div>`,
   pass:()=>`<div class="lg"><form data-f="pass">${head}<div>${T('غيّر كلمة السر','Change password')}</div><div class="er"></div>${pw('ac0',T('كلمة السر الحالية','Current password'),'current-password')}${pw('ac1',T('كلمة السر الجديدة','New password'),'new-password')}${pw('ac2',T('عيدها مرة تانية','Repeat it'),'new-password')}<button class="p">${T('احفظ','Save')}</button><button type="button" class="x" data-k="list">${T('ارجع','Back')}</button></form></div>`,
   list:()=>top(T('مشاريعي','My projects'))+`<div class="bd"><div class="in"><div class="hd"><button class="p" data-k="new">＋ ${T('مشروع جديد','New project')}</button><input id="acq" type="search" placeholder="🔍 ${T('دوّر باسم المشروع','Search by project name')}" value="${X(find)}"></div>${pill()}<div class="g"></div></div></div>`,
@@ -5988,6 +6035,24 @@ window.strokeSide=strokeSide;
  /* أول مرة بس: جنب «مشاريعي». بعدها ترتيب المستخدم بيضل */
  const go=()=>{try{const TB=window.__tb,ac=$i('acc'),pb=$i('pdfbtn');if(!TB||localStorage.getItem('petra-tb-sv'))return;[sv,ex,fl].forEach(b=>{if(b.parentNode!==TB.r1)TB.put(b,TB.r1)});if(mq.matches&&pb&&pb.parentNode===TB.r2)TB.put(pb,TB.r1);let a=ac&&ac.parentNode===TB.r1?ac:TB.r1.querySelector('.ttl');[sv,ex,fl].concat(mq.matches&&pb?[pb]:[]).forEach(b=>{if(b.parentNode===TB.r1&&a){a.after(b);a=b}});const t=JSON.parse(localStorage.getItem('petra-toolbar')||'{}');t.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(t));localStorage.setItem('petra-tb-sv','1')}catch(e){}};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
+})();
+</script>
+<!-- FORGOT (بند 10): «نسيت كلمة السر؟» بيفتح رسالة إيميل جاهزة، والمستخدم بيبعتها بنفسو. التطبيق ما بيبعت شي، وما بيقول إذا الإيميل مسجّل. موكاب forgot_password_v1، والعنوان بقرار المهندس أحمد. -->
+<style>
+#acp .lg form .fg{background:none;border:0;color:#8dbdff;text-decoration:underline;font-weight:700;min-height:44px}
+#fgp{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;justify-content:center;background:#0008}#fgp.on{display:flex}#fgp>div{background:#fff;color:#1d232b;border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:min(460px,100%);font-size:16px;line-height:1.7}@media(min-width:760px){#fgp{align-items:center}#fgp>div{border-radius:18px}}
+#fgp h3{margin:0 0 4px;font-size:20px}#fgp p{margin:0 0 12px}#fgp .m{display:flex;align-items:center;gap:8px;border:1px solid #cbd2d9;border-radius:10px;padding:4px 12px;margin-bottom:10px}#fgp .m bdi{flex:1;overflow-wrap:anywhere;text-align:start;user-select:all}
+#fgp a,#fgp button{box-sizing:border-box;font:inherit;font-weight:700;min-height:46px;border-radius:10px;border:1.5px solid #aab3bd;background:#fff;color:#1d232b;padding:8px 14px;cursor:pointer;text-decoration:none;text-align:center;display:block}#fgp a{background:#0b63c9;border-color:#0b63c9;color:#fff;margin-bottom:8px}#fgp .c{width:100%}#fgp .m button{border:0;color:#0b63c9;padding:4px 6px}@media print{#fgp{display:none!important}}
+</style>
+<div id="fgp" role="dialog" aria-modal="true" aria-labelledby="fgh" data-notr="1"></div>
+<script>
+(function(){const MAIL='info@petrapowerstore.com',el=document.getElementById('fgp'),T=(a,e)=>window.__lang&&__lang()==='en'?e:a,X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let back=null;
+ const close=()=>{el.classList.remove('on');el.innerHTML='';if(back&&back.isConnected)back.focus()};
+ function show(){const f=document.getElementById('ace'),v=f?f.value.trim():'',su=T('استعادة الدخول إلى Petra 3D','Petra 3D sign-in help'),bo=T('مرحبًا،\r\nنسيت كلمة السر في Petra 3D.\r\nالبريد المسجّل: ','Hello,\r\nI forgot my Petra 3D password.\r\nRegistered email: ')+v+T('\r\nأرجو تعيين كلمة سر مؤقتة.','\r\nPlease set a temporary password.');
+  el.innerHTML=`<div><h3 id="fgh">${T('استعادة الدخول','Recover access')}</h3><p>${T('أرسل طلبك بالبريد الإلكتروني لتعيين كلمة سر مؤقتة. لن تفقد مشاريعك.','Email your request to get a temporary password. Your projects will not be lost.')}</p><div class="m"><bdi dir="ltr">${MAIL}</bdi><button type="button" data-g="c">${T('نسخ','Copy')}</button></div><a href="mailto:${MAIL}?subject=${X(encodeURIComponent(su))}&amp;body=${X(encodeURIComponent(bo))}">${T('إرسال بريد إلكتروني','Send email')}</a><button type="button" class="c" data-g="x">${T('إلغاء','Cancel')}</button></div>`;el.classList.add('on');el.querySelector('a').focus()}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-pwhelp]');if(b){back=b;show()}});
+ el.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b){if(e.target===el)close();return}if(b.dataset.g==='x')return close();let k=false;try{await navigator.clipboard.writeText(MAIL);k=true}catch(x){}b.textContent=k?T('تم النسخ','Copied'):T('حدّد العنوان وانسخه','Select and copy the address')});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&el.classList.contains('on')){e.stopPropagation();close()}},true);
 })();
 </script>
 <!-- WHEELZOOM: زوم اللابتوب: إصبعتين عالـ touchpad (wheel مع ctrlKey، وبـ Safari أحداث gesture) بيكبّروا اللوحة عند المؤشر، مش الصفحة. ومعو «ملاءمة الشاشة» ورقم الزوم. زوم التلفون بـ 36-touch-drag ما بينلمس. فحص wz.js -->
