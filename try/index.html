@@ -1208,6 +1208,19 @@ function targetRail(){
  return lastOf('rail');
 }
 /* GPS8-03: صورة GEYA الرسمية (gps8-03-front-display، من المهندس أحمد) مقصوصة عالجسم 650×720، بلا شعار زايد. الإحداثيات مقاسة من الصورة */
+/* SEGDISP: شاشات المنتجات بأرقام ضوئية (7 قطع) مرسومة بالخطوط، بلا أي خط كتابة: نفس الشكل عالتلفون والآيباد واللابتوب، وحادّة بأي تكبير (موكاب screen_sharp_v1، موافقة المهندس أحمد 2026-12-25).
+   أي منتج جديد عليه شاشة بياخد من هون: segDraw للـ 2D، وsegPoly للـ 3D (86y9). 3 خانات، والفاصلة جوّا خانتها، والكتابة عاليمين متل صورة GEYA. فحص sg.js */
+const SEGM={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',o:'gcde',F:'afge',n:'egc',U:'bcdef',u:'cde',C:'afed',H:'fbceg',A:'abcefg',L:'fed',r:'eg',t:'fged',S:'afgcd',Y:'fgbcd',P:'abfge',E:'afged',' ':'','\u00a0':''};
+const segCells=t=>{const C=[];for(const c of String(t||''))if(c==='.'&&C.length)C[C.length-1].dp=1;else C.push({c});while(C.length<3)C.unshift({c:' '});return C};
+/* مضلعات كل القطع: on المضوّية وoff المطفية. الجهاز أرقامو مايلة شوي (k) */
+function segPoly(t,x,y,w,h){const px=w*.045,py=h*.1,H=h-2*py,k=.09,on=[],off=[],C=segCells(t),cw=(w-2*px)/C.length,W=cw*.68,s=Math.min(H*.15,W*.3),g=s*.14,m=H/2;
+ C.forEach((q,i)=>{const X=x+px+cw*i+(cw-W)/2-s*.25,Y=y+py,hz=v=>[[g+s/2,v],[s+g,v-s/2],[W-s-g,v-s/2],[W-g-s/2,v],[W-s-g,v+s/2],[s+g,v+s/2]],vt=(u,a,b)=>[[u,a+g+s/2],[u+s/2,a+s+g],[u+s/2,b-s-g],[u,b-g-s/2],[u-s/2,b-s-g],[u-s/2,a+s+g]],
+   S={a:hz(s/2),g:hz(m),d:hz(H-s/2),f:vt(s/2,0,m+s/2),b:vt(W-s/2,0,m+s/2),e:vt(s/2,m-s/2,H),c:vt(W-s/2,m-s/2,H)};
+  for(const n in S)((SEGM[q.c]||'').includes(n)?on:off).push(S[n].map(([u,v])=>[X+u+(m-v)*k,Y+v]));
+  const r=s*.62,cx=X+W+s*.75-m*k,cy=Y+H-r;(q.dp?on:off).push(Array.from({length:14},(_,j)=>[cx+r*Math.cos(j*Math.PI/7),cy+r*Math.sin(j*Math.PI/7)]))});return{on,off}}
+const SEGC={bg:'#2a0b0b',off:'#432120',on:'#ff4a2e'};
+function segDraw(t,x,y,w,h){const P=segPoly(t,x,y,w,h),d=L=>L.map(p=>'M'+p.map(a=>a[0].toFixed(3)+' '+a[1].toFixed(3)).join('L')+'Z').join('');
+ return`<g data-seg="${String(t||'').replace(/[&<>"]/g,'')}" pointer-events="none"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.4" fill="${SEGC.bg}"/><path d="${d(P.off)}" fill="${SEGC.off}"/><path d="${d(P.on)}" fill="${SEGC.on}"/></g>`}
 const VPUI={gps8:{W:650,H:720,seg:[[115,218,254,290],[288,218,427,290],[462,218,601,290],[115,304,254,376],[288,304,427,376],[461,304,600,376]],led:{ov:[67,230],uv:[67,277],oc:[67,324],rl:[67,370]},btn:{pw:[296,453],m:[387,454],up:[478,455],dn:[569,454]},hit:{pw:[245,384,342,600],m:[342,384,433,600],up:[433,384,524,600],dn:[524,384,640,600]},br:28,lr:11,lro:19},
  /* GPS8-02: صورة المهندس أحمد مقصوصة عالجسم 596×1361. شاشة فولت فوق وشاشة أمبير تحت، بلا زر تشغيل */
  gps802:{W:596,H:1361,seg:[[220,438,476,579],[221,607,474,745]],led:{ov:[131,463],uv:[131,556],oc:[131,647],rl:[131,739]},btn:{m:[134,897],up:[302,897],dn:[469,897]},hit:{m:[25,785,218,1010],up:[218,785,386,1010],dn:[386,785,572,1010]},br:58,lr:19,red:1}};
@@ -1227,9 +1240,7 @@ function vpView(it){const st=it.vst||{},V=(SIM&&SIM.vpIn[it.id])||[],pw=V.some(v
  if(st.s==='flt'){if(st.f==='PHS'&&st.seq&&!st.t0&&!st.ok)return{top,bot:st.seq.slice(0,3),led};return{top,bot:['---','---',st.t0?pad3(cd(st.t0,ps.tr)):'---'],led}}
  return{top,bot:['0.0','0.0','0.0'],led};}
 function vpDraw(it,u){const X=x=>it.x+x/u.W*it.w,Y=y=>it.y+y/u.H*it.h,v=vpView(it),tx=[...v.top,...v.bot];let g='';if(!vp2(it)||vpPow(it))
- u.seg.forEach((r,i)=>{const w=X(r[2])-X(r[0]),h=Y(r[3])-Y(r[1]),t=tx[i]||'',fs=Math.min(h*0.96,w/Math.max(3,t.length)*(vp2(it)&&t.length>3?1.58:1.8));
-  g+=`<rect x="${X(r[0])}" y="${Y(r[1])}" width="${w}" height="${h}" rx="0.4" fill="#2a0b0b" pointer-events="none"/>`;
-  if(t)g+=`<text x="${X(r[0])+w/2}" y="${Y(r[1])+h/2+fs*0.36}" font-size="${fs}" font-family="Consolas,'DejaVu Sans Mono',monospace" font-weight="900" text-anchor="middle" fill="#ff5a4a" stroke="#ff5a4a" stroke-width="0.15" direction="ltr" pointer-events="none">${t.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</text>`});
+ u.seg.forEach((r,i)=>{g+=segDraw(tx[i]||'',X(r[0]),Y(r[1]),X(r[2])-X(r[0]),Y(r[3])-Y(r[1]))});
  Object.keys(u.led).forEach(k=>{const [x0,y0]=u.led[k];if(k==='rl'&&!u.red&&!v.led[k])g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="${X(u.lro||48)-X(0)}" fill="#5a2a22" pointer-events="none"/>`;if(v.led[k]){const [x,y]=u.led[k];g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${X(u.lr||48)-X(0)}" fill="${k==='rl'&&!u.red?'#ffb300':'#ff2a1a'}" opacity="0.95" pointer-events="none"/>`}});
  /* موديل 80A: نفس الجسم والبارامترات؛ مكتوب «80A» محل «63A» المطبوعة (متل طباعة أمبير القواطع) */
  if(vpMax(it)===80&&u===VPUI.gps8)g+=`<rect x="${X(586)}" y="${Y(531)}" width="${X(642)-X(586)}" height="${Y(559)-Y(531)}" fill="rgb(214,214,214)" pointer-events="none"/><text x="${X(637)}" y="${Y(554)}" font-size="${Y(27)-Y(0)}" font-family="Arial,'Liberation Sans',sans-serif" font-weight="700" text-anchor="end" fill="#5e5e5e" pointer-events="none">80A</text>`;
@@ -7949,7 +7960,7 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  const DU=new Map(),dataU=u=>{if(/^data:/.test(u))return u;if(!DU.has(u))DU.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((k,j)=>{const f=new FileReader();f.onload=()=>k(f.result);f.onerror=j;f.readAsDataURL(b)})).catch(()=>{DU.delete(u);return''}));return DU.get(u)};
  async function face(it){const cs=getComputedStyle(document.documentElement);let g=drawItem(it,new Set(),false),d='';svg.querySelectorAll('defs').forEach(x=>{if(!x.closest('[data-id]'))d+=x.outerHTML});
   g=(d+g).replace(/var\(--([a-z0-9-]+)\)/gi,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');const L=[...new Set([...g.matchAll(/href="([^"#][^"]*)"/g)].map(m=>m[1]))],U=new Map(await Promise.all(L.map(async u=>[u,await dataU(u.replace(/&amp;/g,'&'))])));g=g.replace(/href="([^"#][^"]*)"/g,(m,u)=>`href="${U.get(u)}"`);
-  const k=Math.min(12,1400/Math.max(it.w,it.h)),w=Math.round(it.w*k),h=Math.round(it.h*k),s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${it.x} ${it.y} ${it.w} ${it.h}">${g}</svg>`,im=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
+  const k=VPUI[(DEF[it.type]||{}).ui]?Math.min(24,2048/Math.max(it.w,it.h)):Math.min(12,1400/Math.max(it.w,it.h)),w=Math.round(it.w*k),h=Math.round(it.h*k),s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${it.x} ${it.y} ${it.w} ${it.h}">${g}</svg>`,im=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
   try{await new Promise((o,j)=>{im.onload=o;im.onerror=()=>j(Error('face '+it.type));im.src=url});await im.decode().catch(()=>{});const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);let col='#e4e6e8',ins=[0,0,0,0];
    /* لون الجسم ومكانو الحقيقي من الصورة نفسها (الفراغ الشفاف حولها مش جسم) */
    try{const p=x.getImageData(0,0,w,h).data,al=(i,j)=>p[(j*w+i)*4+3]>150,cc=i=>{let n=0;for(let j=0;j<h;j+=3)n+=al(i,j);return n*3/h},rr=j=>{let n=0;for(let i=0;i<w;i+=3)n+=al(i,j);return n*3/w};let a=0,b=w-1,t=0,u=h-1;while(a<w/3&&cc(a)<.6)a++;while(b>w*2/3&&cc(b)<.6)b--;while(t<h/3&&rr(t)<.6)t++;while(u>h*2/3&&rr(u)<.6)u--;ins=[a/k,(w-1-b)/k,t/k,(h-1-u)/k];
@@ -7958,8 +7969,12 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  const mat=(c,o)=>new X.MeshStandardMaterial({color:c,roughness:.65,...o});
  function bx(x0,x1,y0,y1,z0,z1,m,par){const b=new X.Mesh(new X.BoxGeometry(Math.max(.1,x1-x0),Math.max(.1,y1-y0),Math.max(.1,z1-z0)),m);b.position.set((x0+x1)/2,-(y0+y1)/2,(z0+z1)/2);b.castShadow=b.receiveShadow=true;(par||S).add(b);return b}
  function quad(it,y0,y1,z,m,par){const g=new X.PlaneGeometry(it.w,y1-y0),u=g.attributes.uv,a=1-(y0-it.y)/it.h,b=1-(y1-it.y)/it.h;u.setXY(0,0,a);u.setXY(1,1,a);u.setXY(2,0,b);u.setXY(3,1,b);const q=new X.Mesh(g,m);q.position.set(it.x+it.w/2,-(y0+y1)/2,z);(par||S).add(q);return q}
+ /* شاشة القطعة: مضلعات حقيقية فوق الصورة (مش بكسلات)، فبتضل حادّة مهما قرّبت. نفس أرقام 2D (33b) */
+ function screen(it,P,G){const u=VPUI[(DEF[it.type]||{}).ui];if(!u||vp2(it)&&!vpPow(it))return;const v=vpView(it),tx=[...v.top,...v.bot],A=a=>it.x+a/u.W*it.w,B=b=>it.y+b/u.H*it.h,y0=B(u.seg[0][1]),lv=P.p.find(q=>(y0-it.y)/it.h*P.h<q[1])||P.p[1],Z=zAt(P,lv[2]),put=(L,c,z)=>{const m=new X.Mesh(new X.ShapeGeometry(L.map(p=>new X.Shape(p.map(a=>new X.Vector2(a[0],-a[1]))))),new X.MeshBasicMaterial({color:c}));m.position.z=z;m.userData.seg=1;G.add(m)};
+  u.seg.forEach((r,i)=>{const x=A(r[0]),y=B(r[1]),w=A(r[2])-x,h=B(r[3])-y,q=segPoly(tx[i]||'',x,y,w,h);put([[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]],SEGC.bg,Z+.2);put(q.off,SEGC.off,Z+.26);if(q.on.length)put(q.on,SEGC.on,Z+.32)})}
  async function part(it){const P=prof(it),f=await face(it),G=new X.Group(),k=it.h/P.h,t=new X.CanvasTexture(f.c);t.colorSpace=X.SRGBColorSpace;t.anisotropy=8;const tr=P.unk?{transparent:true,opacity:.45,depthWrite:false}:{},b=mat(f.col,tr),m=new X.MeshBasicMaterial({map:t,alphaTest:.4,...(P.unk?{transparent:true,opacity:.7}:{})}),[l,r,tp,bt]=f.ins;
   P.p.forEach(([a,c,z],i)=>{const y0=it.y+a*k,y1=it.y+c*k,Z=zAt(P,z);bx(it.x+l+.15,it.x+it.w-r-.15,Math.max(y0,it.y+tp),Math.min(y1,it.y+it.h-bt),zAt(P,0)+.2,Z,b,G);quad(it,y0,y1,Z+.12,m,G)});
+  screen(it,P,G);
   const H=DEF[it.type]&&DEF[it.type].hdl;if(P.lv&&H&&!H.inv){const kh=it.h/DEF[it.type].h,hp=it.on?1:0,y0=it.y+(H.y-H.d*hp)*kh,y1=y0+H.h*kh,N=zAt(P,P.p[1][2]);bx(it.x+l+2,it.x+it.w-r-2,y0,y1,N,zAt(P,P.lv),mat('#565b61',tr),G);quad(it,y0,y1,zAt(P,P.lv)+.12,m,G)}
   G.userData={it,ex:5+Math.min(18,Math.max(tp,bt))};/* ex: لوين بيفوت السلك جوّا جسم القطعة الحقيقي (الصورة إلها حفّة فاضية) */S.add(G);bodies.push(G);return{it,P}}
  function rail(r){const m=mat('#aab2bb',{metalness:.45,roughness:.4}),h=r.h/2,c=r.y+h;/* TS35×7.5 حسب EN 60715: القاع 27 mm والحفّتين 1 mm */bx(r.x,r.x+r.w,c-13.5,c+13.5,.05,1,m);[-1,1].forEach(s=>{bx(r.x,r.x+r.w,Math.min(c+s*13.5,c+s*12.5),Math.max(c+s*13.5,c+s*12.5),0,RAIL,m);bx(r.x,r.x+r.w,Math.min(c+s*12.5,c+s*17.5),Math.max(c+s*12.5,c+s*17.5),RAIL-1,RAIL,m)})}
