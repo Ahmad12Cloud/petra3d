@@ -5816,12 +5816,13 @@ window.strokeSide=strokeSide;
  const subs=[],tell=(k,x)=>subs.forEach(f=>{try{f(k,x)}catch(e){console.error(e)}}),set=s=>{state=s;tell('state')};
  const lock=(n,f)=>navigator.locks?navigator.locks.request(n,f):f();
  /* ===== النت ===== */
- async function raw(path,o={}){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),30000);
-  try{const r=await fetch(SB.u+path,{method:o.m||(o.b?'POST':'GET'),cache:'no-store',signal:ac.signal,headers:Object.assign({apikey:SB.k},o.b?{'Content-Type':'application/json'}:{},o.t?{Authorization:'Bearer '+o.t}:{}),body:o.b?JSON.stringify(o.b):undefined}),x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}
+ let KA=false;/* وقت التسكير: الطلب بيكمّل بعد ما تنسكّر الصفحة (المتصفح بيسمح لحد 64KB) */
+ async function raw(path,o={}){const js=o.b?JSON.stringify(o.b):undefined,ka=KA&&!!js&&new Blob([js]).size<60000,ac=new AbortController(),t=setTimeout(()=>ac.abort(),30000);
+  try{const r=await fetch(SB.u+path,{method:o.m||(o.b?'POST':'GET'),cache:'no-store',signal:ac.signal,headers:Object.assign({apikey:SB.k},o.b?{'Content-Type':'application/json'}:{},o.t?{Authorization:'Bearer '+o.t}:{}),body:js,keepalive:ka}),x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}
    if(!r.ok){const e=Error(String(j&&(j.message||j.msg||j.error_description)||r.status));e.s=r.status;e.c=j&&(j.error_code||j.code)||'';throw e}return j}
   catch(e){if(e.s===undefined||e.s>=500)e.net=1;throw e}finally{clearTimeout(t)}}
  const keepS=j=>{S={a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,em:j.user.email||''};jput(SK,S);dead=false};
- const token=force=>{const old=S.a;return lock('petra-acc-tok',async()=>{const c=jget(SK);if(c&&c.uid===S.uid)S=c;if(S.a!==old&&force)return S.a;if(!force&&S.e>Date.now()+60000)return S.a;
+ const token=force=>{const old=S.a;if(!force&&S.e>Date.now()+60000)return Promise.resolve(old);return lock('petra-acc-tok',async()=>{const c=jget(SK);if(c&&c.uid===S.uid)S=c;if(S.a!==old&&force)return S.a;if(!force&&S.e>Date.now()+60000)return S.a;
   try{keepS(await raw('/auth/v1/token?grant_type=refresh_token',{b:{refresh_token:S.r}}))}catch(e){if(!e.net&&e.s!==429){dead=true;e.dead=1}else e.net=1;throw e}return S.a})};
  async function api(path,o={}){const t=await token();try{return await raw(path,Object.assign({},o,{t}))}catch(e){if(e.s!==401)throw e;return raw(path,Object.assign({},o,{t:await token(true)}))}}
  const rpc=(f,b)=>api('/rest/v1/rpc/'+f,{b}),rows=q=>api('/rest/v1/'+q);
@@ -5877,12 +5878,14 @@ window.strokeSide=strokeSide;
  /* حذف قطعة من المكتبة (الكبسة التانية «تأكيد»): بتتخبّى بالحساب، وما بتنمسح */
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#upmine [data-del]');if(!b||!M||!b.parentNode.querySelector('[data-no]'))return;M.dp[b.dataset.del]=1;msave();soon()},true);
  /* ===== المزامنة ===== */
- const hands=()=>ptr>0||Date.now()-last<1500||!!(typeof pend!=='undefined'&&pend);
+ const hands=()=>ptr>0||document.activeElement===pn||Date.now()-last<1500||!!(typeof pend!=='undefined'&&pend);
  const row=async id=>(await rows(`projects?select=id,name,rev,data,part_refs,updated_at,updated_by,device,trashed_at&id=eq.${id}`))[0];
  const info=r=>({at:r.updated_at,by:r.updated_by,dev:r.device});
+ /* وضع التشغيل (القاطع شغّال/طافي، الباب مفتوح) لكل جهاز لحالو، بقرار المهندس أحمد 2026-12-25: التعديل النازل ما بيغيّرو */
+ function keepRun(v,o){v.items.forEach(i=>{const e=o.items.find(x=>x.id===i.id&&x.type===i.type);if(e)for(const k in VOL)if(k in e)i[k]=e[k];else delete i[k];delete i.hp});if(v.cab&&o.cab)if('open'in o.cab)v.cab.open=o.cab.open;else delete v.cab.open}
  async function pull(r,old){const v=norm(r.data);if(!ok1(v))throw Error('data');const ch=await need(v,r.part_refs);persist();const s=loc();
   if(old){if(!M.p[old]||!s[old])old=null;else if(H(old,s[old])!==M.p[old].h)return fork(old,r);else if(curProj===old&&hands()){again=true;return}}
-  const cur=old&&curProj===old;let n=r.name;if(old)delete s[old];if(s[n]||M.p[n]&&n!==old)n=free(n,s);s[n]=v;try{put(s)}catch(e){full=true;return}
+  if(old)keepRun(v,s[old]);const cur=old&&curProj===old;let n=r.name;if(old)delete s[old];if(s[n]||M.p[n]&&n!==old)n=free(n,s);s[n]=v;try{put(s)}catch(e){full=true;return}
   if(old)delete M.p[old];M.p[n]=Object.assign({id:r.id,rev:r.rev,h:n===r.name&&!ch?H(n,v):''},info(r));msave();if(cur)openP(n);else refreshList()}
  /* الاتنين تغيّروا: نفس الشي = منكمّل؛ غير هيك النسختين بينحفظوا، ويلي عالشاشة بيضل عالشاشة */
  async function fork(n,r0){const r=r0&&r0.data?r0:await row(M.p[n].id);if(!r)throw Error('row');persist();const s=loc(),m=M.p[n],v=norm(r.data),l=s[n],c=hc(l),q=hc(v);
@@ -5922,10 +5925,23 @@ window.strokeSide=strokeSide;
   for(const n in M.p)if(!loc()[n]&&!seen.has(M.p[n].id)){delete M.p[n];msave()}
   if(rep){const x=rep;rep=null;M.first=1;msave();tell('first',x)}}
  async function sync(){if(!S||leaving)return;if(busy){again=true;return busy}
-  again=false;busy=(async()=>{set('run');const u=S.uid;try{await lock('petra-acc-sync',run);set(must?'must':full?'full':big.length?'big':'ok')}
+  again=false;dq=0;busy=(async()=>{set('run');const u=S.uid;try{await lock('petra-acc-sync',run);set(must?'must':full?'full':big.length?'big':again?'run':'ok')}
    catch(e){if(!S||S.uid!==u)return;set(dead||e.dead?'dead':e.net||!navigator.onLine?'off':'err');if(state==='err')console.warn('acc',e.message)}})();
   try{await busy}finally{busy=null}if(again&&S&&state!=='dead'){clearTimeout(timer);timer=setTimeout(sync,1600)}tell('done')}
- const soon=()=>{if(!S)return;clearTimeout(timer);timer=setTimeout(sync,5000)};
+ /* تعديل: بيطلع بعد 1.2 ث من آخر حركة، وبالكتير 6 ث إذا الشغل متواصل. والزر بيصير ⟳ فوراً */
+ let dq=0;const soon=()=>{if(!S)return;const t=Date.now();dq=dq||t;lp=t;if(state==='ok')set('run');clearTimeout(timer);timer=setTimeout(sync,Math.max(0,Math.min(1200,dq+6000-t)))};
+ const dirty=()=>curProj?!M.p[curProj]||H(curProj,{items,wires,wSize,cab:CAB})!==M.p[curProj].h:!!(items.length||wires.length);
+ /* شو تغيّر بالحساب؟ سؤال خفيف (رقم النسخة بس) كل 3 ث والتطبيق مفتوح، وكل 18 ث بعد 10 دقايق هدوء */
+ let lp=Date.now(),pk=false,ps='',tk=0,lo=0;
+ async function peek(){tk++;if(!S||!M||busy||again||pk||leaving||dead||must||document.hidden||!navigator.onLine||hands()||(Date.now()-Math.max(lp,last)>600000&&tk%6))return;pk=true;
+  try{const R=await rows(`projects?select=id,rev,trashed_at&owner=eq.${S.uid}&order=id`);if(!S||busy||leaving)return;const g=JSON.stringify(R);
+   if(state==='off'){if(Date.now()-lo>15000){lo=Date.now();sync()}return}
+   const df=R.some(r=>{const n=nameOf(r.id),m=n&&M.p[n];return r.trashed_at?!!m:!m||m.rev!==r.rev});if(df&&g!==ps){ps=g;lp=Date.now();sync()}}catch(e){}finally{pk=false}}
+ setInterval(peek,3000);
+ /* التطبيق عم ينسكّر أو ينخفى وفي تعديل ما طلع: المشروع المفتوح بيطلع فوراً، بطلب واحد */
+ function flush(){if(!S||!M||busy||leaving||dead||must||!navigator.onLine)return;persist();const n=curProj,m=n&&M.p[n];if(!m||m.t||!m.rev||!dirty()||items.some(i=>isU(i.type)&&part(i.type)&&(!M.parts[i.type]||M.parts[i.type].h!==ph(part(i.type)))))return;
+  clearTimeout(timer);dq=0;KA=true;const b=busy=(async()=>{set('run');try{await push(n);set('ok')}catch(e){set(dead||e.dead?'dead':e.net?'off':'err')}})();KA=false;b.then(()=>{busy=null;if(again&&S)sync()})}
+ addEventListener('pagehide',flush);
  /* شو ما انحفظ بالحساب لسا */
  function left(){if(!S)return[];if(!M)mload();persist();const s=loc(),l=Object.keys(s).filter(n=>!blank(n,s[n])&&(!M.p[n]||!M.p[n].rev||H(n,s[n])!==M.p[n].h));if(!curProj&&items.length)l.push(T('الرسمة المفتوحة','The open drawing'));
   PT().mem.forEach(p=>{if(!M.parts[p.id]||M.parts[p.id].h!==ph(p))l.push(p.name||p.id)});return l}
@@ -5962,9 +5978,9 @@ window.strokeSide=strokeSide;
   copy:n=>{persist();const s=loc(),c=free(n+' ('+T('نسخة','copy')+')',s);s[c]=JSON.parse(JSON.stringify(s[n]));try{put(s)}catch(e){return null}refreshList();if(S)sync();return c}};
  /* ===== إيمتى ===== */
  addEventListener('pointerdown',()=>{ptr=1;last=Date.now()},true);['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>{ptr=0;last=Date.now()},true));
- let hl='';setInterval(()=>{if(!S||!M||busy||leaving||document.hidden)return;const q=(curProj||'')+hash(canon([items,wires,wSize||null,CAB||null]));if(q!==hl){const f=hl;hl=q;/* أول نظرة بعد الفتح أو الدخول: إذا انعمل تعديل قبلها، بدو حفظ كمان */if(f||left().length)soon()}},2500);
+ let hl='';setInterval(()=>{if(!S||!M||busy||leaving||document.hidden)return;const q=(curProj||'')+hash(canon([items,wires,wSize||null,CAB||null]));if(q!==hl){const f=hl;hl=q;/* أول نظرة بعد الفتح أو الدخول: إذا انعمل تعديل قبلها، بدو حفظ كمان */if(f?dirty():left().length)soon()}},800);
  setInterval(()=>{if(S&&!document.hidden&&!hands())sync()},60000);
- document.addEventListener('visibilitychange',()=>{if(S)sync()});addEventListener('online',()=>{if(S)sync()});addEventListener('offline',()=>{if(S)set('off')});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();if(S)sync()});addEventListener('online',()=>{if(S)sync()});addEventListener('offline',()=>{if(S)set('off')});
  /* نافذة تانية مفتوحة: خروج أو دخول هونيك بينطبق هون */
  addEventListener('storage',e=>{if(leaving)return;if(e.key===SK){const c=jget(SK);if(S&&!c){leaving=true;items=[];wires=[];curProj='';setCab(null);document.getElementById('pname').value='';lastSer=autoSer();location.reload()}else if(c&&(!S||S.uid!==c.uid))location.reload();else S=c}else if(S&&e.key===mk()&&e.newValue){const c=jget(mk());if(c)M=Object.assign({p:{},parts:{},dp:{},names:{}},c)}});
  if(S){mload();document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(sync,300)):setTimeout(sync,300)}
@@ -6027,7 +6043,7 @@ window.strokeSide=strokeSide;
  const who=i=>[tm(i.at),B(A.names()[i.by]||'؟'),dev(i.dev)].join(T('، ',', '));
  const ST=()=>({run:['⟳ '+T('جارٍ الحفظ…','Saving…'),''],ok:['✓ '+T('تم حفظ جميع التغييرات','All changes saved'),'ok'],off:['✓ '+T('تم الحفظ على الجهاز، وستتم المزامنة عند عودة الاتصال','Saved on this device; it will sync when you are back online'),''],dead:['⟳ '+T('تم الحفظ على الجهاز. سجّل الدخول لمتابعة المزامنة','Saved on this device. Sign in to continue syncing'),''],full:['⚠ '+T('ذاكرة الجهاز ممتلئة. تعذّر حفظ بعض المشاريع','Device storage is full. Some projects could not be saved'),'wn'],big:['⚠ '+T('حجم المشروع يتجاوز الحد المسموح، وهو محفوظ على الجهاز فقط: ','Project exceeds the size limit and is saved on this device only: ')+A.big().join('، '),'wn'],err:['⟳ '+T('تم الحفظ على الجهاز. تعذّر الاتصال بالحساب، وستُعاد المحاولة تلقائيًا','Saved on this device. The account could not be reached; retrying automatically'),''],must:['',''],out:['','']}[A.state()]);
  const pill=()=>{const s=ST();return s[0]?`<span class="st ${s[1]}" id="acst">${X(s[0])}</span>`:''};
- const paint=()=>{const u=A.user(),s=A.state(),bad=!!window.__svBad||s==='full'||s==='big',t=u?(bad?'⚠ ':s==='ok'?'✓ ':'⟳ ')+T('مشاريعي','My projects'):'👤 '+T('دخول','Sign in');if(b.textContent!==t)b.textContent=t;b.title=u?ST()[0]:'';b.classList.toggle('wn',!!u&&bad);const e=q('#acst');if(e){const v=ST();e.className='st '+v[1];if(e.textContent!==v[0])e.textContent=v[0]}};
+ const paint=()=>{const u=A.user(),s=A.state(),bad=!!window.__svBad||s==='full'||s==='big',t=u?(bad||s==='off'?'⚠ ':s==='ok'?'✓ ':'⟳ ')+T('مشاريعي','My projects'):'👤 '+T('دخول','Sign in');if(b.textContent!==t)b.textContent=t;b.title=u?ST()[0]:'';b.classList.toggle('wn',!!u&&bad);const e=q('#acst');if(e){const v=ST();e.className='st '+v[1];if(e.textContent!==v[0])e.textContent=v[0]}};
  A.paint=paint;const top=(l,back)=>`<div class="top"><img src="${Bd.logo}" alt=""><b>${X(Bd.name)}</b><i>${l}</i><span class="sp"></span><button data-k="${back||'x'}">${back?T('رجوع','Back'):T('الرسمة','Drawing')} ${T('←','→')}</button><button class="av" data-k="menu" aria-label="${T('قائمة الحساب','Account menu')}">${X((A.user().name||A.user().em||'؟').trim()[0]||'؟')}</button></div>`;
  const eye='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
  const pw=(id,l,ac)=>`<span class="pw"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${l}" aria-label="${l}" required><button type="button" data-k="eye" aria-label="${T('إظهار كلمة السر','Show password')}">${eye}</button></span>`;
@@ -7524,10 +7540,16 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 #shortbar .r{display:flex;gap:10px;align-items:center}#shortbar .r i{font-style:normal;color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700;flex:none}#shortbar small{display:block;font-size:var(--fn);color:#4b5666}
 #shortbar .p{background:#f3f5f8;border-radius:10px;padding:8px 10px;font-size:var(--fn);direction:ltr;text-align:center;overflow-wrap:anywhere}#shortbar .p b{color:#c62828}#shortbar p{margin:0;font-size:var(--fn)}
 #shortbar button{border:0;border-radius:10px;padding:9px 14px;font:700 var(--fb)/1.5 var(--ff);background:#e4e8ed;color:#1b2430}#shortbar .f .m{background:#0b57d0;color:#fff}
+#shortbar .h .mn{font-size:var(--ft);line-height:1;margin:0}#shortbar.min{width:max-content;max-width:calc(100vw - 8px)}#shortbar.min .c,#shortbar.min .gz{display:none}
+#shortbar .c{box-sizing:border-box;align-content:start}#shortbar .f{padding-inline-end:36px}#shortbar .gz{display:block;position:sticky;bottom:0;width:44px;height:44px;margin:-44px 0 0;margin-inline-start:auto;padding:0;background:none;border-radius:0;cursor:nesw-resize;touch-action:none}html[lang=en] #shortbar .gz{cursor:nwse-resize;transform:scaleX(-1)}#shortbar .gz svg{display:block;width:44px;height:44px}
 @media(max-width:600px){#shortbar .pw{display:none}}@media print{#shortbar{display:none!important}}
 </style>
 <script type="text/plain" id="scwords">
 ⚡ قصر بين {} و{} ⇒ ⚡ Short circuit between {} and {}
+⚡ قصر {} ⇒ ⚡ Short {}
+طيّ البطاقة ⇒ Collapse the card
+فتح البطاقة ⇒ Expand the card
+تغيير حجم البطاقة ⇒ Resize the card
 ⚡ قصر بين {} و{} و{} ⇒ ⚡ Short circuit between {}, {} and {}
 ⚡ قصر بين {} و{} و{} و{} ⇒ ⚡ Short circuit between {}, {}, {} and {}
 ✓ زال القصر ⇒ ✓ Short circuit cleared
@@ -7591,20 +7613,30 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
   for(const x of ax(X0,X1))for(const y of ax(Y0,Y1)){let c=Math.min(x-X0,Math.max(0,X1-x))*8+Math.abs(y-(Y0+Math.max(Y0,Y1))/2)*2;for(const o of O){const a=Math.min(x+w+8,o[2])-Math.max(x-8,o[0]),b=Math.min(y+h+8,o[3])-Math.max(y-8,o[1]);if(a>0&&b>0)c+=a*b*o[4]}for(const q of pin)if(q[0]>x-46&&q[0]<x+w+46&&q[1]>y-46&&q[1]<y+h+46)c+=1e7;if(!best||c<best[0])best=[c,x,y]}
   put(best[1],best[2])}
  function put(x,y){B.style.left=Math.max(4,Math.min(innerWidth-B.offsetWidth-4,x))+'px';B.style.top=Math.max(4,Math.min(innerHeight-B.offsetHeight-4,y))+'px'}
- function init(click){B=document.createElement('div');B.id='shortbar';B.setAttribute('role','alert');document.body.appendChild(B);B.onclick=click;let d=null;
+ /* الحجم (موكاب short_card_resize_v2): الزاوية الزرقا بتغيّر العرض والارتفاع، والخط بيضل بحجمو والباقي بيتمرّر. «–» بتطوي للعنوان. الحجم محفوظ عالجهاز */
+ let SZ=null,min=false;try{SZ=JSON.parse(localStorage.getItem('petra-scard')||'null')}catch(e){}if(!SZ||!(SZ.w>0&&SZ.h>0))SZ=null;
+ const hh=()=>B.querySelector('.h').offsetHeight,cap=()=>Math.min(SZ.h,innerHeight-8);
+ function size(ok){const c=B.querySelector('.c'),s=B.style;s.width=s.height=s.maxHeight='';if(c)c.style.minHeight='';if(min||ok||!SZ)return;s.width=Math.min(SZ.w,innerWidth-8)+'px';if(SZ.k===B._z){s.maxHeight=s.height=cap()+'px';if(c)c.style.minHeight=B.clientHeight-hh()+'px'}else s.maxHeight=Math.max(cap(),hh()+70)+'px'}
+ function grip(e,g){const r=B.getBoundingClientRect(),en=document.documentElement.lang==='en',ox=e.clientX-(en?r.right:r.left),oy=e.clientY-r.bottom,id=e.pointerId;try{g.setPointerCapture(id)}catch(_){}
+  const mv=v=>{if(v.pointerId!==id)return;moved=true;const x=v.clientX-ox,w=Math.max(220,Math.min(en?innerWidth-4-r.left:r.right-4,en?x-r.left:r.right-x));SZ={w,h:Math.max(hh()+70,Math.min(innerHeight-4-r.top,v.clientY-oy-r.top)),k:B._z};size();B.style.left=(en?r.left:r.right-w)+'px';B.style.top=r.top+'px'},
+   up=v=>{if(v.pointerId!==id)return;['pointermove','pointerup','pointercancel'].forEach((k,i)=>g.removeEventListener(k,i?up:mv));try{localStorage.setItem('petra-scard',JSON.stringify(SZ))}catch(_){}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);e.preventDefault()}
+ function init(click){B=document.createElement('div');B.id='shortbar';B.setAttribute('role','alert');document.body.appendChild(B);B.onclick=e=>{if(e.target.closest('[data-z=min]')){min=!min;B._h='';const r=B.getBoundingClientRect(),rt=document.documentElement.lang!=='en';B._again();if(rt)put(r.right-B.offsetWidth,r.top);moved=true;return}click(e)};let d=null;
+  B.addEventListener('pointerdown',e=>{const g=e.target.closest('.gz');if(g&&!(e.pointerType==='mouse'&&e.button))grip(e,g)});
   B.addEventListener('pointerdown',e=>{if(!e.target.closest('.h')||e.target.closest('button')||(e.pointerType==='mouse'&&e.button))return;const r=B.getBoundingClientRect();d=[e.clientX-r.left,e.clientY-r.top,e.pointerId];try{B.setPointerCapture(e.pointerId)}catch(_){}B.classList.add('drag');e.preventDefault()});
   B.addEventListener('pointermove',e=>{if(d&&e.pointerId===d[2]){moved=true;put(e.clientX-d[0],e.clientY-d[1])}});['pointerup','pointercancel'].forEach(k=>B.addEventListener(k,()=>{d=null;B.classList.remove('drag')}));
   const fit=()=>{if(B.style.display==='block')put(parseFloat(B.style.left),parseFloat(B.style.top))};addEventListener('resize',fit);/* الترجمة بتكبّرها بعد ما تنرسم */new ResizeObserver(fit).observe(B)}
- function card(TR,click){if(!B)init(click);if(!TR){B.style.display='none';moved=false;B._h=B._k='';return}
+ function card(TR,click){if(!B)init(click);B._again=()=>card(TR,click);if(!TR){B.style.display='none';moved=false;min=false;B._h=B._k='';return}
   TG=window.__tags();const n=TR.ids.length,p=TR.p,at=TR.at,Q=TR.ids.map(i=>(TG[i]||'').replace(/^-/,'')).join('، '),chip=s=>s?`<span>${s}</span>`:'',pt=(c,k,s,t)=>`<div class="r"><i style="background:${c}">${k}</i><span><small>${s} ${I(E(wn(at.w)))}</small><b>${name(t)}</b></span></div>`,b=(k,s,m)=>`<button type="button" data-s="${k}"${m?' class="m"':''}>${s}</button>`;
-  B.className=TR.ok?'ok':'';let h=`<div class="h"><em aria-hidden="true">⠿</em><span>${TR.ok?'✓ زال القصر':'⚡ قصر بين '+p.map(I).join(' و')}</span><button type="button" data-s="x" aria-label="سكّر">✕</button></div>`,c='';
+  if(TR.ok)min=false;B.className=TR.ok?'ok':min?'min':'';let h=`<div class="h"><em aria-hidden="true">⠿</em><span>${TR.ok?'✓ زال القصر':min?'⚡ قصر '+I(p.join('-')):'⚡ قصر بين '+p.map(I).join(' و')}</span>${TR.ok?'':`<button type="button" class="mn" data-z="min" aria-label="${min?'فتح البطاقة':'طيّ البطاقة'}">${min?'▢':'–'}</button>`}<button type="button" data-s="x" aria-label="سكّر">✕</button></div>`,c='';
   if(TR.ok)c=n?'<div>أعد تشغيل القاطع.</div>':'';
   else{c=`<div class="s">${chip(TR.np?'لا يوجد قاطع يحمي هذه الدائرة.':(n>1?'فصلت القواطع ':'فصل القاطع ')+I(E(Q)))}${chip(volts(TR.tr))}</div>`;
    if(at){c+=pt('#1b7a3d',1,'بداية السلك',at.w.a)+pt('#1565c0',2,'نهاية السلك',at.w.b);if(TR.tr)c+=`<div class="pw"><small>مسار القصر</small><div class="p">${txt(cut(TR.tr.q,TR.ids,at.w))}</div></div>`}
    else if(TR.miss)c+='<p>تعذّر تحديد السلك الذي أكمل القصر.</p>';
    if(TR.why)c+=`<p>${p.includes('N')?'اتصل الفاز بالنيوترال':'اتصل فازان مختلفان'} مباشرة من دون حمل بينهما، فيرتفع التيار كثيرًا وتسخن الأسلاك إلى درجة خطرة.</p><p>${TR.np?'لذلك يجب وضع قاطع في بداية الدائرة.':`يفصل القاطع لحماية الأسلاك. تتبع سرعة الفصل في الواقع تيار القصر ومنحنى القاطع ${I('B/C/D')}.`}</p>`;
    c+=`<div class="f">${at?b('why','سبب القصر',1)+b('mid','توسيط القصر'):b('where','موقع القصر',1)+b('why','سبب القصر')}</div>`}
-  h+=c&&`<div class="c">${c}</div>`;if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block';
+  h+=c&&`<div class="c">${c}</div>`;if(!TR.ok)h+='<button type="button" class="gz" data-z="size" aria-label="تغيير حجم البطاقة"><svg viewBox="0 0 44 44"><path d="M0 8V44H36Z" fill="#0b57d0"/><path d="M7 30v8h8M7 38l11-11" fill="none" stroke="#fff" stroke-width="2"/></svg></button>';
+  B._z=(at?'at':'new')+(TR.why?'w':'');const nw=B._h!==h;if(nw)B.innerHTML=B._h=h;B.style.display='block';if(nw)size(TR.ok);
   /* بتختار محلها أول ما تفتح ولما ينكشف المكان بس. بعد ما تنسحب بإيدو بتضل محل ما حطها */
   const k=TR.ok?B._k:(at?'at'+at.w.id:'new');if(k!==B._k&&!moved)place(TR);else put(parseFloat(B.style.left)||10,parseFloat(B.style.top)||70);B._k=k}
  function draw(TR){let h=TR.ids.map(byId).filter(b=>b&&!b.on).map(b=>`<rect x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.6"/>`).join('');
