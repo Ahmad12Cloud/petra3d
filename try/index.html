@@ -4573,7 +4573,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  setTimeout(warm,9000);
 })();
 </script>
-<!-- UPDPOLL: التطبيق المفتوح بيسأل كل دقيقة عن نسخة جديدة. السؤال خفيف (تاريخ النسخة بس، HEAD)، وما بينزّل شي إلا إذا في جديد؛ وقتها بينزل بالخلفية وبيطلع «تحديث متوفر» والنسخة جاهزة. ما بيعيد فتح التطبيق لحالو. فحص upq.js -->
+<!-- UPDPOLL: التطبيق المفتوح بيسأل كل دقيقة عن نسخة جديدة. السؤال خفيف (تاريخ النسخة بس، HEAD)، وما بينزّل شي إلا إذا في جديد؛ وقتها بينزل بالخلفية وبيطلع «متوفر تحديث» والنسخة جاهزة. ما بيعيد فتح التطبيق لحالو. فحص upq.js -->
 <script>
 (function(){if(!window.__updOld)return;const sw=navigator.serviceWorker,mine=Date.parse(document.lastModified)||0;let bz=false,told=false;
  async function ask(){if(bz||told||document.hidden||!navigator.onLine||!sw.controller||!mine)return;bz=true;
@@ -7906,7 +7906,7 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
 📲 تثبيت التطبيق ⇒ 📲 Install app
 🔄 تحديث ⇒ 🔄 Update
 🔄 تثبيت وتحديث ⇒ 🔄 Install and update
-🔄 تحديث متوفر ⇒ 🔄 Update available
+🔄 متوفر تحديث ⇒ 🔄 Update available
 ⏳ جارٍ التحقق… ⇒ ⏳ Checking…
 ⏳ جارٍ التحديث… ⇒ ⏳ Updating…
 هل تريد تثبيت التطبيق على هذا الجهاز؟ ⇒ Install the app on this device?
@@ -7928,7 +7928,7 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
  const mq=q=>matchMedia(q).matches,alone=()=>mq('(display-mode: standalone)')||navigator.standalone===true,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
  let ask=null,done=false,nw=false,bz='';
  const inst=()=>!done&&!alone()&&!nw&&(!!ask||ios);
- const paint=()=>{const t=bz||(nw?'🔄 تحديث متوفر':inst()?'📲 تثبيت التطبيق':'🔄 تحديث');if(b.dataset.s!==t){b.dataset.s=t;b.textContent=t}b.className=bz?'bz':nw?'nw':inst()?'in':''};paint();
+ const paint=()=>{const t=bz||(nw?'🔄 متوفر تحديث':inst()?'📲 تثبيت التطبيق':'🔄 تحديث');if(b.dataset.s!==t){b.dataset.s=t;b.textContent=t}b.className=bz?'bz':nw?'nw':inst()?'in':''};paint();
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;paint()});
  window.addEventListener('appinstalled',()=>{done=true;ask=null;paint();toast('ثُبّت التطبيق على هذا الجهاز.')});
  const sw=navigator.serviceWorker;if(sw)sw.addEventListener('message',e=>{if(e.data==='petra-new'){nw=true;paint()}});
@@ -7947,7 +7947,7 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
   if(b.parentNode!==TB.r1)TB.put(b,TB.r1);const a=mq('(min-width:760px)')?g:document.getElementById('svf');if(a&&a.parentNode===TB.r1)a.after(b);const t=s();t.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(t));localStorage.setItem('petra-tb-ug','1')}catch(e){}});
 })();
 </script>
-<!-- UPDFLASH: في نسخة جديدة ← زر «تحديث متوفر» بيومض برتقالي لحالو (مرة بالثانية)، وبيضل مبيّن مهما انسحب الشريط. بلا تحديث ما بيتغيّر شي. موكاب update_glow_v1، والوميض بطلب المهندس أحمد 2026-12-25. فحص ufl.js -->
+<!-- UPDFLASH: في نسخة جديدة ← زر «متوفر تحديث» بيومض برتقالي لحالو (مرة بالثانية)، وبيضل مبيّن مهما انسحب الشريط. بلا تحديث ما بيتغيّر شي. موكاب update_glow_v1، والوميض بطلب المهندس أحمد 2026-12-25. فحص ufl.js -->
 <style>
 @keyframes ugflash{0%,49%{background-color:#f57c00;box-shadow:0 0 0 3px #f57c0066,0 0 14px #f57c00}50%,100%{background-color:#fff;box-shadow:none}}
 #ugb.nw{color:#1c1d21;border-color:#f57c00;background:#f57c00;position:sticky;inset-inline:0;z-index:3;animation:ugflash 1s linear infinite}
@@ -8303,6 +8303,34 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  const step=d=>{const r=__vw3.bend(id),o=r&&r[end];if(!o)return;__vw3.setF(id,end,Math.max(1,Math.min(o.mx,Math.round(o.F)+d)));paint()};
  Object.assign(V.act,{bx:hide,ba:()=>{end='a';paint()},bb:()=>{end='b';paint()},'b-':()=>step(-1),'b+':()=>step(1)});
  window.__vwbend={el:K,tap,hide,show:(i,e)=>{id=i;end=e||'a';paint()}};
+})();
+</script>
+<!-- WIRETAGS3D: رقم السلك ومقاسو (mm²) بالـ 3D، عند الطرفين، متل ملصق ملفوف عالسلك نفسو وبعرضو. بيتبعوا زرّي «أرقام» و«مقاسات». الملصق ما بياخد اللمس: الكبسة عليه = كبسة عالسلك. موكاب wire_labels_3d_v1، بموافقة المهندس أحمد 2026-12-25. فحص wt3.js -->
+<script>
+(function(){const V=window.__vw3;if(!V)return;const PX=96,ARC=Math.PI*2/3;let TX=new Map();
+ /* الكتابة 3 مرات حوالين السلك (كل 120°)، فبتضل وحدة منها مبيّنة من أي جهة */
+ function tex(X,n,g){const k=n+'|'+g;if(TX.has(k))return TX.get(k);const c=document.createElement('canvas'),x=c.getContext('2d'),f=getComputedStyle(document.documentElement).getPropertyValue('--ff')||'sans-serif',F1='700 82px '+f,F2='700 44px '+f;x.font=F1;const a=n?x.measureText(n).width:0;x.font=F2;const b=g?x.measureText(g).width:0,gap=a&&b?16:0,w=Math.ceil(a+b+gap+44);c.width=w;c.height=PX;
+  x.fillStyle='#fff';x.fillRect(0,0,w,PX);x.fillStyle='#0b2a5b';x.textBaseline='alphabetic';x.direction='ltr';if(n){x.font=F1;x.fillText(n,22,PX/2+29)}if(g){x.font=F2;x.fillText(g,22+a+gap,PX/2+(n?29:16))}
+  const t=new X.CanvasTexture(c);t.colorSpace=X.SRGBColorSpace;t.wrapT=X.RepeatWrapping;t.anisotropy=8;const o={t,w};TX.set(k,o);return o}
+ function sleeve(X,P,L,s0,len,r,T){const N=Math.max(4,Math.ceil(len/1.2)),M=24,z=new X.Vector3(0,0,1),p=[],n=[],uv=[],ix=[],a=P.getPointAt(s0/L),b=P.getPointAt((s0+len)/L),d=b.clone().sub(a),rev=Math.abs(d.y)>Math.abs(d.x)?d.y<0:d.x<0;
+  for(let i=0;i<=N;i++){const s=(s0+len*i/N)/L,c=P.getPointAt(s),t=P.getTangentAt(s);if(rev)t.negate();let f=z.clone().addScaledVector(t,-z.dot(t));if(f.lengthSq()<1e-4)f.set(0,1,0).addScaledVector(t,-t.y);f.normalize();const u=f.clone().cross(t);
+   for(let j=0;j<=M;j++){const q=-Math.PI+2*Math.PI*j/M,e=f.clone().multiplyScalar(Math.cos(q)).addScaledVector(u,Math.sin(q));p.push(c.x+e.x*r,c.y+e.y*r,c.z+e.z*r);n.push(e.x,e.y,e.z);uv.push(rev?1-i/N:i/N,.5+q/ARC);if(i<N&&j<M){const k=i*(M+1)+j;ix.push(k,k+1,k+M+1,k+1,k+M+2,k+M+1)}}}
+  const g=new X.BufferGeometry();g.setAttribute('position',new X.Float32BufferAttribute(p,3));g.setAttribute('normal',new X.Float32BufferAttribute(n,3));g.setAttribute('uv',new X.Float32BufferAttribute(uv,2));g.setIndex(ix);
+  return new X.Mesh(g,new X.MeshStandardMaterial({map:T.t,roughness:.6,side:X.DoubleSide}))}
+ const off=S=>id=>S.children.filter(o=>o.userData.vt!=null&&(id==null||o.userData.vt===id)).forEach(o=>{S.remove(o);o.geometry.dispose();o.material.dispose()});
+ function tag(w){const{X,S}=V.three(),m=S&&V.mesh(w.id);if(!m)return;const P=m.geometry.parameters.path,L=P.getLength(),od=odOf(w),r=od/2+.12,n=window.WNUM!==false&&w.num!=null?String(w.num):'',g=window.WGAU!==false&&w.g?w.g+' mm²':'';if(!n&&!g)return;
+  const T=tex(X,n,g),len=T.w/PX*ARC*r,own=t=>items.find(i=>i.id===parseInt(t,10)),
+   /* من وين بيبيّن السلك: بعد حفّة قطعتو */out=(t,v)=>{const i=own(t);if(!i)return 1;let s=0;for(;s<L/2;s+=.5){const q=P.getPointAt((v?L-s:s)/L),y=-q.y;if(q.x<i.x||q.x>i.x+i.w||y<i.y||y>i.y+i.h)break}return s+.8};
+  /* أول محل فاضي بعد القطعة وقبل المجرى: الملصق ما بيدخل بسلك تاني (الفرع بيمشي لازق جنب سلكو أول شي) */
+  const a=out(w.a,0),b=out(w.b,1),duct=q=>items.some(i=>(i.type==='duct'||i.type==='vduct')&&q.x>i.x&&q.x<i.x+i.w&&-q.y>i.y&&-q.y<i.y+i.h),
+   spot=(e,v,max)=>{let bs=e,bd=-1e9;const c=P.getPointAt((v?L-e:e)/L),near=NB.filter(o=>o.id!==w.id).map(o=>({r:o.r,p:o.p.filter(q=>q.distanceTo(c)<95)})).filter(o=>o.p.length);for(let s=e+4;s<=Math.min(e+60,max);s+=1){let d=1e9,k=0;for(let i=0;i<=8;i++){const q=P.getPointAt((v?L-s-len*i/8:s+len*i/8)/L);if(i===8&&duct(q))k=1;for(const o of near)for(const t of o.p){const x=t.distanceTo(q)-r-o.r;if(x<d)d=x}}if(k)break;if(d>bd+.05){bd=d;bs=s}if(d>=.1)return s}return bs},
+   put=s=>{const k=sleeve(X,P,L,Math.max(0,Math.min(L-len,s)),len,r,T);k.userData={mk:true,vt:w.id,s,len,L,txt:n+'|'+g};S.add(k)};
+  if(L<len)return;if(L-a-b<len*2+10)put(a+(L-a-b-len)/2);else{const h=(L-a-b)/2;put(spot(a,0,a+h-len));put(L-spot(b,1,b+h-len)-len)}}
+ let NB=[];const load=()=>{NB=wires.map(w=>{const m=V.mesh(w.id);if(!m)return null;const P=m.geometry.parameters.path,L=P.getLength(),p=[];for(let s=0;s<=L;s+=1.5)if(s<110||L-s<110)p.push(P.getPointAt(s/L));return{id:w.id,r:odOf(w)/2,p}}).filter(Boolean)};
+ function all(){const{S}=V.three();if(!S)return;off(S)();load();wires.forEach(w=>{try{tag(w)}catch(e){window.__vwErr=(window.__vwErr||'')+' vt'+w.id+' '+e.message}});V.draw()}
+ const o0=V.open;V.open=async function(){TX=new Map();const r=await o0.apply(this,arguments);if(!r&&V.ready())all();return r};
+ const f0=V.setF;V.setF=function(id){f0.apply(this,arguments);const{S}=V.three(),w=wires.find(q=>q.id===id);if(S&&w){off(S)(id);load();tag(w);V.draw()}};
+ V.tags=()=>{const{S}=V.three();return S?S.children.filter(o=>o.userData.vt!=null).map(o=>({...o.userData})):[]};
 })();
 </script>
 <!-- LANGEN: زر «EN / عربي» (موكاب lang_v1، بموافقة المهندس أحمد 2026-12-24). العربي = التطبيق متل ما هو بلا أي شغل زيادة. EN: كل نص عربي بيطلع عالشاشة بيتبدّل من لائحة 86y، بلا لمس باقي الملفات. ما بيلمس: الطباعة #prt (أصلاً باللغتين)، نص المستخدم (bdi، ملاحظات، ستيكرات، أسماء) -->
