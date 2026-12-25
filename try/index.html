@@ -4543,8 +4543,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  function got(){fresh=true;if(!used&&Date.now()-t0<15000&&calm()&&may())go();else bar.style.display='flex'}
  navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='petra-new')got()});
  navigator.serviceWorker.register('./sw.js').then(function(reg){return reg.update()}).catch(function(){});
- function check(){var c=navigator.serviceWorker.controller;if(c)c.postMessage('petra-check')}
- document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();return}if(fresh&&Date.now()-hid>6e4&&calm()&&may())go();else check()});
+ /* الشاشة المفتوحة أقدم من المحفوظ؟ (نزل الجديد بصمت والتطبيق مفتوح): نفس طريق رسالة «نسخة جديدة». بلا تاريخ من السيرفر = هلّق، فما في إنذار كاذب */
+ var mine=Date.parse(document.lastModified)||0;window.__updOld=function(k){return !!(k&&mine&&k-mine>2000)};
+ function check(){var c=navigator.serviceWorker.controller;if(!c)return;var m=new MessageChannel();m.port1.onmessage=function(e){m.port1.close();if(!fresh&&e.data&&__updOld(e.data.k))navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:'petra-new'}))};c.postMessage('petra-check',[m.port2])}
+ setTimeout(check,4000);
+ document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();return}var far=Date.now()-hid>6e4;if(fresh&&far&&calm()&&may())go();else{if(far){t0=Date.now();used=false}check()}});
  setInterval(check,10*60*1000);
  /* بعد ما يهدا التطبيق: صور كل القطع بتنزل بالخلفية (مرة وحدة، حوالي 2.5 MB)، لحتى القطعة تطلع دغري وتشتغل بلا نت. مع «توفير البيانات» ما بتنزل */
  function warm(){var c=navigator.connection;if(!navigator.onLine||c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;var L={},k,d,n;for(k in DEF){d=DEF[k];n=/^([\w.-]+)\.(png|jpe?g)$/.exec(d&&(d.img||d.src)||'');if(n){L['w/'+n[1]+'.webp']=1;L['th/'+n[1]+'.webp']=1}}['contactor_front','relay_front','knob1','knob2'].forEach(function(n){L['w/'+n+'.webp']=1});
@@ -7821,7 +7824,7 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
  D.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.u;if(k==='ok'&&ask){const a=ask;ask=null;shut();a.prompt();Promise.resolve(a.userChoice).then(r=>{if(r&&r.outcome==='accepted')done=true;paint()},paint)}else if(k==='no'||e.target===D)shut()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on')){shut();e.stopImmediatePropagation()}},true);
  /* الـ Service Worker بيقارن مع النت وبيجاوب: new / same / err */
- const query=()=>new Promise(ok=>{const c=sw&&sw.controller;if(!c)return ok({s:'err'});const m=new MessageChannel(),t=setTimeout(()=>ok({s:'err'}),20000);m.port1.onmessage=e=>{clearTimeout(t);ok(e.data||{s:'err'})};c.postMessage('petra-check',[m.port2])});
+ const query=()=>new Promise(ok=>{const c=sw&&sw.controller;if(!c)return ok({s:'err'});const m=new MessageChannel(),t=setTimeout(()=>ok({s:'err'}),20000);m.port1.onmessage=e=>{clearTimeout(t);const r=e.data||{s:'err'};if(window.__updOld&&__updOld(r.k))r.s='new';ok(r)};c.postMessage('petra-check',[m.port2])});
  const day=m=>{const d=new Date(m),z=n=>String(n).padStart(2,'0');return`\u2066${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\u2069`};
  const upd=()=>{bz='⏳ جارٍ التحديث…';paint();setTimeout(()=>document.getElementById('pwaupb').click(),250)};/* نفس زر الشريط التحتاني: بيحفظ الشغل وبيرجع لنفس المشروع */
  b.onclick=async()=>{if(bz)return;if(nw)return upd();if(inst())return dlg();if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت.');
