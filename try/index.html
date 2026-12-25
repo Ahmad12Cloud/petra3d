@@ -5938,7 +5938,7 @@ window.strokeSide=strokeSide;
   copy:n=>{persist();const s=loc(),c=free(n+' ('+T('نسخة','copy')+')',s);s[c]=JSON.parse(JSON.stringify(s[n]));try{put(s)}catch(e){return null}refreshList();if(S)sync();return c}};
  /* ===== إيمتى ===== */
  addEventListener('pointerdown',()=>{ptr=1;last=Date.now()},true);['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>{ptr=0;last=Date.now()},true));
- let hl='';setInterval(()=>{if(!S||!M||busy||leaving||document.hidden)return;const q=(curProj||'')+hash(canon([items,wires,wSize||null,CAB||null]));if(q!==hl){const f=hl;hl=q;if(f)soon()}},2500);
+ let hl='';setInterval(()=>{if(!S||!M||busy||leaving||document.hidden)return;const q=(curProj||'')+hash(canon([items,wires,wSize||null,CAB||null]));if(q!==hl){const f=hl;hl=q;/* أول نظرة بعد الفتح أو الدخول: إذا انعمل تعديل قبلها، بدو حفظ كمان */if(f||left().length)soon()}},2500);
  setInterval(()=>{if(S&&!document.hidden&&!hands())sync()},60000);
  document.addEventListener('visibilitychange',()=>{if(S)sync()});addEventListener('online',()=>{if(S)sync()});addEventListener('offline',()=>{if(S)set('off')});
  /* نافذة تانية مفتوحة: خروج أو دخول هونيك بينطبق هون */
