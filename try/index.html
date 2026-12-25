@@ -278,6 +278,10 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
 <div id="ghost"></div>
 
 <script>
+/* VIEWLOCK: قفل «مشاهدة العمل» (86y8). أول ملف بالكود عن قصد: كل لمسة وكبسة وزر كيبورد بتوصل لهون قبل أي شي تاني بالتطبيق.
+   والمشاهدة مفتوحة ما بيوصل للتطبيق ولا حدث: بيروح للمشاهدة بس. فشو ما انكبس، الشغل ما بيتأثر (قرار المهندس أحمد 2026-12-25). فحص vw.js */
+['pointerdown','pointermove','pointerup','pointercancel','mousedown','mousemove','mouseup','click','dblclick','auxclick','contextmenu','wheel','touchstart','touchmove','touchend','touchcancel','gesturestart','gesturechange','keydown','keyup','keypress','beforeinput','input','change','paste','copy','cut','dragstart','dragover','drop','submit'].forEach(t=>window.addEventListener(t,e=>{
+ const v=window.__vw;if(!v||!v.on)return;e.stopImmediatePropagation();if(!/^(pointer|mouse|key(up|press)|copy)/.test(t)&&e.cancelable&&!(t==='click'||t.startsWith('touch')&&v.ui(e.target)))e.preventDefault();v.ev(e)},{capture:true,passive:false}));
 let PW=549,PH=770,CAB=null; /* CAB: الخزانة الحديد المختارة (Rittal AX) أو null = لوح 549×770 القديم */
 function setCab(c){const oh=PH;CAB=c||null;if(CAB){PW=CAB.mw;PH=CAB.mh}else{PW=549;PH=770}
  if(typeof DEF!=='undefined'&&DEF.vduct)DEF.vduct.h=PH-20; /* الكشكبل العمودي = طول الصاجة − 20 */
@@ -7823,6 +7827,251 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
   else if(k==='Escape'){const M=document.getElementById('hm'),B=document.getElementById('cpst');if(M.classList.contains('on')||B.classList.contains('on')){hmClose();B.classList.remove('on');return}
    if(confirmDel||delFor||wDel){confirmDel=null;delFor=null;wDel=null;render();return}
    if(pend){pend=null;render();return}if(eraseMode)document.getElementById('der').click();if(drawMode)document.getElementById('dtog').click();if(wireMode)document.getElementById('wm').click();sel=null;selW=null;window.__pillArm=null;syncWire();render()}});
+})();
+</script>
+<!-- VIEWWORK: «👁 مشاهدة العمل» (موكاب view3d_v1، وطلب المهندس أحمد 2026-12-25): مشاهدة بس، 2D أو 3D. بتشتغل على نسخة من الرسمة، وكل الأحداث مقفولة بـ 09-view-lock.js. الـ 3D بـ 86y9. فحص vw.js -->
+<style>
+#vwd{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#dfe5ec;color:#111;overflow:hidden;font-family:var(--ff);font-size:var(--fb);line-height:1.5;user-select:none;-webkit-user-select:none}
+#vwd::backdrop{background:#dfe5ec}#vwd[open]{display:flex;flex-direction:column}
+#vwd .vb{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1b2430;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+#vwd button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:40px;padding:4px 14px;background:#344050;color:#fff;cursor:pointer;touch-action:manipulation}
+#vwd button.p{background:#0b62d0}#vwd .vsg{display:flex;direction:ltr;border-radius:10px;overflow:hidden;background:#344050}#vwd .vsg button{border-radius:0;background:none}#vwd .vsg button.on{background:#1b7a3d}
+#vwd .vs{flex:1 1 auto;position:relative;min-height:0;touch-action:none;overflow:hidden}#vwd .vs{outline:0}#vwd .vs>*{position:absolute;inset:0;width:100%;height:100%}#vwd .v2{background:#eef1f5}#vwd .v2 svg{width:100%;height:100%;display:block;pointer-events:none}
+#vwd .vh{position:absolute;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;width:auto;height:auto;margin:auto;max-width:560px;background:#1b2430e6;border-radius:12px;color:#fff;padding:8px 14px;text-align:center;pointer-events:none}
+#vwd .vm{position:absolute;inset:0;width:auto;height:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:var(--ft);font-weight:700;pointer-events:none}
+#vwd .vn{position:absolute;inset:12px 12px auto;width:auto;height:auto;max-height:calc(100% - 24px);max-width:560px;margin:auto;overflow:auto;background:#fff;color:#111;border-radius:12px;padding:14px 18px;box-shadow:0 6px 24px #0004;touch-action:pan-y}#vwd .vn b{display:block}#vwd .vn ul{margin:4px 0 12px;padding-inline-start:22px}
+@media(max-width:600px){#vwd .vt{display:none}#vwd .vb{gap:6px;padding-inline:8px}#vwd button{padding:4px 11px}}
+#vwd [hidden]{display:none!important}
+#vwb{font-weight:700}
+</style>
+<dialog id="vwd" dir="rtl"><div class="vb"><button type="button" class="p" data-vw="x">↩ رجوع للعمل</button><b class="vt">👁 مشاهدة العمل</b><span class="vsg"><button type="button" data-vw="2">2D</button><button type="button" data-vw="3">3D</button></span><button type="button" data-vw="f">اللوحة كاملة</button><button type="button" data-vw="s" data-3="1">من الجانب</button><button type="button" data-vw="t" data-3="1">من الأعلى</button><button type="button" data-vw="i" data-3="1">ℹ️ الأعماق</button></div><div class="vs" tabindex="-1" autofocus><div class="v2"></div><canvas class="v3" hidden></canvas><div class="vm" hidden></div><div class="vh"></div><div class="vn" hidden></div></div></dialog>
+<script type="text/plain" id="vwwords">
+👁 مشاهدة العمل ⇒ 👁 View work
+مشاهدة العمل ⇒ View work
+↩ رجوع للعمل ⇒ ↩ Back to work
+رجوع للعمل ⇒ Back to work
+اللوحة كاملة ⇒ Whole panel
+من الجانب ⇒ Side
+من الأعلى ⇒ Top
+ℹ️ الأعماق ⇒ ℹ️ Depths
+الأعماق ⇒ Depths
+للمشاهدة فقط. العمل مقفل ولا يتغيّر. ⇒ View only. Your work is locked and does not change.
+إصبع واحد: تحريك. إصبعان: تكبير. ⇒ One finger: move. Two fingers: zoom.
+السحب: تحريك. العجلة: تكبير. ⇒ Drag: move. Wheel: zoom.
+إصبع واحد: تدوير. إصبعان: تكبير وتحريك. ضغطتان على قطعة: التدوير حولها. ضغطة على سلك: قياسات الكسرة. ⇒ One finger: rotate. Two fingers: zoom and move. Double tap a part: rotate around it. Tap a wire: bend sizes.
+السحب: تدوير. العجلة: تكبير. الزر الأيمن: تحريك. ضغطتان على قطعة: التدوير حولها. ضغطة على سلك: قياسات الكسرة. ⇒ Drag: rotate. Wheel: zoom. Right button: move. Double click a part: rotate around it. Click a wire: bend sizes.
+جارٍ تجهيز العرض ثلاثي الأبعاد… ⇒ Preparing the 3D view…
+تعذّر تحميل العرض ثلاثي الأبعاد. تحقق من الاتصال بالإنترنت، ثم اضغط 3D مرة أخرى. ⇒ Could not load the 3D view. Check the internet connection, then press 3D again.
+هذا الجهاز لا يدعم العرض ثلاثي الأبعاد. ⇒ This device does not support the 3D view.
+اللوحة فارغة. أضف قطعًا أولًا. ⇒ The panel is empty. Add parts first.
+العمق من بيانات الشركة المصنّعة ⇒ Depth from the manufacturer's data
+عمق غير مؤكد، والشكل المعروض شفاف وتقريبي ⇒ Unconfirmed depth. The shape shown is transparent and approximate
+تقريبي في هذا العرض ⇒ Approximate in this view
+موضع دخول السلك في عمق القطعة. ⇒ The depth at which the wire enters the part.
+ترتيب الأسلاك في العمق داخل المجرى. ⇒ The depth order of the wires inside the duct.
+مرور السلك بين أسنان المجرى. ⇒ How the wire passes between the duct fingers.
+شكل جوانب القطعة. ⇒ The shape of the part's sides.
+شكل واجهة GYM8 من الجانب. العمق الكلي مؤكد. ⇒ The side shape of the GYM8 front. The total depth is confirmed.
+لا يظهر في هذا العرض: مصادر التغذية والأحمال وقطع الباب. ⇒ Not shown in this view: supplies, loads and door parts.
+إغلاق ⇒ Close
+</script>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('vwwords').textContent;
+ const D=document.getElementById('vwd'),q=s=>D.querySelector(s),V2=q('.v2'),V3=q('.v3'),H=q('.vh'),M=q('.vm'),N=q('.vn'),ST=q('.vs'),B=document.createElement('button');
+ if(!D.showModal)return;B.id='vwb';B.type='button';B.textContent='👁 مشاهدة العمل';top_().appendChild(B);function top_(){return document.getElementById('top')||document.body}
+ const mouse=()=>matchMedia('(hover:hover) and (pointer:fine)').matches,tx=(el,s)=>{el.textContent=s},msg=s=>{M.hidden=!s;tx(M,s||'')};
+ let mode=2,W=null,PT=new Map(),last=null,tap=null,moved=false,run=0;
+ /* ── 2D: نسخة من الرسمة، بلا علامات الاختيار */
+ const vb=()=>W.s.setAttribute('viewBox',`${W.x} ${W.y} ${W.w} ${W.h}`);
+ function fit2(){const v=VB(),r=ST.getBoundingClientRect(),a=r.width/Math.max(1,r.height),b=Math.max(v.w,v.h*a);W.w=W.w0=b;W.h=b/a;W.x=v.x-(b-v.w)/2;W.y=v.y-(b/a-v.h)/2;vb()}
+ function make2(){const s=svg.cloneNode(true);s.removeAttribute('style');s.removeAttribute('width');s.removeAttribute('height');s.querySelectorAll('[data-handle],[data-arrow],[data-del],[data-delx],.fnhl,.fpkfl').forEach(e=>e.remove());s.id='vwcv';s.setAttribute('preserveAspectRatio','xMidYMid meet');V2.replaceChildren(s);W={s}}
+ const zoom2=(f,x,y)=>{const r=ST.getBoundingClientRect(),w=Math.max(W.w0/60,Math.min(W.w0*2,W.w*f)),k=w/W.w,px=W.x+(x-r.left)/r.width*W.w,py=W.y+(y-r.top)/r.height*W.h;W.x=px-(px-W.x)*k;W.y=py-(py-W.y)*k;W.w=w;W.h*=k;vb()},pan2=(dx,dy)=>{const r=ST.getBoundingClientRect();W.x-=dx/r.width*W.w;W.y-=dy/r.height*W.h;vb()};
+ const hint=()=>{const m=mouse();tx(H,mode===2?(m?'السحب: تحريك. العجلة: تكبير.':'إصبع واحد: تحريك. إصبعان: تكبير.'):(m?'السحب: تدوير. العجلة: تكبير. الزر الأيمن: تحريك. ضغطتان على قطعة: التدوير حولها. ضغطة على سلك: قياسات الكسرة.':'إصبع واحد: تدوير. إصبعان: تكبير وتحريك. ضغطتان على قطعة: التدوير حولها. ضغطة على سلك: قياسات الكسرة.'))};
+ async function set(m){if(window.__vwbend)__vwbend.hide();mode=m;const id=++run;N.hidden=true;D.querySelectorAll('.vsg button').forEach(b=>{b.classList.toggle('on',+b.dataset.vw===m);b.setAttribute('aria-pressed',+b.dataset.vw===m)});D.querySelectorAll('[data-3]').forEach(b=>b.hidden=m!==3);V2.hidden=m!==2;V3.hidden=m!==3;hint();msg('');
+  if(m!==3||!window.__vw3)return;if(__vw3.ready())return __vw3.draw();
+  if(!items.some(i=>!['src','rail'].includes(i.type))){V3.hidden=true;return msg('اللوحة فارغة. أضف قطعًا أولًا.')}
+  msg('جارٍ تجهيز العرض ثلاثي الأبعاد…');let r='';try{r=await __vw3.open(V3,ST)}catch(e){r='net';window.__vwErr=String(e&&e.stack||e)}if(id!==run||!on())return;msg(r==='gl'?'هذا الجهاز لا يدعم العرض ثلاثي الأبعاد.':r?'تعذّر تحميل العرض ثلاثي الأبعاد. تحقق من الاتصال بالإنترنت، ثم اضغط 3D مرة أخرى.':'')}
+ const on=()=>window.__vw.on;
+ function open(m){if(on())return;/* بس الاختيار بينشال، والشغل نفسو ما بينلمس */sel=null;selW=null;wDel=null;delFor=null;confirmDel=null;preview=null;window.__pillArm=null;render();make2();PT.clear();D.showModal();ST.focus();window.__vw.on=true;fit2();set(m||2);toast2()}
+ function toast2(){const s=H.textContent;tx(H,'للمشاهدة فقط. العمل مقفل ولا يتغيّر.');const id=run;setTimeout(()=>{if(on()&&id===run)tx(H,s)},3500)}
+ function close(){run++;window.__vw.on=false;if(window.__vwbend)__vwbend.hide();PT.clear();if(window.__vw3)__vw3.close();V2.replaceChildren();N.hidden=true;D.close()}
+ function info(){if(window.__vwbend)__vwbend.hide();if(!N.hidden){N.hidden=true;return}const I=window.__vw3&&__vw3.info?__vw3.info():null;if(!I)return;N.replaceChildren();const sec=(t,L)=>{if(!L.length)return;const b=document.createElement('b'),u=document.createElement('ul');tx(b,t);L.forEach(x=>{const l=document.createElement('li');if(Array.isArray(x)){const d=document.createElement('bdi');d.dir='ltr';tx(d,x.join(': '));l.append(d)}else tx(l,x);u.append(l)});N.append(b,u)};
+  sec('عمق غير مؤكد، والشكل المعروض شفاف وتقريبي',I.no);sec('العمق من بيانات الشركة المصنّعة',I.ok);sec('تقريبي في هذا العرض',I.ap);const c=document.createElement('button');c.type='button';c.dataset.vw='c';tx(c,'إغلاق');N.append(c);N.hidden=false;N.scrollTop=0}
+ const act={x:close,2:()=>set(2),3:()=>set(3),f:()=>mode===2?fit2():__vw3.view('f'),s:()=>__vw3.view('s'),t:()=>__vw3.view('t'),i:info,c:()=>{N.hidden=true}};
+ const G=()=>mode===2?{pan:pan2,one:pan2,zoom:zoom2,dbl:(x,y)=>zoom2(.5,x,y),grab(){}}:window.__vw3&&__vw3.ready()?__vw3.g:null;
+ /* ── كل الأحداث بتوصل لهون من 09-view-lock */
+ function ev(e){const t=e.type,g=G(),K=window.__vwbend,st=ST.contains(e.target)&&!N.contains(e.target)&&!(K&&K.el.contains(e.target));
+  if(t==='click'){const b=e.target.closest&&e.target.closest('#vwd button[data-vw]');if(b&&act[b.dataset.vw])act[b.dataset.vw]();return}
+  if(t==='keydown'){if(e.key==='Escape')!N.hidden?N.hidden=true:K&&!K.el.hidden?K.hide():close();else if((e.key==='Enter'||e.key===' ')&&document.activeElement&&D.contains(document.activeElement)&&document.activeElement.dataset.vw&&!e.repeat)act[document.activeElement.dataset.vw]();else if(e.key==='Tab')nextF(e.shiftKey);return}
+  if(t==='wheel'){if(st&&g){const d=e.deltaY*(e.deltaMode?30:1);if(d)g.zoom(Math.exp(Math.max(-120,Math.min(120,d))*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)}else if(N.contains(e.target))N.scrollTop+=e.deltaY;else if(K&&K.el.contains(e.target))K.el.scrollTop+=e.deltaY;return}
+  if(t==='pointerdown'){if(!st||!g)return;if(!PT.size){moved=false;g.grab(e.clientX,e.clientY)}PT.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});if(PT.size>1)moved=true;last=null;return}
+  if(t==='pointermove'){const p=PT.get(e.pointerId);if(!p||!g)return;if(e.pointerType==='mouse'&&!e.buttons){PT.clear();return}const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;p.x=e.clientX;p.y=e.clientY;
+   if(PT.size===1)(p.b>0?g.pan:g.one)(dx,dy);else if(PT.size===2){const[a,b]=[...PT.values()],n={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(last){g.pan(n.x-last.x,n.y-last.y);if(last.d>10&&n.d>10)g.zoom(last.d/n.d,n.x,n.y)}last=n}return}
+  if(t==='pointerup'||t==='pointercancel'){if(!PT.delete(e.pointerId))return;last=null;if(t==='pointerup'&&!moved&&!PT.size&&g){const n=Date.now();if(tap&&n-tap.t<350&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<24){tap=null;g.dbl(e.clientX,e.clientY)}else{tap={t:n,x:e.clientX,y:e.clientY};if(mode===3&&K&&e.button<=0)K.tap(e.clientX,e.clientY,e.pointerType==='mouse'?6:14)}}}}
+ const nextF=b=>{const L=[...D.querySelectorAll('button')].filter(x=>x.offsetWidth),i=L.indexOf(document.activeElement);if(L.length)L[(i+(b?-1:1)+L.length)%L.length].focus()};
+ window.__vw={act,on:false,open,close,ev,ui:t=>!!t&&!!t.closest&&!!t.closest('#vwd button,#vwd .vn,#vwd .vbc'),mode:()=>mode};
+ D.addEventListener('cancel',e=>{e.preventDefault();if(on())close()});
+ window.addEventListener('resize',()=>{if(!on())return;fit2();if(window.__vw3&&__vw3.ready())__vw3.size()});
+ B.addEventListener('click',()=>open(2));
+ /* محل الزر: بعد «PDF» عاللابتوب، وبعد «تثبيت وتحديث» عالتلفون. الأزرار الجاهزة قبلو ما بيتغيّر محلها. بعدها ترتيب المستخدم بيضل */
+ document.addEventListener('DOMContentLoaded',()=>{try{const s=()=>JSON.parse(localStorage.getItem('petra-toolbar')||'{}');const TB=window.__tb;if(!TB)return;if(localStorage.getItem('petra-tb-vw')){const r=s().r1||[],i=r.indexOf('#vwb'),g=i>0&&/^#/.test(r[i-1])&&document.getElementById(r[i-1].slice(1));if(g&&g.parentNode===TB.r1)g.after(B);return}
+  if(B.parentNode!==TB.r1)TB.put(B,TB.r1);const a=document.getElementById(matchMedia('(min-width:760px)').matches?'pdfbtn':'ugb');if(a&&a.parentNode===TB.r1)a.after(B);const t=s();t.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(t));localStorage.setItem('petra-tb-vw','1')}catch(e){}});
+})();
+</script>
+<!-- VIEW3D: عرض «مشاهدة العمل» 3D. الأعماق من رسومات الشركات بس (المصدر جنب كل رقم، والشرح بـ datasheets/DEPTHS.md)، ويلي ما إلو رقم بيطلع شفاف واسمو باللائحة. three.js (رخصة MIT) بتنزل أول مرة بس. فحص v3.js -->
+<script>
+(function(){
+ /* Z = بُعد كل درجة من وش القطعة عن الصاجة. الرسمة الرسمية بتقيس من ضهر القطعة، وضهرها نازل ورا وش السكة قدّ lip، ووش السكة TS35 بعيد 7.5 mm عن الصاجة.
+    p: [من y، لـ y، العمق من الضهر] على طول h. e: عمق دخول السلك من الضهر (تقريبي). lv: أعمق نقطة للمقبض */
+ const RAIL=7.5,mod=(h,a,s,n)=>({h,p:[[0,a,s],[a,a+45,n],[a+45,h,s]]});
+ const T={
+  gym9:{...mod(81.2,18.4,49.5,67.5),lip:5.5,lv:74.5,d:74,e:24,s:'GEYA 2019 p16'},
+  gym8:{...mod(81.2,18.4,45.5,62),lip:5.5,lv:68,d:73,e:24,s:'geya.net GYM8',ap:1},
+  tx3:{...mod(83,19,50,66.7),lip:6.2,d:77.8,e:24,s:'Legrand F01569EN'},
+  cx63:{...mod(83,18.4,50,66),lip:6,d:68,e:26,s:'Legrand F01333EN'},
+  cx25:{...mod(84.5,19.7,50.15,67.3),lip:6.3,d:66.3,e:26,s:'Legrand F01332EN'},
+  gyhc:{...mod(85,20,50,68),lip:5.5,d:68,e:26,s:'GEYA 202607 p46'},
+  as:{...mod(81,18,50,66.5),lip:5.5,d:66.5,e:26,s:'GEYA 202607 p46'},
+  grt8:{h:90,p:[[0,11.2,30],[11.2,22.6,49],[22.6,67.4,64],[67.4,78.8,49],[78.8,90,30]],lip:4,d:64,e:16,s:'GEYA GRT8 manual p2'},
+  gps8:{...mod(82,18.5,49.4,67.5),lip:5.4,d:67.5,e:26,s:'GEYA GPS8 manual p2'},
+  glc116:{h:128,p:[[0,128,116]],lip:5.5,d:116,e:78,s:'GEYA 202607'},glc127:{h:128,p:[[0,128,127]],lip:5.5,d:127,e:85,s:'GEYA 202607'},
+  vk46:{h:52.2,p:[[0,52.2,46.4]],lip:0,d:46.4,e:24,s:'Legrand F00902EN p4'},vk63:{h:57.1,p:[[0,57.1,63]],lip:0,d:63,e:34,s:'Legrand F00902EN p4'},vk95:{h:86,p:[[0,86,49]],lip:4,d:49,e:26,s:'Legrand F04286EN p1'}};
+ const UNK=h=>({...mod(h,Math.max(5,(h-45)/2),48,64),lip:5.5,e:25,unk:1});
+ function kind(t){if(/^u_glc1_/.test(t))return/_80/.test(t)?'glc127':/_(40|50|65)/.test(t)?'glc116':null;if(/^timer1?$/.test(t))return'grt8';if(/gps80[23]/.test(t))return'gps8';if(/^aux/.test(t)||t==='u_geya_of11')return'as';if(t==='contactor')return'gyhc';if(/gym9_/.test(t))return'gym9';if(/gym8_/.test(t)||t==='mcb')return'gym8';if(/lg_tx3/.test(t))return'tx3';
+  const c=/cx3_412(\d+)/.exec(t);if(c)return['503','504','505','509','510','514','517','521','522','523','524','533','534','535','536','544','551','558','561'].includes(c[1])?'cx25':['527','541','545','547','549','550','553','556','557'].includes(c[1])?'cx63':null;
+  const v=/^u_vk_(\d+(?:_5)?)_/.exec(t);if(v)return{'2_5':'vk46',4:'vk46',6:'vk46',10:'vk46',16:'vk63',35:'vk63',70:'vk63',95:'vk95'}[v[1]]||null;return null}
+ const prof=it=>T[kind(it.type)]||UNK(it.h),OFF=['src','rail','duct','vduct','stk'],isB=i=>!OFF.includes(i.type)&&!i.fd&&!/^u_ld_/.test(i.type)&&i.rail!=null||i.attach!=null&&!i.fd;
+ const zAt=(P,v)=>RAIL-P.lip+v;
+ const FB=new Map();/* بُعد الكسرة الأولى يلي اختارو المستخدم: رقم السلك + a/b (للعرض بس، ما بينحفظ بالشغل) */
+ let WD=null,X=null,R=null,S=null,cam=null,cv=null,box=null,C={},bodies=[],raf=0,HP=null,INF=null,op=0;
+ const st=()=>({ready:!!S,C:{...C},n:bodies.length});
+ /* ── صورة وش القطعة = نفس رسمة 2D (drawItem) */
+ const DU=new Map(),dataU=u=>{if(/^data:/.test(u))return u;if(!DU.has(u))DU.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((k,j)=>{const f=new FileReader();f.onload=()=>k(f.result);f.onerror=j;f.readAsDataURL(b)})).catch(()=>{DU.delete(u);return''}));return DU.get(u)};
+ async function face(it){const cs=getComputedStyle(document.documentElement);let g=drawItem(it,new Set(),false),d='';svg.querySelectorAll('defs').forEach(x=>{if(!x.closest('[data-id]'))d+=x.outerHTML});
+  g=(d+g).replace(/var\(--([a-z0-9-]+)\)/gi,(m,k)=>cs.getPropertyValue('--'+k).trim()||'#888');const L=[...new Set([...g.matchAll(/href="([^"#][^"]*)"/g)].map(m=>m[1]))],U=new Map(await Promise.all(L.map(async u=>[u,await dataU(u.replace(/&amp;/g,'&'))])));g=g.replace(/href="([^"#][^"]*)"/g,(m,u)=>`href="${U.get(u)}"`);
+  const k=Math.min(12,1400/Math.max(it.w,it.h)),w=Math.round(it.w*k),h=Math.round(it.h*k),s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="${it.x} ${it.y} ${it.w} ${it.h}">${g}</svg>`,im=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
+  try{await new Promise((o,j)=>{im.onload=o;im.onerror=()=>j(Error('face '+it.type));im.src=url});await im.decode().catch(()=>{});const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);let col='#e4e6e8',ins=[0,0,0,0];
+   /* لون الجسم ومكانو الحقيقي من الصورة نفسها (الفراغ الشفاف حولها مش جسم) */
+   try{const p=x.getImageData(0,0,w,h).data,al=(i,j)=>p[(j*w+i)*4+3]>150,cc=i=>{let n=0;for(let j=0;j<h;j+=3)n+=al(i,j);return n*3/h},rr=j=>{let n=0;for(let i=0;i<w;i+=3)n+=al(i,j);return n*3/w};let a=0,b=w-1,t=0,u=h-1;while(a<w/3&&cc(a)<.6)a++;while(b>w*2/3&&cc(b)<.6)b--;while(t<h/3&&rr(t)<.6)t++;while(u>h*2/3&&rr(u)<.6)u--;ins=[a/k,(w-1-b)/k,t/k,(h-1-u)/k];
+    const q=[];for(let j=Math.round(h*.15);j<h*.85;j+=5)for(const i of [a+Math.round(k*1.2),b-Math.round(k*1.2)]){const o=(j*w+i)*4;if(p[o+3]>200)q.push([p[o],p[o+1],p[o+2]])}q.sort((m,n)=>m[0]+m[1]+m[2]-n[0]-n[1]-n[2]);if(q.length){const m=q[q.length>>1];col=`rgb(${m})`}}catch(e){}
+   return{c,col,ins}}finally{URL.revokeObjectURL(url)}}
+ const mat=(c,o)=>new X.MeshStandardMaterial({color:c,roughness:.65,...o});
+ function bx(x0,x1,y0,y1,z0,z1,m,par){const b=new X.Mesh(new X.BoxGeometry(Math.max(.1,x1-x0),Math.max(.1,y1-y0),Math.max(.1,z1-z0)),m);b.position.set((x0+x1)/2,-(y0+y1)/2,(z0+z1)/2);b.castShadow=b.receiveShadow=true;(par||S).add(b);return b}
+ function quad(it,y0,y1,z,m,par){const g=new X.PlaneGeometry(it.w,y1-y0),u=g.attributes.uv,a=1-(y0-it.y)/it.h,b=1-(y1-it.y)/it.h;u.setXY(0,0,a);u.setXY(1,1,a);u.setXY(2,0,b);u.setXY(3,1,b);const q=new X.Mesh(g,m);q.position.set(it.x+it.w/2,-(y0+y1)/2,z);(par||S).add(q);return q}
+ async function part(it){const P=prof(it),f=await face(it),G=new X.Group(),k=it.h/P.h,t=new X.CanvasTexture(f.c);t.colorSpace=X.SRGBColorSpace;t.anisotropy=8;const tr=P.unk?{transparent:true,opacity:.45,depthWrite:false}:{},b=mat(f.col,tr),m=new X.MeshBasicMaterial({map:t,alphaTest:.4,...(P.unk?{transparent:true,opacity:.7}:{})}),[l,r,tp,bt]=f.ins;
+  P.p.forEach(([a,c,z],i)=>{const y0=it.y+a*k,y1=it.y+c*k,Z=zAt(P,z);bx(it.x+l+.15,it.x+it.w-r-.15,Math.max(y0,it.y+tp),Math.min(y1,it.y+it.h-bt),zAt(P,0)+.2,Z,b,G);quad(it,y0,y1,Z+.12,m,G)});
+  const H=DEF[it.type]&&DEF[it.type].hdl;if(P.lv&&H&&!H.inv){const kh=it.h/DEF[it.type].h,hp=it.on?1:0,y0=it.y+(H.y-H.d*hp)*kh,y1=y0+H.h*kh,N=zAt(P,P.p[1][2]);bx(it.x+l+2,it.x+it.w-r-2,y0,y1,N,zAt(P,P.lv),mat('#565b61',tr),G);quad(it,y0,y1,zAt(P,P.lv)+.12,m,G)}
+  G.userData={it,ex:5+Math.min(18,Math.max(tp,bt))};/* ex: لوين بيفوت السلك جوّا جسم القطعة الحقيقي (الصورة إلها حفّة فاضية) */S.add(G);bodies.push(G);return{it,P}}
+ function rail(r){const m=mat('#aab2bb',{metalness:.45,roughness:.4}),h=r.h/2,c=r.y+h;/* TS35×7.5 حسب EN 60715: القاع 27 mm والحفّتين 1 mm */bx(r.x,r.x+r.w,c-13.5,c+13.5,.05,1,m);[-1,1].forEach(s=>{bx(r.x,r.x+r.w,Math.min(c+s*13.5,c+s*12.5),Math.max(c+s*13.5,c+s*12.5),0,RAIL,m);bx(r.x,r.x+r.w,Math.min(c+s*12.5,c+s*17.5),Math.max(c+s*12.5,c+s*17.5),RAIL-1,RAIL,m)})}
+ function duct(d){const V=d.type==='vduct',L=V?d.h:d.w,W=V?d.w:d.h,H=dzOf(d)[1],w2=W<20?5:8,w3=W<20?7.5:12,t=Math.min(1.6,W*.08),m=mat('#b4bcc5'),B=(a,b,c,e,z0,z1)=>V?bx(d.x+c,d.x+e,d.y+a,d.y+b,z0,z1,m):bx(d.x+a,d.x+b,d.y+c,d.y+e,z0,z1,m),lo=Math.min(10,H*.25);
+  B(0,L,0,W,0,t);B(0,L,0,t,t,lo);B(0,L,W-t,W,t,lo);const n=Math.ceil(L/(w2+w3)),I=new X.InstancedMesh(new X.BoxGeometry(1,1,1),m,n*2),M=new X.Matrix4(),q=new X.Quaternion();let j=0;for(let i=0;i<n;i++){const a=i*(w2+w3),b=Math.min(L,a+w3);if(b-a<.5)continue;[t/2,W-t/2].forEach(c=>{const p=V?new X.Vector3(d.x+c,-(d.y+(a+b)/2),(lo+H)/2):new X.Vector3(d.x+(a+b)/2,-(d.y+c),(lo+H)/2),s=V?new X.Vector3(t,b-a,H-lo):new X.Vector3(b-a,t,H-lo);I.setMatrixAt(j++,M.compose(p,q,s))})}I.count=j;I.castShadow=I.receiveShadow=true;S.add(I);
+  if(DCOV){const c=mat('#b4bcc5',{transparent:true,opacity:.35,depthWrite:false});const k=V?bx(d.x,d.x+d.w,d.y,d.y+d.h,H,H+1.5,c):bx(d.x,d.x+d.w,d.y,d.y+d.h,H,H+1.5,c);k.castShadow=false}}
+ /* ── الأسلاك: الطريق = طريق 2D بالحرف (والكشكبل ممشّط). العمق: طلعة من البرغي، كسرة وعكسها محسوبة من فرق العمق، وبعدين عمق المجرى */
+ function paths(){const o=DWS;let L=[];try{DWS=true;computeLanes();ductTidy();L=wires.map(w=>{const q=wirePts(w);return q&&q.pts&&q.pts.length>1?{w,p:q.pts.map(a=>[a[0],a[1]])}:null}).filter(Boolean)}finally{DWS=o;computeLanes()}return L.filter(o=>![o.w.a,o.w.b].some(t=>/^[DF]/.test(t)))}
+ const cross=(A,B)=>{for(let i=1;i<A.length;i++)for(let j=1;j<B.length;j++){const a=A[i-1],b=A[i],c=B[j-1],e=B[j],d=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(d(a,b,c)*d(a,b,e)<-1e-6&&d(c,e,a)*d(c,e,b)<-1e-6)return true}return false};
+ function layers(L){const l=new Map(),big=Math.max(3,...L.map(o=>odOf(o.w)));L.forEach((o,i)=>{const u=new Set();for(let j=0;j<i;j++)if(cross(o.p,L[j].p))u.add(l.get(L[j].w.id));let k=0;while(u.has(k))k++;l.set(o.w.id,k)});const n=Math.max(0,...l.values());return{l,n,big}}
+ function path3(o,Y,DS){const w=o.w,P=o.p,od=odOf(w),own=t=>bodies.map(b=>b.userData.it).find(i=>i.id===parseInt(t,10)),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const LEN=cum[cum.length-1];
+  const at=s=>{let i=1;while(i<P.length-1&&cum[i]<s)i++;const k=(s-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]);return[P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k]},ins=(q,r)=>q[0]>r.x&&q[0]<r.x+r.w&&q[1]>r.y&&q[1]<r.y+r.h,dk=q=>DS.find(d=>ins(q,d));
+  let H=1e9;for(let s=0;s<=LEN;s+=4){const d=dk(at(s));if(d)H=Math.min(H,dzOf(d)[1])}const any=H<1e9,lo=any?Math.min(10,H*.25)+1:RAIL+2,room=(any?H:60)-1-lo-od,step=Math.min(Y.big+.6,Y.n?Math.max(.2,room/Y.n):99),zd=lo+od/2+Y.l.get(w.id)*step;
+  const end=(t,rev)=>{const it=own(t),f=s=>at(rev?LEN-s:s);if(!it)return{z:zd,a:0,g1:0,g2:0};const Pf=prof(it),z=zAt(Pf,Pf.e);let a=0;while(a<LEN/2&&ins(f(a),it))a+=.25;let g=a;while(g<LEN&&!dk(f(g)))g+=.25;const D=g<LEN?dk(f(g)):null;/* بلا مجرى قدّامو: نزلة 45 mm */if(!D)g=Math.min(LEN/2,a+45);const gap=Math.max(1,g-a),B=Math.min(10,gap*.2),mx=Math.max(1,gap-B-1),u=FB.get(w.id+(rev?'b':'a')),F=Math.max(1,Math.min(mx,u==null?Math.min(10,gap*.3):u)),e0=f(a),e1=f(g);return{z,a,g1:a+F,g2:a+gap-B,it,t,gap,B,F,mx,D,V:D&&D.type==='vduct',e0,e1,unk:!!Pf.unk}};
+  const A=end(w.a,false),Z=end(w.b,true),V=[],push=(s,z)=>{const q=at(s);V.push(new X.Vector3(q[0],-q[1],z))};
+  /* وصلة قصيرة بلا كشكبل: من برغي لبرغي بلا نزلة */const short=!any&&LEN-A.a-Z.a<60;const zs=s=>{if(short){const k=Math.max(0,Math.min(1,(s-A.g1)/Math.max(.1,LEN-Z.g1-A.g1)));return A.z+(Z.z-A.z)*k}if(s<=A.g1)return A.z;if(s<A.g2)return A.z+(zd-A.z)*(s-A.g1)/(A.g2-A.g1);const r=LEN-s;if(r<=Z.g1)return Z.z;if(r<Z.g2)return Z.z+(zd-Z.z)*(r-Z.g1)/(Z.g2-Z.g1);return zd};
+  const ex=E=>(bodies.find(b=>b.userData.it===E.it)||{userData:{ex:5}}).userData.ex,s0=A.it?A.a-ex(A):0,s1=LEN-(Z.it?Z.a-ex(Z):0),K=[s0,s1,...(short?[A.g1,LEN-Z.g1]:[A.g1,A.g2,LEN-Z.g1,LEN-Z.g2]),...cum].filter(s=>s>=s0-1e-6&&s<=s1+1e-6).sort((a,b)=>a-b).filter((s,i,r)=>!i||s-r[i-1]>.05);K.forEach(s=>push(s,zs(s)));return{V,od,zd,A,Z,at,LEN,short}}
+ function tube(o,Y,DS){const{V,od}=path3(o,Y,DS);if(V.length<2)return null;const c=new X.CurvePath();let a=V[0];for(let i=1;i<V.length-1;i++){const u=V[i-1].clone().sub(V[i]),v=V[i+1].clone().sub(V[i]),k=Math.min(od*2.2,u.length()/2.05,v.length()/2.05);if(u.angleTo(v)>3.12){continue}const p=V[i].clone().add(u.setLength(k)),q=V[i].clone().add(v.setLength(k));if(p.distanceTo(a)>.01)c.add(new X.LineCurve3(a,p));c.add(new X.QuadraticBezierCurve3(p,V[i],q));a=q}if(a.distanceTo(V[V.length-1])>.01)c.add(new X.LineCurve3(a,V[V.length-1]));if(!c.curves.length)return null;
+  const n=Math.max(24,Math.min(420,Math.round(c.getLength()/2.2))),m=new X.Mesh(new X.TubeGeometry(c,n,od/2,12),mat(wCol(o.w.color),{roughness:.42}));m.castShadow=m.receiveShadow=true;m.userData={w:o.w.id};S.add(m);return m}
+ async function load(){if(X)return;X=await import(new URL('lib/three-170.min.js',document.baseURI).href)}
+ async function open(c,b){const id=++op;await load();if(id!==op)return;cv=c;box=b;try{R=new X.WebGLRenderer({canvas:fresh(),antialias:true})}catch(e){R=null;return'gl'}
+  R.shadowMap.enabled=true;R.shadowMap.type=X.PCFSoftShadowMap;const s=S0();S=s;bodies=[];
+  const pm=mat('#eef0ec');const pl=new X.Mesh(new X.PlaneGeometry(PW,PH),pm);pl.position.set(PW/2,-PH/2,0);pl.receiveShadow=true;S.add(pl);/* من ورا الصاجة مش مبيّنة، لنشوف الأسلاك من ضهرها */
+  const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');items.filter(i=>i.type==='rail').forEach(rail);DS.forEach(duct);const L=items.filter(isB),E=[];for(const r of await Promise.all(L.map(it=>part(it).catch(e=>{E.push(String(e&&e.message||e));return null}))))void r;if(id!==op){return}
+  const W=paths(),Y=layers(W);WD={W,Y,DS};W.forEach(o=>{try{tube(o,Y,DS)}catch(e){E.push('w'+o.w.id+' '+e.message)}});if(E.length)window.__vwErr=E.join(' | ');
+  const no=new Map(),ok=new Map(),lab=t=>{const d=DEF[t]||{};return String(d.label||t).replace(/[\u0600-\u06ff].*$/,'').replace(/[\s·-]+$/,'')||String(d.label||t)};L.forEach(i=>{const P=prof(i);P.unk?no.set(lab(i.type),1):ok.set(lab(i.type),P.d+' mm')});INF={no:[...no.keys()].map(x=>[x]),ok:[...ok],ap:['موضع دخول السلك في عمق القطعة.','ترتيب الأسلاك في العمق داخل المجرى.','مرور السلك بين أسنان المجرى.','شكل جوانب القطعة.',...(L.some(i=>prof(i).ap)?['شكل واجهة GYM8 من الجانب. العمق الكلي مؤكد.']:[]),'لا يظهر في هذا العرض: مصادر التغذية والأحمال وقطع الباب.'],err:E};
+  R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;size();view('f',true);return''}
+ /* لوح رسم جديد كل فتحة: القديم سياقو انسكّر */
+ function fresh(){const n=cv.cloneNode(false);n.removeAttribute('width');n.removeAttribute('height');cv.replaceWith(n);cv=n;return n}
+ function S0(){const s=new X.Scene();s.background=new X.Color('#dfe5ec');s.add(new X.HemisphereLight('#ffffff','#b8c0ca',2.2));const m=Math.max(PW,PH),L=new X.DirectionalLight('#ffffff',1.5);L.position.set(PW/2-m*.45,-PH/2+m*.8,m*1.3);L.target.position.set(PW/2,-PH/2,0);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-m*.8,right:m*.8,top:m*.8,bottom:-m*.8,near:1,far:m*4});L.shadow.bias=-.0006;L.shadow.normalBias=.4;s.add(L,L.target);cam=new X.PerspectiveCamera(32,1,1,m*12);return s}
+ const draw=()=>{if(!raf&&S)raf=requestAnimationFrame(()=>{raf=0;if(!S||!R)return;const c=Math.cos(C.p);cam.position.set(C.x+C.d*Math.sin(C.t)*c,C.y+C.d*Math.sin(C.p),C.z+C.d*Math.cos(C.t)*c);cam.up.set(0,1,0);cam.near=Math.max(.5,C.d*.01);cam.updateProjectionMatrix();cam.lookAt(C.x,C.y,C.z);R.render(S,cam)})};
+ function size(){const r=box.getBoundingClientRect();if(!R||r.width<2)return;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();draw()}
+ function bounds(){let a=1e9,b=1e9,c=-1e9,d=-1e9;items.forEach(i=>{if(i.type==='src'||i.fd||/^u_ld_/.test(i.type))return;a=Math.min(a,i.x);b=Math.min(b,i.y);c=Math.max(c,i.x+i.w);d=Math.max(d,i.y+i.h)});return c>a?{a,b,c,d}:{a:0,b:0,c:PW,d:PH}}
+ function view(k,first){const o=bounds(),w=o.c-o.a,h=o.d-o.b,tn=Math.tan(cam.fov*Math.PI/360),D=(x,y)=>Math.max(x/2/cam.aspect,y/2)/tn*1.12+70;C={x:(o.a+o.c)/2,y:-(o.b+o.d)/2,z:35};if(k==='s')Object.assign(C,{t:-Math.PI/2+.02,p:0,d:D(170,h)});else if(k==='t')Object.assign(C,{t:0,p:Math.PI/2-.02,d:D(w,170)+h/2});else Object.assign(C,first===true?{t:-.42,p:.22,d:D(w,h)}:{t:0,p:0,d:D(w,h)});draw()}
+ const ray=(x,y)=>{const r=box.getBoundingClientRect(),q=new X.Raycaster();q.setFromCamera(new X.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),cam);return q.intersectObjects(S.children,true).find(h=>!h.object.userData.mk)||null};
+ const pan=(dx,dy)=>{const k=2*C.d*Math.tan(cam.fov*Math.PI/360)/box.clientHeight,e=cam.matrixWorld.elements;C.x-=(e[0]*dx-e[4]*dy)*k;C.y-=(e[1]*dx-e[5]*dy)*k;C.z-=(e[2]*dx-e[6]*dy)*k;draw()};
+ const g={pan,one:(dx,dy)=>{C.t-=dx*.006;C.p=Math.max(-1.55,Math.min(1.55,C.p+dy*.006));draw()},grab:(x,y)=>{const h=ray(x,y);HP=h?h.point:null},
+  zoom:(f,x,y)=>{if(!g.zt||Date.now()-g.zt>300){const h=ray(x,y);HP=h?h.point:null}g.zt=Date.now();const d=Math.max(12,Math.min(Math.max(PW,PH)*6,C.d*f)),k=d/C.d;if(HP)['x','y','z'].forEach(a=>C[a]=HP[a]+(C[a]-HP[a])*k);C.d=d;draw()},
+  dbl:(x,y)=>{const h=ray(x,y);if(!h)return;let o=h.object;while(o.parent&&!(o.userData&&o.userData.it))o=o.parent;const it=o.userData&&o.userData.it;if(it){C.x=it.x+it.w/2;C.y=-(it.y+it.h/2);C.z=zAt(prof(it),prof(it).d||60)/2;C.d=Math.max(it.w,it.h)*3.4}else{C.x=h.point.x;C.y=h.point.y;C.z=h.point.z;C.d=Math.min(C.d,220)}draw()}};
+ function close(){op++;if(raf){cancelAnimationFrame(raf);raf=0}if(S)S.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();m.dispose()}});if(R){R.dispose();R.forceContextLoss()}R=S=null;WD=null;bodies=[];HP=null;INF=null}
+ /* ── قياسات الكسرة (86y9b): نفس الحساب يلي بيرسم السلك بالحرف، ما في حساب تاني */
+ const mesh=id=>S&&S.children.find(o=>o.userData&&o.userData.w===id),wOf=id=>WD&&WD.W.find(o=>o.w.id===id);
+ function bend(id){const o=wOf(id);if(!o)return null;const r=path3(o,WD.Y,WD.DS),one=(E,rev)=>{if(!E.it)return null;const dz=E.z-r.zd,H=E.g2-E.g1,s=Math.hypot(H,dz),p=x=>{const q=r.at(rev?r.LEN-x:x);return[q[0],-q[1]]};return{t:E.t,type:E.it.type,ok:!!E.D&&!r.short,unk:E.unk,gap:E.D?Math.abs(E.V?E.e1[0]-E.e0[0]:E.e1[1]-E.e0[1]):null,side:Math.hypot(E.e1[0]-E.e0[0],E.e1[1]-E.e0[1])>Math.abs(E.V?E.e1[0]-E.e0[0]:E.e1[1]-E.e0[1])+1||E.gap>Math.hypot(E.e1[0]-E.e0[0],E.e1[1]-E.e0[1])+1,run:E.gap,F:E.F,B:E.B,mx:E.mx,za:E.z,zd:r.zd,dz,s,an:Math.atan2(Math.abs(dz),H)*180/Math.PI,m2:E.F+s,tot:E.F+s+E.B,p1:[...p(E.g1),E.z],p2:[...p(E.g2),r.zd]}};return{id,w:o.w,od:r.od,a:one(r.A,false),b:one(r.Z,true)}}
+ function setF(id,k,v){const o=wOf(id);if(!o)return;FB.set(id+k,v);const m=mesh(id);if(m){S.remove(m);m.geometry.dispose();m.material.dispose()}tube(o,WD.Y,WD.DS);if(R)R.shadowMap.needsUpdate=true;draw()}
+ /* السلك تحت الإصبع: السلك الرفيع إلو مساحة لمس أكبر، بس ما بينختار من ورا قطعة */
+ function pick(x,y,r){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].flatMap((d,i)=>i?[d.map(v=>v*r/2),d.map(v=>v*r)]:[d])){const h=ray(x+a,y+b);if(h&&h.object.userData.w!=null)return{id:h.object.userData.w,x:h.point.x,y:h.point.y};}return null}
+ window.__vw3={bend,setF,pick,mesh,three:()=>({X,S,cam,R}),at3:(x,y,z,d)=>{C.x=x;C.y=y;C.z=z;if(d)C.d=d;draw()},open,close,view,size,draw,g,ready:()=>!!S&&!!INF,info:()=>INF,st,kind,
+  /* للفحص */wire:id=>{const L=paths(),Y=layers(L),o=L.find(q=>q.w.id===id),r=o&&path3(o,Y,items.filter(d=>d.type==='duct'||d.type==='vduct'));return r&&{v:r.V.map(p=>[p.x,-p.y,p.z]),zd:r.zd,za:r.A.z,zb:r.Z.z,od:r.od}},img:()=>{R.render(S,cam);return cv.toDataURL('image/png')}};
+})();
+</script>
+<!-- VIEWBEND: قياسات الكسرة وعكسها (موكاب wire_bend_dims_v1، بطلب المهندس أحمد 2026-12-25): كبسة على سلك بالـ 3D ← قياساتو من القطعة للمجرى. الحساب نفسو يلي بيرسم السلك (86y9). عمق فتحة السلك لسا تقريبي ومكتوب هيك. ما بيغيّر شي بالشغل. فحص wb.js -->
+<style>
+#vwd .vs>.vbc{position:absolute;inset:12px auto auto 12px;width:min(370px,calc(100% - 24px));height:auto;max-height:calc(100% - 24px);overflow:auto;background:#fff;color:#111;border-radius:12px;box-shadow:0 6px 24px #0004;padding:12px 14px;touch-action:pan-y;box-sizing:border-box}
+#vwd .vbc .r{display:flex;align-items:center;gap:8px;justify-content:space-between}#vwd .vbc h3{margin:0;font-size:var(--fb);font-weight:700}#vwd .vbc bdi{white-space:nowrap}
+#vwd .vbc .w{background:#fff3cd;border:1px solid #f0b429;border-radius:8px;padding:5px 10px;margin:8px 0;font-size:var(--fn)}
+#vwd .vbc .vsg{margin:8px 0;background:#e2e8f0}#vwd .vbc .vsg button{flex:1;color:#111;font-size:var(--fn);padding:4px 6px}#vwd .vbc .vsg button.on{color:#fff}
+#vwd .vbc svg{display:block;width:100%;height:auto;background:#f1f4f7;border-radius:8px}
+#vwd .vbc table{border-collapse:collapse;width:100%;font-size:var(--fn);margin-top:6px}#vwd .vbc td,#vwd .vbc th{border-top:1px solid #e2e8f0;padding:6px 0;text-align:start}#vwd .vbc tr:first-child>*{border-top:0}#vwd .vbc th{text-align:end;white-space:nowrap;font-weight:700;font-size:var(--fb);padding-inline-start:8px}
+#vwd .vbc .c{background:#eef4ff;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:var(--fn)}#vwd .vbc .c button{background:#0b62d0;min-width:44px;font-size:var(--ft);line-height:1}#vwd .vbc .c button:disabled{background:#94a3b8}
+@media(max-width:600px){#vwd .vs>.vbc{inset:auto 0 0 0;width:100%;max-height:58%;border-radius:14px 14px 0 0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+</style>
+<script type="text/plain" id="vbwords">
+قياسات الكسرة ⇒ Bend sizes
+سلك رقم ⇒ Wire no.
+قياسات تقريبية: عمق فتحة السلك لم يُؤكَّد بعد. لا تعتمدها للتنفيذ. ⇒ Approximate sizes: the wire entry depth is not confirmed yet. Do not use them for real work.
+المسافة بين القطعة والمجرى ⇒ Distance between the part and the duct
+① الكسرة الأولى، من حافة القطعة ⇒ ① First bend, from the part edge
+الجزء المائل بين الكسرتين ⇒ Slanted length between the bends
+② الكسرة العكسية، من حافة القطعة على السلك ⇒ ② Reverse bend, from the part edge along the wire
+زاوية كل كسرة ⇒ Angle of each bend
+طول السلك من القطعة إلى المجرى ⇒ Wire length from the part to the duct
+عمق فتحة السلك عن الصاجة (تقريبي) ⇒ Wire entry height above the plate (approx.)
+عمق السلك داخل المجرى عن الصاجة (تقريبي) ⇒ Wire height inside the duct above the plate (approx.)
+الكسرة الأولى على بُعد ⇒ First bend at
+ينحرف مسار السلك إلى الجانب أيضًا، والأطوال محسوبة على المسار. ⇒ The wire path also shifts sideways. Lengths follow the path.
+لا حاجة إلى كسرة: فتحة السلك والسلك داخل المجرى على العمق نفسه تقريبًا. ⇒ No bend needed: the wire entry and the wire inside the duct are at almost the same height.
+القياس غير متوفر: عمق هذه القطعة غير مؤكد. ⇒ Size not available: the depth of this part is not confirmed.
+لا يدخل هذا السلك في مجرى بعد القطعة، فلا توجد قياسات. ⇒ This wire does not enter a duct after the part, so there are no sizes.
+تقريب الكسرة الأولى ⇒ Move the first bend closer
+إبعاد الكسرة الأولى ⇒ Move the first bend away
+</script>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('vbwords').textContent;
+ const V=window.__vw,ST=document.querySelector('#vwd .vs');if(!V||!V.act||!ST)return;
+ const K=document.createElement('div');K.className='vbc';K.hidden=true;ST.append(K);let id=null,end='a',mk=null;
+ const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e},ltr=s=>{const b=el('bdi','',s);b.dir='ltr';return b},mm=v=>Math.round(v)+' mm',btn=(k,s,l)=>{const b=el('button','',s);b.type='button';b.dataset.vw=k;if(l)b.setAttribute('aria-label',l);return b};
+ const nm=o=>{const d=DEF[o.type]||{},l=String(d.label||o.type).split(' · ')[0].replace(/[\u0600-\u06ff].*$/,'').trim()||o.type;return l+' : '+o.t.slice(o.t.indexOf(':')+1)};
+ /* منظر من الجانب، بنفس القياسات وبمقياس واحد */
+ function fig(o,od){const k=Math.min(2.3,190/(o.run+46),215/Math.max(60,o.za+14)),x=z=>26+z*k,y0=26,y=v=>y0+v*k,W=340,yd=y(o.run),H=yd+34,xa=x(o.za),xd=x(o.zd),y1=y(o.F),y2=y(o.run-o.B),n=v=>v.toFixed(1),R=Math.max(xa,xd)+od*k/2+16,mark=(a,b,c,t)=>`<path d="M${n(c-5)} ${n(a)}h10M${n(c-5)} ${n(b)}h10M${n(c)} ${n(a)}V${n(b)}" stroke="currentColor" stroke-width="1.5"/>`+`<text x="${n(c+9)}" y="${n((a+b)/2+4.5)}" fill="currentColor">${t}</text>`,
+  d=`M${n(xa)} 6V${n(y1)}L${n(xd)} ${n(y2)}V${n(H-4)}`,dot=(a,b,t)=>`<circle cx="${n(a)}" cy="${n(b)}" r="8.5" fill="#1b7a3d" stroke="#fff" stroke-width="1.5"/><text x="${n(a)}" y="${n(b+4.5)}" text-anchor="middle" fill="#fff">${t}</text>`;
+  return`<svg viewBox="0 0 ${W} ${n(H)}" direction="ltr" aria-hidden="true" font-size="13" font-weight="700" font-family="inherit"><rect x="18" y="0" width="8" height="${n(H)}" fill="#cfd5db"/><rect x="${n(x(7.5))}" y="0" width="${n(Math.max(20,o.za*k+16-7.5*k))}" height="${y0}" fill="#d9dadb" stroke="#9aa3ad"/><path d="M26 ${n(H)}V${n(yd)}M26 ${n(yd)}H${n(Math.max(xd+18,x(40)))}" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/><path d="${d}" fill="none" stroke="#475569" stroke-width="${n(Math.max(4,od*k)+2)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${wCol(byW(id).color)}" stroke-width="${n(Math.max(4,od*k))}" stroke-linejoin="round"/>${dot(xa,y1,1)}${dot(xd,y2,2)}<g color="#1b7a3d" fill="none">${mark(y0,y1,R,mm(o.F))}</g><g color="#0b62d0" fill="none">${mark(y0,yd,Math.min(W-62,R+70),mm(o.run))}</g></svg>`}
+ const byW=i=>wires.find(w=>w.id===i);
+ /* لون السلك ما بيتغيّر أبداً (لون الفاز): السلك المختار بيبيّن بالرقمين ① و② بس */
+ function marks(o){const t=__vw3.three(),{X,S}=t;if(mk){S&&S.remove(mk);mk.traverse(m=>{if(m.material){if(m.material.map)m.material.map.dispose();m.material.dispose()}});mk=null}
+  if(!o||!S)return __vw3.ready()&&__vw3.draw();mk=new X.Group();[o.p1,o.p2].forEach((p,i)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(32,32,32,0,7);g.fill();g.fillStyle='#1b7a3d';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle='#fff';g.font='700 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,32,34);const T=new X.CanvasTexture(c);T.colorSpace=X.SRGBColorSpace;const s=new X.Sprite(new X.SpriteMaterial({map:T,depthTest:false}));s.position.set(...p);s.scale.set(9,9,1);s.renderOrder=9;s.userData.mk=1;mk.add(s)});S.add(mk);__vw3.draw()}
+ function paint(){const r=__vw3.bend(id);if(!r)return hide();if(!r[end])end=end==='a'?'b':'a';const o=r[end];if(!o)return hide();const y=K.scrollTop,B=[],f0=document.activeElement&&K.contains(document.activeElement)?document.activeElement.dataset.vw:null;
+  B.push(el('div','r',el('h3','',el('span','','قياسات الكسرة'),' · ',el('span','','سلك رقم'),' ',ltr(r.w.num!==''&&r.w.num!=null?String(r.w.num):'—'),' · ',ltr(r.w.g+' mm²')),btn('bx','✕','إغلاق')));
+  const sg=el('div','vsg');['a','b'].forEach(k=>{if(!r[k])return;const b=btn('b'+k,'');b.append(ltr(nm(r[k])));b.classList.toggle('on',k===end);b.setAttribute('aria-pressed',k===end);sg.append(b)});B.push(sg);
+  const say=s=>B.push(el('div','w',s));let good=false;
+  if(o.unk)say('القياس غير متوفر: عمق هذه القطعة غير مؤكد.');else if(!o.ok)say('لا يدخل هذا السلك في مجرى بعد القطعة، فلا توجد قياسات.');
+  else{say('قياسات تقريبية: عمق فتحة السلك لم يُؤكَّد بعد. لا تعتمدها للتنفيذ.');const flat=Math.abs(o.dz)<1;good=!flat;if(flat)say('لا حاجة إلى كسرة: فتحة السلك والسلك داخل المجرى على العمق نفسه تقريبًا.');
+   if(good){const h=el('div','');h.innerHTML=fig(o,r.od);B.push(h)}
+   const c=el('div','c r'),m=btn('b-','−','تقريب الكسرة الأولى'),p=btn('b+','+','إبعاد الكسرة الأولى');m.disabled=o.F<=1;p.disabled=o.F>=o.mx;c.append(el('span','','الكسرة الأولى على بُعد'),el('span','r',m,ltr(mm(o.F)),p));if(good)B.push(c);
+   const t=el('table',''),row=(a,b)=>t.append(el('tr','',el('td','',a),el('th','',ltr(b))));row('المسافة بين القطعة والمجرى',mm(o.gap));
+   if(good){row('① الكسرة الأولى، من حافة القطعة',mm(o.F));row('الجزء المائل بين الكسرتين',mm(o.s));row('② الكسرة العكسية، من حافة القطعة على السلك',mm(o.m2));row('زاوية كل كسرة',Math.round(o.an)+'°');row('طول السلك من القطعة إلى المجرى',mm(o.tot))}
+   row('عمق فتحة السلك عن الصاجة (تقريبي)',mm(o.za));row('عمق السلك داخل المجرى عن الصاجة (تقريبي)',mm(o.zd));B.push(t);if(o.side)B.push(el('div','','ينحرف مسار السلك إلى الجانب أيضًا، والأطوال محسوبة على المسار.'))}
+  K.replaceChildren(...B);K.hidden=false;ST.querySelector('.vh').hidden=true;K.scrollTop=y;marks(good?o:null);if(f0){const b=K.querySelector(`[data-vw="${f0}"]`);if(b&&!b.disabled)b.focus()}}
+ function hide(){if(K.hidden)return;K.hidden=true;K.replaceChildren();ST.querySelector('.vh').hidden=false;if(window.__vw3&&__vw3.ready())marks(undefined);mk=null;id=null}
+ function tap(x,y,r){const h=__vw3.ready()&&__vw3.pick(x,y,r);if(!h)return;const b=__vw3.bend(h.id);if(!b)return;id=h.id;const d=o=>o&&o.p1?Math.hypot(o.p1[0]-h.x,o.p1[1]-h.y):1e9;end=d(b.a)<=d(b.b)?'a':'b';K.scrollTop=0;paint()}
+ const step=d=>{const r=__vw3.bend(id),o=r&&r[end];if(!o)return;__vw3.setF(id,end,Math.max(1,Math.min(o.mx,Math.round(o.F)+d)));paint()};
+ Object.assign(V.act,{bx:hide,ba:()=>{end='a';paint()},bb:()=>{end='b';paint()},'b-':()=>step(-1),'b+':()=>step(1)});
+ window.__vwbend={el:K,tap,hide,show:(i,e)=>{id=i;end=e||'a';paint()}};
 })();
 </script>
 <!-- LANGEN: زر «EN / عربي» (موكاب lang_v1، بموافقة المهندس أحمد 2026-12-24). العربي = التطبيق متل ما هو بلا أي شغل زيادة. EN: كل نص عربي بيطلع عالشاشة بيتبدّل من لائحة 86y، بلا لمس باقي الملفات. ما بيلمس: الطباعة #prt (أصلاً باللغتين)، نص المستخدم (bdi، ملاحظات، ستيكرات، أسماء) -->
