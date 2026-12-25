@@ -2630,7 +2630,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  });
  document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))close()},true);
  const pan=document.getElementById('tbadd'),vis=b=>b.tagName==='BUTTON'&&b.style.display!=='none'&&b.id!=='catbtn'&&b.id!=='wm'&&b.id!=='dtog'&&b!==plus;
- const NM={zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة',rulr:'📏 مسطرة',tw:'〰 سلك كهربا',td:'✏ رسم',tg:'📐 سماكة السلك (mm²)',lgbtn:'🌐 اللغة',dfbtn:'🏷 حجم الأسلاك داخل الكشكبل'},nm=b=>names[K(b)]||NM[b.id]||b.textContent.trim();
+ const NM={zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة',rulr:'📏 مسطرة',tw:'〰 سلك كهربا',td:'✏ رسم',tg:'📐 سماكة السلك (mm²)',lgbtn:'🌐 اللغة',ugb:'🔄 تثبيت وتحديث',dfbtn:'🏷 حجم الأسلاك داخل الكشكبل'},nm=b=>names[K(b)]||NM[b.id]||b.textContent.trim();
  const updn=(b,i)=>`<span class="updn"><i data-up="${i}" class="${b.parentNode===r1?'on':''}">⬆ فوق</i><i data-dn="${i}" class="${b.parentNode===r3?'on':''}">⬇ تحت</i></span>`;
  const put=(b,row)=>{if(b.parentNode===row)r2.prepend(b);else row.insertBefore(b,row===r1?plus:null);save()};
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -6144,7 +6144,9 @@ window.strokeSide=strokeSide;
  const sp=document.createElement('div');sp.style.cssText='position:absolute;width:1px;height:1px;pointer-events:none;display:none';fr.appendChild(sp);
  let myZ=0,own=false,g0=null;const clear=()=>{if(sp.style.display==='none')return;svg.style.margin='';sp.style.display='none';fr.scrollLeft=fr.scrollTop=0};
  /* أي زوم من محل تاني (التلفون، «ملاءمة»، القوائم): منرجّع مكان اللوحة العادي قبلو */
- const L0=layout;layout=function(){if(!own&&Z!==myZ)clear();return L0.apply(this,arguments)};
+ const L0=layout;let pn=null;layout=function(){if(!own){const n=($('#pname')||{}).value;if(Z!==myZ||n!==pn)clear();pn=n}const r=L0.apply(this,arguments);keep();return r};
+ /* الشاشة صغرت أو اللوحة تغيّرت: ما بتضيع برّا */
+ const keep=()=>{if(!own&&sp.style.display!=='none'&&window.__bpan)__bpan(0,0)};window.addEventListener('resize',()=>requestAnimationFrame(keep));
  /* النقطة يلي تحت المؤشر بتضل تحت المؤشر */
  function at(f,x,y){if(!zoomOn){toast('الزووم مقفل. اضغط «🔍 زووم» لتفعله.');return}
   const z=clamp(Z*f);if(z===Z)return;const m=svg.getScreenCTM();if(!m)return;let q;const t=performance.now();
@@ -6152,8 +6154,13 @@ window.strokeSide=strokeSide;
   if(g0&&t-g0.t<600&&Math.hypot(x-g0.x,y-g0.y)<3&&Z===myZ){q=g0.q;x=g0.x;y=g0.y;g0.t=t}else{const p=svg.createSVGPoint();p.x=x;p.y=y;q=p.matrixTransform(m.inverse());g0={x,y,q,t}}
   /* L/T = وين لازم توقف حفّة اللوحة. إذا اللوحة أصغر من الشاشة ما في سكرول، فمنزيحها بـ margin، وsp بيوسّع السكرول لما تطلع من ميلة وحدة */
   own=true;clear();Z=z;layout();own=false;myZ=z;if(z===1){centerBoard();return}
-  const n=q.matrixTransform(svg.getScreenCTM()),f0=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),L=b.left-f0.left-fr.clientLeft-(n.x-x),T=b.top-f0.top-fr.clientTop-(n.y-y),w=fr.clientWidth,h=fr.clientHeight;
-  svg.style.margin=Math.max(0,T)+'px 0 0 '+Math.max(0,L)+'px';sp.style.left=Math.max(0,w-Math.min(0,L)-1)+'px';sp.style.top=Math.max(0,h-Math.min(0,T)-1)+'px';sp.style.display='block';fr.scrollLeft=Math.max(0,-L);fr.scrollTop=Math.max(0,-T);g0.sl=fr.scrollLeft;g0.st=fr.scrollTop}
+  const n=q.matrixTransform(svg.getScreenCTM()),f0=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),L=b.left-f0.left-fr.clientLeft-(n.x-x),T=b.top-f0.top-fr.clientTop-(n.y-y);place(L,T);g0.sl=fr.scrollLeft;g0.st=fr.scrollTop}
+ function place(L,T){const w=fr.clientWidth,h=fr.clientHeight;
+  svg.style.margin=Math.max(0,T)+'px 0 0 '+Math.max(0,L)+'px';sp.style.left=Math.max(0,w-Math.min(0,L)-1)+'px';sp.style.top=Math.max(0,h-Math.min(0,T)-1)+'px';sp.style.display='block';fr.scrollLeft=Math.max(0,-L);fr.scrollTop=Math.max(0,-T)}
+ /* الماوس (86y7): تحريك اللوحة حر حتى لو كلها مبيّنة، وبيضل منها 80px عالأقل بالشاشة */
+ window.__bpan=(dx,dy)=>{const f=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),k=80,L=Math.max(k-b.width,Math.min(fr.clientWidth-k,b.left-f.left-fr.clientLeft+dx)),T=Math.max(k-b.height,Math.min(fr.clientHeight-k,b.top-f.top-fr.clientTop+dy));g0=null;clear();place(L,T);myZ=Z};
+ window.__bwheel=(d,x,y)=>push(Math.exp(-Math.max(-25,Math.min(25,d))*.01),x,y);
+ $('#fit').addEventListener('click',()=>{myZ=0},true);
  fr.addEventListener('scroll',()=>{if(g0&&!own&&(Math.abs(fr.scrollLeft-g0.sl)>2||Math.abs(fr.scrollTop-g0.st)>2))g0=null},{passive:true});
  let acc=1,raf=0,px=0,py=0;const flush=()=>{raf=0;const f=acc;acc=1;at(f,px,py)},push=(f,x,y)=>{acc*=f;px=x;py=y;if(!raf)raf=requestAnimationFrame(flush)};
  const onBoard=e=>e.target.closest&&fr.contains(e.target);
@@ -7653,8 +7660,143 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
  window.addEventListener('pointermove',e=>{if(H&&e.pointerId===H.id&&Math.hypot(e.clientX-H.x,e.clientY-H.y)>10){off();hide()}},true);
  ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{if(H&&e.pointerId===H.id)off()},true));
  window.addEventListener('pointerdown',e=>{if(at&&e.target!==B&&!F.contains(e.target))hide()},true);
- B.addEventListener('click',()=>{const a=at;hide();if(!a||!clip)return;const it=Object.assign(copy(clip),{id:nid,x:0,y:0,rail:null,attach:null,side:null}),R=role(it.type);if(it.type==='mcb'||R==='MCB'||R==='VP')it.on=false;
-  const r=snap(it,a.x,a.y);if(!r){toast('لا توجد مساحة كافية على هذه السكة.');return}nid++;items.push(it);commit(it,r);window.__pillArm=null;delFor=null;sel=it.id;selW=null;render();toast('لُصقت القطعة بلا أسلاك.')});
+ /* للماوس والكيبورد (86y7) */
+ const show=(x,y,p,r)=>{at={x:p.x,y:railCY(r)};B.classList.add('on');const w=B.offsetWidth,tb=document.getElementById('top').getBoundingClientRect().bottom+6;B.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';B.style.top=Math.max(tb,Math.min(innerHeight-B.offsetHeight-6,y))+'px'};
+ window.__cp={has:()=>!!clip,copy:it=>{clip=copy(it);toast('نُسخت القطعة.')},show,paste:a=>paste(a)};
+ B.addEventListener('click',()=>{const a=at;hide();paste(a)});
+ function paste(a){if(!a||!clip)return;const it=Object.assign(copy(clip),{id:nid,x:0,y:0,rail:null,attach:null,side:null}),R=role(it.type);if(it.type==='mcb'||R==='MCB'||R==='VP')it.on=false;
+  const r=snap(it,a.x,a.y);if(!r){toast('لا توجد مساحة كافية على هذه السكة.');return}nid++;items.push(it);commit(it,r);window.__pillArm=null;delFor=null;sel=it.id;selW=null;render();toast('لُصقت القطعة بلا أسلاك.')}
+})();
+</script>
+<!-- INSTUPD: زر واحد بالشريط: «تثبيت التطبيق» إذا مش مثبّت، و«تحديث» إذا مثبّت (بيتأكد من النت، وبيصير أصفر لما ينزل تحديث). التحديث نفسو بـ 73-pwa-update. موكابات install_button_v1 وupdate_button_v1، بموافقة المهندس أحمد 2026-12-25 -->
+<style>
+#ugb.in{background:#1b7a3d;color:#fff;border-color:#1b7a3d;font-weight:700}#ugb.nw{background:#d6a01a;color:#1c1d21;border-color:#d6a01a;font-weight:700}#ugb.bz{opacity:.7}
+#ugd{position:fixed;inset:0;z-index:73;display:none;align-items:center;justify-content:center;padding:16px;background:#0006}#ugd.on{display:flex}
+#ugd>div{background:#fff;color:#1d232b;border-radius:16px;padding:20px 24px;width:min(400px,100%);box-shadow:0 14px 40px #0005;font-size:var(--fb);line-height:1.5}#ugd b{display:block;margin-bottom:6px}
+#ugd button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 24px;margin:14px 0 0;margin-inline-end:8px;background:#e4e8ec;color:#1d232b;cursor:pointer}#ugd .p{background:#1b7a3d;color:#fff}
+</style>
+<div id="ugd" role="dialog" aria-modal="true"><div></div></div>
+<script type="text/plain" id="ugwords">
+📲 تثبيت التطبيق ⇒ 📲 Install app
+🔄 تحديث ⇒ 🔄 Update
+🔄 تثبيت وتحديث ⇒ 🔄 Install and update
+🔄 تحديث متوفر ⇒ 🔄 Update available
+⏳ جارٍ التحقق… ⇒ ⏳ Checking…
+⏳ جارٍ التحديث… ⇒ ⏳ Updating…
+هل تريد تثبيت التطبيق على هذا الجهاز؟ ⇒ Install the app on this device?
+سيظهر على سطح المكتب، ويعمل بلا إنترنت. ⇒ It will appear on your desktop and work offline.
+سيظهر على الشاشة الرئيسية، ويعمل بلا إنترنت. ⇒ It will appear on your home screen and work offline.
+اضغط زر المشاركة في المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية». ⇒ Tap the browser’s Share button, then choose “Add to Home Screen”.
+تثبيت ⇒ Install
+ليس الآن ⇒ Not now
+ثُبّت التطبيق على هذا الجهاز. ⇒ The app is installed on this device.
+التطبيق محدّث. آخر نسخة: ⁦#-#-# #:#⁩ ⇒ The app is up to date. Latest version: ⁦#-#-# #:#⁩
+التطبيق محدّث. ⇒ The app is up to date.
+لا يوجد اتصال بالإنترنت. ⇒ There is no internet connection.
+تعذّر التحقق من التحديث. حاول لاحقًا. ⇒ Could not check for updates. Try again later.
+</script>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('ugwords').textContent;
+ const TB=window.__tb,top=document.getElementById('top'),D=document.getElementById('ugd');if(!TB||!top)return;
+ const b=document.createElement('button');b.id='ugb';b.type='button';top.appendChild(b);
+ const mq=q=>matchMedia(q).matches,alone=()=>mq('(display-mode: standalone)')||navigator.standalone===true,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+ let ask=null,done=false,nw=false,bz='';
+ const inst=()=>!done&&!alone()&&!nw&&(!!ask||ios);
+ const paint=()=>{const t=bz||(nw?'🔄 تحديث متوفر':inst()?'📲 تثبيت التطبيق':'🔄 تحديث');if(b.dataset.s!==t){b.dataset.s=t;b.textContent=t}b.className=bz?'bz':nw?'nw':inst()?'in':''};paint();
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;paint()});
+ window.addEventListener('appinstalled',()=>{done=true;ask=null;paint();toast('ثُبّت التطبيق على هذا الجهاز.')});
+ const sw=navigator.serviceWorker;if(sw)sw.addEventListener('message',e=>{if(e.data==='petra-new'){nw=true;paint()}});
+ const shut=()=>D.classList.remove('on');
+ function dlg(){D.firstElementChild.innerHTML='<b>هل تريد تثبيت التطبيق على هذا الجهاز؟</b><div>'+(ask?(mq('(pointer:coarse)')?'سيظهر على الشاشة الرئيسية، ويعمل بلا إنترنت.':'سيظهر على سطح المكتب، ويعمل بلا إنترنت.'):'اضغط زر المشاركة في المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية».')+'</div>'+(ask?'<button type="button" class="p" data-u="ok">تثبيت</button>':'')+'<button type="button" data-u="no">ليس الآن</button>';D.classList.add('on')}
+ D.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.u;if(k==='ok'&&ask){const a=ask;ask=null;shut();a.prompt();Promise.resolve(a.userChoice).then(r=>{if(r&&r.outcome==='accepted')done=true;paint()},paint)}else if(k==='no'||e.target===D)shut()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.classList.contains('on')){shut();e.stopImmediatePropagation()}},true);
+ /* الـ Service Worker بيقارن مع النت وبيجاوب: new / same / err */
+ const query=()=>new Promise(ok=>{const c=sw&&sw.controller;if(!c)return ok({s:'err'});const m=new MessageChannel(),t=setTimeout(()=>ok({s:'err'}),20000);m.port1.onmessage=e=>{clearTimeout(t);ok(e.data||{s:'err'})};c.postMessage('petra-check',[m.port2])});
+ const day=m=>{const d=new Date(m),z=n=>String(n).padStart(2,'0');return`\u2066${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\u2069`};
+ const upd=()=>{bz='⏳ جارٍ التحديث…';paint();setTimeout(()=>document.getElementById('pwaupb').click(),250)};/* نفس زر الشريط التحتاني: بيحفظ الشغل وبيرجع لنفس المشروع */
+ b.onclick=async()=>{if(bz)return;if(nw)return upd();if(inst())return dlg();if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت.');
+  bz='⏳ جارٍ التحقق…';paint();const r=await query();bz='';if(r.s==='new'){nw=true;paint();return}paint();toast(r.s==='err'?'تعذّر التحقق من التحديث. حاول لاحقًا.':r.m?'التطبيق محدّث. آخر نسخة: '+day(r.m):'التطبيق محدّث.')};
+ /* المحل: عاللابتوب جنب اللغة، وعالتلفون بعد الحفظ والتصدير ليضلوا مبيّنين. بعدها ترتيب المستخدم بيضل */
+ document.addEventListener('DOMContentLoaded',()=>{try{const g=document.getElementById('lgbtn'),s=()=>JSON.parse(localStorage.getItem('petra-toolbar')||'{}');if(localStorage.getItem('petra-tb-ug')){const r=s().r1||[];if(r[0]==='#lgbtn'&&r[1]==='#ugb')g.after(b);return}
+  if(b.parentNode!==TB.r1)TB.put(b,TB.r1);const a=mq('(min-width:760px)')?g:document.getElementById('svf');if(a&&a.parentNode===TB.r1)a.after(b);const t=s();t.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(t));localStorage.setItem('petra-tb-ug','1')}catch(e){}});
+})();
+</script>
+<!-- MOUSE: قواعد اللابتوب والديسكتوب (ماوس وكيبورد بس؛ اللمس والقلم ما بيتغيّروا): الدولاب = زوم، سحب = تحريك اللوحة، دبل كليك = تفاصيل أو ملاءمة، اليمين = قائمة، واختصارات الكيبورد. تحريك القطعة بيضل بمسكة ثانية. موكاب mouse_rules_v1، بموافقة المهندس أحمد 2026-12-25 -->
+<style>body.mpan,body.mpan *{cursor:grabbing!important}</style>
+<script type="text/plain" id="mswords">
+نُسخت القطعة. ⇒ Part copied.
+لا توجد بيانات لهذه القطعة بعد. ⇒ There is no data for this part yet.
+اختر قطعة على السكة أولًا. ⇒ Select a part on the rail first.
+انسخ قطعة أولًا. ⇒ Copy a part first.
+ضع المؤشر على السكة، ثم الصق. ⇒ Point at a rail, then paste.
+</script>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('mswords').textContent;
+ const F=document.getElementById('frame');if(!F||!window.__bpan||!window.hmOpen)return;
+ let P=null,last='',mx=null,my=null;const inF=e=>e.target.closest&&F.contains(e.target),mode=()=>drawMode||wireMode||eraseMode;
+ const at=(x,y)=>pt({clientX:x,clientY:y}),mm=(p,i)=>p.x>=i.x&&p.x<=i.x+i.w&&p.y>=i.y&&p.y<=i.y+i.h;
+ /* ── الدولاب: زوم عند المؤشر. الـ touchpad (حركة ناعمة، مش درجات 120) بيحرّك اللوحة، وفتح الإصبعتين بـ 86w */
+ /* درجة دولاب = 120. المتصفح بيقسمها على تكبير الشاشة (125%، 150%…)، فمنفحص القيمتين */
+ const n120=v=>Math.abs(v)>1&&Math.abs(v/120-Math.round(v/120))<.01,mac=/Mac/.test(navigator.platform),notch=(e,w)=>{const r=devicePixelRatio||1;return(n120(w)||n120(w*r))&&(Math.abs(e.deltaY)*r>=40||mac&&e.deltaY%1!==0)};
+ let kind='',kt=0;
+ window.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||!inF(e))return;const n=performance.now(),w=e.wheelDeltaY;if(n-kt>250)kind=e.shiftKey?'pan':e.deltaMode||(!e.deltaX&&notch(e,w))?'wheel':'pan';kt=n;e.preventDefault();if(e.buttons)return;
+  if(kind==='wheel')__bwheel(e.deltaY,e.clientX,e.clientY);else __bpan(-(e.deltaX||(e.shiftKey?e.deltaY:0)),e.shiftKey?0:-e.deltaY)},{passive:false,capture:true});
+ /* ── السحب: الزر الشمال (برّا وضع الرسم والمحاة) أو كبسة الدولاب بأي وضع */
+ window.addEventListener('pointerdown',e=>{last=e.pointerType;P=null;if(e.pointerType!=='mouse'||!inF(e))return;
+  if(e.button===1){e.preventDefault();e.stopImmediatePropagation();P={id:e.pointerId,x:e.clientX,y:e.clientY,on:true,b:4};document.body.classList.add('mpan')}
+  else if(e.button===0&&!mode())P={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,b:1}},true);
+ window.addEventListener('mousedown',e=>{if(e.button===1&&inF(e))e.preventDefault()},true);
+ window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;if(!P||e.pointerId!==P.id)return;if(!(e.buttons&P.b)){end();return}
+  const dx=e.clientX-P.x,dy=e.clientY-P.y;
+  if(!P.on){/* القطعة صارت حرّة بعد مسكة ثانية، أو برغي، أو طرف سكة: مش إلنا */if(hd||kd||tdrag||mode()||(drag&&!drag.wait)){P=null;return}if(Math.hypot(dx,dy)<=6)return;if(mh&&Math.abs(dy)>=Math.abs(dx)){P=null;return}/* ذراع القاطع: سحب لفوق وتحت بيضل إلو */
+   [window.grabT,window.freeT,window.pillT,window.holdT,window.ductT,window.mhT].forEach(clearTimeout);drag=null;pan=null;mh=null;if(typeof wHoldOff==='function')wHoldOff();P.on=true;document.body.classList.add('mpan')}
+  P.x=e.clientX;P.y=e.clientY;P.mv=true;e.stopImmediatePropagation();__bpan(dx,dy)},true);
+ const end=()=>{P=null;document.body.classList.remove('mpan')};
+ ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{if(P&&e.pointerId===P.id){if(P.on&&P.b===4)e.stopImmediatePropagation();end()}},true));window.addEventListener('blur',end);
+ /* ── شو تحت المؤشر؟ (كل كبسة بتعيد الرسم، فمنسأل الشاشة نفسها) */
+ function under(x,y){const p=at(x,y),T0=document.elementFromPoint(x,y);if(!T0)return{k:'ui'};const wi=wireAt({target:T0,clientX:x,clientY:y});if(wi!=null&&wires.some(w=>w.id===wi))return{k:'wire',id:wi};for(const t of document.elementsFromPoint(x,y)){if(!svg.contains(t)||t===svg)continue;const c=s=>t.closest(s);let g;
+   if(c('#rpinpill,#tpinpill,#vpdocpill,#dszpill,[data-del],[data-delx],[data-arrow],[data-handle],[data-wdel],[data-wdelx]'))return{k:'ui'};
+   if(c('[data-knob]'))return{k:'knob'};if((g=c('[data-dwb]')))return{k:'item',it:byId(+g.dataset.dwb)};
+   if((g=c('[data-wire],[data-wlab],[data-dwire]')))return{k:'wire',id:+(g.dataset.wire||g.dataset.wlab||g.dataset.dwire)};
+   if((g=c('[data-id]'))){const it=byId(+g.dataset.id);if(it)return{k:it.fd?'feed':'item',it}}}
+  const it=items.filter(i=>!i.fd&&mm(p,i)).sort((a,b)=>a.w*a.h-b.w*b.h)[0];return it?{k:'item',it}:{k:'none'}}
+ const tapEl=q=>{const g=svg.querySelector(q);if(!g)return false;['pointerdown','pointerup'].forEach(t=>g.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true})));return true};
+ function info(it){const d=DEF[it.type]||{};hmClose();
+  if(it.type==='rail')return;if(it.type==='duct'||it.type==='vduct'){if(DWS&&__dw.data&&__dw.data.ducts.some(o=>o.d.id===it.id))__dw.open(it.id);return}
+  sel=it.id;selW=null;if(d.glc1){render();return __glc1.open(it.type,{info:1,pg:'ds'})}if(d.fam){render();return __fam.popen(it.id)}if(window.__vk&&/^u_vk_/.test(it.type)){render();return __vk.open(it)}
+  render();if(it.type==='relay'&&window.__rpinShow)__rpinShow();if(!tapEl('[data-rpin],[data-vpdoc]')&&!(isT(it.type)&&tdoc(it)))toast('لا توجد بيانات لهذه القطعة بعد.')}
+ /* التايمر: للقراءة بس (تلامسات وداتاشيت). البرمجة بتضل من البرغي نفسو */
+ const tdoc=it=>{if(tapEl('[data-tpin]'))return true;return false};
+ /* المتصفح ما بيبعت dblclick لما الرسم يتجدد بين الكبستين، فمنعدّهن هون */
+ let c1=null,dn=null;window.addEventListener('pointerdown',e=>{dn=e.pointerType==='mouse'&&!e.button&&inF(e)?{x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+ window.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||e.pointerType!=='mouse'||Date.now()-d.t>400||Math.hypot(e.clientX-d.x,e.clientY-d.y)>5){c1=null;return}if(c1&&d.t-c1.t<450&&Math.hypot(d.x-c1.x,d.y-c1.y)<6){c1=null;const q={clientX:e.clientX,clientY:e.clientY};setTimeout(()=>dbl(q),0)}else c1=d},true);
+ const dbl=e=>{if(mode())return;const u=under(e.clientX,e.clientY);if(u.k==='ui'||u.k==='knob'||u.k==='feed')return;
+  if(u.k==='item'&&u.it.type!=='rail')info(u.it);else if(u.k==='wire')__wlabT.open(u.id);else if(u.k==='none')document.getElementById('fit').click()};
+ /* ── الزر اليمين: نفس قائمة المسكة، عند المؤشر. بعد رفع الزر، ليخلص كود الكبسة العادي أول */
+ let rd=null;F.addEventListener('contextmenu',e=>{if(last==='mouse')e.preventDefault()});
+ window.addEventListener('pointerdown',e=>{rd=e.pointerType==='mouse'&&e.button===2&&inF(e)?{x:e.clientX,y:e.clientY}:null},true);
+ window.addEventListener('pointerup',e=>{const d=rd;rd=null;if(!d||e.button!==2||Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)return;const q={clientX:e.clientX,clientY:e.clientY};setTimeout(()=>menu(q),0)},true);
+ const menu=e=>{if(mode())return;const u=under(e.clientX,e.clientY),p=at(e.clientX,e.clientY);hmClose();
+  if(u.k==='wire'){const w=wires.find(w=>w.id===u.id);if(!w)return;wDel={id:u.id,x:p.x,y:p.y};selW=u.id;sel=null;syncWire();render();return}
+  if(u.k!=='item')return;const it=u.it;selW=null;wDel=null;delFor=null;confirmDel=null;
+  if(it.type==='rail'&&__cp.has()){sel=null;window.__pillArm=null;render();__cp.show(e.clientX,e.clientY,p,it);return}
+  sel=it.id;if(['rail','duct','vduct'].includes(it.type)){window.__pillArm=it.id;render();return}
+  render();hmOpen(it);const M=document.getElementById('hm'),tb=document.getElementById('top').getBoundingClientRect().bottom+6;if(!onRail(it.type)&&!isAux(it)&&!isK(it)){const c=M.querySelector('[data-cp]');if(c)c.remove()}
+  M.style.left=Math.max(6,Math.min(innerWidth-M.offsetWidth-6,e.clientX+2))+'px';M.style.top=Math.max(tb,Math.min(innerHeight-M.offsetHeight-6,e.clientY+2))+'px'};
+ /* ── الكيبورد: حسب محل الزر (code)، فبيشتغل بالعربي والإنكليزي. ما بيشتغل وفي كتابة أو نافذة مفتوحة فوق اللوحة */
+ const free=()=>{const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return false;const r=F.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!t&&(F.contains(t)||!!t.closest('#hm,#cpst'))};
+ document.addEventListener('keydown',e=>{if(!free())return;const c=e.ctrlKey||e.metaKey,k=e.code;
+  if(c&&!e.altKey){if(k==='KeyZ'||k==='KeyY'){e.preventDefault();document.getElementById(k==='KeyY'||e.shiftKey?'redo':'undo').click()}
+   else if(k==='KeyC'&&!e.shiftKey){if(String(getSelection()))return;const it=byId(sel);e.preventDefault();if(!it||it.fd||!(onRail(it.type)||isK(it)||isAux(it)))return toast('اختر قطعة على السكة أولًا.');__cp.copy(it)}
+   else if(k==='KeyV'&&!e.shiftKey){e.preventDefault();if(!__cp.has())return toast('انسخ قطعة أولًا.');const p=mx===null?null:at(mx,my),s=byId(sel),r=p&&items.find(i=>i.type==='rail'&&p.x>=i.x&&p.x<=i.x+i.w&&Math.abs(p.y-railCY(i))<60);
+    if(r)__cp.paste({x:p.x,y:railCY(r)});else if(s&&byId(s.rail))__cp.paste({x:s.x+s.w*1.5+1,y:railCY(byId(s.rail))});else toast('ضع المؤشر على السكة، ثم الصق.')}
+   return}
+  if(k==='Delete'){const it=byId(sel),w=wires.find(w=>w.id===selW);if(!it&&!w)return;e.preventDefault();hmClose();
+   if(w){const q=wirePts(w),m=q&&q.pts[Math.floor(q.pts.length/2)];if(!m)return;wDel={id:w.id,x:m[0],y:m[1]};render()}else if(it.fd){wDel={id:'f'+it.id,x:it.x+it.w/2,y:it.y+it.h/2};sel=null;selW=null;render()}
+   else{delFor=it.id;confirmDel=it.id;render();toast(`متأكد بدك تحذف ${delName(it)}؟ اكبس الأحمر للتأكيد، أو ✕ لتلغي.`)}}
+  else if(k==='Escape'){const M=document.getElementById('hm'),B=document.getElementById('cpst');if(M.classList.contains('on')||B.classList.contains('on')){hmClose();B.classList.remove('on');return}
+   if(confirmDel||delFor||wDel){confirmDel=null;delFor=null;wDel=null;render();return}
+   if(pend){pend=null;render();return}if(eraseMode)document.getElementById('der').click();if(drawMode)document.getElementById('dtog').click();if(wireMode)document.getElementById('wm').click();sel=null;selW=null;window.__pillArm=null;syncWire();render()}});
 })();
 </script>
 <!-- LANGEN: زر «EN / عربي» (موكاب lang_v1، بموافقة المهندس أحمد 2026-12-24). العربي = التطبيق متل ما هو بلا أي شغل زيادة. EN: كل نص عربي بيطلع عالشاشة بيتبدّل من لائحة 86y، بلا لمس باقي الملفات. ما بيلمس: الطباعة #prt (أصلاً باللغتين)، نص المستخدم (bdi، ملاحظات، ستيكرات، أسماء) -->
