@@ -231,7 +231,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
     <div class="pane" id="p-wire"><b>⚙ إعدادات السلك</b><div class="row" id="wmode" style="margin:6px 0"><button data-m="w">〰 سلك كهربا</button><button data-m="d">✏ رسم</button><button id="der">🧽 محاة</button></div>
       <div class="note">«سلك كهربا»: اضغط طرف ثم طرف تاني. «رسم»: ارسم بإصبعك (إذا بلّشت وخلّصت على طرفين بيصير سلك). اضغط على السلك لتحديده وتغيير لونه أو سماكته أو رقمه. القاطع: اضغط على مقبضه (ON/OFF).</div>
       <div id="pal" class="row" style="margin:6px 0"></div>
-      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wauto" checked style="width:20px;height:20px"> 🔢 ترقيم تلقائي للأسلاك الجديدة</label></div><div class="row" style="margin-top:6px"><span>الأرقام</span></div><div class="row" id="wmidr" style="margin:4px 0"><button data-v="0">أ · عالطرفين بس</button><button data-v="1">ب · عالطرفين + بالنص</button></div><div class="row" style="margin-top:4px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="warr" style="width:20px;height:20px"> ➤ أسهم اتجاه التغذية (دخول / خروج)</label></div><div class="note" style="margin-top:2px">لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانيتين.</div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
+      <div class="row"><span>سماكة السلك</span></div><div class="row" id="wgau" style="margin:4px 0"></div><div class="row" style="margin-top:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wauto" checked style="width:20px;height:20px"> 🔢 ترقيم تلقائي للأسلاك الجديدة</label></div><div class="row" style="margin-top:6px"><span>الأرقام</span></div><div class="row" id="wmidr" style="margin:4px 0"><button data-v="0">أ · عالطرفين بس</button><button data-v="1">ب · عالطرفين + بالنص</button></div><div class="row" style="margin-top:4px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="warr" style="width:20px;height:20px"> ➤ أسهم اتجاه التغذية (دخول / خروج)</label></div><div class="note" style="margin-top:2px">لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانية واحدة.</div><div class="row" style="margin-top:6px"><span>رقم السلك الجاي</span><input id="wnext" inputmode="numeric" style="width:70px;direction:ltr"></div><div class="row" style="margin-top:4px"><span>رقم السلك المحدد</span><input id="wnum" style="width:70px;direction:ltr" placeholder="-"></div>
       <div class="row" style="margin-top:6px"><span>حجم الأرقام</span><input id="wsz" type="range" min="25" max="400" step="5" value="100" style="flex:1;min-width:80px;padding:0"><bdi dir="ltr" id="wszv">100%</bdi></div>
       <div class="row" style="margin-top:6px"><button id="wdel">حذف السلك المحدد</button><button id="wclr">مسح كل الأسلاك</button></div>
     </div>
@@ -788,7 +788,7 @@ function feedDirs(){
  for(let h=0;h<q.length;h++){const x=q[h],d=D.get(x);(adj.get(x)||[]).forEach(y=>{if(!D.has(y)){D.set(y,d+1);q.push(y)}})}
  const r={};wires.forEach(w=>{const a=D.get(w.a),b=D.get(w.b);if(a!=null&&b!=null&&a!==b)r[w.id]=a<b?1:-1});return r;
 }
-/* حذف السلك: مسكة ثانيتين عالسلك ← «حذف ✕» عالسلك نفسو، واقف إذا السلك بالطول ونايم إذا بالعرض. الشكل ناعم وحجمو ثابت عالشاشة مهما كان الزووم، ومساحة اللمس المخفية أكبر منو */
+/* حذف السلك: مسكة ثانية واحدة عالسلك ← «حذف ✕» عالسلك نفسو، واقف إذا السلك بالطول ونايم إذا بالعرض. الشكل ناعم وحجمو ثابت عالشاشة مهما كان الزووم، ومساحة اللمس المخفية أكبر منو */
 let wDel=null;
 function wNearSeg(P,x,y){let b=null;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dy=c[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0,X=a[0]+dx*t,Y=a[1]+dy*t,d=Math.hypot(X-x,Y-y);if(l&&(!b||d<b.d))b={d,x:X,y:Y,v:Math.abs(dy)>Math.abs(dx)}}return b}
 const pxMm=()=>{const m=svg.getScreenCTM();return m&&m.a?m.a:1};
@@ -807,7 +807,7 @@ function wireAt(e){const t=wDir(e);if(t)return +(t.dataset.wire??t.dataset.wlab)
  const p=pt(e),DS=items.filter(d=>d.type==='duct'||d.type==='vduct');let b=null,bd=12/pxMm();wires.forEach(w=>{const q=wirePts(w);if(!q)return;[q.pts,q.pts.slice().reverse()].forEach(P=>{const n=wNearSeg(cutDuct(P,DS),p.x,p.y);if(n&&n.d<bd){bd=n.d;b=w.id}})});return b}
 function delFeed(it){removeItem(it.id);sel=null;selW=null;wDel=null;syncWire();render();toast('انحذفت التغذية. «↶ رجوع» بيرجّعها.')}
 let wHold=null;const wHoldOff=()=>{if(wHold){clearTimeout(wHold.t);wHold=null}};
-function wHoldOn(e,id){wHoldOff();const p=pt(e),H=wHold={id,pid:e.pointerId,x:e.clientX,y:e.clientY};H.t=setTimeout(()=>{if(wHold!==H)return;wHold=null;if(feedOf(id)){pan=null;drag=null;clearTimeout(window.panT);erasing=false;wDel={id,x:p.x,y:p.y};selW=null;sel=null;if(navigator.vibrate)navigator.vibrate(30);syncWire();render();toast('التغذية: اكبس «حذف» لتحذفها كلها، أو ✕ لتلغي.');return}const w=wires.find(w=>w.id===id);if(!w)return;pan=null;clearTimeout(window.panT);erasing=false;wDel={id,x:p.x,y:p.y};selW=id;sel=null;if(navigator.vibrate)navigator.vibrate(30);syncWire();render();toast(`${w.num!==''&&w.num!=null?`السلك \u2066${w.num}\u2069`:'السلك'}: اكبس «حذف» لتحذفو، أو ✕ لتلغي.`)},2000)}
+function wHoldOn(e,id){wHoldOff();const p=pt(e),H=wHold={id,pid:e.pointerId,x:e.clientX,y:e.clientY};H.t=setTimeout(()=>{if(wHold!==H)return;wHold=null;if(feedOf(id)){pan=null;drag=null;clearTimeout(window.panT);erasing=false;wDel={id,x:p.x,y:p.y};selW=null;sel=null;if(navigator.vibrate)navigator.vibrate(30);syncWire();render();toast('التغذية: اكبس «حذف» لتحذفها كلها، أو ✕ لتلغي.');return}const w=wires.find(w=>w.id===id);if(!w)return;pan=null;clearTimeout(window.panT);erasing=false;wDel={id,x:p.x,y:p.y};selW=id;sel=null;if(navigator.vibrate)navigator.vibrate(30);syncWire();render();toast(`${w.num!==''&&w.num!=null?`السلك \u2066${w.num}\u2069`:'السلك'}: اكبس «حذف» لتحذفو، أو ✕ لتلغي.`)},1000)}
 window.addEventListener('pointermove',e=>{if(wHold&&e.pointerId===wHold.pid&&Math.hypot(e.clientX-wHold.x,e.clientY-wHold.y)>10)wHoldOff()},true);
 window.addEventListener('pointerdown',e=>{if(wHold&&e.pointerId!==wHold.pid)wHoldOff()},true);
 ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{const f=t==='pointerup'&&wHold&&e.pointerId===wHold.pid&&!eraseMode&&!drawMode?feedOf(wHold.id):null;wHoldOff();
@@ -839,8 +839,10 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
   let TT=0;for(let i=1;i<q.pts.length;i++)TT+=Math.hypot(q.pts[i][0]-q.pts[i-1][0],q.pts[i][1]-q.pts[i-1][1]);
   /* حجم الرقم = عرض سلكو (موكاب 2، wire_label_v2): بيعبّي السلك وما بيطلع برّاه أبداً، والمقاس نصو. فبيكبر ويصغر مع السلك بالزوم.
      السلك القصير: بيصغر شوي شوي (لحد الحجم القديم 2.6 mm) لحتى يضل كل رقم ومقاس ظاهر عالطرفين وبلا تراكب. A+ ما بيطلّعو برّا السلك، وA− بيصغّرو */
-  const FU=Math.min(1,wSize/100*((w.ls||100)/100)),FMAX=sw0*0.95*FU,FMIN=Math.min(2.6*FU,FMAX);let GT=0,NL=0,NB=0;
-  const labels=fe=>{GT=0;NL=0;NB=0;
+  const FU=Math.min(1,wSize/100*((w.ls||100)/100)),FMAX=sw0*0.95*FU,FMIN=Math.min(2.6*FU,FMAX);let GT=0,NL=0,NB=0,ND=0,NDX=1e9;/* ND: ملصقات نازلة عالكشكبل. إذا بحجم أصغر بتساع بين القطعة والكشكبل بيصغر، وإذا الفراغ كافي بيضل بقياسو الطبيعي */
+  const inDuct=(x,y)=>{for(const d of DS)if(x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h)return true;return false};
+  const xs=q.pts.map(P=>P[0]),ys=q.pts.map(P=>P[1]),x0w=Math.min(...xs)-9,x1w=Math.max(...xs)+9,y0w=Math.min(...ys)-9,y1w=Math.max(...ys)+9,BN=BD.filter(b=>b.x<x1w&&b.x+b.w>x0w&&b.y<y1w&&b.y+b.h>y0w);/* القطع القريبة بس */
+  const labels=fe=>{GT=0;NL=0;NB=0;ND=0;
   if(SHN&&w.num!==''&&w.num!=null){
    /* أرقام عالطرفين (متل حلقات الترقيم عالسلك الحقيقي): حلقة بيضا عالسلك قريبة من كل طرف */
    /* رقم الطرف قدّ عرض السلك (حلقة الترقيم عالسلك نفسو)، وماشي معو: عالسلك العمودي بالطول */
@@ -852,7 +854,7 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    const vAt=(Q,d)=>{const [x0,y0]=along(Q,d),[x1,y1]=along(Q,d+0.6);return Math.abs(y1-y0)>=Math.abs(x1-x0)};
    const lay=(Q,off,src,jg)=>{let d=src?Math.min(de0+6,T*0.3):de0;if(!hid&&off>0.05)d=Math.min(off+tw/2+0.5,T*0.5);if(jg)d=Math.max(d,Math.min(jg+tw/2+0.1,T*0.5));/* الفرع: بعد الكسرة وعكسها */
     let e=d,fr=0;for(let k=0;k<4;k++){const [x,y]=along(Q,e),V=vAt(Q,e),bw=V?bh:tw,bb=V?tw:bh;if(!LB.some(l=>Math.abs(l[0]-x)<(l[2]+bw)/2&&Math.abs(l[1]-y)<(l[3]+bb)/2)){d=e;fr=1;break}e+=tw+0.4;if(e>T*0.5)break}if(!fr)NB++;
-    const [x,y]=along(Q,d),V=vAt(Q,d);LB.push([x,y,V?bh:tw,V?tw:bh]);return d};
+    const [x,y]=along(Q,d),V=vAt(Q,d);if(V?inDuct(x,y-tw/2)||inDuct(x,y+tw/2):inDuct(x,y))ND++;LB.push([x,y,V?bh:tw,V?tw:bh]);return d};
    const dA0=lay(P,hid?0:OB.s0,isS(w.a),JA.a),dB0=lay(P.slice().reverse(),hid?0:OB.T-OB.s1,isS(w.b),JA.b);
    const ONE=hid?T<25:Math.min(T,OB.s1)-Math.max(JA.a||0,OB.s0)-(JA.b?JA.b-(OB.T-OB.s1):0)<2*tw+2;/* ما في محل لرقمين */
    NL=ONE?1:2;if(ONE){LB.length-=2;NB=0;const [x,y]=along(P,T/2),V=vAt(P,T/2);LB.push([x,y,V?bh:tw,V?tw:bh])}
@@ -863,17 +865,18 @@ const OB=outBody(q.pts,BD),hid=OB.s0===null;
    /* وصلة قصيرة (أقل من 25 mm، متل جمبر بين برغيين): رقم واحد بالنص بدل تلاتة */
    (ONE?[[P,T/2]]:[[P,dA0],[P.slice().reverse(),dB0]]).forEach(([Q,d])=>{const [x,y]=along(Q,d),rt=vAt(Q,d)?` transform="rotate(-90 ${x} ${y})"`:'';gl+=`<g data-wlab="${w.id}" data-wend="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${rt}><rect x="${x-Math.max(tw,7)/2}" y="${y-Math.max(bh,7)/2}" width="${Math.max(tw,7)}" height="${Math.max(bh,7)}" fill="transparent"/><rect x="${x-tw/2}" y="${y-bh/2}" width="${tw}" height="${bh}" rx="${fe*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.2,fe*0.1)}"/><text x="${x}" y="${y+fe*0.36}" font-size="${fe}" font-weight="800" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${ns.replace(/</g,'&lt;')}</text></g>`});
   }
+  if(ND>NDX)return;
   /* GTAG: مقاس السلك (mm²) عالطرفين، جنب الرقم مباشرة وبنص حجمو: عند القاطع وعند الكونتاكتور، لكل سلك بلا استثناء */
   if(SHG&&w.g){const JA=q.jog||{},ft=fe*0.5,tx=w.g+'mm²',tl=(String(w.g).length*0.6+(String(w.g).includes('.')?-0.3:0)+2.25)*ft+ft*0.6,th=ft*1.4,bc=/^#f{3}(f{3})?$/i.test(w.color)?'#9ca3af':wColL(w.color),on=window.__wlab===w.id||selW===w.id;
    const at=(Q,d)=>{for(let i=0;i<Q.length-1;i++){const dx=Q[i+1][0]-Q[i][0],dy=Q[i+1][1]-Q[i][1],L=Math.hypot(dx,dy);if(L<0.01)continue;if(d<=L+1e-6){if(d-tl/2<-0.01||d+tl/2>L+0.01)return null;return[Q[i][0]+dx*d/L,Q[i][1]+dy*d/L,Math.abs(dy)>=Math.abs(dx)]}d-=L}return null};
-   const put=(Q,off,max)=>{for(const vis of [1,0]){if(!vis&&!q.dw&&!hid)break;for(let d=off+tl/2+0.5;d<=max;d+=0.4){const c=at(Q,d);if(!c)continue;const [x,y,V]=c,bw=V?th:tl,bb=V?tl:th;
-      if(vis&&(inDuct(x-bw/2,y-bb/2)||inDuct(x+bw/2,y+bb/2)))continue;if(!hid&&BD.some(b=>x+bw/2>b.x&&x-bw/2<b.x+b.w&&y+bb/2>b.y&&y-bb/2<b.y+b.h))continue;
+   const put=(Q,off,max,own)=>{const L1=Q.length>1?Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1]):0;for(const vis of [1,0]){if(!vis&&((!q.dw&&!hid)||ND+1>NDX)){ND++;break}/* تجربة حجم: ما بتساع ← وقّف هون */for(let d=off+tl/2+0.5;d<=max;d+=0.4){const c=at(Q,d);if(!c)continue;const [x,y,V]=c,bw=V?th:tl,bb=V?tl:th;
+      if(vis&&(inDuct(x-bw/2,y-bb/2)||inDuct(x+bw/2,y+bb/2)))continue;if(!hid&&BN.some(b=>!(b.id===own&&d+tl/2<=L1)/* قطعتو نفسها: القياس من حفّة وشها (off) مش من إطارها */&&x+bw/2>b.x&&x-bw/2<b.x+b.w&&y+bb/2>b.y&&y-bb/2<b.y+b.h))continue;
       if(LB.some(l=>Math.abs(l[0]-x)<(l[2]+bw)/2+0.15&&Math.abs(l[1]-y)<(l[3]+bb)/2+0.15))continue;
-      LB.push([x,y,bw,bb]);GT++;gl+=`<g data-wlab="${w.id}" data-wtag="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${V?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-tl/2}" y="${y-th/2}" width="${tl}" height="${th}" rx="${ft*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.12,ft*0.1)}"/><text x="${x}" y="${y+ft*0.35}" font-size="${ft}" font-weight="700" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${tx}</text></g>`;return}}};
-   const PR=q.pts.slice().reverse();const oa=Math.max(JA.a||0,hid?0:OB.s0),ob=Math.max(JA.b||0,hid?0:OB.T-OB.s1);if(TT<25)put(q.pts,oa,TT-ob);else{put(q.pts,oa,TT/2);put(PR,ob,TT/2)}}
+      LB.push([x,y,bw,bb]);GT++;if(!vis)ND++;gl+=`<g data-wlab="${w.id}" data-wtag="1" style="cursor:pointer"${dim?' opacity="0.35"':''}${V?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-tl/2}" y="${y-th/2}" width="${tl}" height="${th}" rx="${ft*0.25}" fill="${on?'#fef08a':'#fff'}" stroke="${bc}" stroke-width="${Math.max(0.12,ft*0.1)}"/><text x="${x}" y="${y+ft*0.35}" font-size="${ft}" font-weight="700" text-anchor="middle" fill="#0b2a5b" pointer-events="none">${tx}</text></g>`;return}}};
+   const PR=q.pts.slice().reverse();const oa=Math.max(JA.a||0,hid?0:OB.s0),ob=Math.max(JA.b||0,hid?0:OB.T-OB.s1);const ow=t=>parseInt(String(t),10);if(TT<25)put(q.pts,oa,TT-ob);else{put(q.pts,oa,TT/2,ow(w.a));put(PR,ob,TT/2,ow(w.b))}}
   };
-  {const l0=LB.length,g0=gl,run=f=>{LB.length=l0;gl=g0;labels(f)};run(FMIN);const a=NL,b=GT,c=NB;
-   for(let f=FMAX;f>FMIN+0.02;f=Math.max(FMIN,f*0.93)){run(f);if(NL>=a&&GT>=b&&NB<=c)break;if(f*0.93<=FMIN)run(FMIN)}}
+  {const l0=LB.length,g0=gl,run=f=>{LB.length=l0;gl=g0;labels(f)};run(FMIN);const a=NL,b=GT,c=NB,nd=ND;NDX=nd;
+   for(let f=FMAX;f>FMIN+0.02;f=Math.max(FMIN,f*0.93)){run(f);if(NL>=a&&GT>=b&&NB<=c&&ND<=nd)break;if(f*0.93<=FMIN)run(FMIN)}}
   if(((SHN&&w.num!==''&&w.num!=null)||SHG)&&window.WMID!==false){
    let fs=3.2*wSize/100*((w.ls||100)/100);let lx=q.lx??(q.a.x+q.b.x)/2,ly=q.my-fs*0.35;
    const R=(!w.path||!w.path.length)&&(RLN[w.id+'a']||RLN[w.id+'b']),ns=SHN&&w.num!=null?String(w.num):'',gt=R||!SHG?'':w.g;if(!ns&&!gt)return;
@@ -1064,7 +1067,7 @@ const DC='#7a8494',DCOK='#2e7d32',VDT='📐 القياسات بالـ mm: الف
 // خطوط المسافات: ستايل ناعم، رقم بس (بلا كتابات)، وأخضر لما الجهتين متساويين (بالنص)
 function dline(v,c,a,b,t,col){
  const h=(Math.abs(b-a));if(h<0.01)return '';col=col||DC;
- /* __dimK>1: مسكة ثانيتين عالسكة/الكشكبل ← قياسات كبيرة مع «mm» */
+ /* __dimK>1: مسكة ثانية واحدة عالسكة/الكشكبل ← قياسات كبيرة مع «mm» */
  const k=window.__dimK||1,big=k>1,tt=big?t+' mm':t;
  const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${0.6*k}" opacity=".9"/>`;
  const T=(x,y,an)=>`<text x="${x}" y="${y}" font-size="${7*k}" font-weight="${big?700:600}" ${an?'text-anchor="middle"':''}${big?' direction="ltr"':''} fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:${2.5*k}px;pointer-events:none">${tt}</text>`;
@@ -1096,7 +1099,7 @@ function partDuct(ref){
 }
 /* اسم الشي اللي رح ينحذف، لرسالة «متأكد تحذف …؟» */
 function delName(it){if(!it)return 'القطعة';if(it.type==='rail')return 'السكة';if(it.type==='duct'||it.type==='vduct')return 'الكشكبل';const d=DEF[it.type]||{};return '«'+(it.name||d.sub||d.label||'القطعة')+'»'}
-/* الكشكبل العمودي (بمسكة ثانيتين): الفراغ الصافي لحد الكشكبل المقابل، والبرتقاني لأول قطعة بكل سكة، وطولو، وبعدو عن حفّات الصاجة */
+/* الكشكبل العمودي (بمسكة ثانية واحدة): الفراغ الصافي لحد الكشكبل المقابل، والبرتقاني لأول قطعة بكل سكة، وطولو، وبعدو عن حفّات الصاجة */
 function vductDims(ref){
  const R=n=>Math.round(n*10)/10,OR='#ea580c',lf=ref.x+ref.w/2<PW/2,s=lf?1:-1,xi=lf?ref.x+ref.w:ref.x,xo=lf?ref.x:ref.x+ref.w,edge=lf?0:PW;
  const L=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1" pointer-events="none"/>`;
@@ -1406,8 +1409,8 @@ function doPinch(){
 let wTap=null,wOff=null;
 window.addEventListener('pointerdown',e=>{wTap=null;wOff=null;if(selW==null||!e.isPrimary||!e.target.closest||!$('#frame').contains(e.target)||e.target.closest('[data-wire],[data-wlab],[data-wdel],[data-wdelx],[data-side],[data-del],[data-delx]'))return;wOff={w:selW,x:e.clientX,y:e.clientY,t:Date.now(),pid:e.pointerId,any:drawMode||!!e.target.closest('[data-id]')}},true);
 window.addEventListener('pointerup',e=>{const T=wTap,O=wOff;wTap=wOff=null;const near=q=>q&&q.pid===e.pointerId&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<=10;
- if(near(T)&&Date.now()-T.t<1900){const same=selW===T.id;wDel=null;sel=null;selW=same?null:T.id;syncWire();render();if(same)toast('كل الأسلاك رجعت طبيعية.');else toast('السلك مختار. كبسة عليه أو بأي محل تاني ← كل الأسلاك بترجع طبيعية.');return}
- if(O&&selW===O.w&&O.pid===e.pointerId&&(O.any||near(O))&&!(wDel&&Date.now()-O.t>=1900)){selW=null;wDel=null;syncWire();render();toast('كل الأسلاك رجعت طبيعية.')}},true);
+ if(near(T)&&Date.now()-T.t<950){const same=selW===T.id;wDel=null;sel=null;selW=same?null:T.id;syncWire();render();if(same)toast('كل الأسلاك رجعت طبيعية.');else toast('السلك مختار. كبسة عليه أو بأي محل تاني ← كل الأسلاك بترجع طبيعية.');return}
+ if(O&&selW===O.w&&O.pid===e.pointerId&&(O.any||near(O))&&!(wDel&&Date.now()-O.t>=950)){selW=null;wDel=null;syncWire();render();toast('كل الأسلاك رجعت طبيعية.')}},true);
 $('#frame').addEventListener('pointerdown',e=>{
  const wd=e.target.closest('[data-wdel]');
  if(wd){e.stopImmediatePropagation();e.preventDefault();const fe=feedOf(wd.dataset.wdel);if(fe){wDel=null;delFeed(fe);return}const id=+wd.dataset.wdel,w=wires.find(w=>w.id===id);wires=wires.filter(w=>w.id!==id);wDel=null;selW=null;syncWire();render();if(w)toast(`انحذف السلك${w.num!==''&&w.num!=null?` \u2066${w.num}\u2069`:''}. «↶ رجوع» بيرجّعو.`);return}
@@ -1415,11 +1418,11 @@ $('#frame').addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button)return;
  const nt=(drawMode||wireMode)&&nearTerm(pt(e)),wi=nt?null:wireAt(e),dir=!!wDir(e);
  const fg=nt?null:e.target.closest('[data-id]'),fi=fg&&byId(+fg.dataset.id);
- if(fi&&fi.fd&&ptrs.size<1){wHoldOn(e,'f'+fi.id);if(eraseMode||drawMode){e.stopImmediatePropagation();e.preventDefault();toast('ضل ماسك التغذية ثانيتين ليطلع «حذف».');return}}
+ if(fi&&fi.fd&&ptrs.size<1){wHoldOn(e,'f'+fi.id);if(eraseMode||drawMode){e.stopImmediatePropagation();e.preventDefault();toast('ضل ماسك التغذية ثانية واحدة ليطلع «حذف».');return}}
  if(wi!=null&&ptrs.size<1)wHoldOn(e,wi);
  /* وضع الرسم وفوق سلك مقابيل برغي: بيبلّش الرسم؛ وإذا كانت كبسة بس، بتختار السلك (SNAP) */
  window.__tapW=null;if(wi!=null&&drawMode&&!eraseMode&&dir&&termAt(pt(e))){window.__tapW=wi;return}
- if(wi!=null&&(eraseMode||(drawMode&&dir))){e.stopImmediatePropagation();e.preventDefault();wDel=null;selW=wi;sel=null;syncWire();render();if(eraseMode){mSel=-1;mDel=null;toast('ضل ماسك السلك ثانيتين ليطلع «حذف».')}}
+ if(wi!=null&&(eraseMode||(drawMode&&dir))){e.stopImmediatePropagation();e.preventDefault();wDel=null;selW=wi;sel=null;syncWire();render();if(eraseMode){mSel=-1;mDel=null;toast('ضل ماسك السلك ثانية واحدة ليطلع «حذف».')}}
 },true);
 $('#frame').addEventListener('pointerdown',e=>{
  if(drawMode||eraseMode)return;
@@ -1428,7 +1431,7 @@ $('#frame').addEventListener('pointerdown',e=>{
  if(tm&&wireMode){e.preventDefault();wireTap(tm.dataset.term);return}
  const vb=e.target.closest('[data-vpb]');if(vb){e.preventDefault();const q=vb.dataset.vpb.split(':');vpBtn(byId(+q[0]),q[1],'down');return}
  const tg=e.target.closest('[data-toggle]');
- if(tg){e.preventDefault();const bi=byId(+tg.dataset.toggle);if(bi){const p0=pt(e);mh={it:bi,y0:e.clientY,x0:e.clientX,moved:false};const M=mh;clearTimeout(window.mhT);window.mhT=setTimeout(()=>{if(mh===M&&!M.moved){mh=null;sel=bi.id;delFor=null;confirmDel=null;drag={it:bi,dx:p0.x-bi.x,dy:p0.y-bi.y,cx:M.x0,cy:M.y0};try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}toast('القاطع صار يتحرك: اسحبه يمين/شمال أو لسكة تانية فوق/تحت وفلّت.');render()}},2000);sel=bi.id;selW=null;delFor=null;render()}return}
+ if(tg){e.preventDefault();const bi=byId(+tg.dataset.toggle);if(bi){const p0=pt(e);mh={it:bi,y0:e.clientY,x0:e.clientX,moved:false};const M=mh;clearTimeout(window.mhT);window.mhT=setTimeout(()=>{if(mh===M&&!M.moved){mh=null;sel=bi.id;delFor=null;confirmDel=null;drag={it:bi,dx:p0.x-bi.x,dy:p0.y-bi.y,cx:M.x0,cy:M.y0};try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}toast('القاطع صار يتحرك: اسحبه يمين/شمال أو لسكة تانية فوق/تحت وفلّت.');render()}},1000);sel=bi.id;selW=null;delFor=null;render()}return}
  const wg=e.target.closest('[data-wire]');
  if(wg){e.preventDefault();wTap={id:+wg.dataset.wire,x:e.clientX,y:e.clientY,t:Date.now(),pid:e.pointerId};return}/* الاختيار لما يرتفع الإصبع، وبس إذا ما سحب */
    if(e.target.closest('[data-delx]')){e.preventDefault();confirmDel=null;delFor=null;render();return}
@@ -1436,25 +1439,25 @@ $('#frame').addEventListener('pointerdown',e=>{
   const ar=e.target.closest('[data-arrow]');
  if(ar){e.preventDefault();const it=byId(sel);if(it){const ny=Math.max(0,Math.min(PH-it.h,it.y+(+ar.dataset.arrow)*1));commit(it,{x:it.x,y:ny,w:it.w});render()}return}
  const hh=e.target.closest('[data-handle]');
- if(hh){const it=byId(sel);if(it&&it.type==='rail'){const H=hd={it,side:hh.dataset.handle,wait:true,x:e.clientX,y:e.clientY};clearTimeout(window.hdT);window.hdT=setTimeout(()=>{if(hd!==H)return;H.wait=false;if(navigator.vibrate)navigator.vibrate(40);toast('هلق اسحب طرف السكة لتغيّر طولها.')},2000);e.preventDefault();return}}
+ if(hh){const it=byId(sel);if(it&&it.type==='rail'){const H=hd={it,side:hh.dataset.handle,wait:true,x:e.clientX,y:e.clientY};clearTimeout(window.hdT);window.hdT=setTimeout(()=>{if(hd!==H)return;H.wait=false;if(navigator.vibrate)navigator.vibrate(40);toast('هلق اسحب طرف السكة لتغيّر طولها.')},1000);e.preventDefault();return}}
  const kn=e.target.closest('[data-knob]');
  if(kn){const gi=kn.closest('[data-id]');const it=byId(+gi.dataset.id);sel=it.id;kd={it,k:+kn.dataset.knob,x0:e.clientX,y0:e.clientY,mv:false};e.preventDefault();render();return}
  const g=e.target.closest('[data-id]');const p=pt(e);
  if(g){
   const it=byId(+g.dataset.id);
-  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType!=='mouse',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast(it.type==='vduct'?VDT:'الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},2000);return}
+  if((it.type==='duct'||it.type==='vduct')&&!it._ul&&sel!==it.id){pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,hold:e.pointerType!=='mouse',duct:it};const P=pan;clearTimeout(window.ductT);window.ductT=setTimeout(()=>{if(pan===P&&!P.moved&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){pan=null;Object.defineProperty(it,'_ul',{value:true,writable:true,configurable:true,enumerable:false});sel=it.id;window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);delFor=null;confirmDel=null;drag={it,dx:p.x-it.x,dy:p.y-it.y,cx:P.x,cy:P.y};toast(it.type==='vduct'?VDT:'الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف.');render()}},1000);return}
   if(it.fd&&wHold){e.preventDefault();return}
   if(sel!==it.id)window.__pillArm=null;sel=it.id;delFor=null;confirmDel=null;
   drag=it.fd?null:{it,dx:p.x-it.x,dy:p.y-it.y,cx:e.clientX,cy:e.clientY};clearTimeout(window.holdT);clearTimeout(window.grabT);clearTimeout(window.freeT);
-  /* HOLD2: قاعدة المهندس أحمد: ولا قطعة (قاطع، كونتاكتور، O+F، تايمر، سكة، كشكبل، ملصق) بتتحرّك إلا بعد مسكة ثانيتين، بالإصبع والقلم والماوس */
-  if(drag){const D=drag;D.wait=window.__arm!==it.id;if(D.wait)window.freeT=setTimeout(()=>{if(drag!==D||D.mv)return;D.wait=false;if(D.lp){D.cx=D.lx;D.cy=D.ly;D.dx=D.lp.x-it.x;D.dy=D.lp.y-it.y}if(!D.menu&&window.__pillArm!==it.id){if(navigator.vibrate)navigator.vibrate(40);toast('هلق اسحبها بإصبعك لوين ما بدك.')}},2000)}
-  /* السكة والكشكبل: كبسة = ▲▼ وتحريك؛ مسكة ثانيتين بلا تحريك ← «🗑 حذف» و«📐 القياس / ↔ الطول» */
-  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render();toast(it.type==='vduct'?VDT:'📐 القياسات بالـ mm: للكشكبل فوق وتحت، والبرتقاني لحرف القاطع. بتضل وانت عم تحرّك، وبتروح لما تكبس برّا.')}},2000)}
-  /* القطع عالسكة: مسكة ثانيتين عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
-  if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},2000)}
-  else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35)){const D=drag;window.holdT=setTimeout(()=>{if(drag&&drag===D&&!drag.mv){delFor=it.id;confirmDel=null;render()}},2000)}/* الزاوية: ✕ مع بقاء التحريك شغّال */e.preventDefault();render();
+  /* HOLD2: قاعدة المهندس أحمد: ولا قطعة (قاطع، كونتاكتور، O+F، تايمر، سكة، كشكبل، ملصق) بتتحرّك إلا بعد مسكة ثانية واحدة، بالإصبع والقلم والماوس */
+  if(drag){const D=drag;D.wait=window.__arm!==it.id;if(D.wait)window.freeT=setTimeout(()=>{if(drag!==D||D.mv)return;D.wait=false;if(D.lp){D.cx=D.lx;D.cy=D.ly;D.dx=D.lp.x-it.x;D.dy=D.lp.y-it.y}if(!D.menu&&window.__pillArm!==it.id){if(navigator.vibrate)navigator.vibrate(40);toast('هلق اسحبها بإصبعك لوين ما بدك.')}},1000)}
+  /* السكة والكشكبل: كبسة = ▲▼ وتحريك؛ مسكة ثانية واحدة بلا تحريك ← «🗑 حذف» و«📐 القياس / ↔ الطول» */
+  clearTimeout(window.pillT);if(drag&&['rail','duct','vduct'].includes(it.type)&&window.__pillArm!==it.id){const D=drag;window.pillT=setTimeout(()=>{if(drag===D&&!D.mv){window.__pillArm=it.id;if(navigator.vibrate)navigator.vibrate(40);render();toast(it.type==='vduct'?VDT:'📐 القياسات بالـ mm: للكشكبل فوق وتحت، والبرتقاني لحرف القاطع. بتضل وانت عم تحرّك، وبتروح لما تكبس برّا.')}},1000)}
+  /* القطع عالسكة: مسكة ثانية واحدة عالجسم (مش المسكة) ← قائمة: 🗑 حذف / ✋ تحريك / ℹ️ بيانات. باللمس ما بتتحرّك قبل المسكة (إلا إذا اخترت «تحريك» من القائمة) */
+  if(drag&&onRail(it.type)&&!isAux(it)){const D=drag;window.__arm=null;window.grabT=setTimeout(()=>{if(drag===D&&!D.mv){D.menu=true;if(navigator.vibrate)navigator.vibrate(40);window.hmOpen&&hmOpen(it)}},1000)}
+  else if(p.x>=it.x+it.w-Math.max(8,it.w*0.3)&&p.y<=it.y+Math.max(12,it.h*0.35)){const D=drag;window.holdT=setTimeout(()=>{if(drag&&drag===D&&!drag.mv){delFor=it.id;confirmDel=null;render()}},1000)}/* الزاوية: ✕ مع بقاء التحريك شغّال */e.preventDefault();render();
  }else{pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false}}
- if(pan&&e.pointerType!=='mouse'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},2000)}
+ if(pan&&e.pointerType!=='mouse'){const P=pan;P.hold=true;clearTimeout(window.panT);window.panT=setTimeout(()=>{if(pan===P&&Math.hypot(P.x-P.x0,P.y-P.y0)<14){P.hold=false;P.x0=P.x;P.y0=P.y;if(navigator.vibrate)navigator.vibrate(30);toast('التابلو صار يتحرّك: اسحبه بإصبعك.')}},1000)}
 });
 function knobTo(e){
  const it=kd.it,T=TIMG,p=pt(e),k=kd.k===1?T.k1:T.k2;
@@ -1747,7 +1750,7 @@ let eraseMode=false,erasing=false;
 function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
 function wEnd(s){const[id,k]=String(s).split(':'),it=byId(+id);const t=it&&terms(it).find(q=>q.k===k);return t?{x:t.x,y:t.y}:null}
 function wPts(w){const a=wEnd(w.a),b=wEnd(w.b);if(!a||!b)return[];return[a,...(w.path||[]).map(q=>({x:q[0],y:q[1]})),b]}
-/* المحاة: الكبسة القصيرة ما بتمسح شي (بتضوّي الخط بس)؛ مسكة ثانيتين = «حذف ✕» عالخط. السلك والتغذية إلهم wHoldOn */
+/* المحاة: الكبسة القصيرة ما بتمسح شي (بتضوّي الخط بس)؛ مسكة ثانية واحدة = «حذف ✕» عالخط. السلك والتغذية إلهم wHoldOn */
 let mSel=-1,mDel=null,mHold=null;const mHoldOff=()=>{if(mHold){clearTimeout(mHold.t);mHold=null}};
 function markAt(p){let b=-1,bd=8/pxMm();marks.forEach((m,k)=>m.forEach((a,i)=>{const d=segD(p,a,m[i+1]||a);if(d<bd){bd=d;b=k}}));return b}
 function markDelSvg(){if(mSel<0||!marks[mSel]){mSel=-1;mDel=null;return''}const m=marks[mSel];let g=`<polyline points="${m.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#ef4444" stroke-width="${(m.w||1.6)+4}" opacity="0.45" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
@@ -1758,11 +1761,11 @@ $('#frame').addEventListener('pointerdown',e=>{if(!eraseMode)return;
  if(e.target.closest('[data-mdel]')){e.stopImmediatePropagation();e.preventDefault();if(mSel>=0)marks.splice(mSel,1);mSel=-1;mDel=null;drawMarks();toast('انحذف خط الرسم.');return}
  if(e.target.closest('[data-mdelx]')){e.stopImmediatePropagation();e.preventDefault();mSel=-1;mDel=null;drawMarks();return}
  e.stopImmediatePropagation();e.preventDefault();if(ptrs.size>1)return;const p=pt(e),k=markAt(p);mDel=null;mSel=k;drawMarks();
- if(k<0){toast('المحاة: ضل ماسك ثانيتين على أي شي ليطلع «حذف».');return}
- toast('ضل ماسك الخط ثانيتين ليطلع «حذف».');mHoldOff();const H=mHold={pid:e.pointerId,x:e.clientX,y:e.clientY};H.t=setTimeout(()=>{if(mHold!==H)return;mHold=null;mSel=k;mDel={x:p.x,y:p.y};if(navigator.vibrate)navigator.vibrate(30);drawMarks();toast('خط الرسم: اكبس «حذف» لتحذفو، أو ✕ لتلغي.')},2000)},true);
+ if(k<0){toast('المحاة: ضل ماسك ثانية واحدة على أي شي ليطلع «حذف».');return}
+ toast('ضل ماسك الخط ثانية واحدة ليطلع «حذف».');mHoldOff();const H=mHold={pid:e.pointerId,x:e.clientX,y:e.clientY};H.t=setTimeout(()=>{if(mHold!==H)return;mHold=null;mSel=k;mDel={x:p.x,y:p.y};if(navigator.vibrate)navigator.vibrate(30);drawMarks();toast('خط الرسم: اكبس «حذف» لتحذفو، أو ✕ لتلغي.')},1000)},true);
 window.addEventListener('pointermove',e=>{if(mHold&&e.pointerId===mHold.pid&&Math.hypot(e.clientX-mHold.x,e.clientY-mHold.y)>10)mHoldOff()},true);
 ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,mHoldOff,true));
-$('#der').onclick=()=>{eraseMode=!eraseMode;if(eraseMode&&drawMode)$('#dtog').click();$('#der').style.cssText=eraseMode?'background:#6a1b9a;color:#fff;border-color:#6a1b9a':'';mSel=-1;mDel=null;drawMarks();toast(eraseMode?'المحاة: ضل ماسك ثانيتين على أي شي ليطلع «حذف».':'خرجت من المحاة.')};
+$('#der').onclick=()=>{eraseMode=!eraseMode;if(eraseMode&&drawMode)$('#dtog').click();$('#der').style.cssText=eraseMode?'background:#6a1b9a;color:#fff;border-color:#6a1b9a':'';mSel=-1;mDel=null;drawMarks();toast(eraseMode?'المحاة: ضل ماسك ثانية واحدة على أي شي ليطلع «حذف».':'خرجت من المحاة.')};
 $('#dtog').addEventListener('click',()=>{if(drawMode&&eraseMode){eraseMode=false;$('#der').style.cssText=''}});
 const UST=[],RST=[];let ucur=null,ulast=0,urest=false;
 const ser=()=>JSON.stringify({i:items.map(({hp,...r})=>r),w:wires,c:CAB?{...CAB,open:undefined}:null});
@@ -2544,7 +2547,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  buildSub();upRec();
 })();
 </script>
-<!-- TOOLBAR: الشريط فوق بسطرين بيتسحبوا يمين/شمال، وضغطة ثانيتين على أي زر: لفوق/لتحت/قدّم/أخّر/غيّر الاسم (خيار ج، المرحلة 1) -->
+<!-- TOOLBAR: الشريط فوق بسطرين بيتسحبوا يمين/شمال، وضغطة ثانية واحدة على أي زر: لفوق/لتحت/قدّم/أخّر/غيّر الاسم (خيار ج، المرحلة 1) -->
 <style>
 #top{display:block!important;overflow:visible!important;padding:4px 6px!important;white-space:nowrap}
 #top .tbr,#bbar .tbr{display:flex;gap:5px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:2px 0;scrollbar-width:none;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -2627,14 +2630,14 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  });
  document.addEventListener('pointerdown',e=>{if(menu.style.display==='block'&&!menu.contains(e.target))close()},true);
  const pan=document.getElementById('tbadd'),vis=b=>b.tagName==='BUTTON'&&b.style.display!=='none'&&b.id!=='catbtn'&&b.id!=='wm'&&b.id!=='dtog'&&b!==plus;
- const NM={zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة',rulr:'📏 مسطرة',tw:'〰 سلك كهربا',td:'✏ رسم',tg:'📐 سماكة السلك (mm²)'},nm=b=>names[K(b)]||NM[b.id]||b.textContent.trim();
+ const NM={zin:'🔍＋ تكبير',zout:'🔍－ تصغير',del:'🗑 حذف القطعة المختارة',rulr:'📏 مسطرة',tw:'〰 سلك كهربا',td:'✏ رسم',tg:'📐 سماكة السلك (mm²)',lgbtn:'🌐 اللغة',dfbtn:'🏷 حجم الأسلاك داخل الكشكبل'},nm=b=>names[K(b)]||NM[b.id]||b.textContent.trim();
  const updn=(b,i)=>`<span class="updn"><i data-up="${i}" class="${b.parentNode===r1?'on':''}">⬆ فوق</i><i data-dn="${i}" class="${b.parentNode===r3?'on':''}">⬇ تحت</i></span>`;
  const put=(b,row)=>{if(b.parentNode===row)r2.prepend(b);else row.insertBefore(b,row===r1?plus:null);save()};
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function list(){const L=[...r2.children].filter(vis);
   pan.innerHTML='<div class="hd"><span>＋ زيد اختصار عالشريط</span><button type="button" data-x="1" aria-label="إغلاق">✕</button></div>'+
    (L.length?L.map((b,i)=>`<div class="ar"><span data-run="${i}">${esc(nm(b))}</span>${updn(b,i)}</div>`).join(''):'<div class="nt">كل الأدوات صارت عالشريط.</div>')+
-   '<div class="nt">كبسة عالاسم بتشغّل الأداة مرّة. «⬆ فوق» أو «⬇ تحت» بتحطها بالشريط. مسكة ثانيتين على أي اختصار ← «✕ شيل من الشريط».</div>';pan._L=L}
+   '<div class="nt">كبسة عالاسم بتشغّل الأداة مرّة. «⬆ فوق» أو «⬇ تحت» بتحطها بالشريط. مسكة ثانية واحدة على أي اختصار ← «✕ شيل من الشريط».</div>';pan._L=L}
  plus.onclick=()=>{if(pan.classList.contains('on')){pan.classList.remove('on');return}list();pan.classList.add('on')};
  pan.addEventListener('click',e=>{if(e.target.closest('[data-x]')){pan.classList.remove('on');return}
   const r=e.target.closest('[data-run]'),p=e.target.closest('[data-up],[data-dn]');
@@ -2643,7 +2646,7 @@ $('.tb[data-pane="lib"]').addEventListener('click',()=>setTimeout(()=>{const sd=
  window.__tb={rows:()=>[...r1.children,...r3.children,...r2.children].filter(b=>vis(b)&&b.dataset.pane!=='lib'),nm,updn,put,esc,r1,r2,r3};
  document.addEventListener('pointerdown',e=>{if(pan.classList.contains('on')&&!pan.contains(e.target)&&e.target!==plus)pan.classList.remove('on')},true);
  [top,bb].forEach(bar=>{
- bar.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b||b===plus)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},2000)});
+ bar.addEventListener('pointerdown',e=>{const b=e.target.closest('.tbr button');if(!b||b===plus)return;P={x:e.clientX,y:e.clientY};clearTimeout(T);T=setTimeout(()=>{T=null;eat=true;open(b);setTimeout(()=>eat=false,900)},1000)});
  const cancel=e=>{if(T&&P&&e&&e.type==='pointermove'&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<8)return;clearTimeout(T);T=null};
  bar.addEventListener('pointermove',cancel);bar.addEventListener('pointerup',()=>cancel());bar.addEventListener('pointercancel',()=>cancel());
  [r1,r2,r3].forEach(r=>r.addEventListener('scroll',()=>cancel(),{passive:true}));
@@ -2764,7 +2767,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
 })();
 </script>
-<!-- LIBDEL: حذف أي قطعة من المكتبة (ضغطة ثانيتين على الكرت ← «🗑 احذف»)، سلة مهملات 30 يوم مع «↺ رجّع»، و«↶ رجوع» بيرجّع آخر حذف. + الوضع الليلي: صور الكروت على خلفية بيضا -->
+<!-- LIBDEL: حذف أي قطعة من المكتبة (ضغطة ثانية واحدة على الكرت ← «🗑 احذف»)، سلة مهملات 30 يوم مع «↺ رجّع»، و«↶ رجوع» بيرجّع آخر حذف. + الوضع الليلي: صور الكروت على خلفية بيضا -->
 <style>
 .chip.tdel{display:none!important}
 #lbm{position:fixed;z-index:70;display:none;min-width:200px;background:#1C1D21;color:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 26px #0006;font-size:var(--fb)}
@@ -2806,10 +2809,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   try{const R=JSON.parse(localStorage.getItem('petra-recent')||'[]').filter(x=>x!==t);localStorage.setItem('petra-recent',JSON.stringify(R))}catch(e){}
   toast(`انحذف «${nm(t)}» وراح عالسلة. «↶ رجوع» بيرجّعو.`)}
  function restore(t,viaUndo){TR=TR.filter(x=>x.t!==t);sv(TK,TR);for(let i=LST.length-1;i>=0;i--)if(LST[i].t===t)LST.splice(i,1);apply();upTrash();ubtn();toast(`رجعت «${nm(t)}» عالمكتبة.`)}
- // ضغطة ثانيتين على الكرت
+ // ضغطة ثانية واحدة على الكرت
  let lp=null,cur=null;
  tray.addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c)return;clearTimeout(lp&&lp.t);
-  lp={x:e.clientX,y:e.clientY,c,t:setTimeout(()=>{if(!lp)return;const t=c.dataset.t;lp=null;tdrag=null;lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(x=>x.classList.remove('armed'));ghost.style.display='none';if(navigator.vibrate)navigator.vibrate(30);openMenu(c,t)},2000)}});
+  lp={x:e.clientX,y:e.clientY,c,t:setTimeout(()=>{if(!lp)return;const t=c.dataset.t;lp=null;tdrag=null;lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(x=>x.classList.remove('armed'));ghost.style.display='none';if(navigator.vibrate)navigator.vibrate(30);openMenu(c,t)},1000)}});
  const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
  window.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});
  window.addEventListener('pointerup',cancel);window.addEventListener('pointercancel',cancel);
@@ -2882,7 +2885,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  buildCats();
 })();
 </script>
-<!-- LIBSEC: ضغطة ثانيتين على قسم بشريط المكتبة ← ✋ تحريك (بالإصبع يمين وشمال، بيثبت لما تشيل إصبعك) / ✏️ إعادة تسمية / 🗑 حذف (بيسأل وين تروح القطع، والقسم بيروح عالسلة 30 يوم). localStorage: petra-secorder · petra-secren · petra-sectrash -->
+<!-- LIBSEC: ضغطة ثانية واحدة على قسم بشريط المكتبة ← ✋ تحريك (بالإصبع يمين وشمال، بيثبت لما تشيل إصبعك) / ✏️ إعادة تسمية / 🗑 حذف (بيسأل وين تروح القطع، والقسم بيروح عالسلة 30 يوم). localStorage: petra-secorder · petra-secren · petra-sectrash -->
 <style>
 #catlist button[data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #catlist button.sarm{outline:2px solid #D6A01A;outline-offset:1px}
@@ -2928,10 +2931,10 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    bs.forEach((b,k)=>{if(ORD.includes(nm(b)))return;const p=k?res.indexOf(bs[k-1]):-1;res.splice(p+1,0,b)});
    res.forEach(b=>cl.appendChild(b));['#cattrash','#catadd'].forEach(s=>{const e=$(s);if(e)cl.appendChild(e)})}
   trashRows()}
- /* ضغطة ثانيتين على القسم */
+ /* ضغطة ثانية واحدة على القسم */
  let lp=null,cur=null,noClick=0,lpDone=false;
  cl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-i]');if(!b||drag)return;clearTimeout(lp&&lp.t);
-  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpDone=true;noClick=Date.now()+3000;if(navigator.vibrate)navigator.vibrate(30);openMenu(b)},2000)}});
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpDone=true;noClick=Date.now()+3000;if(navigator.vibrate)navigator.vibrate(30);openMenu(b)},1000)}});
  const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
  window.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});
  const endLp=()=>{cancel();if(lpDone){lpDone=false;noClick=Date.now()+450}};window.addEventListener('pointerup',endLp);window.addEventListener('pointercancel',endLp);
@@ -3359,7 +3362,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   if(b.dataset.a)return setAmp(+b.dataset.a);
   if(b.dataset.tab){PTAB=b.dataset.tab;return pdraw()}
   if(b.dataset.s){const it=items.find(i=>i.id===PI),f=it&&DEF[it.type].fam;if(!f)return;const k=f.amps.indexOf(it.amp||f.def)+(+b.dataset.s);if(f.amps[k])setAmp(f.amps[k])}});
- /* كبسة وحدة = تحديد بس (ولا شي بيطلع). مسكة ثانيتين عالجسم ← قائمة #hm: 🗑 حذف / ✋ تحريك / ℹ️ إظهار بيانات القاطع (لوحة #fmp فيها الداتاشيت، وبتتسكّر بـ ✕) */
+ /* كبسة وحدة = تحديد بس (ولا شي بيطلع). مسكة ثانية واحدة عالجسم ← قائمة #hm: 🗑 حذف / ✋ تحريك / ℹ️ إظهار بيانات القاطع (لوحة #fmp فيها الداتاشيت، وبتتسكّر بـ ✕) */
  const lpOpen=it=>{sel=it.id;popen(it.id)};
  const HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);let HI=null;
  window.hmOpen=function(it){HI=it.id;const f=DEF[it.type]&&DEF[it.type].fam,g=document.querySelector(`#cv [data-id="${it.id}"]`);
@@ -4430,7 +4433,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 })();
 </script>
 <style>#fixbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:62;display:none;align-items:center;gap:8px;background:#1b2430;color:#e6ebf1;border-radius:14px;padding:7px 9px 7px 12px;box-shadow:0 6px 20px #0006;font-size:var(--fn);direction:rtl;width:max-content;max-width:94vw;flex-wrap:wrap;justify-content:center}#fixbar button{border:0;border-radius:10px;padding:6px 10px;font-size:var(--fb);font-weight:700;background:#2a3545;color:#fff}#fixbar button[data-f=ok]{background:#16a34a}#pendbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:62;display:none;align-items:center;gap:8px;background:#1b2430;color:#e6ebf1;border-radius:14px;padding:7px 9px 7px 12px;box-shadow:0 6px 20px #0006;font-size:var(--fn);direction:rtl;width:max-content;max-width:94vw;flex-wrap:wrap;justify-content:center}#pendbar button{border:0;border-radius:10px;padding:6px 10px;font-size:var(--fb);font-weight:700;background:#2a3545;color:#fff}#pendbar button[data-f=x]{background:#b3261e}</style>
-<!-- WIRELAB: أرقام الأسلاك — مسكة ثانيتين عالرقم: ▲▼ على طول الشريط، A−/A+ للحجم، كتابة الرقم بالإيد، وترقيم تلقائي -->
+<!-- WIRELAB: أرقام الأسلاك — مسكة ثانية واحدة عالرقم: ▲▼ على طول الشريط، A−/A+ للحجم، كتابة الرقم بالإيد، وترقيم تلقائي -->
 <style>
 #wlb{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:61;background:#1b2430;color:#e6ebf1;border-radius:16px;padding:9px 11px 10px;box-shadow:0 6px 20px #0006;display:none;direction:rtl;width:min(380px,94vw);-webkit-user-select:none;user-select:none}
 #wlb .t{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:var(--fb)}#wlb .t input{flex:1;min-width:0;font-size:var(--fb);font-weight:700;direction:ltr;text-align:left;border-radius:10px;border:2px solid #3b82f6;padding:4px 8px;background:#fff;color:#111}
@@ -4485,11 +4488,11 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  /* كل سلك إلو رقم لحالو: ما في اقتراح «نفس رقم» */
  function sug(){document.getElementById('wlbsug').innerHTML=''}
  document.getElementById('wlbsug').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b)return;N.value=b.dataset.n;N.focus()};
- /* المسكة عالرقم: كبسة قصيرة = اختيار السلك، ثانيتين = لوحة الرقم، وبعدها السحب بيمشّيه على طول السلك */
+ /* المسكة عالرقم: كبسة قصيرة = اختيار السلك، ثانية واحدة = لوحة الرقم، وبعدها السحب بيمشّيه على طول السلك */
  const svgEl=document.getElementById('cv');
  window.addEventListener('pointerdown',e=>{if(drawMode)return;/* وضع الرسم: اللمسة للرسم، حتى لو فوق رقم */const g=e.target.closest&&e.target.closest('[data-wlab]');if(!g||!svgEl.contains(g))return;const w=wires.find(x=>x.id===+g.dataset.wlab);if(!w)return;
   e.preventDefault();e.stopImmediatePropagation();const H={w,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:window.__wlab===w.id,mv:false,end:!!g.dataset.wend};hold=H;
-  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast(H.end?'🔢 اكتب الرقم و✓ للحفظ، ✕ للإلغاء.':'🔢 اكتب الرقم و✓ للحفظ. وبتقدر تحرّكو بإصبعك على طول السلك.')}},2000)},true);
+  if(!H.on)H.t=setTimeout(()=>{if(hold===H&&!H.mv){H.on=true;open(w);toast(H.end?'🔢 اكتب الرقم و✓ للحفظ، ✕ للإلغاء.':'🔢 اكتب الرقم و✓ للحفظ. وبتقدر تحرّكو بإصبعك على طول السلك.')}},1000)},true);
  window.addEventListener('pointermove',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-H.x0,e.clientY-H.y0)>8)H.mv=true;
   if(H.on&&H.mv&&!H.end){const q=wirePts(H.w);if(!q)return;const p=pt(e);H.w.lt=Math.round(nearT(q.pts,p.x,p.y)*10000)/10000;render()}},true);
  window.addEventListener('pointerup',e=>{const H=hold;if(!H||e.pointerId!==H.pid)return;e.stopImmediatePropagation();clearTimeout(H.t);hold=null;
@@ -6333,7 +6336,7 @@ window.strokeSide=strokeSide;
 أ · عالطرفين بس ⇒ A · Both ends only
 ب · عالطرفين + بالنص ⇒ B · Both ends + middle
 أسهم اتجاه التغذية (دخول / خروج) ⇒ Supply direction arrows (in / out)
-لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانيتين ⇒ To move, resize or retype a number: hold it for two seconds
+لتحرّك رقم أو تكبّرو أو تصغّرو أو تكتبو بإيدك: امسك الرقم ثانية واحدة ⇒ To move, resize or retype a number: hold it for one second
 رقم السلك الجاي ⇒ Next wire number
 رقم السلك المحدد ⇒ Selected wire number
 حجم الأرقام ⇒ Number size
@@ -6586,7 +6589,7 @@ PDF للطباعة والإرسال، بالإنكليزي والعربي، بإ
 خرجت من وضع التوصيل ⇒ Wiring mode off
 اختار الميلي واللون، وارسم بإصبعك. ＋ بيزيد ألوان ⇒ Choose size and colour, then draw with your finger. ＋ adds colours
 خرجت من وضع الرسم ⇒ Drawing mode off
-المحاة: ضل ماسك ثانيتين على أي شي ليطلع «حذف» ⇒ Eraser: hold any item for two seconds to show “Delete”
+المحاة: ضل ماسك ثانية واحدة على أي شي ليطلع «حذف» ⇒ Eraser: hold any item for one second to show “Delete”
 خرجت من المحاة ⇒ Eraser off
 وضع التوصيل: اضغط طرف ثم طرف ⇒ Wiring mode: tap one terminal, then another
 لضبط الفولت أو التايمر اضغط «⚙ ضبط» فوق ⇒ To set the voltage or timer, tap “⚙ Settings” above
@@ -6690,8 +6693,8 @@ V، بيحترق) ⇒ V, it will burn)
 كل الأسلاك رجعت طبيعية. ⇒ All wires are back to normal.
 السلك مختار. كبسة عليه أو بأي محل تاني ← كل الأسلاك بترجع طبيعية. ⇒ Wire selected. Tap it or anywhere else → all wires return to normal.
 انحذف السلك{}. «↶ رجوع» بيرجّعو. ⇒ Wire deleted{}. “↶ Undo” brings it back.
-ضل ماسك التغذية ثانيتين ليطلع «حذف». ⇒ Hold the supply for two seconds to show “Delete”.
-ضل ماسك السلك ثانيتين ليطلع «حذف». ⇒ Hold the wire for two seconds to show “Delete”.
+ضل ماسك التغذية ثانية واحدة ليطلع «حذف». ⇒ Hold the supply for one second to show “Delete”.
+ضل ماسك السلك ثانية واحدة ليطلع «حذف». ⇒ Hold the wire for one second to show “Delete”.
 القاطع صار يتحرك: اسحبه يمين/شمال أو لسكة تانية فوق/تحت وفلّت. ⇒ The breaker can now move: drag it left/right or to another rail up/down, then release.
 هلق اسحب طرف السكة لتغيّر طولها. ⇒ Now drag the end of the rail to change its length.
 الكشكبل صار يتحرك: اسحبه لمكانه، أو «📐» للقياس و«🗑» للحذف. ⇒ The duct can now move: drag it into place, or use “📐” for size and “🗑” to delete.
@@ -6737,7 +6740,7 @@ O+F بدون كونتاكتور. ⇒ O+F without a contactor.
 في سلك بين هالبرغيين من قبل{}. ⇒ There is already a wire between these terminals{}.
 وضع الرسم: ارسم بإصبعك على مكان التعديل. ⇒ Drawing mode: draw with your finger where the change is needed.
 انحذف خط الرسم. ⇒ Drawn line deleted.
-ضل ماسك الخط ثانيتين ليطلع «حذف». ⇒ Hold the line for two seconds to show “Delete”.
+ضل ماسك الخط ثانية واحدة ليطلع «حذف». ⇒ Hold the line for one second to show “Delete”.
 خط الرسم: اكبس «حذف» لتحذفو، أو ✕ لتلغي. ⇒ Drawn line: tap “Delete” to delete it, or ✕ to cancel.
 ما انحطت كل القطع للتجربة. ⇒ Not all demo parts could be placed.
 تجربة: مصدر → قاطع → ملف الكونتاكتور + اللمبة. اضغط زر «القاطع» فوق لتشغّل. ⇒ Demo: source → breaker → contactor coil + lamp. Tap the “Breaker” button above to switch on.
@@ -6907,7 +6910,7 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 ↺ رجّع الترتيب الأصلي ⇒ ↺ Restore original order
 انشال من الشريط. بترجّعو من «المكتبة ← 🧰 أدوات» أو من «＋». ⇒ Removed from the bar. Restore it from “Library → 🧰 Tools” or from “＋”.
 كل الأدوات صارت عالشريط. ⇒ All tools are now on the bar.
-كبسة عالاسم بتشغّل الأداة مرّة. «⬆ فوق» أو «⬇ تحت» بتحطها بالشريط. مسكة ثانيتين على أي اختصار ← «✕ شيل من الشريط». ⇒ Tap the name to use the tool once. “⬆ Up” or “⬇ Down” puts it on that bar. Hold any shortcut for two seconds → “✕ Remove from the bar”.
+كبسة عالاسم بتشغّل الأداة مرّة. «⬆ فوق» أو «⬇ تحت» بتحطها بالشريط. مسكة ثانية واحدة على أي اختصار ← «✕ شيل من الشريط». ⇒ Tap the name to use the tool once. “⬆ Up” or “⬇ Down” puts it on that bar. Hold any shortcut for one second → “✕ Remove from the bar”.
 انزاد « ⇒ Added “
 » عالشريط ⇒ ” to the bar:
 الفوقاني ⇒ top
@@ -7571,8 +7574,8 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
   DEF[id(n)].sub=`كونتاكتور ${m[0]}A، الدرجة A أبيض، فضة 85%، ملف 220V AC`;DEF[id(n)].glc1=n;DEF[id(n)].ac=[m[1],m[0]]});
  const is=i=>!!(i&&N[i.type]);
  /* الصورة بمقياس الوجه الحقيقي، والقاعدة الورانية (128 mm) أطول منو: السلك بيوقف عند الوجه */
- const FT={40:16.9,50:18.3,65:19.2,80:15.1};/* حفّة الوش الأبيض من فوق (mm)، بعد القاعدة السودا، لسلك القدرة بس */
- const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>{if(!is(d))return d;const n=N[d.type],T=terms(d),e=[P[0],P[P.length-1]],t=e.some(q=>q&&T.some(z=>/^[135]$/.test(z.k)&&Math.hypot(z.x-q[0],z.y-q[1])<.1))?FT[n]:n==='80'?5:7.5;return{x:d.x,w:d.w,y:d.y+t,h:d.h-t-(n==='80'?5:10.5)}}))};
+ const FT={40:16.9,50:18.3,65:19.2,80:15.1},FB={40:18.5,50:16.5,65:16.2,80:14.8};/* FB: نفسها من تحت، مقيوسة من الصورة: تحتها فاضي والسلك ظاهر *//* حفّة الوش الأبيض من فوق (mm)، بعد القاعدة السودا، لسلك القدرة بس */
+ const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>{if(!is(d))return d;const n=N[d.type],T=terms(d),e=[P[0],P[P.length-1]],on=R=>e.some(q=>q&&T.some(z=>R.test(z.k)&&Math.hypot(z.x-q[0],z.y-q[1])<.1)),t=on(/^[135]$/)?FT[n]:n==='80'?5:7.5,u=on(/^[246]$/)?FB[n]:n==='80'?5:10.5;return{x:d.x,w:d.w,y:d.y+t,h:d.h-t-u}}))};
  /* سلك القدرة (1–6) بيفوت من تحت متل القواطع، وما بينرسم على وش القطعة. الخط الناعم لحد البرغي بس لـ A1/A2 و13–22 (براغي فوق بعض). بقرارو 2026-12-25. A1 لازق جنب سلك قطب 3 بفراغ 0.5 mm */
  const _k=window.__stk;window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!is(r.it))return r;const k=r.T.k;if(/^[1-6]$/.test(k))return null;if(k!=='A1')return r;return Object.assign({},r,{x:()=>r.T.x,by:r.it.id+':3'})};
  let n=null,pg='pick',gr='a',add=true,t0=0;
@@ -7591,9 +7594,68 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
   if(k==='sw')gr=gr==='a'?'b':'a';else{pg=k==='back'?'pick':k;gr='a'}draw()});
  /* كبسة على الكرت بالمكتبة = اختيار الدرجة */
  window.addEventListener('pointerup',e=>{if(!tdrag||tdrag.moved||!N[tdrag.type]||Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)>=10)return;const t=tdrag.type;tdrag=null;ghost.style.display='none';lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(c=>c.classList.remove('armed'));open(t)},true);
- /* مسكة ثانيتين على القطعة: «الداتاشيت» مع حذف وتحريك */
+ /* مسكة ثانية واحدة على القطعة: «الداتاشيت» مع حذف وتحريك */
  const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!is(it))return;const H=document.getElementById('hm'),b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g1i=it.id;H.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type,{info:1,pg:'ds'})})};
  window.__glc1={open,shut,ids:Object.keys(N)};render()})();
+</script>
+<!-- BARLANG: زر عربي/EN بالشريط الفوقاني بدل تحت، وزر «حجم الأسلاك: ظاهر/مخفي» (شارات تعبئة الكشكبل). الشارة الحمرا (فوق الحد) بتضل ظاهرة دايماً. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
+<style>
+body #lsw{display:none}
+#lgbtn{direction:ltr;display:inline-flex;align-items:center;gap:3px}#lgbtn i{font-style:normal;font-weight:700;border-radius:8px;padding:2px 7px}#lgbtn i.on{background:#0b63c9;color:#fff}
+body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
+</style>
+<script type="text/plain" id="bwords">
+🌐 اللغة ⇒ 🌐 Language
+🏷 حجم الأسلاك داخل الكشكبل ⇒ 🏷 Wire fill inside the duct
+🏷 حجم الأسلاك: ظاهر ⇒ 🏷 Wire fill: shown
+🏷 حجم الأسلاك: مخفي ⇒ 🏷 Wire fill: hidden
+إظهار أو إخفاء حجم الأسلاك داخل الكشكبل ⇒ Show or hide the wire fill in the ducts
+حجم الأسلاك ظاهر على الكشكبل. ⇒ The wire fill is shown on the ducts.
+حجم الأسلاك مخفي. يبقى التنبيه الأحمر إذا امتلأ الكشكبل أكثر من الحد. ⇒ The wire fill is hidden. The red warning stays if a duct is over its limit.
+📋 نسخ ⇒ 📋 Copy
+📋 لصق ⇒ 📋 Paste
+نُسخت القطعة. اضغط على مكان فارغ في السكة مدة ثانية واحدة، ثم «لصق». ⇒ Part copied. Press an empty spot on a rail for one second, then “Paste”.
+لُصقت القطعة بلا أسلاك. ⇒ Part pasted without its wires.
+لا توجد مساحة كافية على هذه السكة. ⇒ There is not enough space on this rail.
+</script>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('bwords').textContent;
+ const TB=window.__tb,top=document.getElementById('top');if(!TB||!top)return;
+ const mk=(id,after)=>{const b=document.createElement('button');b.id=id;b.type='button';top.appendChild(b);return b};
+ /* اللغة: نفس مفتاح #lsw وطريقتو، بس الزر صار بالشريط */
+ let L='ar';try{if(localStorage.getItem('petra-lang')==='en')L='en'}catch(e){}
+ const g=mk('lgbtn');g.dataset.notr='1';g.setAttribute('aria-label','Language / اللغة');g.innerHTML=`🌐 <i lang="en" class="${L==='en'?'on':''}">EN</i><i lang="ar" class="${L==='ar'?'on':''}">عربي</i>`;
+ g.onclick=e=>{if(e.target.closest('i.on'))return;/* كبسة عاللغة الشغّالة ما بتعمل شي */const b=document.querySelector(`#lsw [data-l="${L==='en'?'ar':'en'}"]`);if(b)b.click()};
+ /* حجم الأسلاك داخل الكشكبل */
+ const f=mk('dfbtn'),K='petra-dfill';f.title='إظهار أو إخفاء حجم الأسلاك داخل الكشكبل';let off=false;try{off=localStorage.getItem(K)==='0'}catch(e){}
+ const paint=()=>{document.body.classList.toggle('dfoff',off);f.textContent='🏷 حجم الأسلاك: '+(off?'مخفي':'ظاهر');f.setAttribute('aria-pressed',String(!off))};paint();
+ f.onclick=()=>{off=!off;try{localStorage.setItem(K,off?'0':'1')}catch(e){}paint();toast(off?'حجم الأسلاك مخفي. يبقى التنبيه الأحمر إذا امتلأ الكشكبل أكثر من الحد.':'حجم الأسلاك ظاهر على الكشكبل.')};
+ /* أول مرة بس: اللغة أول الشريط، وحجم الأسلاك جنب «أسلاك الكشكبل». بعدها ترتيب المستخدم بيضل */
+ document.addEventListener('DOMContentLoaded',()=>{try{const t0=TB.r1.querySelector('.ttl');if(localStorage.getItem('petra-tb-lg')){/* «دخول» بيرجع أول واحد بكل فتحة: اللغة بترجع قبلو إذا هيك محفوظة */if(t0&&(JSON.parse(localStorage.getItem('petra-toolbar')||'{}').r1||[])[0]==='#lgbtn')t0.after(g);return}[g,f].forEach(b=>{if(b.parentNode!==TB.r1)TB.put(b,TB.r1)});const t=TB.r1.querySelector('.ttl'),d=document.getElementById('dwsh');if(t)t.after(g);else TB.r1.prepend(g);if(d&&d.parentNode===TB.r1)d.after(f);
+  const s=JSON.parse(localStorage.getItem('petra-toolbar')||'{}');s.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(s));localStorage.setItem('petra-tb-lg','1')}catch(e){}});
+})();
+</script>
+<!-- COPYPASTE: مسكة ثانية واحدة على القطعة ← «📋 نسخ»؛ مسكة ثانية واحدة على محل فاضي بالسكة ← «📋 لصق». القطعة بمواصفاتها وبلا أسلاكها ولا تغذيتها. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
+<style>#cpst{position:fixed;z-index:62;display:none;background:#0b62d0;color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:var(--fb);font-weight:700;box-shadow:0 4px 14px #0006}#cpst.on{display:block}</style>
+<button type="button" id="cpst">📋 لصق</button>
+<script>
+(function(){const B=document.getElementById('cpst'),F=document.getElementById('frame');let clip=null,H=null,at=null;if(!window.hmOpen||!F)return;
+ /* شغل القطعة ومكانها ما بينتسخوا: التشغيل، التغذية، الاسم، والحالة */
+ const NO=['id','x','y','rail','attach','side','hp','on','fd','name','vl','vst','vclosed','pw0'],copy=it=>{const o={};Object.keys(it).forEach(k=>{if(!NO.includes(k)&&k[0]!=='_')o[k]=it[k]});return JSON.parse(JSON.stringify(o))};
+ const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);const M=document.getElementById('hm'),h0=M.offsetHeight,b=document.createElement('button');b.textContent='📋 نسخ';b.dataset.cp=it.id;M.insertBefore(b,M.children[1]||null);
+  const r=M.getBoundingClientRect(),g=document.querySelector(`#cv [data-id="${it.id}"]`),t=g?g.getBoundingClientRect().top:0,tb=document.getElementById('top').getBoundingClientRect().bottom+6;if(r.top<t)M.style.top=Math.max(tb,r.top-(M.offsetHeight-h0))+'px';else if(r.bottom>innerHeight-6)M.style.top=Math.max(tb,innerHeight-6-M.offsetHeight)+'px';
+  b.addEventListener('click',e=>{e.stopPropagation();hmClose();clip=copy(it);toast('نُسخت القطعة. اضغط على مكان فارغ في السكة مدة ثانية واحدة، ثم «لصق».')})};
+ const hide=()=>{B.classList.remove('on');at=null},off=()=>{if(H)clearTimeout(H.t);H=null};
+ const P=e=>{const s=svg.createSVGPoint();s.x=e.clientX;s.y=e.clientY;return s.matrixTransform(svg.getScreenCTM().inverse())};
+ F.addEventListener('pointerdown',e=>{hide();off();if(H===null&&!e.isPrimary)return;if(!clip||drawMode||wireMode||eraseMode||!svg.contains(e.target))return;const p=P(e),r=nearestRail(p.y);
+  if(!r||Math.abs(p.y-railCY(r))>r.h/2+4||p.x<r.x||p.x>r.x+r.w||items.some(i=>i.rail===r.id&&p.x>=i.x&&p.x<=i.x+i.w&&p.y>=i.y&&p.y<=i.y+i.h)||e.target.closest('[data-handle],[data-arrow],[data-del],[data-delx],[data-wlab]'))return;
+  const h=H={x:e.clientX,y:e.clientY,id:e.pointerId};h.t=setTimeout(()=>{if(H!==h)return;at={x:p.x,y:railCY(r)};B.classList.add('on');const w=B.offsetWidth,tb=document.getElementById('top').getBoundingClientRect().bottom+6;B.style.left=Math.max(6,Math.min(innerWidth-w-6,h.x-w/2))+'px';B.style.top=Math.max(tb,h.y-B.offsetHeight-34)+'px'},1000)},true);
+ window.addEventListener('pointermove',e=>{if(H&&e.pointerId===H.id&&Math.hypot(e.clientX-H.x,e.clientY-H.y)>10){off();hide()}},true);
+ ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{if(H&&e.pointerId===H.id)off()},true));
+ window.addEventListener('pointerdown',e=>{if(at&&e.target!==B&&!F.contains(e.target))hide()},true);
+ B.addEventListener('click',()=>{const a=at;hide();if(!a||!clip)return;const it=Object.assign(copy(clip),{id:nid,x:0,y:0,rail:null,attach:null,side:null}),R=role(it.type);if(it.type==='mcb'||R==='MCB'||R==='VP')it.on=false;
+  const r=snap(it,a.x,a.y);if(!r){toast('لا توجد مساحة كافية على هذه السكة.');return}nid++;items.push(it);commit(it,r);window.__pillArm=null;delFor=null;sel=it.id;selW=null;render();toast('لُصقت القطعة بلا أسلاك.')});
+})();
 </script>
 <!-- LANGEN: زر «EN / عربي» (موكاب lang_v1، بموافقة المهندس أحمد 2026-12-24). العربي = التطبيق متل ما هو بلا أي شغل زيادة. EN: كل نص عربي بيطلع عالشاشة بيتبدّل من لائحة 86y، بلا لمس باقي الملفات. ما بيلمس: الطباعة #prt (أصلاً باللغتين)، نص المستخدم (bdi، ملاحظات، ستيكرات، أسماء) -->
 <style>
