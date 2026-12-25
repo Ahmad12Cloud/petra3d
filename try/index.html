@@ -182,6 +182,7 @@ body{padding:0!important;max-width:none!important;margin:0!important;display:fle
   <button id="tlv">⚡ وين الفولت؟</button>
   <button id="tec">🔍 فحص كهربائي</button>
   <button id="twlen" data-notr="1">✂ أطوال الأسلاك</button>
+  <button id="ttrm" data-notr="1">🔩 مخطط الجنكسيون</button>
   <button class="tb" data-pane="feed">⚡ تغذية</button>
   <button class="tb" data-pane="stk">🏷 ستيكرات</button>
   <button id="wm">〰 توصيل</button>
@@ -3512,8 +3513,8 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
 (function(){
  const M=document.getElementById('sdm'),P=document.getElementById('prt');if(!M||!P||!window.__pdf)return;
  const KEY='petra-sd-meta';let meta={};try{meta=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){meta={}}
- const SHK=[['toc','الفهرس'],['sch','المخطط الكهربائي (IEC)'],['lay','مخطط التركيب (Layout)'],['wv','منظر الأسلاك: اللوحة متل الشاشة (PDF بس)'],['boq','جدول الكميات (BOQ)'],['wire','جدول الأسلاك']];
- let opt={type:['file','sd','dxf','xls'].includes(meta.type)?meta.type:'sd',paper:meta.paper==='A3'?'A3':'A4',sheets:Array.isArray(meta.sheets)&&meta.sheets.length?meta.sheets:SHK.map(x=>x[0])};
+ const SHK=[['toc','الفهرس'],['sch','المخطط الكهربائي (IEC)'],['lay','مخطط التركيب (Layout)'],['wv','منظر الأسلاك: اللوحة متل الشاشة (PDF بس)'],['boq','جدول الكميات (BOQ)'],['wire','جدول الأسلاك'],['trm','مخطط الجنكسيون']];
+ let opt={type:['file','sd','dxf','xls'].includes(meta.type)?meta.type:'sd',paper:meta.paper==='A3'?'A3':'A4',sheets:Array.isArray(meta.sheets)&&meta.sheets.length?meta.sheets:SHK.map(x=>x[0]).filter(k=>k!=='trm')/* بيختارها المستخدم */};
  if(!meta.wv&&!opt.sheets.includes('wv'))opt.sheets.push('wv');/* صفحات جديدة: مختارة أول مرة حتى لمين حافظ اختيارو قبلها */
  const $i=id=>document.getElementById(id),F=['proj','cli','des','dsg','chk'];
  function seg(id,k){M.querySelectorAll('#'+id+' button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt[k]);b.onclick=()=>{opt[k]=b.dataset.v;sync()}})}
@@ -3955,6 +3956,24 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
    A.push(en?'The supply and load cables are not in the file: tell the technician their size.':'كيبل التغذية وكيبل الحمل مش مكتوبين بالملف: خبّر الفني بمقاسهم.');
    d.innerHTML='<b>⚠ '+(en?'Before exporting':'قبل التصدير')+'</b>'+A.map(a=>'<div>• '+a+'</div>').join('');d.style.display=''};
   new MutationObserver(()=>{if(M.classList.contains('on'))upd()}).observe(M,{attributes:true,attributeFilter:['class']});$i('sdtype').addEventListener('click',()=>setTimeout(upd,0));window.__insWarn=upd})();
+ /* TERMPLAN: مخطط الجنكسيون (موكاب top3_features_v1، البند 2). كل جنكسيون: يلي واصلو من جوّا اللوحة، ويلي طالع عالموقع.
+    الداخل من الأسلاك المرسومة. الخارج: سلك مرسوم لحمل أو مصدر، أو يلي كتبو المستخدم (i.fld: الكابل، القلب، الوجهة). ما في تخمين. فحص trm */
+ function trmRows(){const TG=tagsOf(),W=wlist(TG),isV=i=>String(i.type).startsWith('u_vk_'),out=t=>{const q=/^(\d+):/.exec(t),i=q&&byId(+q[1]);return !!i&&(/^src/.test(i.type)||isLd(i))};
+  return items.filter(isV).sort((a,b)=>String(TG[a.id]).localeCompare(String(TG[b.id]),'en',{numeric:true})).map(i=>{const v=DEF[i.type].vk,r={id:i.id,tag:TG[i.id],mm:v[0],pe:v[1]==='pe',name:i.vkn!=null?i.vkn:v[1]==='pe'?'PE':'',in:[],ex:[],fld:i.fld||null,k:''},use=new Set();
+   W.forEach(x=>['a','b'].forEach(s=>{const t=x.w[s],q=/^(\d+):(.+)$/.exec(t);if(!q||+q[1]!==i.id)return;const o=x.w[s==='a'?'b':'a'],me=TG[i.id]+':'+q[2];use.add(q[2]);r[out(o)?'ex':'in'].push({k:q[2],num:x.num,to:x.a===me?x.b:x.a,col:x.col,ca:x.ca,ce:x.ce,g:x.g})}));
+   const fr=['1','2'].filter(k=>!use.has(k));if(fr.length===1)r.k=fr[0];return r})}
+ function trmSheets(){const R=trmRows(),pg=[[]];let y=0;R.forEach(r=>{r.h=Math.max(1,r.in.length,r.ex.length+(r.fld?1:0))*8+4;if(y+r.h>208&&pg[pg.length-1].length){pg.push([]);y=0}pg[pg.length-1].push(r);y+=r.h});if(!R.length)return[];
+  const nm=t=>/FREE/.test(t)?'FREE END':t,A=40,B=185,C1=235,D=400;
+  return pg.map(rows=>{let s=RC(A,16,D-A,11,K,.35,'#f0f4f2')+T((A+B)/2,20.6,'INTERNAL',3,G,'middle','bold')+TA((A+B)/2,25,'داخل اللوحة',2.6,G)+T((B+C1)/2,20.6,'TERMINAL',3,G,'middle','bold')+TA((B+C1)/2,25,'الجنكسيون',2.6,G)+T((C1+D)/2,20.6,'FIELD',3,G,'middle','bold')+TA((C1+D)/2,25,'الموقع',2.6,G),y=27;
+   rows.forEach(r=>{const h=r.h,ln=(x,i,n)=>y+h/2+(i-(n-1)/2)*8;s+=L(A,y+h,D,y+h,GR,.12)+RC(B,y+.8,C1-B,h-1.6,K,.35,r.pe?'#e9f3c9':'#eef1f5',`data-trm="${E(r.tag)}"`)+T((B+C1)/2,y+h/2+(r.name?0:1.2),r.tag,3.4,K,'middle','bold')+(r.name?T((B+C1)/2,y+h/2+4,r.name,3,C,'middle','bold'):'')+T(B+3,y+h/2+1,'1',2.4,G)+T(C1-3,y+h/2+1,'2',2.4,G,'end');
+    r.in.forEach((q,i)=>{const Y=ln(0,i,r.in.length);s+=L(A+50,Y+1.6,B,Y+1.6,wColL(q.col),.7)+T(A+3,Y+2.4,nm(q.to),2.9,K)+T(A+52,Y+.4,(q.num===''?'—':'No '+q.num),2.5,'#c026d3')+T(A+82,Y+.4,q.g+' '+(q.ce||''),2.4,K)+T(B-2,Y+.4,'→ '+q.k,2.4,G,'end')});
+    if(!r.in.length)s+=T((A+B)/2,y+h/2+1,'—',3,GR,'middle');
+    const X=r.ex.map(q=>({to:nm(q.to),t:(q.num===''?'':'No '+q.num+' · ')+q.g+' '+(q.ce||''),c:wColL(q.col),k:q.k}));if(r.fld)X.push({to:r.fld.to||'—',t:[r.fld.cb,r.fld.co].filter(Boolean).join(' · '),c:K,k:r.k});
+    X.forEach((q,i)=>{const Y=ln(0,i,X.length);s+=L(C1,Y+1.6,D-52,Y+1.6,q.c,.7)+(q.k?T(C1+2,Y+.4,q.k+' →',2.4,G):'')+T(C1+14,Y+.4,fit(q.t,48),2.5,K)+T(D-49,Y+2.4,fit(q.to,24),2.9,K)});
+    if(!X.length)s+=T((C1+D)/2,y+h/2+1,'—',3,GR,'middle');y+=h});
+   s+=L(A,27,A,y)+L(D,27,D,y)+L(A,y,D,y);
+   return s+T(40,241.4,'1 / 2 = TERMINAL SCREW',2.2,GR)+TA(400,241.4,'1 / 2 = برغي الجنكسيون. بيانات كابل الموقع يكتبها المصمّم.',2.2,GR,'r')})}
+ window.__trm=trmRows;
  function sdBuild(o2){const o=Object.assign({},meta,o2||{});const dt=new Date();o.date=`${String(dt.getDate()).padStart(2,'0')}-${String(dt.getMonth()+1).padStart(2,'0')}-${dt.getFullYear()}`;
   __pdf.build();
   const TG=tagsOf(),B=boq(TG),W=wlist(TG),bs=boqSheets(o,B),ws=wireSheetsReal(W);
@@ -3962,6 +3981,7 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
   const SL=Array.isArray(o.sheets)&&o.sheets.length?o.sheets:null;if(o.type!=='dxf'&&(!SL||SL.includes('wv')))wvSheets().forEach((b,i,a)=>list.push(['WIRING VIEW'+(a.length>1?` (${i+1})`:''),'منظر الأسلاك',b,'wv']));
   bs.forEach((b,i)=>list.push(['BOQ'+(bs.length>1?` (${i+1})`:''),'جدول الكميات',b,'boq']));
   ws.forEach((b,i)=>list.push(['WIRE LIST'+(ws.length>1?` (${i+1})`:''),'جدول الأسلاك',b,'wire']));
+  if(Array.isArray(o.sheets)&&o.sheets.includes('trm'))trmSheets().forEach((b,i,a)=>list.push(['TERMINAL DIAGRAM'+(a.length>1?` (${i+1})`:''),'مخطط الجنكسيون',b,'trm']));
   const SEL=Array.isArray(o.sheets)&&o.sheets.length?o.sheets:['toc','sch','lay','wv','boq','wire'],fl=list.filter(r=>SEL.includes(r[3]));if(fl.length)list=fl;
   const n=list.length;
   const cols=[40,190,250,300,380];
@@ -5697,6 +5717,34 @@ window.strokeSide=strokeSide;
  document.addEventListener('DOMContentLoaded',()=>{const TB=window.__tb;try{if(!TB||!b||localStorage.getItem('petra-tb-wl'))return;if(b.parentNode!==TB.r1)TB.put(b,TB.r1);localStorage.setItem('petra-tb-wl','1')}catch(_){}});
 })();
 </script>
+<!-- TERMPLAN: نافذة «مخطط الجنكسيون»: داخل اللوحة من الأسلاك المرسومة، وكابل الموقع بيكتبو المستخدم (i.fld بينحفظ مع المشروع). موكاب top3_features_v1، البند 2. الصفحة بالـ PDF: 64f. فحص trm -->
+<style>
+#trp{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:720px;max-height:76dvh;overflow:auto;z-index:64;display:none;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0006;padding:0 14px calc(14px + env(safe-area-inset-bottom));font-size:15px;line-height:1.55}#trp.show{display:block}
+#trp .h{position:sticky;top:0;background:var(--card);display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;padding:11px 0 8px;z-index:1}#trp .h span{flex:1}#trp .h button{width:44px;height:44px;padding:0;border-radius:50%;font-size:15px;font-weight:700}
+#trp .n{font-size:13.5px;color:var(--mut);margin-bottom:8px}#trp .k{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:9px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);gap:10px;align-items:center}#trp .k>b{background:#eef1f5;color:#17212b;border:1px solid #7a8694;border-radius:7px;padding:8px 10px;text-align:center;direction:ltr}#trp .k>b.pe{background:#e9f3c9}#trp .k>b small{display:block;font-weight:700;color:#0b5a7a}
+#trp i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #8888;margin-inline-end:5px;vertical-align:-1px}#trp bdi{unicode-bidi:isolate}#trp .l{font-size:14px;margin-bottom:3px;overflow-wrap:anywhere}#trp .l small{color:var(--mut)}#trp .e{color:var(--mut)}#trp h5{margin:0 0 4px;font-size:12.5px;font-weight:400;color:var(--mut)}
+#trp .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#trp input{box-sizing:border-box;width:100%;min-height:40px;font:inherit;font-size:16px;border-radius:9px;padding:5px 8px}#trp .g .w{grid-column:1/-1}#trp .go{width:100%;min-height:46px;border-radius:11px;font-weight:700;background:#0b63c9;color:#fff;border-color:#0b63c9;font-size:15.5px}
+@media(max-width:560px){#trp .k{grid-template-columns:auto minmax(0,1fr)}#trp .k .fl{grid-column:1/-1}#trp .k>b{order:-1}}@media print{#trp{display:none!important}}
+</style>
+<div id="trp" role="dialog" aria-labelledby="trh" data-notr="1"></div>
+<script>
+(function(){const D=document.getElementById('trp'),b=document.getElementById('ttrm'),T=(a,e)=>window.__lang&&__lang()==='en'?e:a,X=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),L=s=>`<bdi dir="ltr">${X(s)}</bdi>`,nm=t=>/FREE/.test(t)?T('طرف حر','Free end'):L(t.replace(/^-/,''));
+ const dot=c=>`<i style="background:${c==='PE'?'linear-gradient(90deg,#2e9d57 50%,#ffd600 50%)':X(c)}"></i>`,ln=q=>`<div class="l">${dot(q.col)}${nm(q.to)} <small>${q.num===''?'':T('سلك','Wire')+' '+L(q.num)+' · '}${L(q.g)} · ${T('برغي','Screw')} ${L(q.k)}</small></div>`;let sg='';
+ const sig=()=>JSON.stringify([wires.map(w=>[w.id,w.a,w.b,w.num,w.g,w.color]),items.map(i=>[i.id,i.type,i.x,i.y,i.vkn,i.fld])]);
+ function draw(){sg=sig();const R=__trm(),st=D.scrollTop,ae=document.activeElement,fk=ae&&D.contains(ae)&&ae.dataset.f&&[ae.dataset.f,ae.closest('[data-tid]').dataset.tid],cb=[...new Set(R.map(r=>r.fld&&r.fld.cb).filter(Boolean))];D.dir=T('rtl','ltr');
+  D.innerHTML=`<div class="h"><span id="trh">🔩 ${T('مخطط الجنكسيون','Terminal diagram')}</span><button type="button" data-q="x" aria-label="${T('إغلاق','Close')}">✕</button></div>`+(R.length?`<div class="n">${T('الأسلاك الداخلية تُقرأ من اللوحة. اكتب بيانات كابل الموقع بنفسك، ولا يخمّنها التطبيق.','Internal wires are read from the panel. Enter the field cable details yourself. The app does not guess them.')}</div><datalist id="trcb">${cb.map(c=>`<option value="${X(c)}">`).join('')}</datalist>`+R.map(r=>{const f=r.fld||{},q=(k,a,c,m,x='')=>`<input class="${c}" data-f="${k}" maxlength="${m}" autocomplete="off" ${f[k]?'dir="auto"':''} ${x} placeholder="${a}" aria-label="${a} · ${X(r.tag.slice(1))}" value="${X(f[k])}">`;return `<div class="k" data-tid="${r.id}"><div><h5>${T('داخل اللوحة','Internal')}</h5>${r.in.map(ln).join('')||`<div class="l e">${T('لا يوجد سلك','No wire')}</div>`}</div><b class="${r.pe?'pe':''}">${X(r.tag.slice(1))}${r.name?`<small>${X(r.name)}</small>`:''}</b><div class="fl"><h5>${T('الموقع','Field')}</h5>${r.ex.map(ln).join('')}<div class="g">${q('cb',T('الكابل','Cable'),'',24,'list="trcb"')}${q('co',T('القلب','Core'),'',12)}${q('to',T('الوجهة','Destination'),'w',24)}</div></div></div>`}).join('')+`<button type="button" class="go" data-q="pdf">📄 ${T('إضافة إلى ملف PDF','Add to PDF')}</button>`:`<div class="n">${T('لا يوجد جنكسيون في اللوحة. أضفه من المكتبة.','There are no terminal blocks in the panel. Add them from the library.')}</div>`);
+  D.scrollTop=st;if(fk){const e=D.querySelector(`[data-tid="${fk[1]}"] [data-f="${fk[0]}"]`);if(e)e.focus({preventScroll:true})}}
+ const shut=()=>{if(D.contains(document.activeElement))document.activeElement.blur();D.classList.remove('show')};
+ const _r=render;render=function(){const x=_r.apply(this,arguments);if(D.classList.contains('show')&&sig()!==sg)draw();return x};
+ if(b)b.onclick=()=>{if(D.classList.contains('show'))return shut();document.querySelectorAll('#ecp.show [data-e="x"],#ldc.show [data-l="x"],#wlp.show [data-k="x"]').forEach(e=>e.click());draw();D.classList.add('show');D.scrollTop=0};
+ ['tec','twlen'].forEach(i=>{const e=document.getElementById(i);if(e)e.addEventListener('click',shut,true)});
+ D.addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(!t)return;if(t.dataset.q==='x')return shut();shut();const o=__sd.opt;o.type='sd';if(!o.sheets.includes('trm'))o.sheets=o.sheets.concat('trm');__sd.open()});
+ /* الكتابة بتنحفظ مع المشروع أول ما يطلع من الخانة */
+ D.addEventListener('change',e=>{const k=e.target.dataset.f,c=e.target.closest('[data-tid]');if(!k||!c)return;const i=byId(+c.dataset.tid);if(!i)return;const f=Object.assign({},i.fld),v=e.target.value.trim();v?e.target.setAttribute('dir','auto'):e.target.removeAttribute('dir');if(v)f[k]=v;else delete f[k];if(Object.keys(f).length)i.fld=f;else delete i.fld;sg=sig();render();persist()});
+ if(b){const f=()=>{const t='🔩 '+T('مخطط الجنكسيون','Terminal diagram');if(b.textContent!==t)b.textContent=t;if(D.classList.contains('show'))draw()};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
+ document.addEventListener('DOMContentLoaded',()=>{const TB=window.__tb;try{if(!TB||!b||localStorage.getItem('petra-tb-trm'))return;if(b.parentNode!==TB.r1)TB.put(b,TB.r1);localStorage.setItem('petra-tb-trm','1')}catch(_){}});
+})();
+</script>
 <!-- BRAND: اسم التطبيق وشعارو لشاشات الحساب، من هون بس (اسم التطبيق ممكن يتغيّر). اسم الأيقونة المنزّلة بـ app/manifest.webmanifest و src/00-page-css.html -->
 <script>window.__brand={name:'Petra 3D',logo:'brand/petra_logo_flat.png',file:'petra3d'};</script>
 <!-- ACCOUNT ENGINE (2أ، موافقة المهندس أحمد 2026-12-24): دخول وخروج، وحفظ ومزامنة مشاريع الشخص مع Supabase الجديد تبع Petra 3D. الشاشات بـ 86v.
@@ -6447,6 +6495,7 @@ GEYA LA#-B# (كتالوج الكبسات الرسمي): ثقب الباب Φ# mm
 منظر الأسلاك: اللوحة متل الشاشة ⇒ Wiring view: the panel as on screen
 جدول الكميات ⇒ Bill of quantities
 جدول الأسلاك ⇒ Wire list
+مخطط الجنكسيون ⇒ Terminal diagram
 الفاز L ⇒ Phase L
 الفاز ⇒ Phase
 النيوترال N ⇒ Neutral N
