@@ -4573,6 +4573,18 @@ body.lsheet #msg{position:fixed;bottom:calc(var(--lsh,46dvh) + 8px);left:8px;z-i
  setTimeout(warm,9000);
 })();
 </script>
+<!-- UPDPOLL: التطبيق المفتوح بيسأل كل دقيقة عن نسخة جديدة. السؤال خفيف (تاريخ النسخة بس، HEAD)، وما بينزّل شي إلا إذا في جديد؛ وقتها بينزل بالخلفية وبيطلع «تحديث متوفر» والنسخة جاهزة. ما بيعيد فتح التطبيق لحالو. فحص upq.js -->
+<script>
+(function(){if(!window.__updOld)return;const sw=navigator.serviceWorker,mine=Date.parse(document.lastModified)||0;let bz=false,told=false;
+ async function ask(){if(bz||told||document.hidden||!navigator.onLine||!sw.controller||!mine)return;bz=true;
+  try{const r=await fetch('./?t='+Date.now(),{method:'HEAD',cache:'no-store'}),m=r.ok&&Date.parse(r.headers.get('last-modified'))||0;
+   if(__updOld(m)&&m!==ask.same){const a=await new Promise(ok=>{const c=new MessageChannel(),t=setTimeout(()=>ok({}),60000);c.port1.onmessage=e=>{clearTimeout(t);c.port1.close();ok(e.data||{})};sw.controller.postMessage('petra-check',[c.port2])});
+    /* الملف نفسو انرفع من جديد بلا تغيير: ما منرجع ننزّلو كل دقيقة */
+    if(__updOld(a.k)){told=true;sw.dispatchEvent(new MessageEvent('message',{data:'petra-new'}))}else if(a.s==='same'&&a.m>=m)ask.same=m}}catch(e){}bz=false}
+ sw.addEventListener('message',e=>{if(e.data==='petra-new')told=true});
+ setInterval(ask,window.__updEvery||60000);
+})();
+</script>
 <!-- DUCTSZ: مقاسات الكشكبل المخرّم (28 مقاس رسمي) — نافذة الاختيار، زر «📐» عالكشكبل المحدّد، زر «▭ غطا» -->
 <style>
 #dszpop{position:fixed;inset:auto 0 0 0;z-index:60;background:var(--card,#fff);color:var(--ink,#0f172a);border-top:1px solid var(--line,#cbd5e1);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.25);padding:12px 12px 16px;max-height:72vh;overflow:auto;display:none}
@@ -6216,6 +6228,26 @@ window.strokeSide=strokeSide;
  if('ongesturestart' in window&&!navigator.maxTouchPoints){let g=1;window.addEventListener('gesturestart',e=>{e.preventDefault();g=1},{passive:false});window.addEventListener('gesturechange',e=>{e.preventDefault();const f=e.scale/g;g=e.scale;if(f>0&&onBoard(e))push(f,e.clientX,e.clientY)},{passive:false});window.addEventListener('gestureend',e=>e.preventDefault(),{passive:false})}
  pl.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='fit'){$('#fit').click();return}const r=fr.getBoundingClientRect();at(b.dataset.z==='in'?1.25:.8,r.left+fr.clientWidth/2,r.top+fr.clientHeight/2)});
  const show=()=>{const t=Math.round(Z*100)+'%';if(out.textContent!==t)out.textContent=t};new MutationObserver(show).observe(svg,{attributes:true,attributeFilter:['style']});show();
+})();
+</script>
+<!-- ZOOMLIB: شريط الزوم و«ملاءمة الشاشة» (86w) ما بيطلع فوق اللوحة. صار سطر بـ «المكتبة ← 🧰 أدوات»، ومن هونيك بينحط بالشريط الفوقاني أو التحتاني متل باقي الأدوات. موكاب zoom_in_library_v1. فحص zl.js -->
+<style>
+.tbr #zpl{position:static;box-shadow:none;border-radius:10px;flex:none}.tbr #zpl button{height:34px;padding:0 11px}.tbr #zpl output{line-height:34px}
+#ltools .ar .zrow{flex:1;display:flex;align-items:center;gap:14px;cursor:default;flex-wrap:wrap}.zrow>span{direction:ltr;display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.zrow button,.zrow output{border:0;border-radius:0;background:none;color:var(--ink);font:700 var(--fb)/36px var(--ff);height:36px;padding:0 13px}.zrow button{cursor:pointer}.zrow output{min-width:62px;text-align:center;padding:0}.zrow span>*+*{border-left:1px solid var(--line)}
+.zrow .e,html[lang=en] .zrow .a{display:none}html[lang=en] .zrow .e{display:inline}
+</style>
+<script>
+(function(){const TB=window.__tb,z=document.getElementById('zpl'),box=document.getElementById('ltools'),top=document.getElementById('top');if(!TB||!z||!box||!top)return;
+ /* الشريط بيحطو بمحلو المحفوظ، وإذا ما في محل محفوظ بيضل مخبّى */top.appendChild(z);
+ /* مسكة الثانية تبع الشريط للأزرار الرئيسية بس؛ هون الكبسات المتتالية زوم */z.addEventListener('pointerdown',e=>e.stopPropagation());
+ const pc=matchMedia('(hover:hover) and (pointer:fine) and (min-width:760px)'),out=z.querySelector('output');
+ function row(){if(!pc.matches||!box.classList.contains('on')||box.querySelector('.zrow'))return;const f=box.querySelector('.ar');if(!f)return;const d=document.createElement('div');d.className='ar';
+  d.innerHTML='<span class="zrow" data-notr="1"><b><span class="a">🔍 الزوم</span><b class="e">🔍 Zoom</b></b><span>'+z.innerHTML.replace(/data-z=/g,'data-zq=')+'</span></span>'+TB.updn(z,'z');f.before(d)}
+ new MutationObserver(row).observe(box,{childList:true,attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{const o=box.querySelector('.zrow output');if(o)o.textContent=out.textContent}).observe(out,{childList:true,characterData:true,subtree:true});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-zq]'),u=e.target.closest('[data-up="z"],[data-dn="z"]');if(b){z.querySelector('[data-z="'+b.dataset.zq+'"]').click();return}
+  if(u){TB.put(z,u.dataset.up?TB.r1:TB.r3);const r=u.closest('.ar');r.remove();row();if(typeof layout==='function')layout()}});
 })();
 </script>
 <!-- NO RAIL (بند 5): قطعة بدها سكة واللوحة بلا سكة: رسالة بنص الشاشة مع زر بيزيد السكة وبيركّب القطعة. -->
@@ -7915,6 +7947,13 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
   if(b.parentNode!==TB.r1)TB.put(b,TB.r1);const a=mq('(min-width:760px)')?g:document.getElementById('svf');if(a&&a.parentNode===TB.r1)a.after(b);const t=s();t.r1=[...TB.r1.children].filter(e=>e.id!=='tbplus'&&!e.classList.contains('ttl')).map(e=>e.dataset.tbk||'#'+e.id);localStorage.setItem('petra-toolbar',JSON.stringify(t));localStorage.setItem('petra-tb-ug','1')}catch(e){}});
 })();
 </script>
+<!-- UPDFLASH: في نسخة جديدة ← زر «تحديث متوفر» بيومض برتقالي لحالو (مرة بالثانية)، وبيضل مبيّن مهما انسحب الشريط. بلا تحديث ما بيتغيّر شي. موكاب update_glow_v1، والوميض بطلب المهندس أحمد 2026-12-25. فحص ufl.js -->
+<style>
+@keyframes ugflash{0%,49%{background-color:#f57c00;box-shadow:0 0 0 3px #f57c0066,0 0 14px #f57c00}50%,100%{background-color:#fff;box-shadow:none}}
+#ugb.nw{color:#1c1d21;border-color:#f57c00;background:#f57c00;position:sticky;inset-inline:0;z-index:3;animation:ugflash 1s linear infinite}
+/* جهاز مطفّي الحركة بإعداداتو: هاد تبديل لون بطيء مش حركة، فبيضل */
+@media (prefers-reduced-motion:reduce){#ugb.nw{animation:ugflash 1s linear infinite!important}}
+</style>
 <!-- MOUSE: قواعد اللابتوب والديسكتوب (ماوس وكيبورد بس؛ اللمس والقلم ما بيتغيّروا): الدولاب = زوم، سحب = تحريك اللوحة، دبل كليك = تفاصيل أو ملاءمة، اليمين = قائمة، واختصارات الكيبورد. تحريك القطعة بيضل بمسكة ثانية. موكاب mouse_rules_v1، بموافقة المهندس أحمد 2026-12-25 -->
 <style>body.mpan,body.mpan *{cursor:grabbing!important}
 /* لوحة الضبط (التايمر، فولت المصدر) بالماوس: بطاقة عايمة جنب القطعة، فما بتدفش اللوحة ولا بتصغّرها */
