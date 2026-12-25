@@ -1651,7 +1651,7 @@ try{lastRaw=localStorage.getItem(AKEY);if(lastRaw!==null)lastSer=autoSer()}catch
 $('#pname').addEventListener('input',autosave);
 let lastTSel=null;
 const _sync=syncTimer;
-syncTimer=function(){_sync();syncSrc();const t=selTimer()||selSrc();if(t&&lastTSel!==t.id){lastTSel=t.id;if(!($('#side').classList.contains('open')&&$('#side').dataset.p==='set'))toast('لضبط الفولت أو التايمر اضغط «⚙ ضبط» فوق.')}if(!t)lastTSel=null};
+syncTimer=function(){_sync();syncSrc();const t=selTimer()||selSrc();if(t&&lastTSel!==t.id){lastTSel=t.id;if(!($('#side').classList.contains('open')&&$('#side').dataset.p==='set')&&!kd&&!['#tcard','#scard'].some(k=>$(k)&&getComputedStyle($(k)).display!=='none'))toast('لضبط الفولت أو التايمر اضغط «⚙ ضبط» فوق.')}if(!t)lastTSel=null};
 const _render=render;const PWI='<svg class="pwi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
 function mcbTarget(){const s=byId(sel);if(s&&isSw(s))return s;const m=items.filter(isSw);return m.length===1?m[0]:null}
 render=function(){_render();autosave();items.forEach(i=>{if(i.type!=='mcb')return;const t=i.on?1:0;if(i.hp===undefined)i.hp=t;if(Math.abs(i.hp-t)>0.01)setTimeout(()=>{i.hp+=Math.sign(t-i.hp)*Math.min(0.25,Math.abs(t-i.hp));render()},16);else i.hp=t});const m=mcbTarget(),b=$('#mtog');if(b){const qn=m?items.filter(isSw).indexOf(m)+1:0,many=items.filter(isSw).length>1;b.innerHTML=PWI+(m?(many?'Q'+qn+': ':'القاطع: ')+(m.on?'ON':'OFF'):(many?'اختار قاطع':'القاطع'));b.classList.toggle('on',!!(m&&m.on))}};
@@ -6144,7 +6144,7 @@ window.strokeSide=strokeSide;
  const sp=document.createElement('div');sp.style.cssText='position:absolute;width:1px;height:1px;pointer-events:none;display:none';fr.appendChild(sp);
  let myZ=0,own=false,g0=null;const clear=()=>{if(sp.style.display==='none')return;svg.style.margin='';sp.style.display='none';fr.scrollLeft=fr.scrollTop=0};
  /* أي زوم من محل تاني (التلفون، «ملاءمة»، القوائم): منرجّع مكان اللوحة العادي قبلو */
- const L0=layout;let pn=null;layout=function(){if(!own){const n=($('#pname')||{}).value;if(Z!==myZ||n!==pn)clear();pn=n}const r=L0.apply(this,arguments);keep();return r};
+ const L0=layout;let pn=null;layout=function(){if(!own){const n=($('#pname')||{}).value;if(Z!==myZ||pn!==null&&n!==pn)clear();pn=n}const r=L0.apply(this,arguments);keep();return r};
  /* الشاشة صغرت أو اللوحة تغيّرت: ما بتضيع برّا */
  const keep=()=>{if(!own&&sp.style.display!=='none'&&window.__bpan)__bpan(0,0)};window.addEventListener('resize',()=>requestAnimationFrame(keep));
  /* النقطة يلي تحت المؤشر بتضل تحت المؤشر */
@@ -7722,7 +7722,13 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
 })();
 </script>
 <!-- MOUSE: قواعد اللابتوب والديسكتوب (ماوس وكيبورد بس؛ اللمس والقلم ما بيتغيّروا): الدولاب = زوم، سحب = تحريك اللوحة، دبل كليك = تفاصيل أو ملاءمة، اليمين = قائمة، واختصارات الكيبورد. تحريك القطعة بيضل بمسكة ثانية. موكاب mouse_rules_v1، بموافقة المهندس أحمد 2026-12-25 -->
-<style>body.mpan,body.mpan *{cursor:grabbing!important}</style>
+<style>body.mpan,body.mpan *{cursor:grabbing!important}
+/* لوحة الضبط (التايمر، فولت المصدر) بالماوس: بطاقة عايمة جنب القطعة، فما بتدفش اللوحة ولا بتصغّرها */
+body.mfl #side.open[data-p="set"]{position:fixed!important;inset:auto;top:var(--mfy,90px);bottom:var(--mfb,auto);left:var(--mfx,12px);width:min(440px,calc(100vw - 24px))!important;height:auto!important;max-height:var(--mfh,46dvh)!important;overflow:auto;z-index:40;border:1px solid #c9d1d9;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0004;box-sizing:border-box}
+/* تلامسات التايمر وداتاشيتو: نفس الشي، بلا ما تغطي صورتو */
+body.mfl #tpin.show{display:block;background:none}
+body.mfl #tpin .bx{position:fixed;top:var(--mfy,90px);bottom:var(--mfb,auto);left:var(--mfx,12px);width:min(440px,calc(100vw - 24px));max-height:var(--mfh,46dvh);box-sizing:border-box;border:1px solid #c9d1d9;border-radius:14px;box-shadow:0 10px 30px #0004}
+body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-inline-end:38px}</style>
 <script type="text/plain" id="mswords">
 نُسخت القطعة. ⇒ Part copied.
 لا توجد بيانات لهذه القطعة بعد. ⇒ There is no data for this part yet.
@@ -7753,6 +7759,16 @@ body.dfoff #cv [data-dwb]:not(:has(rect[fill="#c62828"])){display:none}
   P.x=e.clientX;P.y=e.clientY;P.mv=true;e.stopImmediatePropagation();__bpan(dx,dy)},true);
  const end=()=>{P=null;document.body.classList.remove('mpan')};
  ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,e=>{if(P&&e.pointerId===P.id){if(P.on&&P.b===4)e.stopImmediatePropagation();end()}},true));window.addEventListener('blur',end);
+ /* البطاقة بتطلع بالميلة البعيدة عن القطعة (بنافذة ضيقة: فوق أو تحت)، والقطعة بتضل واقفة. إذا ما في محل، اللوحة بتزيح قد اللازم بس لتضل القطعة مبيّنة (طلب المهندس أحمد 2026-12-25) */
+ const put=(l,t,w,h)=>{const b=document.body,f=F.getBoundingClientRect(),W=Math.min(440,innerWidth-24),x=l+w/2,y=t+h/2,L=x>f.left+f.width/2?12:Math.max(12,innerWidth-W-12),nar=innerWidth<2*W-120,dn=nar&&y<f.top+f.height/2,S=(k,v)=>b.style.setProperty(k,v),T=Math.round(f.top+12);
+  S('--mfx',L+'px');S('--mfb',dn?'64px':'auto');S('--mfy',dn?'auto':T+'px');S('--mfh',nar?'46dvh':`calc(100dvh - ${T+76}px)`);return nar};
+ const box=it=>{const m=svg.getScreenCTM(),q=(x,y)=>{const o=svg.createSVGPoint();o.x=x;o.y=y;return o.matrixTransform(m)},a=q(it.x,it.y),b=q(it.x+it.w,it.y+it.h);return{l:a.x,t:a.y,r:b.x,b:b.y,w:b.x-a.x,h:b.y-a.y}};
+ const clear=(it,P)=>{const r=box(it),nar=put(r.l,r.t,r.w,r.h),c=P.getBoundingClientRect(),f=F.getBoundingClientRect(),g=12;if(!c.height||r.r<=c.left-2||r.l>=c.right+2||r.b<=c.top-2||r.t>=c.bottom+2)return;
+  if(!nar){if(c.left>f.left+f.width/2-60)__bpan(Math.max(c.left-g-r.r,Math.min(0,f.left+g-r.l)),0);else __bpan(Math.min(c.right+g-r.l,Math.max(0,f.right-g-r.r)),0)}
+  else if(c.top>f.top+f.height/3)__bpan(0,Math.max(c.top-g-r.b,Math.min(0,f.top+g-r.t)));else __bpan(0,Math.min(c.bottom+g-r.t,Math.max(0,f.bottom-g-r.b)))};
+ window.addEventListener('pointerdown',e=>{document.body.classList.toggle('mfl',e.pointerType==='mouse');if(e.pointerType==='mouse'&&inF(e))put(e.clientX,e.clientY,0,0)},true);
+ const TP=document.getElementById('tpin'),SD=document.getElementById('side'),was=new Map(),mo=()=>{if(!document.body.classList.contains('mfl'))return;const it=byId(sel);[[TP,TP.classList.contains('show'),TP.firstElementChild],[SD,SD.classList.contains('open')&&SD.dataset.p==='set',SD]].forEach(([k,on,P])=>{const o=was.get(k);was.set(k,on);if(on&&!o&&it&&isT(it.type))clear(it,P)})};
+ [TP,SD].forEach(x=>new MutationObserver(mo).observe(x,{attributes:true,attributeFilter:['class','data-p']}));
  /* ── شو تحت المؤشر؟ (كل كبسة بتعيد الرسم، فمنسأل الشاشة نفسها) */
  function under(x,y){const p=at(x,y),T0=document.elementFromPoint(x,y);if(!T0)return{k:'ui'};const wi=wireAt({target:T0,clientX:x,clientY:y});if(wi!=null&&wires.some(w=>w.id===wi))return{k:'wire',id:wi};for(const t of document.elementsFromPoint(x,y)){if(!svg.contains(t)||t===svg)continue;const c=s=>t.closest(s);let g;
    if(c('#rpinpill,#tpinpill,#vpdocpill,#dszpill,[data-del],[data-delx],[data-arrow],[data-handle],[data-wdel],[data-wdelx]'))return{k:'ui'};
