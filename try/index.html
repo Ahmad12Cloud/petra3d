@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 21:45\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 22:35\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -8589,6 +8589,43 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
  const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!it||!N[it.type])return;const b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g4i=it.id;document.getElementById('hm').appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type)})};
  window.__glc4={open,ids:Object.keys(N)};render()})();
 </script>
+<!-- CTX4P: كونتاكتور Legrand CTX³ بأربعة أقطاب (4NO)، 5 قياسات على السكة: 16/22/40/65/85A ‏(AC-3). موكاب lib_contactor_4p_v1 (وافق المهندس أحمد 2026-12-26). الأرقام من F01991EN-04 (ص1–3) وF02017EN-05 (ص1) وكتالوج ex223001 ‏(280، 281، 285). الشكل على اللوحة رسمة المصنّع الأمامية لتوصل صورة من قدّام، والصورة المايلة للكرت بس (ممنوع DEF.img). الخانة: 86y3e. فحص cx4.js -->
+<script type="text/plain" id="c4words">
+كونتاكتور Legrand CTX³ (4 أقطاب) ⇒ Legrand CTX³ contactors (4-pole)
+كونتاكتور 4 أقطاب ⇒ 4-pole contactor
+القدرة عند 400 V ⇒ Power at 400 V
+مقطع السلك ⇒ Wire size
+الشكل على اللوحة رسمة من وثائق Legrand، وليس صورة. ⇒ The picture on the board is a drawing from Legrand documents, not a photo.
+الأرقام من وثيقة Legrand ⇒ Figures are from the Legrand document
+</script>
+<script>
+(function(){const E=document.getElementById('g1s'),lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('c4words').textContent;
+ /* رقم الموديل: AC-3، AC-1، kW عند 400V، عرض، ارتفاع، عمق، سلك mm²، عزم، الوثيقة */
+ const L='F01991EN/04',M={417146:[16,20,7.5,45,58,57,'1.25–2','0.8 N·m','F02017EN/05'],416426:[22,40,11,47.2,80,86.8,'2.5–10','15–22.5 lb·in (1.7–2.5 N·m)',L],416436:[40,60,18.5,59,83.5,94.6,'10–16','26–39 lb·in (2.9–4.4 N·m)',L],416446:[65,100,30,91,123.5,117.8,'16–35','45–67.5 lb·in (5.1–7.6 N·m)',L],416456:[85,135,45,91,123.5,117.8,'25–50','100–150 lb·in (11.3–16.9 N·m)',L]};
+ /* لكل جسم (mm من الرسمة الرسمية): أعمدة الأقطاب، البراغي فوق وتحت، A1، A2، حارة سلك A1 (وA2 معكوسها)، حفّة الجسم فوق للقطبين 1 و7 ولـ 3 و5 (تحت بيت البوبين)، تحت، شبّاك الزر */
+ const G={45:{X:[5.1,13.8,22.5,31.2],y:[12.5,46],A1:[39.9,12.5],A2:[39.9,46],f:[5.4,5.4,5.1],k:[18.7,26.1,7.5,6]},
+  47.2:{X:[6.65,17.95,29.25,40.55],y:[23.1,69.1],A1:[16.7,5.3],A2:[30.5,5.3],ln:12.3,f:[11.9,0,0],k:[16.7,41.3,14,9.7]},
+  59:{X:[8.2,22.4,36.6,50.8],y:[20.9,71.9],A1:[22.5,5.4],A2:[36.5,5.4],ln:16.9,f:[10.1,0,1],k:[22.7,41.5,14.1,9.4]},
+  91:{X:[12.5,34.5,56.5,78.5],y:[27.9,105.9],A1:[32.9,5.6],A2:[58.1,5.6],ln:25.8,f:[9.7,0,4],k:[39.5,61,12.6,10.8]}};
+ const id=n=>'u_ctx4_'+n,ref=n=>String(n).replace(/(.)(...)(..)/,'$1 $2 $3'),N={},l=x=>`<bdi dir="ltr">${x}</bdi>`,O=['417146','416426','416436','416446','416456'];
+ for(const n of O){const m=M[n],g=G[m[3]],R=[];N[id(n)]={n,g,m};
+  g.X.forEach((x,i)=>R.push({k:String(2*i+1),x,y:g.y[0]},{k:String(2*i+2),x,y:g.y[1]}));R.push({k:'A1',x:g.A1[0],y:g.A1[1]},{k:'A2',x:g.A2[0],y:g.A2[1]});
+  const md='Legrand CTX³ '+ref(n);window.__parts.reg({id:id(n),name:'كونتاكتور 4 أقطاب – '+md,nameEn:`Contactor 4P ${m[0]}A AC-3, 4NO, coil 230V AC – ${md}`,model:md,section:'كونتاكتور Legrand CTX³ (4 أقطاب)',kind:'cind',w:m[3],h:m[4],rail:true,src:'lgctx_'+Math.floor(m[3])+'.webp',builtin:1,terms:R});
+  Object.assign(DEF[id(n)],{sub:`كونتاكتور ${m[0]}A، 4 أقطاب 4NO، ملف 230V AC`,ac:[m[1],m[0]],kwin:g.k,dim:m[0]+' A (AC-3) · '+m[1]+' A (AC-1) · '+m[3]+'×'+m[4]});
+  const c=document.querySelector(`.chip[data-t="${id(n)}"]`);if(c)c.remove();const h=addChip(id(n)),i=h.querySelector('img');h.innerHTML=`كونتاكتور 4 أقطاب<b dir="ltr" style="display:block">${m[0]}A <span style="font-weight:400">AC-3</span></b><small dir="ltr">${m[1]}A AC-1</small><small dir="ltr">${ref(n)}</small><bdi dir="ltr" style="font-size:var(--fn);color:var(--mut)">${m[3]}×${m[4]} mm</bdi>`;if(i)h.prepend(i)}
+ buildCats();
+ /* سلك القدرة من تحت، وبيوقف عند حفّة الجسم. نفس قاعدة GLC */
+ const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>{const q=N[d.type];if(!q)return d;const T=terms(d),e=[P[0],P[P.length-1]],on=R=>e.some(z=>z&&T.some(t=>R.test(t.k)&&Math.hypot(t.x-z[0],t.y-z[1])<.1)),f=q.g.f,t=on(q.g.ln?/^[17]$/:/^([1357]|A1)$/)?f[0]:on(/^[35]$/)?f[1]:0,u=on(q.g.ln?/^[2468]$/:/^([2468]|A2)$/)?f[2]:0;return{x:d.x,w:d.w,y:d.y+t,h:d.h-t-u}}))};
+ /* A1/A2: السلك ظاهر لحد برغيه، بحارة لحالو بين سلكي القدرة (البرغي تقريباً فوق القطب 3 أو 5) */
+ const _k=window.__stk;window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!r.it||!N[r.it.type])return r;const q=N[r.it.type].g;if(/^\d$/.test(r.T.k)||!q.ln)return null;/* القياس 16A: كل البراغي بصف واحد */const x=r.it.x+(r.T.k==='A1'?q.ln:r.it.w-q.ln);return Object.assign({},r,{x:()=>x})};
+ /* الداتاشيت */
+ const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;let t0=0;
+ const show=h=>{t0=Date.now();E.innerHTML=h;E.scrollTop=0;E.classList.add('on')},head=t=>`<div class="g1h"><b>${t}</b><button data-cx4="x" aria-label="إغلاق">✕</button></div>`;
+ function open(t){const q=N[t];if(!q)return;const m=q.m;show(head(l('Legrand CTX³ '+ref(q.n)))+`<img class="g1p" src="lgctx_${q.n}_card.webp" alt=""><table>${row('الأقطاب',l('4NO'))}${row('التيار AC-3 / AC-1',l(m[0]+' A / '+m[1]+' A'))}${row('القدرة عند 400 V',l(m[2]+' kW'))}${row('الملف في هذا البرنامج',l('230 V AC'))}${row('الأطراف',l('1/L1 3/L2 5/L3 7/L4')+'<br>'+l('2/T1 4/T2 6/T3 8/T4')+'<br>'+l('A1 · A2'))}${row('القياس (عرض × ارتفاع × عمق)',l(m[3]+' × '+m[4]+' × '+m[5]+' mm'))}${row('مقطع السلك',l(m[6]+' mm²'))}${row('عزم الشد',l(m[7]))}${row('التثبيت','سكة DIN 35 أو براغي')}</table><div class="g1x"><b>انتبه</b><div>الشكل على اللوحة رسمة من وثائق Legrand، وليس صورة.</div></div><p class="g1n"><span>الأرقام من وثيقة Legrand</span> ${l(m[8])}</p>`)}
+ E.addEventListener('click',e=>{if(Date.now()-t0>=450&&e.target.closest('[data-cx4]'))__glc1.shut()});
+ const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!it||!N[it.type])return;const b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.cx4i=it.id;document.getElementById('hm').appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type)})};
+ window.__ctx4={open,show,head,ref,ids:Object.keys(N)};render()})();
+</script>
 <!-- COILTAGS: براغي البوبين (A1/A2) المخفية ورا وش الكونتاكتور الصناعي = مربع صغير مكتوب عليه اسمو، والمربع هو البرغي نفسو: السلك بيوصل عليه وبيخلص عندو (بقرار المهندس أحمد 2026-12-26). بلا خط ولا دائرة. إذا مرق سلك تاني على محلو، بينزاح يمين أو شمال. ممتلئ = عليه سلك (بلونو). إطار ملوّن بس = فاضي، بس موصول من جوّا بـ A2 التاني (الشكل 2، coil_compare_v1).
      المحل الأساسي بـ terms القطعة (86y3-glc1-grades). كونتاكتور جديد = سطر بـ PL من رسمتو الرسمية. فحص cot.js -->
 <script>
@@ -8712,6 +8749,59 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
 <script>
 (function(){const P={u_glc4_65:'glc4_65004_card.webp'},put=()=>{for(const t in P)document.querySelectorAll(`.chip[data-t="${t}"] img,#lrec [data-t="${t}"] img`).forEach(m=>{if(m.getAttribute('src')!==P[t]){m.onerror=null;m.src=P[t]}})};put();
  const L=document.getElementById('lrec');if(L)new MutationObserver(put).observe(L,{childList:true})})();
+</script>
+<!-- CTXLIB: خانات الكونتاكتور بالمكتبة: كل خانة مكتوب عليها من أصغر قياس لأكبر قياس، وجوّاها القياسات من الأصغر للأكبر وتحتها ملحقاتها (بقرار المهندس أحمد 2026-12-26، موكاب lib_contactor_4p_v1). ملحقات Legrand CTX³ من كتالوج ex223001 ‏280/281/286: للعرض بالمكتبة بس، ما بتنحط على اللوحة لتتأكد مقاساتها وتركيبها. فحص cx4.js -->
+<style>
+#ctfam{display:none;flex-direction:column;gap:8px;margin-top:10px}#ctfam button{display:flex;align-items:center;gap:12px;text-align:start;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:var(--fb);line-height:1.5;min-height:72px;cursor:pointer;width:100%}
+#side[data-p="lib"] #p-lib:not(.picked) #ctfam.on{display:flex}
+#ctfam img{width:56px;height:56px;object-fit:contain;flex:0 0 auto}#ctfam b,#ctfam span{display:block}#ctfam span{font-size:var(--fn);color:var(--mut)}
+#side[data-p="lib"] #tray .cth{grid-column:1/-1;font-size:var(--fb);font-weight:700;border-top:1px solid var(--line);padding-top:10px;margin-top:4px;direction:inherit}
+#side[data-p="lib"] #tray .cta{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 5px;text-align:center;font-size:var(--fb);line-height:1.4;cursor:pointer;min-height:48px}
+#tray .cta img{height:84px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px}#tray .cta small{display:block;font-size:var(--fn);color:var(--mut)}#side[data-p="lib"] #tray .cta.w{grid-column:1/-1}
+</style>
+<script type="text/plain" id="clwords">
+كونتاكتور 4 أقطاب، من {} إلى {} ⇒ 4-pole contactor, {} to {}
+كونتاكتور 3 أقطاب، من {} إلى {} ⇒ 3-pole contactor, {} to {}
+مع الملحقات ⇒ With accessories
+ملحقات القياس 16A ⇒ Accessories for size 16A
+ملحقات القياسات من 22A إلى 85A ⇒ Accessories for sizes 22A to 85A
+تلامس مساعد أمامي ⇒ Front auxiliary contact
+تلامس مساعد جانبي ⇒ Side auxiliary contact
+قفل ميكانيكي ⇒ Mechanical interlock
+8 أنواع ⇒ 8 types
+نوعان ⇒ 2 types
+للكونتاكتور 16A ⇒ For the 16A contactor
+للكونتاكتورات من 22A إلى 85A ⇒ For contactors from 22A to 85A
+القياس (عرض × ارتفاع) ⇒ Size (width × height)
+لم نجده في الوثائق المتوفرة ⇒ Not found in the available documents
+هذا الملحق للعرض في المكتبة فقط، ولا يمكن إضافته إلى اللوحة حاليًا. ⇒ This accessory is shown in the library only. It cannot be added to the board yet.
+الأرقام من كتالوج Legrand، الصفحات 280 و281 و286. ⇒ Figures are from the Legrand catalogue, pages 280, 281 and 286.
+التيار في العنوان هو تيار المحرك AC-3. ⇒ The current in the title is the motor current, AC-3.
+الملحقات ⇒ Accessories
+</script>
+<script>
+(function(){const pl=document.getElementById('p-lib'),cl=document.getElementById('catlist'),tray=document.getElementById('tray'),q=document.getElementById('lsq'),lw=document.getElementById('lwords2');if(!pl||!cl||!tray)return;if(lw)lw.textContent+='\n'+document.getElementById('clwords').textContent;
+ const l=x=>`<bdi dir="ltr">${x}</bdi>`,C4=__ctx4,LG='S:كونتاكتور Legrand CTX³ (4 أقطاب)',G4='S:كونتاكتور GEYA GLC4 (4 أقطاب)',G1='S:كونتاكتور GEYA GLC1',GA='S:ملحقات GEYA GLC1 وGLC4';
+ /* الخانات: المفتاح، الاسم، السلسلة، الصورة. الأمبير AC-3 */
+ const F=[[LG,'كونتاكتور 4 أقطاب، من 16A إلى 85A','Legrand CTX³','lgctx_416436_card.webp'],[G4,'كونتاكتور 4 أقطاب، من 9A إلى 95A','GEYA GLC4','glc4_65004_card.webp'],[G1,'كونتاكتور 3 أقطاب، من 40A إلى 80A','GEYA GLC1','glc1_65a.webp']];
+ const box=document.createElement('div');box.id='ctfam';box.innerHTML=F.map(f=>`<button type="button" data-ctf="${f[0]}"><img src="${f[3]}" alt="" loading="lazy"><div><b>${f[1]}</b><span>${l(f[2])} · <i style="font-style:normal">مع الملحقات</i></span></div></button>`).join('')+'<div class="note" style="font-size:var(--fn)">التيار في العنوان هو تيار المحرك AC-3.</div>';cl.after(box);
+ const go=k=>{const i=CATS.findIndex(c=>c[1]===k),b=cl.querySelector(`button[data-i="${i}"]`);if(!b)return;if(!(pl.classList.contains('picked')&&curCat===i&&b.classList.contains('on')))b.click();const s=document.getElementById('side');if(s)s.scrollTop=0};
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-ctf]');if(b)go(b.dataset.ctf)});
+ /* بتطلع لما المكتبة فاضية بس: بلا بحث، وبلا «مستعملة مؤخراً» أو «أدوات» أو سلة */
+ const free=()=>{const h=['catrec','cattools','cattrash'].some(k=>{const b=document.getElementById(k);return b&&b.classList.contains('on')});box.classList.toggle('on',!h&&!pl.classList.contains('trashv')&&!(q&&q.value.trim()))};
+ new MutationObserver(free).observe(cl,{attributes:true,subtree:true,childList:true,attributeFilter:['class']});new MutationObserver(free).observe(pl,{attributes:true,attributeFilter:['class']});if(q)q.addEventListener('input',()=>{if(q.value.trim())wipe();free()});free();
+ /* صورة الكرت الحقيقية (مايلة) */
+ const put=()=>C4.ids.forEach(t=>document.querySelectorAll(`.chip[data-t="${t}"] img,#lrec [data-t="${t}"] img`).forEach(m=>{const s='lgctx_'+t.slice(7)+'_card.webp';if(m.getAttribute('src')!==s){m.onerror=null;m.src=s}}));put();const R=document.getElementById('lrec');if(R)new MutationObserver(put).observe(R,{childList:true});
+ /* الملحقات: صورة، اسم، سطر، لائحة [النوع، رقم الطلب]، لأي قياس، المقاس، Ith */
+ const V=['1NO+1NC','2NO','2NC','4NO','3NO+1NC','2NO+2NC','1NO+3NC','4NC'],a16='للكونتاكتور 16A',a85='للكونتاكتورات من 22A إلى 85A',fr='تلامس مساعد أمامي',sd='تلامس مساعد جانبي',lk='قفل ميكانيكي';
+ const A={mf:[417155,fr,'8 أنواع',V.map((v,i)=>[v,417150+i]),a16,'36.1 × 32 mm','10 A'],ms:[417158,sd,'نوعان',[['1NO',417158],['1NC',417159]],a16,'10 × 52 mm','10 A'],ml:[417160,lk,l('4 171 60'),[['',417160]],a16],
+  bf:[416855,fr,'8 أنواع',V.map((v,i)=>[v,416850+i]),a85,'','16 A'],bs:[416849,sd,l('1NO+1NC'),[['1NO+1NC',416849]],a85,'','16 A'],bl:[416879,lk,l('4 168 79'),[['',416879]],a85]};
+ const sheet=k=>{const a=A[k],row=(x,y)=>`<tr><td>${x}</td><td>${y}</td></tr>`;C4.show(C4.head(a[1])+`<img class="g1p" src="lgctx_${a[0]}_card.webp" alt=""><p style="margin:0 0 8px;text-align:center">${a[4]}</p><table>${a[3].map(([v,n])=>row(v?l(v):a[1],l(C4.ref(n)))).join('')}${a[6]?row(l('Ith'),l(a[6])):row('التركيب','أفقي، بين كونتاكتورين')}${row('القياس (عرض × ارتفاع)',a[5]?l(a[5]):'لم نجده في الوثائق المتوفرة')}</table><div class="g1x"><b>انتبه</b><div>هذا الملحق للعرض في المكتبة فقط، ولا يمكن إضافته إلى اللوحة حاليًا.</div></div><p class="g1n">الأرقام من كتالوج Legrand، الصفحات 280 و281 و286.</p>`)};
+ const wipe=()=>tray.querySelectorAll('.cth,.cta').forEach(e=>e.remove()),card=k=>`<button type="button" class="cta" data-ct4="${k}"><img src="lgctx_${A[k][0]}_card.webp" alt="" loading="lazy">${A[k][1]}<small>${A[k][2]}</small></button>`;
+ const _s=showCat;showCat=function(i){const r=_s.apply(this,arguments);wipe();const k=CATS[i]&&CATS[i][1];if(k===LG){C4.ids.forEach(t=>{const c=tray.querySelector(`.chip[data-t="${t}"]`);if(c)tray.appendChild(c)});tray.insertAdjacentHTML('beforeend','<div class="cth">ملحقات القياس 16A</div>'+['mf','ms','ml'].map(card).join('')+'<div class="cth">ملحقات القياسات من 22A إلى 85A</div>'+['bf','bs','bl'].map(card).join(''))}
+  else if(k===G4||k===G1)tray.insertAdjacentHTML('beforeend','<button type="button" class="cta w" data-ct4="ga">الملحقات</button>');put();return r};
+ tray.addEventListener('click',e=>{const b=e.target.closest('[data-ct4]');if(!b)return;e.stopPropagation();b.dataset.ct4==='ga'?go(GA):sheet(b.dataset.ct4)});
+ window.__ctlib={fam:F.map(f=>f[0]),acc:A,sheet};showCat(curCat)})();
 </script>
 <!-- BARLANG: زر عربي/EN بالشريط الفوقاني بدل تحت، وزر «حجم الأسلاك: ظاهر/مخفي» (شارات تعبئة الكشكبل). الشارة الحمرا (فوق الحد) بتضل ظاهرة دايماً. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
 <style>
@@ -9044,9 +9134,10 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
   grt8:{h:90,p:[[0,11.2,30],[11.2,22.6,49],[22.6,67.4,64],[67.4,78.8,49],[78.8,90,30]],lip:4,d:64,e:16,s:'GEYA GRT8 manual p2'},
   gps8:{...mod(82,18.5,49.4,67.5),lip:5.4,d:67.5,e:26,s:'GEYA GPS8 manual p2'},
   glc116:{h:128,p:[[0,128,116]],lip:5.5,d:116,e:78,s:'GEYA 202607'},glc127:{h:128,p:[[0,128,127]],lip:5.5,d:127,e:85,s:'GEYA 202607'},glc82:{h:76,p:[[0,76,82]],lip:5.5,d:82,e:55,s:'GEYA 202607'},glc96:{h:86,p:[[0,86,96]],lip:5.5,d:96,e:64,s:'GEYA 202607'},glc124:{h:128,p:[[0,128,124]],lip:5.5,d:124,e:83,s:'GEYA 202607'},
+  ctx45:{h:58,p:[[0,58,57]],lip:5.5,d:57,e:43.3,s:'Legrand ex223001 p281'},ctx47:{h:80,p:[[0,11.9,50],[11.9,80,86.8]],lip:5.5,d:86.8,e:64.1,s:'Legrand F01991EN p1'},ctx59:{h:83.5,p:[[0,10.1,50],[10.1,83.5,94.6]],lip:5.5,d:94.6,e:64.6,s:'Legrand F01991EN p1'},ctx91:{h:123.5,p:[[0,9.7,60],[9.7,123.5,117.8]],lip:5.5,d:117.8,e:82.4,s:'Legrand F01991EN p1'},
   vk46:{h:52.2,p:[[0,52.2,46.4]],lip:0,d:46.4,e:24,s:'Legrand F00902EN p4'},vk63:{h:57.1,p:[[0,57.1,63]],lip:0,d:63,e:34,s:'Legrand F00902EN p4'},vk95:{h:86,p:[[0,86,49]],lip:4,d:49,e:26,s:'Legrand F04286EN p1'}};
  const UNK=h=>({...mod(h,Math.max(5,(h-45)/2),48,64),lip:5.5,e:25,unk:1});
- function kind(t){if(/^u_f1_/.test(t))return'f1';/* العمق مع الكونتاكتور: 86y3c */const g4=/^u_glc4_(\d+)$/.exec(t);if(g4)return{'09':'glc82',12:'glc82',25:'glc96',40:'glc116',50:'glc116',65:'glc116',80:'glc124',95:'glc124'}[g4[1]]||null;/* 32004: الكتالوج ما ذكر عمقو */if(/^u_glc1_/.test(t))return/_80/.test(t)?'glc127':/_(40|50|65)/.test(t)?'glc116':null;if(/^timer1?$/.test(t))return'grt8';if(/gps80[23]/.test(t))return'gps8';if(/^aux/.test(t)||t==='u_geya_of11')return'as';if(t==='contactor')return'gyhc';if(/gym9_/.test(t))return'gym9';if(/gym8_/.test(t)||t==='mcb')return'gym8';if(/lg_tx3/.test(t))return'tx3';
+ function kind(t){if(/^u_f1_/.test(t))return'f1';/* العمق مع الكونتاكتور: 86y3c */const g4=/^u_glc4_(\d+)$/.exec(t);if(g4)return{'09':'glc82',12:'glc82',25:'glc96',40:'glc116',50:'glc116',65:'glc116',80:'glc124',95:'glc124'}[g4[1]]||null;/* 32004: الكتالوج ما ذكر عمقو */const cx=/^u_ctx4_(\d+)$/.exec(t);if(cx)return{417146:'ctx45',416426:'ctx47',416436:'ctx59',416446:'ctx91',416456:'ctx91'}[cx[1]]||null;if(/^u_glc1_/.test(t))return/_80/.test(t)?'glc127':/_(40|50|65)/.test(t)?'glc116':null;if(/^timer1?$/.test(t))return'grt8';if(/gps80[23]/.test(t))return'gps8';if(/^aux/.test(t)||t==='u_geya_of11')return'as';if(t==='contactor')return'gyhc';if(/gym9_/.test(t))return'gym9';if(/gym8_/.test(t)||t==='mcb')return'gym8';if(/lg_tx3/.test(t))return'tx3';
   const c=/cx3_412(\d+)/.exec(t);if(c)return['503','504','505','509','510','514','517','521','522','523','524','533','534','535','536','544','551','558','561'].includes(c[1])?'cx25':['527','541','545','547','549','550','553','556','557'].includes(c[1])?'cx63':null;
   const v=/^u_vk_(\d+(?:_5)?)_/.exec(t);if(v)return{'2_5':'vk46',4:'vk46',6:'vk46',10:'vk46',16:'vk63',35:'vk63',70:'vk63',95:'vk95'}[v[1]]||null;return null}
  const prof=it=>window.__glcacc&&__glcacc.isF(it)?__glcacc.prof(it,prof)||UNK(it.h):T[kind(it.type)]||UNK(it.h),OFF=['src','rail','duct','vduct','stk'],isB=i=>!OFF.includes(i.type)&&!i.fd&&!/^u_ld_/.test(i.type)&&i.rail!=null||i.attach!=null&&!i.fd;
