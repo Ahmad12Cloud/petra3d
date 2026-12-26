@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 12:56\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 13:34\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -1186,7 +1186,7 @@ function render(){
  }
  if(!items.length)s+=`<text x="${PW/2}" y="${PH/2}" font-size="16" text-anchor="middle" fill="var(--mut)">اضغط «كشكبل عمودي» مرتين ثم «سكة» من المكتبة تحت</text>`;
  if(CAB&&typeof cabOver==='function')s+=cabOver();
- svg.innerHTML=LW(s);syncTimer();
+ svgPut(LW(s));syncTimer();
   if(SIM){
   if(SIM.short.length){out.unshift(['bad','⚠ ماس كهربائي (short circuit): '+SIM.short.join(' | ')+'. لا تعتمد هذا التوصيل.']);}
   vpNote(out);
@@ -1209,7 +1209,7 @@ function render(){
 function animMcb(m,D=220){const f=hpOf(m),to=m.on?1:0;let t0=0;const my={v:Math.abs(f-to)<.01?1-to:f},from=my.v;HP.set(m.id,my);if(m.hp!==undefined)m.hp=to;
  const step=t=>{if(HP.get(m.id)!==my)return;t0=t0||t;const k=Math.min(1,(t-t0)/D);my.v=from+(to-from)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);if(k>=1)HP.delete(m.id);const it=byId(m.id),h=it&&svg.querySelector(`[data-hdl="${m.id}"]`);if(h)h.innerHTML=LW(hdlSvg(it));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* كبسة على القاطع: المقبض بيتحرّك فوراً، والحساب والرسم مرة وحدة بعدو */
-function flipMcb(m){m.on=!m.on;animMcb(m,120);setTimeout(render,130)}
+function flipMcb(m){m.on=!m.on;animMcb(m,90);setTimeout(render,95)}
 function lastOf(type){const a=items.filter(i=>i.type===type);return a[a.length-1]}
 function targetRail(){
  const s=byId(sel);
@@ -1218,6 +1218,30 @@ function targetRail(){
  return lastOf('rail');
 }
 /* GPS8-03: صورة GEYA الرسمية (gps8-03-front-display، من المهندس أحمد) مقصوصة عالجسم 650×720، بلا شعار زايد. الإحداثيات مقاسة من الصورة */
+/* SVGPATCH: كتابة رسمة اللوحة. بدل ما تنكتب كلها من جديد، بيتبدّل بس الجزء يلي تغيّر (كبسة قاطع = جزء واحد من أكتر من ألف). النتيجة نفس innerHTML بالحرف:
+   أي جزء تغيّر بعد الكتابة (ترجمة، تعليم…) بيراقبو OB وبيرجع ينكتب، وأي زيادة بتنشال. وإذا التقسيم ما طابق = كتابة كاملة متل قبل. فحص spt.js */
+const SVGDOM={S:null,N:[],dirty:new Set(),full:0,made:0};
+/* النص ← أجزاؤو يلي بأول مستوى. null = ما انقسم صح */
+function svgSplit(s){const o=[];let d=0,a=0,i=0;for(;;){const l=s.indexOf('<',i);if(l<0)break;if(!d&&l>a&&s.slice(a,l).trim())return null;let g=l+1,c=s.charCodeAt(g);
+  if(c===33)return null;
+  /* '>' جوّا علامات التنصيص مش نهاية */
+  for(;;){g=s.indexOf('>',g);if(g<0)return null;const t=s.slice(l,g);let q=0;for(let k=t.indexOf('"');k>=0;k=t.indexOf('"',k+1))q++;if(q%2){g++;continue}break}
+  if(c===47){if(--d<0)return null}else if(s.charCodeAt(g-1)!==47)d++;else if(!d){o.push(s.slice(l,g+1));a=i=g+1;continue}
+  i=g+1;if(!d){const b=a;o.push(s.slice(b,i));a=i}else if(d===1&&c!==47&&s.charCodeAt(g-1)!==47)a=l}
+ return d||s.slice(a).trim()?null:o}
+function svgPut(s){const P=SVGDOM,note=R=>{for(const r of R){let n=r.target;if(n===svg)continue;while(n&&n.parentNode!==svg)n=n.parentNode;if(n)P.dirty.add(n);else P.lost=true}};
+ if(!P.ob){P.ob=new MutationObserver(note);P.ob.observe(svg,{childList:true,subtree:true,attributes:true,characterData:true})}
+ note(P.ob.takeRecords());const S=svgSplit(s),full=()=>{P.full++;svg.innerHTML=s;const N=[...svg.children];P.S=S&&N.length===S.length?S:null;P.N=N;P.dirty.clear();P.lost=false;P.ob.takeRecords()};
+ if(!S||!P.S||P.lost)return full();
+ const O=P.S,ON=P.N,good=i=>ON[i].parentNode===svg&&!P.dirty.has(ON[i]),N=new Array(S.length),used=new Uint8Array(O.length);
+ let a=0,z=0;const m=Math.min(O.length,S.length);while(a<m&&O[a]===S[a]){if(good(a)){N[a]=ON[a];used[a]=1}a++}while(z<m-a&&O[O.length-1-z]===S[S.length-1-z]){const i=O.length-1-z;if(good(i)){N[S.length-1-z]=ON[i];used[i]=1}z++}
+ if(a<S.length-z){const M=new Map();for(let i=O.length-z-1;i>=a;i--)if(good(i)){const q=M.get(O[i]);q?q.push(i):M.set(O[i],[i])}
+  for(let i=a;i<S.length-z;i++){const q=M.get(S[i]);if(q&&q.length){const k=q.pop();N[i]=ON[k];used[k]=1}}}
+ const mk=[];for(let i=0;i<S.length;i++)if(!N[i])mk.push(i);if(mk.length>S.length*.6)return full();
+ if(mk.length){const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.innerHTML=mk.map(i=>S[i]).join('');const K=[...t.children];if(K.length!==mk.length)return full();mk.forEach((i,k)=>N[i]=K[k])}
+ P.made=mk.length;const keep=new Set(N);for(let n=svg.firstChild;n;){const x=n.nextSibling;if(!keep.has(n))n.remove();n=x}
+ let c=svg.firstChild;for(const n of N){if(n===c)c=c.nextSibling;else svg.insertBefore(n,c)}
+ P.S=S;P.N=N;P.dirty.clear();P.ob.takeRecords()}
 /* SEGDISP: شاشات المنتجات بأرقام ضوئية (7 قطع) مرسومة بالخطوط، بلا أي خط كتابة: نفس الشكل عالتلفون والآيباد واللابتوب، وحادّة بأي تكبير (موكاب screen_sharp_v1، موافقة المهندس أحمد 2026-12-25).
    أي منتج جديد عليه شاشة بياخد من هون: segDraw للـ 2D، وsegPoly للـ 3D (86y9). 3 خانات، والفاصلة جوّا خانتها، والكتابة عاليمين متل صورة GEYA. فحص sg.js */
 const SEGM={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',o:'gcde',F:'afge',n:'egc',U:'bcdef',u:'cde',C:'afed',H:'fbceg',A:'abcefg',L:'fed',r:'eg',t:'fged',S:'afgcd',Y:'fgbcd',P:'abfge',E:'afged',' ':'','\u00a0':''};
@@ -5853,16 +5877,58 @@ window.strokeSide=strokeSide;
  const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>is(d)?{x:d.x,w:d.w,y:d.y+.12*d.h,h:.71*d.h}:d))};
  render()})();
 </script>
-<!-- TWOSRC: تنبيه «مصدرين موصولين ببعض»: تغذيتين باسمين مختلفين واصلين لنفس نقطة الفاز (بطلب المهندس أحمد 2026-12-24). بينبّه بس، ما بيفصل قاطع (الفصل ناطر جواب الاستشاري، بند 5). برّا الحساب: النيوترال (بند 4)، والتغذية بلا اسم -->
+<!-- TWOSRC: تنبيه «مصدرين موصولين ببعض»: تغذيتين باسمين مختلفين واصلين لنفس نقطة الفاز (بطلب المهندس أحمد 2026-12-24). القاطع بيفصل دغري والأسهم بتدل عالخطأ (بأمرو 2026-12-26، موكاب two_sources_trip_v1): قاطع كل مصدر، لأن نفس التيار بيمرق فيهم. برّا الحساب: النيوترال (بند 4)، والتغذية بلا اسم -->
 <style>#tsbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:64;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ff1744;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:var(--fb);line-height:1.5;direction:rtl;width:max-content;max-width:min(94vw,440px)}#tsbar p{margin:0}#tsbar p+p{margin-top:5px;font-size:var(--fn);color:#c9d3df}#tsbar div{display:flex;gap:8px;margin-top:8px}#tsbar button{border:0;border-radius:10px;padding:8px 13px;font-size:var(--fb);font-weight:700;background:#37474f;color:#fff}#tsbar button[data-q=where]{background:#c62828}#tsbar button[data-q=x]{margin-inline-start:auto}</style>
 <div id="tsbar" role="alert"></div>
 <script>
-(function(){const B=document.getElementById('tsbar');let NW=null,OFF='',why=false,at=null;
+(function(){const B=document.getElementById('tsbar');let NW=null,OFF='',why=false,at=null,TR=null,tt=0;/* TR = يلي فصل: {ids,t,f,en,path,ws} */
  const I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`,And=a=>a.map(I).join(' و');
  /* كل مجموعة تاغات (Set) = نقطة كهربائية وحدة: إذا عليها فاز من اسمين مختلفين ← موصولين ببعض */
- function ties(r){const M=new Map();items.forEach(i=>{if(!i.fd||!i.fd.src)return;(i.fd.map||[]).forEach(([k])=>{if(!isLine(k))return;const s=r.tagsOf(i.id+':'+k);if(!s.size)return;if(!M.has(s))M.set(s,{n:new Map(),k:new Set()});const q=M.get(s);q.n.set(i.fd.src.toUpperCase(),i.fd.src);q.k.add(k)})});
-  const n=new Set(),k=new Set();M.forEach(q=>{if(q.n.size>1){q.n.forEach(x=>n.add(x));q.k.forEach(x=>k.add(x))}});return n.size?{n:[...n].sort(),k:[...k].sort()}:null}
+ function ties2(r){const M=new Map();items.forEach(i=>{if(!i.fd||!i.fd.src)return;(i.fd.map||[]).forEach(([k])=>{if(!isLine(k))return;const s=r.tagsOf(i.id+':'+k);if(!s.size)return;if(!M.has(s))M.set(s,{n:new Map(),k:new Set()});const q=M.get(s);q.n.set(i.fd.src.toUpperCase(),i.fd.src);q.k.add(k)})});return M}
+ function ties(r){const M=ties2(r),n=new Set(),k=new Set();M.forEach(q=>{if(q.n.size>1){q.n.forEach(x=>n.add(x));q.k.forEach(x=>k.add(x))}});return n.size?{n:[...n].sort(),k:[...k].sort(),M}:null}
  const frz=(en,ws)=>{const W=wires;if(ws)wires=ws;try{return!!ties(simulate({en}))}finally{wires=W}};
+ /* ===== الفصل ===== الشبكة بتلامسات مجمّدة (en)، وقواطع O مطفية، وX كونتاكتورات مفتوحة، وبلا السلك w */
+ const wsig=()=>curProj+'#'+wires.map(w=>w.id+w.a+w.b).join()+'|'+items.map(i=>i.id).join();
+ const tms=()=>items.filter(i=>isT(i.type)).map(i=>[i.id,!!(TMR[i.id]&&TMR[i.id].on)]);
+ function net(en,{O=[],C=[],X=[],w=[],ws}={}){const S=[...O.map(b=>[b,b.on,false]),...C.map(b=>[b,b.on,true])],W=wires,M=(en._tm||[]).map(([k,v])=>{const o=TMR[k];TMR[k]={...o,on:v};return[k,o]});S.forEach(([b,,v])=>b.on=v);if(ws||w.length)wires=ws||W.filter(x=>!w.includes(x.id));try{return simulate({en:X.length?Object.assign({},en,Object.fromEntries(X.map(k=>[k,false]))):en})}finally{S.forEach(([b,v])=>b.on=v);wires=W;M.forEach(([k,o])=>{if(o)TMR[k]=o;else delete TMR[k]})}}
+ /* لكل مصدر: أقرب قاطع لمحل الالتقاء، إذا فتح بينفصل المصدرين. قاطعين عالتوازي ← التنين */
+ function joins(en){/* كل الأسلاك يلي بتوصل المصدرين (سلك لكل فاز)، حسب ترتيب التوصيل */const o=[],A=wires.slice().sort((a,b)=>a.id-b.id);for(let n=0;n<16;n++){const L=A.filter(w=>!o.includes(w.id));if(!ties(net(en,{ws:L})))break;let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;if(ties(net(en,{ws:L.slice(0,m)})))hi=m;else lo=m+1}if(!L[lo-1])break;o.push(L[lo-1].id)}return o}
+ function trips(t,f,en,r){const T=new Set(),onS=(b,q)=>terms(b).some(z=>q(r.tagsOf(b.id+':'+z.k))),B=items.filter(i=>role(i.type)==='MCB'&&i.on&&onS(i,s=>t.M.has(s)&&t.M.get(s).n.size>1));if(!B.length)return[];
+  const left=o=>{const x=ties(net(en,o));return x?x.k:[]},cw=f.K.length?[]:joins(en),cut=O=>net(en,{O,X:f.K,w:cw}),names=b=>{const c=cut([]),q=ties2(c),n=new Set();terms(b).forEach(z=>{const s=q.get(c.tagsOf(b.id+':'+z.k));if(s)s.n.forEach((_,x)=>n.add(x))});return[...n]};
+  const G=new Map();B.forEach(b=>{const l=left({O:[b]}),k=t.k.filter(x=>!l.includes(x));if(!k.length)return;const n=names(b);if(n.length!==1)return;k.forEach(x=>{const g=n[0]+'|'+x;if(!G.has(g))G.set(g,[]);G.get(g).push(b)})});
+  G.forEach(L=>{const far=L.length>1?L.filter(b=>{const c=cut([b]);return L.every(x=>x===b||terms(x).some(z=>c.tagsOf(x.id+':'+z.k).size))}):L;(far.length?far:L).slice(0,1).forEach(b=>T.add(b))});
+  if(left({O:[...T]}).length){if(left({O:B}).length)return[];let O=B.slice();B.forEach(b=>{if(T.has(b))return;const q=O.filter(x=>x!==b);if(!left({O:q}).length)O=q});return O}
+  return[...T]}
+ /* المسار من مصدر لمصدر عبر الأسلاك والتلامسات المسكّرة، ونقطة الالتقاء */
+ function route(t,f,en,ids){const r=net(en,{C:ids.map(byId).filter(Boolean),ws:[]}),src=n=>items.filter(i=>i.fd&&i.fd.src&&i.fd.src.toUpperCase()===n.toUpperCase());
+  const G=new Map(),A=new Map();r.T.forEach((i,z)=>{const g=r.find(i);if(!G.has(g))G.set(g,[]);G.get(g).push(z)});wires.forEach(w=>{if(!r.T.has(w.a)||!r.T.has(w.b))return;[[w.a,w.b],[w.b,w.a]].forEach(([a,b])=>{if(!A.has(a))A.set(a,[]);A.get(a).push([b,w])})});
+  for(const k of t.k){const P=new Map(),Q=[],E=new Set(src(t.n[1]).map(i=>i.id+':'+k));src(t.n[0]).forEach(i=>{P.set(i.id+':'+k,null);Q.push(i.id+':'+k)});
+   for(let n=0;n<Q.length;n++){const z=Q[n];if(E.has(z)){const q=[];for(let c=z,w=null;c!=null;){const u=P.get(c);q.unshift({t:c,w});w=u&&u[1];c=u&&u[0]}return cutR(q,f,ids,k)}
+    if(!r.T.has(z))continue;(A.get(z)||[]).concat(G.get(r.find(r.T.get(z))).map(x=>[x,null])).forEach(([x,w])=>{if(!P.has(x)){P.set(x,[z,w]);Q.push(x)}})}}
+  return null}
+ const own=z=>+String(z).split(':')[0];
+ function cutR(q,f,ids,k){/* من طرف القاطع يلي فصل لطرف القاطع التاني */let a=0,z=q.length-1;q.forEach((x,i)=>{const n=q[i+1];if(!n||x.w||own(x.t)!==own(n.t)||!ids.includes(own(x.t)))return;if(!a)a=i+1;else z=i});if(z<=a){a=0;z=q.length-1}q=q.slice(a,z+1);
+  const K=q.map((x,i)=>q[i+1]&&!x.w&&own(x.t)===own(q[i+1].t)&&f.K.includes(own(x.t))?i:-1).filter(i=>i>=0),w=q.findIndex(x=>x.w&&x.w.id===f.w);
+  const m=K.length>1?[K[0]+1,K[K.length-1]]:K.length?[K[0],K[0]+1]:w>=0?[w,w+1]:[0,q.length-1];return{q:q.map(x=>({t:x.t,w:x.w&&x.w.id})),m,k}}
+ const L2=P=>P.slice(1).map((b,i)=>Math.hypot(b[0]-P[i][0],b[1]-P[i][1]));
+ /* نقاط الرسم لكل جهة، بتنتهي بنقطة الالتقاء */
+ function sides(R){const hop=(x,y)=>{const w=x.w&&wires.find(w=>w.id===x.w),p=w&&wirePts(w);if(p)return w.a===x.t?p.pts:p.pts.slice().reverse();const a=termPos(x.t),b=termPos(y.t);return a&&b?[[a.x,a.y],[b.x,b.y]]:[]},S=(i,j)=>{const o=[];for(let n=i;n<j;n++)hop(R.q[n],R.q[n+1]).forEach(p=>{const l=o[o.length-1];if(!l||Math.hypot(l[0]-p[0],l[1]-p[1])>.05)o.push(p)});return o};
+  const M=S(...R.m),D=L2(M),H=D.reduce((a,b)=>a+b,0)/2;if(!M.length)return null;let s=0,i=0;while(i<D.length-1&&s+D[i]<H){s+=D[i];i++}const e=D[i]?(H-s)/D[i]:0,c=M[1]?[M[i][0]+(M[i+1][0]-M[i][0])*e,M[i][1]+(M[i+1][1]-M[i][1])*e]:M[0];
+  return{c,a:[...S(0,R.m[0]),...M.slice(0,i+1),c],b:[...S(R.m[1],R.q.length-1).reverse(),...M.slice(i+1).reverse(),c]}}
+ /* المسارين فوق بعض (نفس الكشكبل): قطعة التاني بتنزاح شوي، لحتى يبيّنوا التنين */
+ function apart(s,d){const A=s.a,Bp=s.b=s.b.map(p=>p.slice()),R=(a,b,k)=>[Math.min(a[k],b[k]),Math.max(a[k],b[k])];for(let j=0;j<Bp.length-2;j++){const p=Bp[j],q=Bp[j+1],k=Math.abs(p[1]-q[1])<.6?1:Math.abs(p[0]-q[0])<.6?0:-1;if(k<0)continue;const hit=A.some((a,i)=>{const b=A[i+1];if(!b||Math.abs(a[k]-b[k])>.6||Math.abs(a[k]-p[k])>d*.7)return false;const x=R(a,b,1-k),y=R(p,q,1-k);return Math.min(x[1],y[1])-Math.max(x[0],y[0])>2});if(hit){if(j)p[k]+=d;q[k]+=d}}}
+ const CLR=['#00994d','#7b1fa2'],xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function arrows(t,R){const s=R&&sides(R);if(!s)return'';const u=1/(svg.getScreenCTM().a||1),W=Math.max(3,2.6*u),z=Math.max(5.5,6*u),F=Math.max(8,12*u),B=Math.max(13,13*u);apart(s,W*2.4);
+  const line=(P,c,i)=>{const p=P.map(q=>q.map(v=>+v.toFixed(2)).join()).join(' ');let h=`<g data-tsp="${i}"><polyline points="${p}" fill="none" stroke="#fff" stroke-width="${W*1.8}" stroke-linejoin="round"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="${W}" stroke-linejoin="round"/>`;
+   L2(P).forEach((l,n)=>{if(l<z*3)return;const a=P[n],b=P[n+1],k=Math.max(1,Math.round(l/(z*9))),g=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;for(let j=0;j<k;j++){const e=(j+.5)/k;h+=`<path d="M${-z},${-z}L${z*1.1},0L${-z},${z}Z" fill="${c}" stroke="#fff" stroke-width="${z*.22}" transform="translate(${(a[0]+(b[0]-a[0])*e).toFixed(2)} ${(a[1]+(b[1]-a[1])*e).toFixed(2)}) rotate(${g.toFixed(1)})"/>`}});return h+'</g>'};
+  const tag=(x,y,txt,c,en)=>{const w=[...txt].length*F*.58+F;x=Math.max(w/2,Math.min(PW-w/2,x));return`<g${en?' data-notr="1"':''}><rect x="${x-w/2}" y="${y-F*.85}" width="${w}" height="${F*1.7}" rx="${F*.4}" fill="${c}" stroke="#fff" stroke-width="${F*.12}"/><text x="${x}" y="${y+F*.36}" font-size="${F}" font-weight="700" text-anchor="middle" fill="#fff">${xe(txt)}</text></g>`};
+  /* اسم المصدر على أطول قطعة من مسارو */
+  const nm=(P,i)=>{const l=L2(P),j=l.indexOf(Math.max(...l));return j<0?'':tag((P[j][0]+P[j+1][0])/2,(P[j][1]+P[j+1][1])/2,t.n[i],CLR[i],1)};const[x,y]=s.c;
+  return line(s.a,CLR[0],0)+line(s.b,CLR[1],1)+`<g data-tsc="1"><rect x="${x-B}" y="${y-B}" width="${2*B}" height="${2*B}" rx="${B*.25}" fill="#ff1744" fill-opacity=".2" stroke="#ff1744" stroke-width="${B*.2}"/><path transform="translate(${x} ${y}) scale(${B/18})" d="M3,-14L-7,2H-1L-4,14L7,-3H1Z" fill="#ff1744" stroke="#fff" stroke-width="1"/></g>`+nm(s.a,0)+nm(s.b,1)+tag(x,y+B+F*1.2,'هنا التقى المصدران','#d50032')}
+ function trip(t,f){const en=Object.assign({},SIM.en,{_tm:tms()}),ids=trips(t,f,en,SIM).map(b=>b.id);TR={ids,t:{n:t.n,k:t.k},f,en,ws:wsig(),p:curProj};TR.path=route(TR.t,f,en,ids);if(!ids.length)return;clearTimeout(tt);const me=TR;
+  tt=setTimeout(()=>{if(TR!==me||curProj!==me.p)return;const L=ids.map(byId).filter(b=>b&&b.on);if(!L.length)return;L.forEach(b=>{b.on=false;animMcb(b)});if(navigator.vibrate)navigator.vibrate(60);render()},120)}
+ /* تغيّر توصيل واللوحة مفصولة: إذا شغّلناهم بالورقة وما عاد يلتقوا = انحلّت */
+ function again(){const C=TR.ids.map(byId).filter(Boolean),O=C.map(b=>b.on);C.forEach(b=>b.on=true);try{const r=simulate();return r.short.length?null:ties(r)}finally{C.forEach((b,i)=>b.on=O[i])}}
  /* مين واصلهم: كونتاكتورات مسكّرة إذا فتحت وحدة منهم بينفصلوا، وإلا السلك يلي كمّل الوصلة */
  function find(r){const en=Object.assign({},r.en),K=items.filter(i=>role(i.type)==='K'&&en[i.id]&&!frz(Object.assign({},en,{[i.id]:false})));if(K.length)return{K:K.map(i=>i.id)};
   const L=wires.slice().sort((a,b)=>a.id-b.id);let lo=0,hi=L.length;while(lo<hi){const m=(lo+hi)>>1;if(frz(en,L.slice(0,m)))hi=m;else lo=m+1}return{K:[],w:L[lo-1]&&L[lo-1].id}}
@@ -5871,19 +5937,19 @@ window.strokeSide=strokeSide;
  const by=f=>f.K.length>1?`كونتاكتورات مسكّرة سوا: ${f.K.map(id=>lbl(byId(id))).join('، ')}`:f.K.length?`الكونتاكتور ${lbl(byId(f.K[0]))} المسكّر`:f.w?`${wn(f.w)} هو يلي كمّل الوصلة`:'التغذيتين عنفس النقطة';
  const WHY='كل مصدر إلو توقيتو. إذا انوصلوا ببعض بلا تزامن، بيمرق بيناتهم تيار كبير فيه يحرق المولّد والأسلاك. وإذا كهربا الشبكة مقطوعة، المولّد بيرجّع كهربا عالخط برّا، وفيها خطر عحياة يلي عم يصلّحو.',FIX='لازم مصدر واحد بس يوصل كل مرة: قفل تبادلي (<bdi dir="ltr">interlock</bdi>) بين الكونتاكتورين، أو مفتاح تحويل (<bdi dir="ltr">changeover</bdi>).';
  const sig=t=>t.n.join('|')+'#'+t.k.join()+'#'+wires.map(w=>w.id+w.a+w.b).join()+'#'+items.map(i=>i.id+(i.on?'1':'0')+(SIM.en[i.id]?'1':'0')).join();
- function card(){if(!NW||OFF===NW.s){B.style.display='none';return}const h=`<p><b>⚠ مصدرين موصولين ببعض: ${And(NW.t.n)}</b></p><p>على ${And(NW.t.k)}. افصل قاطع واحد منهم.</p>${at?`<p>📍 ${by(NW.f)}.</p>`:''}${why?`<p>💡 ${WHY}</p><p>✅ ${FIX}</p>`:''}<div><button type="button" data-q="where">📍 وين؟</button><button type="button" data-q="why">💡 ليش؟</button><button type="button" data-q="x" aria-label="سكّر">✕</button></div>`;if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block'}
- B.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||!NW)return;const k=b.dataset.q;if(k==='x')OFF=NW.s;else if(k==='why')why=!why;else{at=!at;if(at)show()}render()};
- const box=()=>{const f=NW.f;if(f.K.length){const m=f.K.map(byId).filter(Boolean);return m.length&&[Math.min(...m.map(i=>i.x)),Math.min(...m.map(i=>i.y)),Math.max(...m.map(i=>i.x+i.w)),Math.max(...m.map(i=>i.y+i.h))]}const w=wires.find(w=>w.id===f.w),q=w&&wirePts(w);if(!q)return null;const X=q.pts.map(p=>p[0]),Y=q.pts.map(p=>p[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+ function card(){if(!TR){B.style.display='none';return}const n=TR.ids.length,h=`<p><b>⚠ ${n?n>2?'فصلت القواطع':n>1?'فصل القاطعان':'فصل القاطع':'لا يوجد قاطع يحمي هذه الدائرة'}: ${And(TR.t.n)} موصولان معًا</b></p><p>التقى المصدران على ${And(TR.t.k)}.</p>${at?`<p>📍 ${by(TR.f)}.</p>`:''}${why?`<p>💡 ${WHY}</p><p>✅ ${FIX}</p>`:''}<div><button type="button" data-q="where">📍 أين؟</button><button type="button" data-q="why">💡 لماذا؟</button><button type="button" data-q="x" aria-label="سكّر">✕</button></div>`;if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block'}
+ B.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||!TR)return;const k=b.dataset.q;if(k==='x'){clearTimeout(tt);const L=TR.ids.map(byId).filter(b=>b&&b.on&&NW);if(L.length)L.forEach(b=>{b.on=false;animMcb(b)});if(NW)OFF=NW.s;TR=null}else if(k==='why')why=!why;else{at=!at;if(at)show()}render()};
+ const box=()=>{const f=TR.f,s=TR.path&&sides(TR.path);if(s)return[s.c[0],s.c[1],s.c[0],s.c[1]];if(f.K.length){const m=f.K.map(byId).filter(Boolean);return m.length&&[Math.min(...m.map(i=>i.x)),Math.min(...m.map(i=>i.y)),Math.max(...m.map(i=>i.x+i.w)),Math.max(...m.map(i=>i.y+i.h))]}const w=wires.find(w=>w.id===f.w),q=w&&wirePts(w);if(!q)return null;const X=q.pts.map(p=>p[0]),Y=q.pts.map(p=>p[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
  function show(){const b=box(),F=$('#frame'),m=svg.getScreenCTM();if(!b||!m)return;const o=svg.createSVGPoint();o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.35)}
- function draw(){if(!NW||!at||OFF===NW.s)return;let h=NW.f.K.map(byId).filter(Boolean).map(i=>`<rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/>`).join('');const w=!NW.f.K.length&&wires.find(w=>w.id===NW.f.w),q=w&&wirePts(w);if(q)h+=`<polyline points="${q.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff1744" stroke-opacity=".45" stroke-width="${odOf(w)+4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ function draw(){if(!TR)return;let h=TR.ids.map(byId).filter(b=>b&&!b.on).map(i=>`<rect data-tsb="${i.id}" x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="2.2"/>`).join('')+TR.f.K.map(byId).filter(Boolean).map(i=>`<rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/>`).join('');const w=!TR.f.K.length&&wires.find(w=>w.id===TR.f.w),q=w&&wirePts(w);if(q)h+=`<polyline points="${q.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff1744" stroke-opacity=".45" stroke-width="${odOf(w)+4}" stroke-linejoin="round" stroke-linecap="round"/>`;h+=arrows(TR.t,TR.path);
   if(h)svg.insertAdjacentHTML('beforeend','<g id="tsmk" data-toggle="0" pointer-events="none">'+h+'</g>')}
  const _r=render;render=function(){const x=_r.apply(this,arguments);try{const t=SIM&&!SIM.short.length?ties(SIM):null;
-  if(t){const s=sig(t);if(!NW||NW.s!==s){if(!NW){why=false;at=null;if(navigator.vibrate)navigator.vibrate(60)}NW={t,s,f:find(SIM)}}}
-  else if(NW){NW=null;OFF='';if(SIM&&!SIM.short.length)toast('✓ المصدرين انفصلوا عن بعض.')}card();draw()}catch(e){window.__twosrcErr=String(e&&e.stack||e)}return x};
+  if(t){const s=sig(t);if(!NW||NW.s!==s){if(!TR){why=false;at=null}const f=find(SIM);NW={t:{n:t.n,k:t.k},s,f};if(OFF!==s){OFF='';trip(t,f)}}}
+  else{NW=null;OFF='';if(TR){const L=TR.ids.map(byId).filter(Boolean);if(TR.p!==curProj)TR=null;else if(SIM&&SIM.short.length)TR=null;else if(!TR.ids.length||L.length!==TR.ids.length||L.every(b=>b.on&&!HP.has(b.id)))TR=null;else{const s=wsig();if(s!==TR.ws){TR.ws=s;if(!again()){TR=null;toast('✓ المصدرين انفصلوا عن بعض.')}else{TR.f.K=TR.f.K.filter(byId);TR.path=route(TR.t,TR.f,TR.en,TR.ids)}}}if(!TR)clearTimeout(tt)}}card();draw()}catch(e){window.__twosrcErr=String(e&&e.stack||e)}return x};
  /* وبلائحة «🔍 فحص كهربائي» كمان: الحساب وكل القواطع ON بالورقة بس */
  const _v=window.__vkElec;window.__vkElec=function(){const O=_v?_v.apply(this,arguments):[],K=items.filter(i=>role(i.type)==='MCB'),o=K.map(i=>i.on);K.forEach(i=>i.on=true);try{const r=simulate(),t=r.short.length?null:ties(r);if(!t)return O;const f=find(r),i=f.K.length&&byId(f.K[0]);
    return[...O,{k:'twosrc',...(i?{tm:i.id+':'+terms(i)[0].k}:{w:f.w}),t:`مصدرين موصولين ببعض: ${And(t.n)}`,s:by(f),d:`${And(t.n)} واصلين لنفس النقطة على ${And(t.k)}.`,h:WHY,f:FIX}]}finally{K.forEach((i,j)=>i.on=o[j])}};
- window.__twosrc=()=>NW&&{n:NW.t.n,k:NW.t.k,K:NW.f.K,w:NW.f.w};
+ window.__twosrc=()=>TR&&{n:TR.t.n,k:TR.t.k,K:TR.f.K,w:TR.f.w,ids:TR.ids,path:TR.path&&TR.path.q.map(x=>x.t),live:!!NW};
 })();
 </script>
 <!-- CHATTER: تنبيه «الكونتاكتور يفصل ويوصل باستمرار» (موكاب chatter_alert_v1، موافقة المهندس أحمد 2026-12-25). بيطلع لحالو لما SIM.osc، والسبب من __es.scan. بينبّه بس، ما بيغيّر شي. فحص ch -->
@@ -8086,6 +8152,19 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 <script>(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('eswords').textContent})();</script>
 <!-- FEEDSIZEWORDS: ترجمة نصوص مقاس التغذية وتعديلها (57c)، لازم تيجي بعد 86y2 -->
 <script>(function(){const l=document.getElementById('lwords2'),w=document.getElementById('fszwords');if(l&&w)l.textContent+='\n'+w.textContent})()</script>
+<!-- TWOSRCWORDS: إنكليزي بطاقة وأسهم «مصدرين موصولين» (86k). فحص tsx.js -->
+<script type="text/plain" id="tswords">
+فصلت القواطع ⇒ Breakers tripped
+فصل القاطعان ⇒ Both breakers tripped
+فصل القاطع ⇒ Breaker tripped
+لا يوجد قاطع يحمي هذه الدائرة ⇒ No breaker protects this circuit
+موصولان معًا ⇒ connected together
+التقى المصدران على ⇒ The two sources met on
+هنا التقى المصدران ⇒ The two sources meet here
+أين؟ ⇒ Where?
+لماذا؟ ⇒ Why?
+</script>
+<script>(function(){const l=document.getElementById('lwords2');if(l)l.textContent+='\n'+document.getElementById('tswords').textContent})();</script>
 <!-- GLC1: كونتاكتور GEYA GLC1 الأبيض (الدرجة A) 40 و50 و65 و80: اختيار الدرجة، الفرق بين A وB، والداتاشيت. موكاب glc1_grades_v1، بموافقة المهندس أحمد 2026-12-25. الأرقام: كتالوج GEYA 2026-07 (ص 02–08)، والفرق من موقع GEYA.
      ناطر رد الاستشاري (docs/CONSULTANT_GLC1_GRADES.md): عمر التلامسات وعدد التشغيل بالساعة مش مكتوبين هون بقصد -->
 <style>
