@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 20:27\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 20:57\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -8672,6 +8672,11 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
   /* 3D: كتالوج GEYA بيعطي عمق الكونتاكتور مع F1 ‏(Dmax) = Cmax + 38.5 لكل القياسات */
   prof:(it,f)=>{if(!isF(it))return null;const k=byId(it.attach),p=k&&f(k);if(!p||p.unk)return null;const d=p.d+38.5;return{h:50,p:[[0,50,d]],lip:p.lip,d,e:d-20,s:'GEYA 202607 Dmax'}},host:i=>isF(i)&&byId(i.attach)||i};
  render()})();
+</script>
+<!-- GLC4CARD: كرت GLC4-65004 بالمكتبة بصورة GEYA الحقيقية (وافق المهندس أحمد 2026-12-26، موكاب glc4_card_v1). الصورة مايلة: لكرت المكتبة و«مستعملة مؤخراً» بس. ممنوع تنحط بـ DEF.img: صورة المشروع المصغّرة (86v) بترسم اللوحة منو وبتطلع ممطوطة. اللوحة والـ PDF والداتاشيت على رسمة الكتالوج لتوصل صورة من قدّام. باقي القياسات: ما في صورة 4NO إلها. فحص gcd.js -->
+<script>
+(function(){const P={u_glc4_65:'glc4_65004_card.webp'},put=()=>{for(const t in P)document.querySelectorAll(`.chip[data-t="${t}"] img,#lrec [data-t="${t}"] img`).forEach(m=>{if(m.getAttribute('src')!==P[t]){m.onerror=null;m.src=P[t]}})};put();
+ const L=document.getElementById('lrec');if(L)new MutationObserver(put).observe(L,{childList:true})})();
 </script>
 <!-- BARLANG: زر عربي/EN بالشريط الفوقاني بدل تحت، وزر «حجم الأسلاك: ظاهر/مخفي» (شارات تعبئة الكشكبل). الشارة الحمرا (فوق الحد) بتضل ظاهرة دايماً. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
 <style>
