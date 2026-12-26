@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 11:07\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 11:50\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -6456,6 +6456,8 @@ window.strokeSide=strokeSide;
 #zpl button{border:0;border-radius:0;background:none;color:var(--ink);font:700 var(--fb)/1 var(--ff);padding:0 13px;height:38px;cursor:pointer}#zpl button+button,#zpl output+button{border-left:1px solid var(--line)}#zpl button:hover{background:#0b63c51f}
 #zpl output{min-width:62px;text-align:center;font:700 var(--fb)/38px var(--ff);color:var(--ink);border-left:1px solid var(--line)}
 #zpl .e,html[lang=en] #zpl .a{display:none}html[lang=en] #zpl .e{display:inline}
+/* وقت التحريك الحر: بلا أشرطة سكرول (الهوامش حول اللوحة فاضية) */
+#frame.fre{scrollbar-width:none}#frame.fre::-webkit-scrollbar{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:760px){#zpl{display:flex}}@media print{#zpl{display:none!important}}
 </style>
 <div id="zpl" data-notr="1"><button type="button" data-z="out" aria-label="تصغير">−</button><output aria-label="الزوم">100%</output><button type="button" data-z="in" aria-label="تكبير">＋</button><button type="button" data-z="fit"><span class="a" dir="rtl">⛶ ملاءمة الشاشة</span><span class="e">⛶ Fit to screen</span></button></div>
@@ -6463,26 +6465,33 @@ window.strokeSide=strokeSide;
 (function(){const fr=$('#frame'),pl=document.getElementById('zpl'),out=pl.querySelector('output');
  const clamp=z=>Math.max(1,Math.min(48,z)); /* نفس حدود زوم التلفون: 1 = اللوحة كلها مبيّنة */
  const sp=document.createElement('div');sp.style.cssText='position:absolute;width:1px;height:1px;pointer-events:none;display:none';fr.appendChild(sp);
- let myZ=0,own=false,g0=null;const clear=()=>{if(sp.style.display==='none')return;svg.style.margin='';sp.style.display='none';fr.scrollLeft=fr.scrollTop=0};
+ let myZ=0,own=false;const clear=()=>{if(sp.style.display==='none')return;svg.style.margin='';sp.style.display='none';fr.classList.remove('fre');fr.scrollLeft=fr.scrollTop=0};
  /* أي زوم من محل تاني (التلفون، «ملاءمة»، القوائم): منرجّع مكان اللوحة العادي قبلو */
- const L0=layout;let pn=null;layout=function(){if(!own){const n=($('#pname')||{}).value;if(Z!==myZ||pn!==null&&n!==pn)clear();pn=n}const r=L0.apply(this,arguments);keep();return r};
+ const L0=layout;let pn=null;layout=function(){if(!own){commit();const n=($('#pname')||{}).value;if(Z!==myZ||pn!==null&&n!==pn)clear();pn=n}const r=L0.apply(this,arguments);keep();return r};
  /* الشاشة صغرت أو اللوحة تغيّرت: ما بتضيع برّا */
  const keep=()=>{if(!own&&sp.style.display!=='none'&&window.__bpan)__bpan(0,0)};window.addEventListener('resize',()=>requestAnimationFrame(keep));
+ /* L/T = حفّة اللوحة بالنسبة للشاشة */
+ /* السكرول بيتقرّب لأقرب بكسل: X = المحل الدقيق، لحتى التقريب ما يتجمّع والنقطة تحت المؤشر ما تزحل عالأجهزة البطيئة */
+ let X=null;const LT=()=>{const f=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),L=b.left-f.left-fr.clientLeft,T=b.top-f.top-fr.clientTop;return X&&!G&&Math.abs(X.L-L)<1.01&&Math.abs(X.T-T)<1.01?{L:X.L,T:X.T,b}:{L,T,b}};
+ /* ── السرعة (فيديو المهندس أحمد 2026-12-26): حول اللوحة هوامش ثابتة قد الشاشة، فالتحريك سكرول صافي بلا ما تنرسم من جديد. الهوامش بتنكتب بس إذا تغيّر حجم الشاشة أو اللوحة. فحص spd.js */
+ let pk='';function place(L,T){fr.classList.add('fre');const w=fr.clientWidth,h=fr.clientHeight,bw=parseFloat(svg.style.width),bh=parseFloat(svg.style.height),k=[w,h,bw,bh].join();
+  if(k!==pk||sp.style.display==='none'||svg.style.marginLeft!==w+'px'){pk=k;svg.style.marginLeft=w+'px';svg.style.marginTop=h+'px';sp.style.left=2*w+bw-1+'px';sp.style.top=2*h+bh-1+'px';sp.style.display='block'}fr.scrollLeft=w-L;fr.scrollTop=h-T;X={L,T}}
+ /* ── الزوم: وقت الحركة الصورة الجاهزة بس بتكبر وبتصغر (transform)، والرسم الدقيق مرة وحدة لما توقف الحركة. Z بيتغيّر فوراً، وpt() بيضل صح */
+ let G=null,gt=0;function commit(){if(!G)return;clearTimeout(gt);const {L,T}=LT();G=null;svg.style.transform=svg.style.transformOrigin=svg.style.willChange='';own=true;try{layout()}finally{own=false}myZ=Z;if(Z===1){clear();centerBoard()}else place(L,T)}
  /* النقطة يلي تحت المؤشر بتضل تحت المؤشر */
  function at(f,x,y){if(!zoomOn){toast('الزووم مقفل. اضغط «🔍 زووم» لتفعله.');return}
-  const z=clamp(Z*f);if(z===Z)return;const m=svg.getScreenCTM();if(!m)return;let q;const t=performance.now();
-  /* نفس الحركة = نفس النقطة: لحتى تقريب البكسل ما يتجمّع */
-  if(g0&&t-g0.t<600&&Math.hypot(x-g0.x,y-g0.y)<3&&Z===myZ){q=g0.q;x=g0.x;y=g0.y;g0.t=t}else{const p=svg.createSVGPoint();p.x=x;p.y=y;q=p.matrixTransform(m.inverse());g0={x,y,q,t}}
-  /* L/T = وين لازم توقف حفّة اللوحة. إذا اللوحة أصغر من الشاشة ما في سكرول، فمنزيحها بـ margin، وsp بيوسّع السكرول لما تطلع من ميلة وحدة */
-  own=true;clear();Z=z;layout();own=false;myZ=z;if(z===1){centerBoard();return}
-  const n=q.matrixTransform(svg.getScreenCTM()),f0=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),L=b.left-f0.left-fr.clientLeft-(n.x-x),T=b.top-f0.top-fr.clientTop-(n.y-y);place(L,T);g0.sl=fr.scrollLeft;g0.st=fr.scrollTop}
- function place(L,T){const w=fr.clientWidth,h=fr.clientHeight;
-  svg.style.margin=Math.max(0,T)+'px 0 0 '+Math.max(0,L)+'px';sp.style.left=Math.max(0,w-Math.min(0,L)-1)+'px';sp.style.top=Math.max(0,h-Math.min(0,T)-1)+'px';sp.style.display='block';fr.scrollLeft=Math.max(0,-L);fr.scrollTop=Math.max(0,-T)}
+  const z=clamp(Z*f);if(z===Z)return;if(G&&(z/G.Z0>4||z/G.Z0<.25))commit();
+  if(!G){if(sp.style.display==='none'){const o=LT();place(o.L,o.T)}const o=LT(),b=o.b,f=fr.getBoundingClientRect();if(!b.width)return;G={Z0:Z,l:b.left,t:b.top,x:f.left+fr.clientLeft+o.L,y:f.top+fr.clientTop+o.T};svg.style.transformOrigin='0 0';svg.style.willChange='transform'}
+  const k=z/Z;G.x=x-(x-G.x)*k;G.y=y-(y-G.y)*k;Z=myZ=z;svg.style.transform=`translate(${G.x-G.l}px,${G.y-G.t}px) scale(${z/G.Z0})`;clearTimeout(gt);gt=setTimeout(commit,200)}
+ /* اللمس والقلم، وساعة GPS8 (بتحفظ مكان السكرول)، وأزرار الزوم التانية: بيحسبوا من سكرول عادي بلا هوامش، فمنرجّعو قبلهم واللوحة بتضل بمحلها */
+ const norm=()=>{commit();if(sp.style.display==='none')return;const {L,T}=LT(),w=fr.clientWidth,h=fr.clientHeight;
+  svg.style.marginLeft=Math.max(0,L)+'px';svg.style.marginTop=Math.max(0,T)+'px';sp.style.left=Math.max(0,w-Math.min(0,L)-1)+'px';sp.style.top=Math.max(0,h-Math.min(0,T)-1)+'px';fr.scrollLeft=Math.max(0,-L);fr.scrollTop=Math.max(0,-T)};
+ window.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&fr.contains(e.target)||e.target.closest&&e.target.closest('[data-vpb]'))norm();else commit()},true);
+ const _z=zoom;zoom=function(){norm();return _z.apply(this,arguments)};
  /* الماوس (86y7): تحريك اللوحة حر حتى لو كلها مبيّنة، وبيضل منها 80px عالأقل بالشاشة */
- window.__bpan=(dx,dy)=>{const f=fr.getBoundingClientRect(),b=svg.getBoundingClientRect(),k=80,L=Math.max(k-b.width,Math.min(fr.clientWidth-k,b.left-f.left-fr.clientLeft+dx)),T=Math.max(k-b.height,Math.min(fr.clientHeight-k,b.top-f.top-fr.clientTop+dy));g0=null;clear();place(L,T);myZ=Z};
+ window.__bpan=(dx,dy)=>{commit();const {L,T,b}=LT(),k=80;place(Math.max(k-b.width,Math.min(fr.clientWidth-k,L+dx)),Math.max(k-b.height,Math.min(fr.clientHeight-k,T+dy)));myZ=Z};
  window.__bwheel=(d,x,y)=>push(Math.exp(-Math.max(-25,Math.min(25,d))*.01),x,y);
  $('#fit').addEventListener('click',()=>{myZ=0},true);
- fr.addEventListener('scroll',()=>{if(g0&&!own&&(Math.abs(fr.scrollLeft-g0.sl)>2||Math.abs(fr.scrollTop-g0.st)>2))g0=null},{passive:true});
  let acc=1,raf=0,px=0,py=0;const flush=()=>{raf=0;const f=acc;acc=1;at(f,px,py)},push=(f,x,y)=>{acc*=f;px=x;py=y;if(!raf)raf=requestAnimationFrame(flush)};
  const onBoard=e=>e.target.closest&&fr.contains(e.target);
  /* فتح الإصبعتين = deltaY سالب = تكبير. برّا اللوحة (الشريط، النوافذ): بس منمنع المتصفح يكبّر الصفحة */
