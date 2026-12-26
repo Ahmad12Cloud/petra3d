@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 19:24\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 20:27\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -952,7 +952,7 @@ function analyze(){
  const bad=new Set(),out=[];
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
   const a=items[i],b=items[j];
-  if(a.fd||b.fd||a.type==='stk'||b.type==='stk')continue;
+  if(a.fd||b.fd||a.type==='stk'||b.type==='stk'||window.__glcacc&&__glcacc.over(a,b))continue;
   if((a.type==='rail'&&b.rail===a.id)||(b.type==='rail'&&a.rail===b.id))continue;
   if(overlaps(a,b)){bad.add(a.id);bad.add(b.id);out.push(['bad',`تصادم: ${DEF[a.type].label} مع ${DEF[b.type].label}`])}
  }
@@ -6086,8 +6086,8 @@ window.strokeSide=strokeSide;
  const sig=()=>SIM.oscK.join()+'#'+wires.map(w=>w.id+w.a+w.b).join()+'#'+items.map(i=>i.id+':'+(i.attach||'')+(i.on?1:0)).join();
  function find(){const S=__es.scan().self.filter(s=>SIM.oscK.includes(s.i.id)),s=S.find(s=>s.a)||S[0];if(s)return{i:s.i.id,a:s.a&&s.a.id,self:true};const d=SIM.oscK.map(byId).filter(Boolean),i=d.find(i=>role(i.type)==='K')||d[0];return i?{i:i.id,a:null,self:false}:null}
  const other=q=>['shortbar','tsbar'].some(k=>{const e=document.getElementById(k);return e&&getComputedStyle(e).display!=='none'});
- function card(){const i=N&&N.f&&byId(N.f.i);if(!i||OFF===N.s||other()){B.style.display='none';return false}const X=I('O+F'),a=N.f.a;
-  const h=`<p><b>⚠ ${role(i.type)==='K'?'الكونتاكتور':'الريلي'} ${lbl(i)} يفصل ويوصل باستمرار</b></p><p>${a?`ملحق ${X} مركّب عليه، ويقطع الكهرباء عن ملفه.`:N.f.self?'تلامسه يقطع الكهرباء عن ملفه.':'تنقطع الكهرباء عن ملفه كلما وصل.'}</p>${fix?`<p>${a?`✅ انقل ملحق ${X} إلى يمين الكونتاكتور الآخر.`:'✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى.'}</p>`:''}<div><button type="button" data-c="where">📍 أين السبب؟</button><button type="button" data-c="fix">✅ الحل</button><button type="button" data-c="x" aria-label="إغلاق">✕</button></div>`;
+ function card(){const i=N&&N.f&&byId(N.f.i);if(!i||OFF===N.s||other()){B.style.display='none';return false}const a=N.f.a,f1=a&&window.__glcacc&&__glcacc.isF(byId(a)),X=I(f1?'F1':'O+F');
+  const h=`<p><b>⚠ ${role(i.type)==='K'?'الكونتاكتور':'الريلي'} ${lbl(i)} يفصل ويوصل باستمرار</b></p><p>${a?`ملحق ${X} مركّب عليه، ويقطع الكهرباء عن ملفه.`:N.f.self?'تلامسه يقطع الكهرباء عن ملفه.':'تنقطع الكهرباء عن ملفه كلما وصل.'}</p>${fix?`<p>${a?f1?`✅ انقل ملحق ${X} إلى واجهة الكونتاكتور الآخر.`:`✅ انقل ملحق ${X} إلى يمين الكونتاكتور الآخر.`:'✅ مرّر سلك الملف عبر تلامس من القطعة الأخرى.'}</p>`:''}<div><button type="button" data-c="where">📍 أين السبب؟</button><button type="button" data-c="fix">✅ الحل</button><button type="button" data-c="x" aria-label="إغلاق">✕</button></div>`;
   if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block';return true}
  const tgt=()=>N&&N.f&&byId(N.f.a||N.f.i);
  function show(){const i=tgt(),F=$('#frame'),m=svg.getScreenCTM();if(!i||!m)return;const o=svg.createSVGPoint();o.x=i.x+i.w/2;o.y=i.y+i.h/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.3)}
@@ -8516,12 +8516,51 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
  const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!is(it))return;const H=document.getElementById('hm'),b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g1i=it.id;H.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type,{info:1,pg:'ds'})})};
  window.__glc1={open,shut,ids:Object.keys(N)};render()})();
 </script>
+<!-- GLC4: كونتاكتور GEYA GLC4 بأربعة أقطاب (4NO)، 9 قياسات 09004–95004. موكاب glc4_family_v1 (وافق المهندس أحمد 2026-12-26). الأرقام من كتالوج GEYA 202607 ص11–16، والشكل رسمة الكتالوج لتوصل صور. فحص glq.js -->
+<script type="text/plain" id="g4words">
+كونتاكتور GEYA GLC4 (4 أقطاب) ⇒ GEYA GLC4 contactors (4-pole)
+كونتاكتور صناعي 4 أقطاب ⇒ Industrial contactor, 4-pole
+كونتاكتور {}، 4 أقطاب 4NO، ملف {} ⇒ Contactor {}, 4 poles 4NO, coil {}
+الأقطاب ⇒ Poles
+غير مذكور في الكتالوج ⇒ Not stated in the catalogue
+غير واضح في الكتالوج ⇒ Not legible in the catalogue
+الشكل رسمة من كتالوج GEYA، وليس صورة. ⇒ The picture is a drawing from the GEYA catalogue, not a photo.
+القياس صحيح، لكن شكل القطعة ومواضع البراغي تقريبية حتى تصل صورتها. ⇒ The size is correct, but the shape and screw positions are approximate until a photo is available.
+القياس غير مذكور في الكتالوج. استعملنا قياس 25004 مؤقتًا، وشكل القطعة ومواضع البراغي تقريبية. ⇒ The size is not stated in the catalogue. The 25004 size is used for now, and the shape and screw positions are approximate.
+الأرقام من كتالوج GEYA 2026-07، الصفحات 11–16. ⇒ Figures are from the GEYA catalogue 2026-07, pages 11–16.
+</script>
+<script>
+(function(){const E=document.getElementById('g1s'),lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('g4words').textContent;
+ /* AC-3, AC-1, kW عند 380V، عرض، ارتفاع، عمق، سلك مرن بلا ترمينال، عزم (عمق null = مش مذكور؛ عزم null = رقمين مطبوعين فوق بعض) */
+ const M4={'09':[9,20,4,47,76,82,'1–4',null],12:[12,20,5.5,47,76,82,'1–4',null],25:[25,40,11,58,86,96,'1.5–10',1.7],32:[32,50,15,58,86,null,'1.5–10',1.7],40:[40,60,18.5,86,128,116,'2.5–25',5],50:[50,80,22,86,128,116,'2.5–25',5],65:[65,80,30,86,128,116,'2.5–25',5],80:[80,100,37,98,128,124,'4–50',null],95:[95,100,45,98,128,124,'4–50',null]};
+ /* مقاسات الرسمة (px): أعمدة الأقطاب، البراغي فوق وتحت، حفّة الوش فوق وتحت، شبّاك الزر، عرض وارتفاع */
+ const A={X:[122,311,499,687],y:[291,1030],f:[182,1139],k:[352,430,106,122],w:810,h:1325},B={X:[166,432,699,965],y:[363,1336],f:[218,1480],k:[438,670,81,93],w:1131,h:1698};
+ const id=n=>'u_glc4_'+n,N={},l=x=>`<bdi dir="ltr">${x}</bdi>`;
+ for(const n of ['09','12','25','32','40','50','65','80','95']){const m=M4[n],[,,,W,H]=m,G=W>60?B:A,s=Math.min(W/G.w,H/G.h),x0=(W-G.w*s)/2,y0=(H-G.h*s)/2,X=G.X.map(x=>x0+x*s),r=v=>+v.toFixed(2),R=[];N[id(n)]={n,ft:y0+G.f[0]*s,fb:H-y0-G.f[1]*s};
+  X.forEach((x,i)=>R.push({k:String(2*i+1),x:r(x),y:r(y0+G.y[0]*s)},{k:String(2*i+2),x:r(x),y:r(y0+G.y[1]*s)}));
+  /* البوبين: مربع 6×6 هو البرغي نفسو، بالفراغ بين الأقطاب (86y3b-coil-tags). A2' = A2 الفوقاني */
+  R.push({k:'A1',x:r((X[0]+X[1])/2),y:3},{k:"A2'",x:r((X[2]+X[3])/2),y:3},{k:'A2',x:r((X[2]+X[3])/2),y:H-3});
+  const md='GEYA GLC4-'+n+'004';window.__parts.reg({id:id(n),name:'كونتاكتور صناعي 4 أقطاب – '+md,nameEn:`Contactor 4P ${m[0]}A AC-3, 4NO, coil 220V AC – ${md}`,model:md,section:'كونتاكتور GEYA GLC4 (4 أقطاب)',kind:'cind',w:W,h:H,rail:true,src:'glc4_'+W+'.webp',builtin:1,terms:R});
+  Object.assign(DEF[id(n)],{sub:`كونتاكتور ${m[0]}A، 4 أقطاب 4NO، ملف 220V AC`,glc4:n,ac:[m[1],m[0]],kwin:[x0+G.k[0]*s,y0+G.k[1]*s,G.k[2]*s,G.k[3]*s].map(r),dim:m[0]+' A (AC-3)'+(m[5]?' · '+W+'×'+H:'')});/* الكرت: الأمبير، والقياس بس إذا الكتالوج ذكرو */
+  const c=document.querySelector(`.chip[data-t="${id(n)}"]`);if(c)c.remove();addChip(id(n));buildCats()}
+ /* السلك بيوقف عند الوش، وسلك القدرة بيفوت من تحت. نفس قاعدة GLC1 */
+ const _o=outBody;outBody=function(P,Bd){return _o.call(this,P,Bd.map(d=>{const q=N[d.type];if(!q)return d;const T=terms(d),e=[P[0],P[P.length-1]],on=R=>e.some(z=>z&&T.some(t=>R.test(t.k)&&Math.hypot(t.x-z[0],t.y-z[1])<.1)),t=on(/^[1357]$/)?q.ft:6,u=on(/^[2468]$/)?q.fb:6;return{x:d.x,w:d.w,y:d.y+t,h:d.h-t-u}}))};
+ const _k=window.__stk;window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!r.it||!N[r.it.type])return r;return/^\d$/.test(r.T.k)?null:Object.assign({},r,{x:()=>r.T.x})};
+ /* الداتاشيت: نفس شاشة GLC1 */
+ const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,no='غير مذكور في الكتالوج';let t0=0;
+ function open(t){const q=N[t];if(!q)return;const m=M4[q.n],ap={58:1,98:1}[m[3]],u=q.n==='32';t0=Date.now();
+  E.innerHTML=`<div class="g1h"><b>${l('GEYA GLC4-'+q.n+'004')}</b><button data-g4="x" aria-label="إغلاق">✕</button></div><img class="g1p" src="glc4_${m[3]}.webp" alt=""><table>${row('الأقطاب',l('4NO'))}${row('التيار AC-3 / AC-1',l(m[0]+' A / '+m[1]+' A'))}${row('القدرة عند 380 V',l(m[2]+' kW'))}${row('فولت الملف المتناوب',l('24, 36, 110, 220, 380 V'))}${row('فولت الملف المستمر',l('24, 110, 220 V'))}${row('الملف في هذا البرنامج',l('220 V AC'))}${row('الأطراف',l('1/L1 3/L2 5/L3 7/L4')+'<br>'+l('2/T1 4/T2 6/T3 8/T4')+'<br>'+l('A1 · A2')+'<div class="g1n">طرف A2 مكرر فوق وتحت.</div>')}${row('القياس (عرض × ارتفاع × عمق)',u?no:l(m[3]+' × '+m[4]+' × '+m[5]+' mm'))}${row('سلك مرن، سلك واحد',l(m[6]+' mm²'))}${row('عزم الشد',m[7]?l(m[7]+' N·m'):'غير واضح في الكتالوج')}${row('التثبيت','سكة DIN 35 أو براغي')}</table><div class="g1x"><b>انتبه</b><div>الشكل رسمة من كتالوج GEYA، وليس صورة.</div>${u?'<div>القياس غير مذكور في الكتالوج. استعملنا قياس 25004 مؤقتًا، وشكل القطعة ومواضع البراغي تقريبية.</div>':ap?'<div>القياس صحيح، لكن شكل القطعة ومواضع البراغي تقريبية حتى تصل صورتها.</div>':''}</div><p class="g1n">الأرقام من كتالوج GEYA 2026-07، الصفحات 11–16.</p>`;E.scrollTop=0;E.classList.add('on')}
+ E.addEventListener('click',e=>{if(Date.now()-t0>=450&&e.target.closest('[data-g4]'))__glc1.shut()});
+ const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!it||!N[it.type])return;const b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g4i=it.id;document.getElementById('hm').appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type)})};
+ window.__glc4={open,ids:Object.keys(N)};render()})();
+</script>
 <!-- COILTAGS: براغي البوبين (A1/A2) المخفية ورا وش الكونتاكتور الصناعي = مربع صغير مكتوب عليه اسمو، والمربع هو البرغي نفسو: السلك بيوصل عليه وبيخلص عندو (بقرار المهندس أحمد 2026-12-26). بلا خط ولا دائرة. إذا مرق سلك تاني على محلو، بينزاح يمين أو شمال. ممتلئ = عليه سلك (بلونو). إطار ملوّن بس = فاضي، بس موصول من جوّا بـ A2 التاني (الشكل 2، coil_compare_v1).
      المحل الأساسي بـ terms القطعة (86y3-glc1-grades). كونتاكتور جديد = سطر بـ PL من رسمتو الرسمية. فحص cot.js -->
 <script>
 (function(){const S=6,PL={},SH={},key=(i,k)=>i+':'+k;
  /* كل مربع: بين أي عمودين مسموح ينزاح (null = حفّة القطعة) */
  ((window.__glc1||{}).ids||[]).forEach(t=>{PL[t]={A1:['1','3'],"A2'":['5',null],A2:['6',null]}});
+ ((window.__glc4||{}).ids||[]).forEach(t=>{PL[t]={A1:['1','3'],"A2'":['5','7'],A2:['6','8']}});
  let TG=[],busy=false;
  const _tm=terms;terms=function(it){const r=_tm.apply(this,arguments);if(!PL[it.type])return r;return r.map(q=>{const d=SH[key(it.id,q.k)];return d?Object.assign({},q,{x:q.x+d}):q})};
  const cx=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),memo={};
@@ -8555,6 +8594,84 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
  /* لمسة بأي محل على المربع = نصو: المسافة الزغيرة ما بتنحسب جهة للسلك */
  const _w=wireFrom;wireFrom=function(m,a,b){const fix=(i,s,id)=>{const p=m[i];if(!p||hit(p)!==id)return;const T=termPos(id),x=p.x,d=T.x-x;for(let j=i;m[j]&&Math.abs(m[j].x-x)<=3;j+=s)m[j]=Object.assign({},m[j],{x:m[j].x+d})};if(m&&m.length){fix(0,1,a);fix(m.length-1,-1,b)}return _w.apply(this,arguments)};
  window.__ctg={list:()=>TG.map(g=>Object.assign({},g)),W:S,H:S,draw,shift:()=>Object.assign({},SH)};render()})();
+</script>
+<!-- GLCACC: ملحقات كونتاكتورات GEYA GLC1 وGLC4: التلامس المساعد الأمامي F1 (8 موديلات، بيركب على وش الكونتاكتور) والقفل الميكانيكي FJ1 (بيربط كونتاكتورين جنب بعض وبيمنعهم يشتغلوا سوا). موكاب glc4_family_v1 (وافق المهندس أحمد 2026-12-26). الأرقام من كتالوج GEYA 202607 ص07–09.
+     FC1 الجانبي ناطر صورة أمامية: رسمة الكتالوج منظر من فوق. فحص glx.js -->
+<style>#fjbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:62;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ffca28;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:var(--fb);line-height:1.5;direction:rtl;width:max-content;max-width:min(94vw,440px);box-sizing:border-box;align-items:center;gap:10px}#fjbar p{margin:0}#fjbar p+p{color:#c9d3df}#fjbar button{border:0;border-radius:10px;min-height:48px;min-width:48px;font-size:var(--fb);background:#37474f;color:#fff}html[lang=en] #fjbar{direction:ltr;border-right:0;border-left:6px solid #ffca28}</style>
+<div id="fjbar" role="alert"></div>
+<script type="text/plain" id="gxwords">
+ملحقات GEYA GLC1 وGLC4 ⇒ GEYA GLC1 and GLC4 accessories
+ملحق أمامي {} ⇒ Front auxiliary {}
+قفل ميكانيكي {} ⇒ Mechanical interlock {}
+قفل ميكانيكي للقياسات {} ⇒ Mechanical interlock, sizes {}
+القفل الميكانيكي يمنع تشغيل {} ما دام {} يعمل. ⇒ The mechanical interlock blocks {} while {} is running.
+أوقف {} أولًا، ثم شغّل {}. ⇒ Stop {} first, then start {}.
+يُركَّب ملحق {} على واجهة كونتاكتور GEYA من سلسلة GLC1 أو GLC4. ⇒ The {} auxiliary mounts on the front of a GEYA GLC1 or GLC4 contactor.
+يوجد ملحق أمامي على هذا الكونتاكتور. ⇒ This contactor already has a front auxiliary.
+يُركَّب القفل {} بين كونتاكتورين متجاورين من السلسلة نفسها، قياس {}، بلا قطعة بينهما. ⇒ The {} interlock mounts between two adjacent contactors of the same series, sizes {}, with no part between them.
+القفل {} غير مركّب: قرّب الكونتاكتورين من بعضهما، بلا قطعة بينهما. ⇒ The {} interlock is not fitted: move the two contactors together, with no part between them.
+التركيب ⇒ Mounting
+أفقي، بين كونتاكتورين ⇒ Horizontal, between two contactors
+الكونتاكتورات في الكتالوج ⇒ Contactors in the catalogue
+جدول الكتالوج مكتوب لـ GLC1 وGLC3، ويحتاج استعماله مع GLC4 إلى تأكيد من GEYA. ⇒ The catalogue table is written for GLC1 and GLC3. Its use with GLC4 needs confirmation from GEYA.
+القياس غير مذكور في الكتالوج، والصورة على اللوحة للتوضيح فقط. ⇒ The size is not stated in the catalogue. The picture on the board is only an illustration.
+✅ انقل ملحق {} إلى واجهة الكونتاكتور الآخر. ⇒ ✅ Move the {} auxiliary to the front of the other contactor.
+لا يظهر في هذا العرض: القفل الميكانيكي، لأن قياسه غير مذكور في الكتالوج. ⇒ Not shown in this view: the mechanical interlock, because its size is not stated in the catalogue.
+إضافة القفل إلى اللوحة ⇒ Add the interlock to the board
+الأرقام من كتالوج GEYA 2026-07، الصفحة 09. ⇒ Figures are from the GEYA catalogue 2026-07, page 09.
+</script>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('gxwords').textContent;
+ const SEC='ملحقات GEYA GLC1 وGLC4',l=x=>`<bdi dir="ltr">${x}</bdi>`,iso=x=>'\u2066'+x+'\u2069',reg=o=>window.__parts.reg(Object.assign({section:SEC,builtin:1},o));
+ /* F1: الأرقام فوق (تحت = +1). x3 = NO، x1 = NC */
+ const F={20:[53,63],11:[53,61],'02':[51,61],40:[53,63,73,83],31:[53,61,73,83],22:[53,61,71,83],13:[51,63,71,81],'04':[51,61,71,81]},isF=i=>!!i&&/^u_f1_/.test(i.type),isJ=i=>!!i&&/^u_fj1_/.test(i.type);
+ for(const m of ['20','11','02','40','31','22','13','04']){const N=F[m],two=N.length===2,X=two?[8.02,18.94]:[6.3,17.09,27.83,38.61],Y=two?[11.1,38.81]:[11.19,38.77],T=[],no=N.filter(n=>n%10===3).length,nc=N.length-no,v=[no&&no+'NO',nc&&nc+'NC'].filter(Boolean).join('+');
+  N.forEach((n,i)=>T.push({k:String(n),x:X[i],y:Y[0]},{k:String(n+1),x:X[i],y:Y[1]}));
+  reg({id:'u_f1_'+m,name:`ملحق أمامي ${v} – GEYA F1-${m}`,nameEn:`Front auxiliary contact ${v} – GEYA F1-${m}`,model:'GEYA F1-'+m,variant:v,kind:'of',w:two?27:45,h:50,rail:true,src:`f1_${m}.webp`,terms:T})}
+ for(const [k,s] of [['32','09–32'],['95','40–95']]){const id=`u_fj1_${k}e`,md=`FJ1-${k}E`;reg({id,name:`قفل ميكانيكي للقياسات ${s} – GEYA ${md}`,nameEn:`Mechanical interlock for sizes ${s} – GEYA ${md}`,model:'GEYA '+md,kind:'lock',w:k==='32'?14:22,h:k==='32'?11.37:17.86,rail:false,src:'fj1.webp',terms:[]});DEF[id].dim='';const c=document.querySelector(`.chip[data-t="${id}"] bdi`);if(c)c.remove()}
+ /* ── وين بيركبوا */
+ const glc=i=>{const m=i&&/^u_glc([14])_(\d+)/.exec(i.type);return m&&i.rail!=null?{s:m[1],z:+m[2]<=32?'32':'95'}:null},mid=i=>i.x+i.w/2,front=k=>items.find(a=>isF(a)&&a.attach===k.id);
+ function f1At(it,cx,cy){const K=items.filter(k=>glc(k)&&cx>=k.x-4&&cx<=k.x+k.w+4&&Math.abs(cy-(k.y+k.h/2))<=k.h/2+25).sort((a,b)=>Math.abs(mid(a)-cx)-Math.abs(mid(b)-cx)),k=K.find(k=>!front(k)||front(k).id===it.id);return k?{x:mid(k)-it.w/2,y:k.y+k.h/2-it.h/2,rail:null,attach:k.id,side:'F'}:null}
+ /* زوج جاهز للقفل: نفس السلسلة والقياس، جنب بعض عنفس السكة، بلا قطعة بينهم، والفراغ لحد 20 mm */
+ const okPair=(a,b,z)=>{if(!a||!b)return false;const p=glc(a),q=glc(b);if(!p||!q||p.s!==q.s||p.z!==z||q.z!==z||a.rail!==b.rail)return false;if(a.x>b.x)[a,b]=[b,a];return b.x-(a.x+a.w)<=20&&!items.some(i=>i.rail===a.rail&&i.id!==a.id&&i.id!==b.id&&i.x<b.x-.01&&i.x+i.w>a.x+a.w+.01)};
+ const zOf=it=>it.type.slice(6,8),spot=(it,a,b)=>{if(a.x>b.x)[a,b]=[b,a];return{x:(a.x+a.w+b.x)/2-it.w/2,y:a.y+a.h/2-it.h/2}};
+ const same=(j,a,b)=>j.fj&&j.fj.includes(a.id)&&j.fj.includes(b.id);
+ function pairs(it){const K=items.filter(glc).sort((a,b)=>a.x-b.x),R=[];K.forEach((a,i)=>K.slice(i+1).forEach(b=>{if(okPair(a,b,zOf(it))&&!items.some(j=>isJ(j)&&j.id!==it.id&&same(j,a,b)))R.push([a,b])}));return R}
+ function fjAt(it,cx,cy){const d=q=>{const s=spot(it,...q);return Math.hypot(s.x+it.w/2-cx,s.y+it.h/2-cy)},P=pairs(it).sort((p,q)=>d(p)-d(q))[0];return P&&d(P)<=60?{...spot(it,...P),fj:P.map(k=>k.id)}:null}
+ const _sn=snap;snap=function(it,cx,cy){return isF(it)?f1At(it,cx,cy):isJ(it)?fjAt(it,cx,cy):_sn.apply(this,arguments)};
+ const _cm=commit;commit=function(it,res){const r=_cm.apply(this,arguments);if(res&&res.fj)it.fj=res.fj;return r};
+ const why=t=>isF({type:t})?`يُركَّب ملحق ${iso('F1')} على واجهة كونتاكتور GEYA من سلسلة GLC1 أو GLC4.`:`يُركَّب القفل ${iso(DEF[t].label.slice(5))} بين كونتاكتورين متجاورين من السلسلة نفسها، قياس ${iso(t.slice(6,8)==='32'?'09–32':'40–95')}، بلا قطعة بينهما.`,mine=t=>/^u_fj?1_/.test(t);
+ const _ad=addItem;addItem=function(t,cx,cy){if(!mine(t))return _ad.apply(this,arguments);const d=DEF[t],i={type:t,id:-1,w:d.w,h:d.h};if(!snap(i,cx,cy)){const k=isF(i)&&items.find(k=>glc(k)&&front(k)&&cx>=k.x&&cx<=k.x+k.w&&Math.abs(cy-k.y-k.h/2)<=k.h/2);return toast(k?'يوجد ملحق أمامي على هذا الكونتاكتور.':why(t))}return _ad.apply(this,arguments)};
+ const _aa=autoAdd;autoAdd=function(t){if(!mine(t))return _aa.apply(this,arguments);const d=DEF[t],i={type:t,id:-1,w:d.w,h:d.h},s=byId(sel);if(isF(i)){const K=items.filter(glc),k=glc(s)?s:K.find(k=>!front(k))||K[0];return k?addItem(t,mid(k),k.y+k.h/2):toast(why(t))}
+  const P=pairs(i),q=P.find(p=>p.includes(s))||P[0];if(!q)return toast(why(t));const o=spot(i,...q);return addItem(t,o.x+d.w/2,o.y+d.h/2)};
+ /* ── بيلحقوا الكونتاكتور لما ينزاح. وإذا انحذف: الملحق بينفك معو، وأسلاك F1 بتضل ناطرة (متل «القطعة بس») إلا إذا المستخدم اختار «مع أسلاكها» */
+ let ALL=0;const was=new WeakSet()/* كان مركّب فعلاً: هالقطع بس بتنفك مع كونتاكتورها، وغيرها ما بينمسح أبداً */;window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#kwd [data-kw]');if(b&&b.dataset.kw==='a')ALL=Date.now()},true);
+ function sync(){const bye=[];items.forEach(i=>{if(isF(i)){const k=byId(i.attach);if(!k){if(was.has(i))bye.push(i);return}was.add(i);i.side='F';i.rail=null;i.x=mid(k)-i.w/2;i.y=k.y+k.h/2-i.h/2}else if(isJ(i)){const [a,b]=(i.fj||[]).map(byId);if(!a||!b){if(was.has(i))bye.push(i);return}was.add(i);if(okPair(a,b,zOf(i)))Object.assign(i,spot(i,a,b))}});if(!bye.length)return;
+  const ids=bye.map(i=>i.id),own=t=>/^\d/.test(t)&&ids.includes(parseInt(t));if(Date.now()-ALL<1500)wires=wires.filter(w=>!own(w.a)&&!own(w.b));else wires.forEach(w=>['a','b'].forEach(s=>{if(!own(w[s]))return;const P=termPos(w[s]),it=byId(parseInt(w[s]));if(!P)return;(w.fe||(w.fe={}))[s]={x:P.x,y:P.up?it.y:it.y+it.h,up:P.up,o:it.id,k:w[s].split(':')[1],r:'OF'};w[s]='F'+w.id+s}));
+  items=items.filter(i=>!ids.includes(i.id));if(ids.includes(sel))sel=null}
+ /* ── القفل بالمحاكاة: كونتاكتور شغّال بيمنع التاني يسكّر، حتى باليد. مين سبق: H (آخر حالة ثابتة)، وإلا الأول بالترتيب */
+ const H={},live=()=>items.filter(i=>isJ(i)&&i.fj&&okPair(byId(i.fj[0]),byId(i.fj[1]),zOf(i)));
+ const _si=simulate;simulate=function(fz){const J=fz?[]:live();if(!J.length)return _si.apply(this,arguments);const held=[],B=[];try{let r=_si();for(let n=0;n<8;n++){const j=J.find(j=>j.fj.every(k=>r.en[k]));if(!j)break;const [a,b]=j.fj,win=H[j.id]===b?b:a,k=byId(win===a?b:a);held.push([k,'hm' in k,k.hm]);k.hm='O';B.push([k.id,win]);r=_si()}r.fjb=B;return r}finally{held.reverse().forEach(([k,h,v])=>{if(h)k.hm=v;else delete k.hm})}};
+ /* ── الكهربا على الرسم: سلك F1 بيمرق قدّام الكونتاكتور لحد وش الملحق */
+ const _o=outBody;outBody=function(P,B){const e=[P[0],P[P.length-1]],on=f=>terms(f).some(t=>e.some(q=>q&&Math.hypot(t.x-q[0],t.y-q[1])<.1)),A=B.filter(isF),mine=A.filter(on).map(f=>f.attach);if(!A.length)return _o.apply(this,arguments);return _o.call(this,P,B.filter(d=>!mine.includes(d.id)&&!isJ(d)).map(d=>isF(d)?{x:d.x,w:d.w,y:d.y+4.1,h:d.h-8.2}:d))};
+ /* ── البطاقة */
+ const C=document.getElementById('fjbar');let off='';const other=()=>drawMode||wireMode||eraseMode||['shortbar','tsbar','chbar','ofbar'].some(k=>{const e=document.getElementById(k);return e&&getComputedStyle(e).display!=='none'});
+ function card(){const B=(SIM&&SIM.fjb)||[],s=B.join();if(!s)off='';if(!s||off===s||other()){C.style.display='none';return}const T=__tsK(),[a,b]=B[0].map(k=>l(T[k]||'K')),h=`<div><p><b>🔒 القفل الميكانيكي يمنع تشغيل ${a} ما دام ${b} يعمل.</b></p><p>أوقف ${b} أولًا، ثم شغّل ${a}.</p></div><button type="button" aria-label="إغلاق">✕</button>`;if(C._h!==h)C.innerHTML=C._h=h;C._s=s;C.style.display='flex'}
+ C.addEventListener('click',e=>{if(e.target.closest('button')){off=C._s;card()}});
+ const _r=render;render=function(){if(!drag&&!preview)sync();const x=_r.apply(this,arguments);const L=live(),en=(SIM&&SIM.en)||{};L.forEach(j=>{const o=j.fj.filter(k=>en[k]);if(o.length===1)H[j.id]=o[0];else if(!o.length)delete H[j.id]});
+  /* نقطة برغي الكونتاكتور يلي تحت الملحق مغطّاية: ما بتنرسم فوق وشو */items.filter(isF).forEach(f=>{const k=byId(f.attach);if(k)terms(k).filter(t=>t.x>f.x&&t.x<f.x+f.w&&t.y>f.y&&t.y<f.y+f.h).forEach(t=>svg.querySelectorAll(`circle[r="1.5"][cx="${t.x}"][cy="${t.y}"]`).forEach(c=>c.remove()))});
+  if(!preview){const bad=items.filter(i=>isJ(i)&&!L.includes(i)),E=window.__lang&&__lang()==='en';if(bad.length)svg.insertAdjacentHTML('beforeend','<g data-toggle="0" pointer-events="none">'+bad.map(i=>`<g data-fjx="${i.id}"><rect x="${i.x+i.w/2-11}" y="${i.y+i.h+.6}" width="22" height="5.6" rx="1.2" fill="#d84315"/><text x="${i.x+i.w/2}" y="${i.y+i.h+4.7}" font-size="3.6" font-weight="700" text-anchor="middle" fill="#fff">${E?'Not fitted':'غير مركّب'}</text></g>`).join('')+'</g>')}card();return x};
+ const _an=analyze;analyze=function(){const r=_an.apply(this,arguments),L=live();items.forEach(i=>{if(isJ(i)&&!L.includes(i)){r.out=r.out.filter(o=>o[0]!=='ok');r.out.push(['warn',`القفل ${iso(DEF[i.type].label.slice(5))} غير مركّب: قرّب الكونتاكتورين من بعضهما، بلا قطعة بينهما.`])}});return r};
+ /* ── بطاقة القفل: كبسة على الكرت بالمكتبة، أو كبستين بالماوس على القطعة */
+ const E=document.getElementById('g1s');let t0=0,add=null;
+ function open(t,info){const z=t.slice(6,8),r=z==='32'?['09~32','06~38']:['40~95','40~95'],row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;t0=Date.now();add=t;E.innerHTML=`<div class="g1h"><b>${l(DEF[t].label)}</b><button data-gx="x" aria-label="إغلاق">✕</button></div><img class="g1p" src="fj1.webp" alt=""><table>${row('التركيب','أفقي، بين كونتاكتورين')}${row('الكونتاكتورات في الكتالوج',l('GLC1-'+r[0])+'<br>'+l('GLC3-'+r[1]))}</table><div class="g1x"><b>انتبه</b><div>جدول الكتالوج مكتوب لـ GLC1 وGLC3، ويحتاج استعماله مع GLC4 إلى تأكيد من GEYA.</div><div>القياس غير مذكور في الكتالوج، والصورة على اللوحة للتوضيح فقط.</div></div><p class="g1n">الأرقام من كتالوج GEYA 2026-07، الصفحة 09.</p>${info?'':'<button class="g1b go" data-gx="add">إضافة القفل إلى اللوحة</button>'}`;E.scrollTop=0;E.classList.add('on')}
+ E.addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(!b||Date.now()-t0<450)return;__glc1.shut();if(b.dataset.gx==='add')autoAdd(add)});
+ window.addEventListener('pointerup',e=>{if(!tdrag||tdrag.moved||!isJ(tdrag)||Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)>=10)return;const t=tdrag.type;tdrag=null;ghost.style.display='none';lastTap={t:null,at:0};document.querySelectorAll('.chip').forEach(c=>c.classList.remove('armed'));open(t)},true);
+ window.__glcacc={isF,isJ,open,live,ids:Object.keys(DEF).filter(mine),
+  /* التلامس على الوش مش تصادم */over:(a,b)=>[[a,b],[b,a]].some(([p,q])=>isF(p)&&(p.attach===q.id||isJ(q)||q.type==='rail'&&byId(p.attach)&&byId(p.attach).rail===q.id)||isJ(p)&&(q.type==='rail'||(p.fj||[]).includes(q.id))),
+  /* 3D: كتالوج GEYA بيعطي عمق الكونتاكتور مع F1 ‏(Dmax) = Cmax + 38.5 لكل القياسات */
+  prof:(it,f)=>{if(!isF(it))return null;const k=byId(it.attach),p=k&&f(k);if(!p||p.unk)return null;const d=p.d+38.5;return{h:50,p:[[0,50,d]],lip:p.lip,d,e:d-20,s:'GEYA 202607 Dmax'}},host:i=>isF(i)&&byId(i.attach)||i};
+ render()})();
 </script>
 <!-- BARLANG: زر عربي/EN بالشريط الفوقاني بدل تحت، وزر «حجم الأسلاك: ظاهر/مخفي» (شارات تعبئة الكشكبل). الشارة الحمرا (فوق الحد) بتضل ظاهرة دايماً. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
 <style>
@@ -8745,7 +8862,7 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  const tapEl=q=>{const g=svg.querySelector(q);if(!g)return false;['pointerdown','pointerup'].forEach(t=>g.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true})));return true};
  function info(it){const d=DEF[it.type]||{};hmClose();
   if(it.type==='rail')return;if(it.type==='duct'||it.type==='vduct'){if(DWS&&__dw.data&&__dw.data.ducts.some(o=>o.d.id===it.id))__dw.open(it.id);return}
-  sel=it.id;selW=null;if(d.glc1){render();return __glc1.open(it.type,{info:1,pg:'ds'})}if(d.fam){render();return __fam.popen(it.id)}if(window.__vk&&/^u_vk_/.test(it.type)){render();return __vk.open(it)}
+  sel=it.id;selW=null;if(d.glc1){render();return __glc1.open(it.type,{info:1,pg:'ds'})}if(window.__glcacc&&__glcacc.isJ(it)){render();return __glcacc.open(it.type,1)}if(d.glc4){render();return __glc4.open(it.type)}if(d.fam){render();return __fam.popen(it.id)}if(window.__vk&&/^u_vk_/.test(it.type)){render();return __vk.open(it)}
   render();if(it.type==='relay'&&window.__rpinShow)__rpinShow();if(!tapEl('[data-rpin],[data-vpdoc]')&&!(isT(it.type)&&tdoc(it)))toast('لا توجد بيانات لهذه القطعة بعد.')}
  /* التايمر: للقراءة بس (تلامسات وداتاشيت). البرمجة بتضل من البرغي نفسو */
  const tdoc=it=>{if(tapEl('[data-tpin]'))return true;return false};
@@ -8886,13 +9003,13 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
   as:{...mod(81,18,50,66.5),lip:5.5,d:66.5,e:26,s:'GEYA 202607 p46'},
   grt8:{h:90,p:[[0,11.2,30],[11.2,22.6,49],[22.6,67.4,64],[67.4,78.8,49],[78.8,90,30]],lip:4,d:64,e:16,s:'GEYA GRT8 manual p2'},
   gps8:{...mod(82,18.5,49.4,67.5),lip:5.4,d:67.5,e:26,s:'GEYA GPS8 manual p2'},
-  glc116:{h:128,p:[[0,128,116]],lip:5.5,d:116,e:78,s:'GEYA 202607'},glc127:{h:128,p:[[0,128,127]],lip:5.5,d:127,e:85,s:'GEYA 202607'},
+  glc116:{h:128,p:[[0,128,116]],lip:5.5,d:116,e:78,s:'GEYA 202607'},glc127:{h:128,p:[[0,128,127]],lip:5.5,d:127,e:85,s:'GEYA 202607'},glc82:{h:76,p:[[0,76,82]],lip:5.5,d:82,e:55,s:'GEYA 202607'},glc96:{h:86,p:[[0,86,96]],lip:5.5,d:96,e:64,s:'GEYA 202607'},glc124:{h:128,p:[[0,128,124]],lip:5.5,d:124,e:83,s:'GEYA 202607'},
   vk46:{h:52.2,p:[[0,52.2,46.4]],lip:0,d:46.4,e:24,s:'Legrand F00902EN p4'},vk63:{h:57.1,p:[[0,57.1,63]],lip:0,d:63,e:34,s:'Legrand F00902EN p4'},vk95:{h:86,p:[[0,86,49]],lip:4,d:49,e:26,s:'Legrand F04286EN p1'}};
  const UNK=h=>({...mod(h,Math.max(5,(h-45)/2),48,64),lip:5.5,e:25,unk:1});
- function kind(t){if(/^u_glc1_/.test(t))return/_80/.test(t)?'glc127':/_(40|50|65)/.test(t)?'glc116':null;if(/^timer1?$/.test(t))return'grt8';if(/gps80[23]/.test(t))return'gps8';if(/^aux/.test(t)||t==='u_geya_of11')return'as';if(t==='contactor')return'gyhc';if(/gym9_/.test(t))return'gym9';if(/gym8_/.test(t)||t==='mcb')return'gym8';if(/lg_tx3/.test(t))return'tx3';
+ function kind(t){if(/^u_f1_/.test(t))return'f1';/* العمق مع الكونتاكتور: 86y3c */const g4=/^u_glc4_(\d+)$/.exec(t);if(g4)return{'09':'glc82',12:'glc82',25:'glc96',40:'glc116',50:'glc116',65:'glc116',80:'glc124',95:'glc124'}[g4[1]]||null;/* 32004: الكتالوج ما ذكر عمقو */if(/^u_glc1_/.test(t))return/_80/.test(t)?'glc127':/_(40|50|65)/.test(t)?'glc116':null;if(/^timer1?$/.test(t))return'grt8';if(/gps80[23]/.test(t))return'gps8';if(/^aux/.test(t)||t==='u_geya_of11')return'as';if(t==='contactor')return'gyhc';if(/gym9_/.test(t))return'gym9';if(/gym8_/.test(t)||t==='mcb')return'gym8';if(/lg_tx3/.test(t))return'tx3';
   const c=/cx3_412(\d+)/.exec(t);if(c)return['503','504','505','509','510','514','517','521','522','523','524','533','534','535','536','544','551','558','561'].includes(c[1])?'cx25':['527','541','545','547','549','550','553','556','557'].includes(c[1])?'cx63':null;
   const v=/^u_vk_(\d+(?:_5)?)_/.exec(t);if(v)return{'2_5':'vk46',4:'vk46',6:'vk46',10:'vk46',16:'vk63',35:'vk63',70:'vk63',95:'vk95'}[v[1]]||null;return null}
- const prof=it=>T[kind(it.type)]||UNK(it.h),OFF=['src','rail','duct','vduct','stk'],isB=i=>!OFF.includes(i.type)&&!i.fd&&!/^u_ld_/.test(i.type)&&i.rail!=null||i.attach!=null&&!i.fd;
+ const prof=it=>window.__glcacc&&__glcacc.isF(it)?__glcacc.prof(it,prof)||UNK(it.h):T[kind(it.type)]||UNK(it.h),OFF=['src','rail','duct','vduct','stk'],isB=i=>!OFF.includes(i.type)&&!i.fd&&!/^u_ld_/.test(i.type)&&i.rail!=null||i.attach!=null&&!i.fd;
  const zAt=(P,v)=>RAIL-P.lip+v;
  const FB=new Map();/* بُعد الكسرة الأولى يلي اختارو المستخدم: رقم السلك + a/b (للعرض بس، ما بينحفظ بالشغل) */
  let WD=null,X=null,R=null,S=null,cam=null,cv=null,box=null,C={},bodies=[],raf=0,HP=null,INF=null,op=0;
@@ -8929,10 +9046,10 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  function path3(o,Y,DS){const w=o.w,P=o.p,od=odOf(w),own=t=>bodies.map(b=>b.userData.it).find(i=>i.id===parseInt(t,10)),cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const LEN=cum[cum.length-1];
   const at=s=>{let i=1;while(i<P.length-1&&cum[i]<s)i++;const k=(s-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]);return[P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k]},ins=(q,r)=>q[0]>r.x&&q[0]<r.x+r.w&&q[1]>r.y&&q[1]<r.y+r.h,dk=q=>DS.find(d=>ins(q,d));
   let H=1e9;for(let s=0;s<=LEN;s+=4){const d=dk(at(s));if(d)H=Math.min(H,dzOf(d)[1])}const any=H<1e9,lo=any?Math.min(10,H*.25)+1:RAIL+2,room=(any?H:60)-1-lo-od,step=Math.min(Y.big+.6,Y.n?Math.max(.2,room/Y.n):99),zd=lo+od/2+Y.l.get(w.id)*step;
-  const end=(t,rev)=>{const it=own(t),f=s=>at(rev?LEN-s:s);if(!it)return{z:zd,a:0,g1:0,g2:0};const Pf=prof(it),z=zAt(Pf,Pf.e);let a=0;while(a<LEN/2&&ins(f(a),it))a+=.25;let g=a;while(g<LEN&&!dk(f(g)))g+=.25;const D=g<LEN?dk(f(g)):null;/* بلا مجرى قدّامو: نزلة 45 mm */if(!D)g=Math.min(LEN/2,a+45);const gap=Math.max(1,g-a),B=Math.min(10,gap*.2),mx=Math.max(1,gap-B-1),u=FB.get(w.id+(rev?'b':'a')),F=Math.max(1,Math.min(mx,u==null?Math.min(10,gap*.3):u)),e0=f(a),e1=f(g);return{z,a,g1:a+F,g2:a+gap-B,it,t,gap,B,F,mx,D,V:D&&D.type==='vduct',e0,e1,unk:!!Pf.unk}};
+  const end=(t,rev)=>{const it=own(t),f=s=>at(rev?LEN-s:s);if(!it)return{z:zd,a:0,g1:0,g2:0};const Pf=prof(it),z=zAt(Pf,Pf.e);let a=0;while(a<LEN/2&&ins(f(a),it))a+=.25;const n=a,h=window.__glcacc?__glcacc.host(it):it;while(h!==it&&a<LEN/2&&ins(f(a),h))a+=.25/* F1: السلك ماشي قدّام الكونتاكتور لحد وش الملحق (n) */;let g=a;while(g<LEN&&!dk(f(g)))g+=.25;const D=g<LEN?dk(f(g)):null;/* بلا مجرى قدّامو: نزلة 45 mm */if(!D)g=Math.min(LEN/2,a+45);const gap=Math.max(1,g-a),B=Math.min(10,gap*.2),mx=Math.max(1,gap-B-1),u=FB.get(w.id+(rev?'b':'a')),F=Math.max(1,Math.min(mx,u==null?Math.min(10,gap*.3):u)),e0=f(a),e1=f(g);return{z,a,n,g1:a+F,g2:a+gap-B,it,t,gap,B,F,mx,D,V:D&&D.type==='vduct',e0,e1,unk:!!Pf.unk}};
   const A=end(w.a,false),Z=end(w.b,true),V=[],push=(s,z)=>{const q=at(s);V.push(new X.Vector3(q[0],-q[1],z))};
   /* وصلة قصيرة بلا كشكبل: من برغي لبرغي بلا نزلة */const short=!any&&LEN-A.a-Z.a<60;const zs=s=>{if(short){const k=Math.max(0,Math.min(1,(s-A.g1)/Math.max(.1,LEN-Z.g1-A.g1)));return A.z+(Z.z-A.z)*k}if(s<=A.g1)return A.z;if(s<A.g2)return A.z+(zd-A.z)*(s-A.g1)/(A.g2-A.g1);const r=LEN-s;if(r<=Z.g1)return Z.z;if(r<Z.g2)return Z.z+(zd-Z.z)*(r-Z.g1)/(Z.g2-Z.g1);return zd};
-  const ex=E=>(bodies.find(b=>b.userData.it===E.it)||{userData:{ex:5}}).userData.ex,s0=A.it?A.a-ex(A):0,s1=LEN-(Z.it?Z.a-ex(Z):0),K=[s0,s1,...(short?[A.g1,LEN-Z.g1]:[A.g1,A.g2,LEN-Z.g1,LEN-Z.g2]),...cum].filter(s=>s>=s0-1e-6&&s<=s1+1e-6).sort((a,b)=>a-b).filter((s,i,r)=>!i||s-r[i-1]>.05);K.forEach(s=>push(s,zs(s)));return{V,od,zd,A,Z,at,LEN,short}}
+  const ex=E=>(bodies.find(b=>b.userData.it===E.it)||{userData:{ex:5}}).userData.ex,s0=A.it?A.n-ex(A):0,s1=LEN-(Z.it?Z.n-ex(Z):0),K=[s0,s1,...(short?[A.g1,LEN-Z.g1]:[A.g1,A.g2,LEN-Z.g1,LEN-Z.g2]),...cum].filter(s=>s>=s0-1e-6&&s<=s1+1e-6).sort((a,b)=>a-b).filter((s,i,r)=>!i||s-r[i-1]>.05);K.forEach(s=>push(s,zs(s)));return{V,od,zd,A,Z,at,LEN,short}}
  function tube(o,Y,DS){const{V,od}=path3(o,Y,DS);if(V.length<2)return null;const c=new X.CurvePath();let a=V[0];for(let i=1;i<V.length-1;i++){const u=V[i-1].clone().sub(V[i]),v=V[i+1].clone().sub(V[i]),k=Math.min(od*2.2,u.length()/2.05,v.length()/2.05);if(u.angleTo(v)>3.12){continue}const p=V[i].clone().add(u.setLength(k)),q=V[i].clone().add(v.setLength(k));if(p.distanceTo(a)>.01)c.add(new X.LineCurve3(a,p));c.add(new X.QuadraticBezierCurve3(p,V[i],q));a=q}if(a.distanceTo(V[V.length-1])>.01)c.add(new X.LineCurve3(a,V[V.length-1]));if(!c.curves.length)return null;
   const n=Math.max(24,Math.min(420,Math.round(c.getLength()/2.2))),m=new X.Mesh(new X.TubeGeometry(c,n,od/2,12),mat(wCol(o.w.color),{roughness:.42}));m.castShadow=m.receiveShadow=true;m.userData={w:o.w.id};S.add(m);return m}
  async function load(){if(X)return;X=await import(new URL('lib/three-170.min.js',document.baseURI).href)}
@@ -8941,7 +9058,7 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
   const pm=mat('#eef0ec');const pl=new X.Mesh(new X.PlaneGeometry(PW,PH),pm);pl.position.set(PW/2,-PH/2,0);pl.receiveShadow=true;S.add(pl);/* من ورا الصاجة مش مبيّنة، لنشوف الأسلاك من ضهرها */
   const DS=items.filter(d=>d.type==='duct'||d.type==='vduct');items.filter(i=>i.type==='rail').forEach(rail);DS.forEach(duct);const L=items.filter(isB),E=[];for(const r of await Promise.all(L.map(it=>part(it).catch(e=>{E.push(String(e&&e.message||e));return null}))))void r;if(id!==op){return}
   const W=paths(),Y=layers(W);WD={W,Y,DS};W.forEach(o=>{try{tube(o,Y,DS)}catch(e){E.push('w'+o.w.id+' '+e.message)}});if(E.length)window.__vwErr=E.join(' | ');
-  const no=new Map(),ok=new Map(),lab=t=>{const d=DEF[t]||{};return String(d.label||t).replace(/[\u0600-\u06ff].*$/,'').replace(/[\s·-]+$/,'')||String(d.label||t)};L.forEach(i=>{const P=prof(i);P.unk?no.set(lab(i.type),1):ok.set(lab(i.type),P.d+' mm')});INF={no:[...no.keys()].map(x=>[x]),ok:[...ok],ap:['موضع دخول السلك في عمق القطعة.','ترتيب الأسلاك في العمق داخل المجرى.','مرور السلك بين أسنان المجرى.','شكل جوانب القطعة.',...(L.some(i=>prof(i).ap)?['شكل واجهة GYM8 من الجانب. العمق الكلي مؤكد.']:[]),'لا يظهر في هذا العرض: مصادر التغذية والأحمال وقطع الباب.'],err:E};
+  const no=new Map(),ok=new Map(),lab=t=>{const d=DEF[t]||{};return String(d.label||t).replace(/[\u0600-\u06ff].*$/,'').replace(/[\s·-]+$/,'')||String(d.label||t)};L.forEach(i=>{const P=prof(i);P.unk?no.set(lab(i.type),1):ok.set(lab(i.type),P.d+' mm')});INF={no:[...no.keys()].map(x=>[x]),ok:[...ok],ap:['موضع دخول السلك في عمق القطعة.','ترتيب الأسلاك في العمق داخل المجرى.','مرور السلك بين أسنان المجرى.','شكل جوانب القطعة.',...(L.some(i=>prof(i).ap)?['شكل واجهة GYM8 من الجانب. العمق الكلي مؤكد.']:[]),'لا يظهر في هذا العرض: مصادر التغذية والأحمال وقطع الباب.',...(window.__glcacc&&items.some(__glcacc.isJ)?['لا يظهر في هذا العرض: القفل الميكانيكي، لأن قياسه غير مذكور في الكتالوج.']:[])],err:E};
   R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;size();view('f',true);return''}
  /* لوح رسم جديد كل فتحة: القديم سياقو انسكّر */
  function fresh(){const n=cv.cloneNode(false);n.removeAttribute('width');n.removeAttribute('height');cv.replaceWith(n);cv=n;return n}
