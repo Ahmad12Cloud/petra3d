@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 20:57\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 21:28\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -1082,6 +1082,41 @@ function drawItem(it,bad,ghost){
 /* LIGHT IMAGES (بند 3): الرسمة بتاخد w/<الاسم>.webp (نفس البكسلات، أخف بـ 7 مرات؛ tools/light.py). الأصلية بتضل، وبترجعلها لحالها إذا الخفيفة مش موجودة. */
 const LWX=new Set(),LW=s=>s.replace(/href="([\w.-]+)\.(png|jpe?g)"/g,(m,n)=>LWX.has(n)?m:`href="w/${n}.webp" data-lw="${m.slice(6,-1)}"`);
 document.addEventListener('error',e=>{const t=e.target,o=t&&t.dataset&&t.dataset.lw;if(!o||t.getAttribute('href')===o)return;LWX.add(o.replace(/\.\w+$/,''));t.setAttribute('href',o)},true);
+/* RDLOOK: السكة والكشكبل على اللوحة بشكل مجسّم من قدّام (وافق المهندس أحمد 2026-12-26، موكاب rail_duct_3d_v1). شكل بس: ما بيغيّر مكان ولا قياس ولا سلك.
+   السكة: Phoenix Contact NS 35/7,5 PERF ‏(1210019، datasheets/rail): 35 mm، الثقب 18×5.2 كل 25. الكشكبل: نفس مقاسات HTWD-PW (السن 12 والفتحة 8، وللضيّق 7.5 و5).
+   التدريج شرايح لون رفيعة: تعريف linearGradient بـ id بيختفي بالطباعة (الأصلي display:none)، والصورة ما بتستقبل لمس وبدها نت. فحص rdl.js */
+const RDG=(()=>{const B=[[0,'#6b747d'],[.2,'#8f98a1'],[.6,'#a3acb4'],[1,'#b3bbc2']];
+ return{base:[[0,'#59626b'],[.16,'#8f99a3'],[.5,'#bac2ca'],[.86,'#cfd5db'],[1,'#e6eaee']],duct:B,ductV:B.map(([o,k])=>[1-o,k]).reverse(),cover:[[0,'#dfe3e7'],[.08,'#c5ccd2'],[.9,'#b9c1c8'],[1,'#8d969f']]}})();
+/* 28 شريحة: الفرق بين التنتين 3 لـ 5 درجات لون، ما بيبيّن بالعين حتى مع الزوم. كل وحدة بتركب شوي على يلي بعدها، فما في خطوط بيناتهم */
+const rdMix=(G,t)=>{let i=1;while(i<G.length-1&&t>G[i][0])i++;const [a,p]=G[i-1],[b,q]=G[i],k=(t-a)/(b-a),h=(c,j)=>parseInt(c.substr(1+2*j,2),16);return '#'+[0,1,2].map(j=>Math.round(h(p,j)+(h(q,j)-h(p,j))*k).toString(16).padStart(2,'0')).join('')};
+const rdBand=(G,x,y,w,h,n=28)=>`<g data-rgr>${Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+h*i/n}" width="${w}" height="${i<n-1?h/n+.4:h/n}" fill="${rdMix(G,(i+.5)/n)}"/>`).join('')}</g>`;
+const rdSlot=(x,y,w,h)=>`M${x+h/2} ${y}h${w-h}a${h/2} ${h/2} 0 0 1 0 ${h}h${h-w}a${h/2} ${h/2} 0 0 1 0 ${-h}z`;
+const rdShadow=(x,y,w,h,o)=>[2.6,1.7,.8].map(k=>`<rect x="${x+k/2}" y="${y+k*o}" width="${w}" height="${h}" fill="#1c232b" opacity=".12" pointer-events="none"/>`).join('');
+/* كل شكل بينحسب مرة وحدة حسب قياسو (مش كل رسمة)، والمكان بـ translate */
+const RDM=new Map(),rdMemo=(k,f)=>{let v=RDM.get(k);if(v===undefined){if(RDM.size>300)RDM.clear();v=f().replace(/\d+\.\d{3,}/g,n=>String(+(+n).toFixed(2)));RDM.set(k,v)}return v};
+function railSvg(it,stroke,sw){return `<g transform="translate(${it.x},${it.y})">${rdMemo(['r',it.w,it.h,stroke,sw].join(),()=>railBody(it.w,it.h,stroke,sw))}</g>`}
+function railBody(w,h,stroke,sw){const x=0,y=0,c=h/2;let s='',e='';
+ for(let q=x+12.5;q<=x+w-9.4;q+=25){s+=rdSlot(q-9,c-2.6,18,5.2);e+=`M${q-8.6} ${c-.6}a2.4 2.4 0 0 1 2.2 -1.7h12.8a2.4 2.4 0 0 1 2.2 1.7`}
+ return rdShadow(x,y,w,h,1)+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#a9b2bb"/><rect x="${x}" y="${y}" width="${w}" height="4" fill="#eef1f4"/>`+rdBand(RDG.base,x,y+4,w,h-8)+
+ `<path d="M${x} ${y+4}h${w}" stroke="#444c55" stroke-width=".7"/><path d="M${x} ${y+h-4}h${w}M${x} ${y+.4}h${w}" stroke="#fff" stroke-width=".7"/><path d="M${x} ${y+h-.4}h${w}" stroke="#6f7983" stroke-width=".8"/>`+
+ (s?`<path data-rslot d="${s}" fill="#e3e7eb" stroke="#5c656e" stroke-width=".55"/><path d="${e}" fill="none" stroke="#39424b" stroke-width="1" opacity=".55"/>`:'')+
+ `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`}
+ductSvg=function(it,stroke,sw){const V=it.type==='vduct',L=V?it.h:it.w,W=V?it.w:it.h,H=dzOf(it)[1],g=rdMemo(['d',V,L,W,H,DCOV,stroke,sw].join(),()=>ductBody(V,L,W,H,stroke,sw));
+ return V?`<g transform="translate(${it.x+it.w},${it.y}) rotate(90)">${g}</g>`:`<g transform="translate(${it.x},${it.y})">${g}</g>`};
+function ductBody(V,L,W,H,stroke,sw){const w2=W<20?5:8,w3=W<20?7.5:12,p=w2+w3,t=Math.min(3.4,W*.12),o=V?-1:1;/* o: الضو من فوق وشمال بالاتجاهين */
+ let g=rdShadow(0,0,L,W,o);
+ if(DCOV)g+=rdBand(RDG.cover,0,0,L,W)+`<path d="M0 ${t}H${L}M0 ${W-t}H${L}" stroke="#8b949d" stroke-width=".5"/><path d="M0 ${t+.6}H${L}M0 ${W-t+.6}H${L}" stroke="#eef1f3" stroke-width=".5"/>`;
+ else{g+=rdBand(V?RDG.ductV:RDG.duct,0,0,L,W);const rows=W<40?1:W<80?2:3;let s='',e='',a='',sh='',hi='',lo='';
+  for(let x=25;x<=L-14;x+=50)for(let r=0;r<rows;r++){const y=W/2+(r-(rows-1)/2)*25;s+=rdSlot(x-7,y-3.25,14,6.5);e+=`M${x-6.4} ${y-.9*o}a3 3 0 0 ${V?0:1} 2.8 ${-1.8*o}h7.2a3 3 0 0 ${V?0:1} 2.8 ${1.8*o}`}
+  const d=Math.min(7,W*.12)*o,y0=V?W-t:t;
+  for(let x=0;x<L-.5;x+=p){const f=Math.min(w3,L-x),r=Math.min(.9,f/3,t/3),T=y=>`M${x+r} ${y}h${f-2*r}q${r} 0 ${r} ${r}v${t-2*r}q0 ${r} ${-r} ${r}h${2*r-f}q${-r} 0 ${-r} ${-r}v${2*r-t}q0 ${-r} ${r} ${-r}z`;a+=T(0)+T(W-t);sh+=`M${x+.6} ${y0}h${f}l1 ${d}h${-f}z`}
+  const q=y=>`M.9 ${y}H${L}M.9 ${W-t+y}H${L}`,ds=` stroke-dasharray="${w3-1.8} ${w2+1.8}"`;hi=q(V?t-.35:.45);lo=q(V?.45:t-.35);
+  g+=(s?`<path data-dslot d="${s}" fill="#ccd3d9" stroke="#66707a" stroke-width=".5"/><path d="${e}" fill="none" stroke="#39424b" stroke-width="1.1" opacity=".5"/>`:'')+`<path d="${sh}" fill="#20272e" opacity=".11" pointer-events="none"/><path d="M0 ${t/2}H${L}M0 ${W-t/2}H${L}" stroke="#7a848d" stroke-width="1.5"/><path d="${a}" fill="#dce1e5" stroke="#6b757e" stroke-width=".45"/><path d="${hi}" stroke="#fff" stroke-width=".8"${ds}/><path d="${lo}" stroke="#8a949d" stroke-width=".7"${ds}/>`}
+ const fz=Math.max(4,Math.min(9,W*.36));
+ g+=`<rect x="0" y="0" width="${L}" height="${W}" fill="none" stroke="${stroke}" stroke-width="${sw}"/><text x="${Math.min(L/2,Math.max(30,L*.2))}" y="${W/2+fz*.35}" font-size="${fz}" text-anchor="middle" fill="#2b3138" style="paint-order:stroke;stroke:${DCOV?'#bfc6cd':'#a7b0b8'};stroke-width:${fz*.35}px">${W}×${H}</text>`;
+ return g}
+{const _d=drawItem;drawItem=function(it,bad,ghost){if(it.type!=='rail')return _d.apply(this,arguments);const b=bad.has(it.id);
+ return `<g data-id="${it.id}" opacity="${ghost?.45:1}">${railSvg(it,b?'var(--bad)':'#00000055',b?2.4:.6)}<text x="${it.x+it.w/2}" y="${it.y+it.h+9}" font-size="8" text-anchor="middle" fill="var(--mut)">DIN rail TS35</text></g>`}}
 const DC='#7a8494',DCOK='#2e7d32',VDT='📐 القياسات بالـ mm: الفراغ بين الكشكبلين وطول الكشكبل وبعدو عن الحفّات، والبرتقاني لحد أول قطعة. بتروح لما تكبس برّا.';
 // خطوط المسافات: ستايل ناعم، رقم بس (بلا كتابات)، وأخضر لما الجهتين متساويين (بالنص)
 function dline(v,c,a,b,t,col){
