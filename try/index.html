@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 01:00\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 09:04\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -8567,6 +8567,94 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  const o0=V.open;V.open=async function(){TX=new Map();const r=await o0.apply(this,arguments);if(!r&&V.ready())all();return r};
  const f0=V.setF;V.setF=function(id){f0.apply(this,arguments);const{S}=V.three(),w=wires.find(q=>q.id===id);if(S&&w){off(S)(id);load();tag(w);V.draw()}};
  V.tags=()=>{const{S}=V.three();return S?S.children.filter(o=>o.userData.vt!=null).map(o=>({...o.userData})):[]};
+})();
+</script>
+<!-- BARGROUPS: الشريط المرتّب بمجموعات (موكاب toolbar_groups_v1، بموافقة المهندس أحمد 2026-12-26). الأزرار الأصلية وترتيب المستخدم بيضلوا بشريطهم (55) بلا أي لمس، وهون كل زر = كبسة على الأصلي نفسو. الشريط السابق بيرجع بكبسة (petra-bar=old). فحص gb.js -->
+<style>
+body.gb #tbr1,body.gb #modex{display:none!important}body:not(.gb) #top #gbar,#gnav{display:none}
+body.gb #gbar{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;direction:rtl;font-size:var(--fb);line-height:1.5;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#gbar::-webkit-scrollbar{display:none}
+#gbar>*{flex:0 0 auto}#gbar .gt{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-inline-end:4px}#gbar .gs{flex:1 1 0}
+#top #gbar>button{min-height:48px;min-width:48px;padding:4px 12px;border-radius:12px;font-size:var(--fb);touch-action:pan-x}#gbar.tight .gt{display:none}#gbar.tight{gap:6px}#top #gbar.tight>button{padding:4px 9px}
+#gbar button.on,#gbm button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#gbar button[data-g="#svb"]{background:#0b62d0;color:#fff;border-color:#0b62d0;font-weight:700}#gbar button[data-g="#svb"].k{background:#1b7a3d;border-color:#1b7a3d}
+#gbar button.op{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}#gbar button.wn{background:#fff4d6;color:#7a4b00;border-color:#e0b04a}#gbar button.nw{background:#f57c00;color:#1c1d21;border-color:#f57c00;font-weight:700;animation:ugflash 1s linear infinite}#gbm button.nw{background:#f57c00;color:#1c1d21}
+#gbar .gz{display:flex;direction:ltr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}#top #gbar .gz button{min-height:44px;min-width:40px;border:0;border-radius:0;font-weight:700;font-size:var(--fb)}#gbar .gz output{line-height:44px;min-width:52px;text-align:center}
+body.gb.gp #gnav{display:flex;flex:0 0 auto;direction:rtl;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#gnav button{flex:1 1 0;min-width:0;min-height:64px;border:0;border-radius:0;background:none;color:var(--ink);padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fn);line-height:1.5;touch-action:manipulation}
+#gnav button>b{font-size:var(--ft);line-height:1.3;font-weight:400}#gnav button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gnav button.on,#gnav button.op{background:var(--acc);color:#fff;font-weight:700}
+@media(max-height:500px){#gnav button{flex-direction:row;min-height:48px;gap:6px}}
+#gbm{position:fixed;z-index:72;display:none;min-width:230px;max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px #0005;padding:6px;direction:rtl;font-size:var(--fb);line-height:1.5}#gbm.on{display:block}
+#gbm button{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;border:0;border-radius:9px;background:none;color:var(--ink);padding:4px 12px;text-align:start;font-size:var(--fb)}#gbm button:hover:not(.on):not(.nw){background:#8883}#gbm button.on::after{content:'✓';margin-inline-start:auto;font-weight:700}
+#gbm .gh{font-size:var(--fn);color:var(--mut);font-weight:700;padding:8px 12px 2px;border-top:1px solid var(--line)}#gbm .gh:first-child{border-top:0}
+#gbm i{font-style:normal;font-weight:700;border-radius:8px;padding:2px 7px}#gbm i.on{background:#0b63c9;color:#fff}#gbar i.wsd,#gbm i.wsd{padding:0}
+#gbx{position:fixed;z-index:15;inset-inline-start:8px;display:none;min-height:44px;border-radius:12px;background:var(--acc);color:#fff;border-color:var(--acc);font-size:var(--fb);font-weight:700;padding:4px 14px}body.gb #gbx.on{display:block}
+html[lang=en] :is(body.gb #gbar,body.gb.gp #gnav,#gbm){direction:ltr}
+:is(#gbar,#gbm,#gnav) .pwi{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;vertical-align:-2px}body.gp #gbar.tight,#gbar.xs{gap:4px}#top #gbar.xs>button{padding:4px 5px}body:not(.gp) #gbar.xs :is(.ge,output){display:none}#gbar button:disabled{opacity:.4}body.gp #top #gbar.tight>button{padding:4px 6px}
+/* زر موجود بأزرار التلفون ما بيتكرر بالشريط التحتاني تبع المستخدم */
+body.gb.gp #tbr3 :is(#tw,#te,[data-pane=lib]){display:none!important}body.gb.gp #bbar:not(:has(#tbr3>button:not(#tw,#te,[data-pane=lib]))):not(:has(#zpl)){display:none}
+/* الأشرطة الصغيرة يلي بتطلع تحت بتقعد فوق أزرار التلفون */
+body.gb.gp :is(#wlb,#ddn,#fpb,#fnb,#dfit,#zpl){margin-bottom:calc(64px + env(safe-area-inset-bottom))}body.gb.gp :is(#fixbar,#pendbar,#vkw,#tsbar,#chbar,#ofbar){margin-bottom:env(safe-area-inset-bottom)}/* هدول أصلاً أعلى من الأزرار (76px)، وأكتر من هيك بيغطّوا «شمال/يمين؟» */
+@media print{#gbar,#gnav,#gbm,#gbx{display:none!important}}
+</style>
+<script type="text/plain" id="gbwords">
+↩ الشريط السابق ⇒ ↩ Previous toolbar
+🗂 الشريط المرتّب ⇒ 🗂 Grouped toolbar
+عاد الشريط السابق بترتيبك. للرجوع: «＋» ثم «الشريط المرتّب». ⇒ Your previous toolbar is back. To return: “＋”, then “Grouped toolbar”.
+</script>
+<div id="gnav" data-notr="1" role="toolbar"></div><div id="gbm" data-notr="1" role="menu"></div><button id="gbx" type="button" data-notr="1"></button>
+<script>
+(function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('gbwords').textContent;
+ const $i=id=>document.getElementById(id),TB=window.__tb,top=$i('top'),bb=$i('bbar');if(!TB||!top||!bb)return;
+ const T=(a,e)=>window.__lang&&__lang()==='en'?e:a,KEY='petra-bar',ph=matchMedia('(max-width:1099px)');
+ let old=false;try{old=localStorage.getItem(KEY)==='old'}catch(e){}
+ const bar=document.createElement('div');bar.id='gbar';bar.className='tbr';bar.dataset.notr='1';bar.setAttribute('role','toolbar');top.insertBefore(bar,TB.r1);
+ const nav=$i('gnav'),menu=$i('gbm'),gx=$i('gbx');bb.after(nav);
+ /* تبديل الشريط: زر أصلي متل غيرو، فبيطلع كمان بـ «＋» وبـ «المكتبة ← أدوات» بالشريط السابق */
+ const sw=document.createElement('button');sw.id='gbsw';sw.type='button';top.appendChild(sw);
+ const G={t:['✏','أدوات','Tools',['#td','#rulr','#notebtn','#tnum','#mtog']],v:['👁','عرض','View',['#vwb','#dwsh','#dfbtn']],c:['🔍','فحص','Check',['#tec','#tlv','#tgau','#twlen']],f:['📄','ملف','File',['#pdfbtn','#svf','#ugb','#lgbtn','#gbsw']]};
+ const MAIN=['#svb','#undo','#redo','p:lib','#tw','#te','p:feed'],SKIP=['#tc','#tg','#svx','#acc','#zpl','#wm','#dtog','#catbtn'],KNOWN=new Set([...MAIN,...SKIP,...Object.values(G).flatMap(g=>g[3])]);
+ const O=k=>k[0]==='#'?$i(k.slice(1)):top.querySelector('.tb[data-pane="'+k.slice(2)+'"]')||bb.querySelector('.tb[data-pane="'+k.slice(2)+'"]');
+ /* أزرار تانية ظاهرة بشريط المستخدم (متل باب الخزانة): ما بتضيع، بتطلع تحت «أدوات» */
+ const extra=()=>[...TB.r1.children].filter(b=>b.tagName==='BUTTON'&&b.id!=='tbplus'&&b.style.display!=='none'&&!KNOWN.has(b.dataset.tbk||'#'+b.id)&&(b.id||b.dataset.pane)).map(b=>b.id?'#'+b.id:'p:'+b.dataset.pane);
+ const esc=TB.esc,ren=o=>o.dataset.nm||'';
+ const inner=o=>{const c=o.cloneNode(true);c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return ren(o)?esc(ren(o)):c.innerHTML};
+ const words=o=>{const c=o.cloneNode(true);c.querySelectorAll('small,.wsd').forEach(x=>x.remove());return c.textContent.trim().split(/\s+/)};
+ const cls=o=>['on','k','nw','wn'].filter(c=>o.classList.contains(c)&&!(c==='on'&&o.id==='gbsw')).join(' ');
+ const btn=(k,h,l)=>{const o=O(k);return o?`<button type="button" data-g="${k}" class="${cls(o)}"${o.disabled?' disabled':''} aria-label="${esc(l||ren(o)||o.textContent.trim())}">${h==null?inner(o):h}</button>`:''};
+ const grp=(g,tab)=>{const[a,n,e]=G[g],l=T(n,e);return `<button type="button" data-gm="${g}" class="${open===g?'op':''}" aria-haspopup="menu" aria-expanded="${open===g}">${tab?`<b>${a}</b><span>${l}</span>`:`<span class="ge">${a} </span>${l} ▾`}</button>`};
+ const tab=k=>{const o=O(k);if(!o)return '';const w=words(o),n=ren(o);return btn(k,`<b>${esc(w[0])}</b><span>${esc(n||w.slice(1).join(' '))}</span>`,n||w.slice(1).join(' '))};
+ let open=null,ln='',P=false;
+ const set=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h;return true}};
+ function paint(){P=false;const t=old?'🗂 الشريط المرتّب':'↩ الشريط السابق';if(sw._t!==t){sw._t=t;sw.textContent=t}
+  const c0=document.body.className;document.body.classList.toggle('gb',!old);document.body.classList.toggle('gp',!old&&ph.matches);if(old){shut();if(c0!==document.body.className)layout();return}
+  const ic=k=>{const o=O(k);return o?btn(k,esc(ren(o)||words(o)[0])):''},nw=$i('ugb')&&$i('ugb').classList.contains('nw')?ic('#ugb'):'',ac=ic('#acc'),z=O('#zpl');
+  const zz=!ph.matches&&z&&z.parentNode===TB.r1?`<span class="gz">${[...z.children].map(x=>x.tagName==='BUTTON'?`<button type="button" data-gz="${x.dataset.z}" aria-label="${esc(x.title||x.getAttribute('aria-label')||x.textContent)}">${esc(x.textContent)}</button>`:`<output>${esc(x.textContent)}</output>`).join('')}</span>`:'';
+  const ttl=(typeof curProj!=='undefined'&&curProj)||T('محاكاة لوحة التوزيع','Distribution board simulator');
+  const ch=set(bar,ph.matches?ic('#svb')+ic('#undo')+ic('#redo')+'<span class="gs"></span>'+nw+grp('f')+ac:`<b class="gt" dir="auto">${esc(ttl)}</b>`+btn('#svb')+ic('#undo')+ic('#redo')+['p:lib','#tw','#te','p:feed'].map(k=>btn(k)).join('')+zz+'<span class="gs"></span>'+nw+['t','v','c','f'].map(g=>grp(g)).join('')+ac);
+  if(ch){bar.classList.remove('tight','xs');if(bar.scrollWidth>bar.clientWidth+1)bar.classList.add('tight');if(bar.scrollWidth>bar.clientWidth+1)bar.classList.add('xs')}
+  set(nav,ph.matches?tab('p:lib')+tab('#tw')+tab('#te')+grp('v',1)+grp('c',1):'');
+  const m=['#td','#rulr'].find(k=>O(k)&&O(k).classList.contains('on'));gx.dataset.g=m||'';gx.classList.toggle('on',!!m);if(m){const x=(ren(O(m))||words(O(m)).join(' '))+' ✕';if(gx.textContent!==x)gx.textContent=x;gx.style.top=$i('frame').getBoundingClientRect().top+8+'px'}
+  if(open)fill();if(c0!==document.body.className)layout()}
+ const soon=()=>{if(!P){P=true;requestAnimationFrame(paint)}};
+ function fill(){const it=k=>btn(k).replace('<button','<button role="menuitem"'),h=t=>`<div class="gh">${t}</div>`,tools=G.t[3].concat(extra());
+  set(menu,open==='f'&&ph.matches?h(T('ملف','File'))+G.f[3].map(it).join('')+h(T('أدوات','Tools'))+['p:feed',...tools].map(it).join(''):(open==='t'?tools:G[open][3]).map(it).join(''))}
+ function shut(){if(!open)return;open=null;menu.classList.remove('on');soon()}
+ function show(g){open=g;fill();menu.classList.add('on');paint();const b=document.querySelector('[data-gm="'+g+'"]'),r=b.getBoundingClientRect(),up=nav.contains(b);menu.scrollTop=0;menu.style.maxHeight=(up?r.top-16:innerHeight-r.bottom-14)+'px';
+  menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.left+r.width/2-menu.offsetWidth/2))+'px';menu.style.top=(up?r.top-menu.offsetHeight-6:r.bottom+6)+'px'}
+ let tm=null,p0=null,eat=false;const stop=()=>{clearTimeout(tm);tm=null};
+ const press=e=>{const o=e.target.closest('[data-g]');eat=false;if(!o||e.button>0)return;const k=o.dataset.g;p0=[e.clientX,e.clientY];stop();tm=setTimeout(()=>{tm=null;eat=true;const b=O(k);if(b&&k!=='#gbsw'&&window.__rnm){shut();if(navigator.vibrate)navigator.vibrate(30);__rnm(b)}},1000)};
+ const go=e=>{if(eat){eat=false;return}const z=e.target.closest('[data-gz]'),m=e.target.closest('[data-gm]'),b=e.target.closest('[data-g]');
+  if(z){const x=O('#zpl').querySelector('[data-z="'+z.dataset.gz+'"]');if(x)x.click();return}
+  if(m){open===m.dataset.gm?shut():show(m.dataset.gm);return}
+  if(!b||!b.dataset.g)return;const o=O(b.dataset.g);shut();if(!o)return;(o.id==='lgbtn'&&o.querySelector('i:not(.on)')||o).click();soon()};
+ [bar,nav,menu].forEach(x=>{x.addEventListener('pointerdown',e=>{press(e);e.stopPropagation()});x.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>8)stop()});['pointerup','pointercancel','pointerleave'].forEach(t=>x.addEventListener(t,stop));x.addEventListener('scroll',stop,{passive:true});x.addEventListener('click',go);x.addEventListener('contextmenu',e=>e.preventDefault())});
+ gx.onclick=()=>{const o=O(gx.dataset.g||'#');if(o)o.click();soon()};
+ document.addEventListener('pointerdown',e=>{if(open&&!menu.contains(e.target)&&!e.target.closest('[data-gm]'))shut()},true);
+ document.addEventListener('keydown',e=>{if(open&&e.key==='Escape'){shut();e.stopImmediatePropagation()}},true);
+ sw.onclick=()=>{old=!old;try{localStorage.setItem(KEY,old?'old':'new')}catch(e){}paint();layout();if(old)toast('عاد الشريط السابق بترتيبك. للرجوع: «＋» ثم «الشريط المرتّب».')};
+ const mo=new MutationObserver(soon);[TB.r1,TB.r2,TB.r3].forEach(r=>mo.observe(r,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','data-nm','disabled']}));mo.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ ph.addEventListener('change',()=>{shut();soon()});addEventListener('resize',()=>{shut();bar._h='';soon()});
+ const _r=render;render=function(){const r=_r.apply(this,arguments);if(ln!==curProj){ln=curProj;soon()}return r};
+ document.addEventListener('DOMContentLoaded',paint);paint();
 })();
 </script>
 <!-- LANGEN: زر «EN / عربي» (موكاب lang_v1، بموافقة المهندس أحمد 2026-12-24). العربي = التطبيق متل ما هو بلا أي شغل زيادة. EN: كل نص عربي بيطلع عالشاشة بيتبدّل من لائحة 86y، بلا لمس باقي الملفات. ما بيلمس: الطباعة #prt (أصلاً باللغتين)، نص المستخدم (bdi، ملاحظات، ستيكرات، أسماء) -->
