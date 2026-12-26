@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 09:56\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 10:11\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -8152,6 +8152,35 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
  /* مسكة ثانية واحدة على القطعة: «الداتاشيت» مع حذف وتحريك */
  const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!is(it))return;const H=document.getElementById('hm'),b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g1i=it.id;H.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type,{info:1,pg:'ds'})})};
  window.__glc1={open,shut,ids:Object.keys(N)};render()})();
+</script>
+<!-- COILTAGS: أسماء براغي البوبين (A1/A2) المخفية ورا وش الكونتاكتور الصناعي (موكاب coil_tags_v1، بموافقة المهندس أحمد 2026-12-26). الاسم ظاهر دايماً: محلو على الحفّة، وإذا مرق عليه سلك بينتقل على الوش (السلك ما بينرسم عالوش). لمس الاسم = برغيه، بوضع الرسم والتوصيل بس. ما بيلمس طريق السلك ولا الحفظ.
+     A2 الفوقاني (رسمة GEYA 202607 ص06) مش مضاف: ناطر تأكيد إنو موصول مع التحتاني. كونتاكتور جديد = سطر بـ PL من رسمتو الرسمية. فحص cot.js -->
+<script>
+(function(){const W=7.2,H=5.4,PL={};
+ /* محلات كل اسم (mm من زاوية القطعة): الحفّة أول، وبعدها الوش */
+ ((window.__glc1||{}).ids||[]).forEach(t=>{const d=DEF[t],q=k=>d.terms.find(z=>z.k===k),m=(q('1').x+q('3').x)/2;PL[t]={A1:[[m-1.75,1.6],[m,q('1').y-3]],A2:[[d.w-7,d.h-1.8],[q('14').x+2,q('14').y-17]]}});
+ let TG=[];
+ const cx=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),memo={};
+ const ink=c=>{if(memo[c])return memo[c];cx.fillStyle='#000';cx.fillStyle=c;cx.fillRect(0,0,1,1);const [r,g,b]=cx.getImageData(0,0,1,1).data;return memo[c]=.299*r+.587*g+.114*b>150?'#111':'#fff'};
+ const hit=(p,m)=>{for(const g of TG)if(Math.abs(p.x-g.x)<=W/2+m&&Math.abs(p.y-g.y)<=H/2+m)return g.id;return null};
+ /* الأسلاك المرسومة فعلاً */
+ const segs=()=>[...svg.querySelectorAll('[data-wbody]')].flatMap(e=>{const P=(e.getAttribute('points')||'').trim().split(/\s+/).map(s=>s.split(',').map(Number)),r=(+e.getAttribute('stroke-width')||3)/2;return P.slice(1).map((b,i)=>[P[i][0],P[i][1],b[0],b[1],r])});
+ const clash=(s,x,y)=>{const n=Math.max(1,Math.ceil(Math.hypot(s[2]-s[0],s[3]-s[1])));for(let i=0;i<=n;i++){const dx=Math.max(0,Math.abs(s[0]+(s[2]-s[0])*i/n-x)-W/2),dy=Math.max(0,Math.abs(s[1]+(s[3]-s[1])*i/n-y)-H/2);if(Math.hypot(dx,dy)<s[4]+.05)return true}return false};
+ function draw(){TG=[];const o=svg.querySelector('#ctg');if(o)o.remove();if(CAB&&!CAB.open)return;
+  const L=items.filter(i=>PL[i.type]&&!(preview&&preview.it&&preview.it.id===i.id));if(!L.length)return;const S=segs();let h='';
+  L.forEach(it=>{const D=DEF[it.type],kx=it.w/D.w,ky=it.h/D.h,T=terms(it),N=S.filter(s=>Math.max(s[0],s[2])>it.x-9&&Math.min(s[0],s[2])<it.x+it.w+9&&Math.max(s[1],s[3])>it.y-9&&Math.min(s[1],s[3])<it.y+it.h+9);
+   Object.keys(PL[it.type]).forEach(k=>{const t=T.find(z=>z.k===k),id=it.id+':'+k,A=PL[it.type][k].map(([x,y])=>({x:it.x+x*kx,y:it.y+y*ky})),a=A.find(p=>!N.some(s=>clash(s,p.x,p.y)))||A[A.length-1],w=wires.find(w=>w.a===id||w.b===id);TG.push({id,x:a.x,y:a.y});
+    const c=w?w.color==='PE'?'#2e9d57':w.color:'#0b5fce',dx=t.x-a.x,dy=t.y-a.y,f=Math.min(Math.abs(W/2/(dx||1e-9)),Math.abs(H/2/(dy||1e-9)),1),l=Math.hypot(dx,dy)||1;
+    if(!w)h+=`<path d="M${a.x+dx*f} ${a.y+dy*f}L${t.x-dx/l*1.5} ${t.y-dy/l*1.5}" stroke="${c}" stroke-width=".6"/><circle cx="${t.x}" cy="${t.y}" r="1.5" fill="none" stroke="${c}" stroke-width=".6"/>`;
+    h+=`<g data-ct="${id}"><rect x="${a.x-W/2}" y="${a.y-H/2}" width="${W}" height="${H}" rx="1.2" fill="${w?c:'#fff'}" stroke="${w?'#0006':c}" stroke-width="${w?.25:.5}"/><text x="${a.x}" y="${a.y+1.4}" font-size="3.9" font-weight="700" text-anchor="middle" fill="${w?ink(c):c}">${k}</text></g>`;
+    if(wireMode)h+=`<rect data-term="${id}" x="${a.x-W/2-.8}" y="${a.y-H/2-.8}" width="${W+1.6}" height="${H+1.6}" fill="transparent" pointer-events="all" style="cursor:pointer"/>`})});
+  svg.insertAdjacentHTML('beforeend','<g id="ctg" pointer-events="none">'+h+'</g>')}
+ const _r=render;render=function(){const r=_r.apply(this,arguments);draw();return r};
+ const _t=termAt;termAt=function(p){return hit(p,.8)||_t.apply(this,arguments)};
+ const _n=nearTerm;nearTerm=function(p){return hit(p,.8)||_n.apply(this,arguments)};
+ /* الرسمة يلي بلّشت أو خلصت عالاسم: كإنها عالبرغي، لحتى ما تنحسب المسافة بين الاسم والبرغي جهة للسلك */
+ const _w=wireFrom;wireFrom=function(m,a,b){const fix=(i,s,id)=>{const p=m[i];if(!p||hit(p,.8)!==id)return;const T=termPos(id),x=p.x,d=T.x-x;for(let j=i;m[j]&&Math.abs(m[j].x-x)<=6;j+=s)m[j]=Object.assign({},m[j],{x:m[j].x+d})};if(m&&m.length){fix(0,1,a);fix(m.length-1,-1,b)}return _w.apply(this,arguments)};
+ window.__ctg={list:()=>TG.map(g=>Object.assign({},g)),W,H,draw};render()})();
 </script>
 <!-- BARLANG: زر عربي/EN بالشريط الفوقاني بدل تحت، وزر «حجم الأسلاك: ظاهر/مخفي» (شارات تعبئة الكشكبل). الشارة الحمرا (فوق الحد) بتضل ظاهرة دايماً. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
 <style>
