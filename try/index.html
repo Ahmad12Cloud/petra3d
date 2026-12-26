@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 14:28\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 14:41\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -5932,11 +5932,11 @@ window.strokeSide=strokeSide;
  render()})();
 </script>
 <!-- TWOSRC: تنبيه «مصدرين موصولين ببعض»: تغذيتين باسمين مختلفين واصلين لنفس نقطة الفاز (بطلب المهندس أحمد 2026-12-24). القاطع بيفصل دغري والأسهم بتدل عالخطأ (بأمرو 2026-12-26، موكاب two_sources_trip_v1): قاطع كل مصدر، لأن نفس التيار بيمرق فيهم. برّا الحساب: النيوترال (بند 4)، والتغذية بلا اسم -->
-<style>#tsbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:64;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ff1744;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:var(--fb);line-height:1.5;direction:rtl;width:max-content;max-width:min(94vw,440px)}#tsbar p{margin:0}#tsbar p+p{margin-top:5px;font-size:var(--fn);color:#c9d3df}#tsbar div{display:flex;gap:8px;margin-top:8px}#tsbar button{border:0;border-radius:10px;padding:8px 13px;font-size:var(--fb);font-weight:700;background:#37474f;color:#fff}#tsbar button[data-q=where]{background:#c62828}#tsbar button[data-q=x]{margin-inline-start:auto}</style>
+<style>#tsbar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:64;display:none;background:#1b2430;color:#e6ebf1;border-radius:14px;border-right:6px solid #ff1744;padding:9px 13px;box-shadow:0 6px 20px #0006;font-size:var(--fb);line-height:1.5;direction:rtl;width:max-content;max-width:min(94vw,440px)}#tsbar p{margin:0}#tsbar p+p{margin-top:5px;font-size:var(--fn);color:#c9d3df}#tsbar div:not(.tw){display:flex;gap:8px;margin-top:8px}#tsbar button{border:0;border-radius:10px;padding:8px 13px;font-size:var(--fb);font-weight:700;background:#37474f;color:#fff}#tsbar button[data-q=where]{background:#c62828}#tsbar button[data-q=x]{margin-inline-start:auto}</style>
 <div id="tsbar" role="alert"></div>
 <script>
 (function(){const B=document.getElementById('tsbar');let NW=null,OFF='',why=false,at=null,TR=null,tt=0;/* TR = يلي فصل: {ids,t,f,en,path,ws} */
- const I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`,And=a=>a.map(I).join(' و');
+ const I=x=>`<bdi dir="ltr">${fesc(x)}</bdi>`,And=a=>a.map(I).join(document.documentElement.lang==='en'?' and ':' و');
  /* كل مجموعة تاغات (Set) = نقطة كهربائية وحدة: إذا عليها فاز من اسمين مختلفين ← موصولين ببعض */
  function ties2(r){const M=new Map();items.forEach(i=>{if(!i.fd||!i.fd.src)return;(i.fd.map||[]).forEach(([k])=>{if(!isLine(k))return;const s=r.tagsOf(i.id+':'+k);if(!s.size)return;if(!M.has(s))M.set(s,{n:new Map(),k:new Set()});const q=M.get(s);q.n.set(i.fd.src.toUpperCase(),i.fd.src);q.k.add(k)})});return M}
  function ties(r){const M=ties2(r),n=new Set(),k=new Set();M.forEach(q=>{if(q.n.size>1){q.n.forEach(x=>n.add(x));q.k.forEach(x=>k.add(x))}});return n.size?{n:[...n].sort(),k:[...k].sort(),M}:null}
@@ -6013,11 +6013,11 @@ window.strokeSide=strokeSide;
  const by=f=>f.K.length>1?`كونتاكتورات مسكّرة سوا: ${f.K.map(id=>lbl(byId(id))).join('، ')}`:f.K.length?`الكونتاكتور ${lbl(byId(f.K[0]))} المسكّر`:f.w?`${wn(f.w)} هو يلي كمّل الوصلة`:'التغذيتين عنفس النقطة';
  const WHY='كل مصدر إلو توقيتو. إذا انوصلوا ببعض بلا تزامن، بيمرق بيناتهم تيار كبير فيه يحرق المولّد والأسلاك. وإذا كهربا الشبكة مقطوعة، المولّد بيرجّع كهربا عالخط برّا، وفيها خطر عحياة يلي عم يصلّحو.',FIX='لازم مصدر واحد بس يوصل كل مرة: قفل تبادلي (<bdi dir="ltr">interlock</bdi>) بين الكونتاكتورين، أو مفتاح تحويل (<bdi dir="ltr">changeover</bdi>).';
  const sig=t=>t.n.join('|')+'#'+t.k.join()+'#'+wires.map(w=>w.id+w.a+w.b).join()+'#'+items.map(i=>i.id+(i.on?'1':'0')+(SIM.en[i.id]?'1':'0')).join();
- function card(){if(!TR){B.style.display='none';return}const n=TR.ids.length,h=`<p><b>⚠ ${n?n>2?'فصلت القواطع':n>1?'فصل القاطعان':'فصل القاطع':'لا يوجد قاطع يحمي هذه الدائرة'}: ${And(TR.t.n)} موصولان معًا</b></p><p>التقى المصدران على ${And(TR.t.k)}.</p>${at?`<p>📍 ${by(TR.f)}.</p>`:''}${why?`<p>💡 ${WHY}</p><p>✅ ${FIX}</p>`:''}<div><button type="button" data-q="where">📍 أين؟</button><button type="button" data-q="why">💡 لماذا؟</button><button type="button" data-q="x" aria-label="سكّر">✕</button></div>`;if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block'}
+ function card(){if(!TR){B.style.display='none';return}const n=TR.ids.length,h=`<p><b>⚠ ${n?n>2?'فصلت القواطع':n>1?'فصل القاطعان':'فصل القاطع':'لا يوجد قاطع يحمي هذه الدائرة'}: ${And(TR.t.n)} موصولان معًا</b></p><p>التقى المصدران على ${And(TR.t.k)}.</p>${at?`<p>📍 ${by(TR.f)}.</p>`:''}${why?window.__tsWhy&&__tsWhy(TR.f.K)||`<p>💡 ${WHY}</p><p>✅ ${FIX}</p>`:''}<div><button type="button" data-q="where">📍 أين؟</button><button type="button" data-q="why">💡 لماذا؟</button><button type="button" data-q="x" aria-label="سكّر">✕</button></div>`;if(B._h!==h)B.innerHTML=B._h=h;B.style.display='block'}
  B.onclick=e=>{const b=e.target.closest('[data-q]');if(!b||!TR)return;const k=b.dataset.q;if(k==='x'){clearTimeout(tt);const L=TR.ids.map(byId).filter(b=>b&&b.on&&NW);if(L.length)L.forEach(b=>{b.on=false;animMcb(b)});if(NW)OFF=NW.s;TR=null}else if(k==='why')why=!why;else{at=!at;if(at)show()}render()};
  const box=()=>{const f=TR.f;if(TR.path&&MK.length)return[Math.min(...MK.map(m=>m[0])),Math.min(...MK.map(m=>m[1])),Math.max(...MK.map(m=>m[0])),Math.max(...MK.map(m=>m[1]))];if(f.K.length){const m=f.K.map(byId).filter(Boolean);return m.length&&[Math.min(...m.map(i=>i.x)),Math.min(...m.map(i=>i.y)),Math.max(...m.map(i=>i.x+i.w)),Math.max(...m.map(i=>i.y+i.h))]}const w=wires.find(w=>w.id===f.w),q=w&&wirePts(w);if(!q)return null;const X=q.pts.map(p=>p[0]),Y=q.pts.map(p=>p[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
  function show(){const b=box(),F=$('#frame');let m=svg.getScreenCTM();if(!b||!m)return;/* تكبير على محل التصادم، وما بيصغّر أبداً */if(zoomOn&&MK.length){const p=MK[0][2]*20,k=Math.min(F.clientWidth/(b[2]-b[0]+p),F.clientHeight*.7/(b[3]-b[1]+p))/m.a;if(k>1){Z=Math.max(1,Math.min(48,Z*k));layout();m=svg.getScreenCTM()}}const o=svg.createSVGPoint();o.x=(b[0]+b[2])/2;o.y=(b[1]+b[3])/2;const c=o.matrixTransform(m),f=F.getBoundingClientRect();F.scrollLeft+=c.x-(f.left+f.width/2);F.scrollTop+=c.y-(f.top+f.height*.35)}
- function draw(){if(!TR)return;let h=TR.ids.map(byId).filter(b=>b&&!b.on).map(i=>`<rect data-tsb="${i.id}" x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="2.2"/>`).join('')+TR.f.K.map(byId).filter(Boolean).map(i=>`<rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/>`).join('');const w=!TR.f.K.length&&!TR.path&&wires.find(w=>w.id===TR.f.w),q=w&&wirePts(w);if(q)h+=`<polyline points="${q.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff1744" stroke-opacity=".45" stroke-width="${odOf(w)+4}" stroke-linejoin="round" stroke-linecap="round"/>`;h+=arrows(TR.path);
+ function draw(){if(!TR)return;let h=TR.ids.map(byId).filter(b=>b&&!b.on).map(i=>`<rect data-tsb="${i.id}" x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="2.2"/>`).join('')+TR.f.K.map(byId).filter(Boolean).map(i=>`<rect x="${i.x-2}" y="${i.y-2}" width="${i.w+4}" height="${i.h+4}" rx="3" fill="none" stroke="#ff1744" stroke-width="1.8" stroke-dasharray="5 2.5"/>`).join('');const w=!TR.f.K.length&&!TR.path&&wires.find(w=>w.id===TR.f.w),q=w&&wirePts(w);if(q)h+=`<polyline points="${q.pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff1744" stroke-opacity=".45" stroke-width="${odOf(w)+4}" stroke-linejoin="round" stroke-linecap="round"/>`;h+=arrows(TR.path);if(why&&window.__tsTag)h+=__tsTag(TR.f.K);
   if(h)svg.insertAdjacentHTML('beforeend','<g id="tsmk" data-toggle="0" pointer-events="none">'+h+'</g>')}
  /* أسلاك الكشكبل المخفية بتبيّن بمحلاتها الحقيقية والتنبيه مفتوح بس، وبعدها بترجع متل ما كانت (بلا حفظ) */
  let dwo=false;const _r=render;render=function(){if(TR&&TR.path&&!DWS)DWS=dwo=true;else if(dwo&&!TR)DWS=dwo=false;const x=_r.apply(this,arguments);try{const t=SIM&&!SIM.short.length?ties(SIM):null;
@@ -6099,6 +6099,28 @@ window.strokeSide=strokeSide;
  B.addEventListener('click',e=>{if(mv){mv=false;e.stopImmediatePropagation();e.preventDefault()}},true);
  window.addEventListener('resize',put);if(window.ResizeObserver)new ResizeObserver(put).observe(B);
 })();
+</script>
+<!-- TSWHY: نص «لماذا؟» لكونتاكتورين وصّلوا مصدرين ببعض. مبدئي: وافق عليه المهندس أحمد 2026-12-26، وبيتعدّل لما يرد الاستشاري (الاستشاري لسا ما وافق). كل سطر بيقول الموجود فعلاً باللوحة. فحص tsx.js -->
+<style>#tsbar .tw{display:grid;grid-template-columns:22px 1fr;gap:6px 4px;margin:8px 0 0;max-height:42vh;overflow:auto;font-size:var(--fb)}#tsbar .tw b{color:#ff6b81}#tsbar .tw b.o{color:#ffc266}#tsbar .tw p,#tsbar .tw p+p{margin:0;font-size:var(--fb);color:inherit}#tsbar .tw small{display:block;font-size:var(--fn);color:#c9d3df}</style>
+<script>
+/* نفس أرقام الجداول والـ PDF: ‏K من فوق لتحت ومن الشمال لليمين */
+window.__tsK=()=>Object.fromEntries(items.filter(i=>role(i.type)==='K').sort((a,b)=>Math.abs(a.y-b.y)>20?a.y-b.y:a.x-b.x).map((k,i)=>[k.id,'K'+(i+1)]));
+window.__tsWhy=function(ids){const K=ids.map(byId).filter(Boolean);if(K.length<2)return'';
+ const I=x=>`<bdi dir="ltr">${x}</bdi>`,T=__tsK(),N=L=>L.map(k=>I(T[k.id]||'K')).join(document.documentElement.lang==='en'?' and ':' و'),W=new Set(wires.flatMap(w=>[w.a,w.b])),two=K.length===2;
+ /* تلامسات NC لكل كونتاكتور: تبعو، أو ملحق مركّب عليه */
+ const nc=k=>[...(isU(k.type)?pairsByName(uKeys(k)).filter(p=>p[2]==='NC').map(p=>({p,i:k})):[]),...items.filter(a=>isAux(a)&&a.attach===k.id).flatMap(a=>auxPairs(a).filter(p=>p[2]==='NC').map(p=>({p,i:a})))],
+  on=c=>W.has(c.i.id+':'+c.p[0])&&W.has(c.i.id+':'+c.p[1]),A=K.map(nc),wired=A.flat().some(on),none=K.filter((k,i)=>!A[i].length),own=A.map(L=>L.length&&L[0].p[0]+'-'+L[0].p[1]),man=K.filter(k=>k.hm==='I'),RL=items.filter(i=>role(i.type)==='R'),rel=RL.some(i=>terms(i).some(t=>W.has(i.id+':'+t.k))),P=x=>document.documentElement.lang==='en'?'':` (${I(x)})`;
+ const L=[],row=(m,t,s)=>L.push(`<b${m==='○'?' class="o"':''}>${m}</b><p>${t}<small>${s}</small></p>`),[a,b]=K,X=N([a]),Y=N([b]),fix=`مرّر ملف ${Y} عبر تلامس ${I('NC')} من ${X}، وملف ${X} عبر تلامس ${I('NC')} من ${Y}.`,IL=`القفل الكهربائي${P('Interlock')}: `,AX=`التلامس المساعد${P('Auxiliary')}: `;
+ if(man.length)row('✕',IL+'لا يمنع التشغيل اليدوي',man.map(k=>`الكونتاكتور ${N([k])} على الوضع اليدوي ${I('I')}.`).join(' ')+` أعده إلى الوضع ${I('AUTO')}.`);
+ else row('✕',IL+(wired||rel?'لا يمنع عملهما معًا':'غير موجود'),fix);
+ if(wired)row('○',AX+'موصول',`راجع التوصيل: تلامس ${I('NC')} في كل كونتاكتور يجب أن يقطع ملف الكونتاكتور الآخر.`);
+ else if(none.length)row('✕',AX+'غير مركّب',`أضف ملحقًا فيه تلامس ${I('NC')} على الكونتاكتور ${N(none)}.`);
+ else row('✕',AX+'غير موصول',`التلامس ${own.every(x=>x===own[0])?I(own[0]+' (NC)'):I('NC')} موجود في كل كونتاكتور. إذا كان مستعملًا، أضف ملحقًا.`);
+ if(!rel)row('○','ريلي اختيار المصدر: '+(RL.length?'غير موصول':'غير مركّب'),(RL.length?'يُفضّل توصيله':'يُفضّل تركيبه')+' ليختار مصدرًا واحدًا. لا يغني عن القفل.');
+ row('○','القفل الميكانيكي: غير مركّب','يُفضّل تركيبه بين الكونتاكتورين مع القفل الكهربائي.');
+ return`<p>💡 ${two?'يعمل الكونتاكتوران':'تعمل الكونتاكتورات'} ${N(K)} معًا، ولا يوجد ما يمنع ذلك.</p><div class="tw">${L.join('')}</div>`};
+/* رقم الكونتاكتور على طرف إطارو، والشرح مفتوح بس */
+window.__tsTag=function(ids){const T=__tsK();return ids.length<2?'':ids.map(byId).filter(Boolean).map(k=>{const t=T[k.id]||'K',f=Math.min(8,k.w*.16),w=t.length*f*.62+f*.8,x=k.x+2,y=k.y+k.h/2;return`<g data-tst="${t}"><rect x="${x}" y="${y-f*.75}" width="${w}" height="${f*1.5}" rx="${f*.3}" fill="#1b2430" stroke="#fff" stroke-width="${f*.1}"/><text x="${x+w/2}" y="${y+f*.36}" font-size="${f}" font-weight="700" text-anchor="middle" fill="#fff">${t}</text></g>`}).join('')};
 </script>
 <!-- WIRELEN: «✂ أطوال الأسلاك»: طول القص = الطريق المرسوم + زيادة عند كل طرف (10 سم، وبتتغيّر). موكاب wire_length_v1، بموافقة المهندس أحمد 2026-12-24.
      ما في تخمين: طرف حر، أو سلك الباب، أو طرفو على رمز مصدر/حمل (مش قطعة باللوحة) = «غير محسوب». الزيادة بتنحفظ مع المشروع (علامة xt بالـ mm عالأسلاك)، وبلا علامة = 100. فحص wl -->
@@ -8240,6 +8262,32 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 هنا التقى المصدران ⇒ The two sources meet here
 أين؟ ⇒ Where?
 لماذا؟ ⇒ Why?
+يعمل الكونتاكتوران ⇒ The contactors
+تعمل الكونتاكتورات ⇒ The contactors
+معًا، ولا يوجد ما يمنع ذلك. ⇒ are on together, and nothing prevents it.
+القفل الكهربائي: غير موجود ⇒ Electrical interlock: missing
+القفل الكهربائي: لا يمنع عملهما معًا ⇒ Electrical interlock: does not stop both from being on
+القفل الكهربائي: لا يمنع التشغيل اليدوي ⇒ Electrical interlock: does not stop manual operation
+مرّر ملف ⇒ Route the coil of
+، وملف ⇒ , and the coil of
+على الوضع اليدوي ⇒ is in manual mode
+. أعده إلى الوضع ⇒ . Set it back to mode
+التلامس المساعد: موصول ⇒ Auxiliary contact: wired
+التلامس المساعد: غير مركّب ⇒ Auxiliary contact: not installed
+التلامس المساعد: غير موصول ⇒ Auxiliary contact: not wired
+عبر تلامس ⇒ through contact
+التلامس ⇒ Contact
+ريلي اختيار المصدر: غير موصول ⇒ Source selection relay: not wired
+يُفضّل توصيله ليختار مصدرًا واحدًا. لا يغني عن القفل. ⇒ Wire it to select one source. It does not replace the interlock.
+راجع التوصيل: تلامس ⇒ Check the wiring: an
+في كل كونتاكتور يجب أن يقطع ملف الكونتاكتور الآخر. ⇒ contact on each contactor must open the coil circuit of the other contactor.
+أضف ملحقًا فيه تلامس ⇒ Add an auxiliary with a contact of type
+على الكونتاكتور ⇒ on contactor
+موجود في كل كونتاكتور. إذا كان مستعملًا، أضف ملحقًا. ⇒ is available on each contactor. If it is already used, add an auxiliary.
+ريلي اختيار المصدر: غير مركّب ⇒ Source selection relay: not installed
+يُفضّل تركيبه ليختار مصدرًا واحدًا. لا يغني عن القفل. ⇒ Recommended, to select one source. It does not replace the interlock.
+القفل الميكانيكي: غير مركّب ⇒ Mechanical interlock: not installed
+يُفضّل تركيبه بين الكونتاكتورين مع القفل الكهربائي. ⇒ Recommended between the two contactors, together with the electrical interlock.
 </script>
 <script>(function(){const l=document.getElementById('lwords2');if(l)l.textContent+='\n'+document.getElementById('tswords').textContent})();</script>
 <!-- DUCTLAYERWORDS: إنكليزي بطاقة طبقات الكشكبل (76b) ومقطعو (76). فحص dol.js -->
