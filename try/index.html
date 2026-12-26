@@ -25,7 +25,7 @@
  var ready=get.call(LS,DONE);
  W.__try={prefix:P,ready:!!ready};
  if(ready&&(!sw||mine()||!sw.controller)){if(sw&&!sw.controller)sw.register(SWU,{scope:SC,updateViaCache:'none'}).catch(function(){});
-  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 10:11\u2069';document.body.appendChild(b)});return}
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.id='trybar';b.setAttribute('data-notr','');b.textContent='⚠ نسخة تجريبية · \u206626/12 11:07\u2069';document.body.appendChild(b)});return}
  /* أول مرة: باقي الصفحة ما بيشتغل لحتى تخلص النسخة ويمسك الـ Service Worker تبعها */
  document.write('<title>Petra 3D نسخة تجريبية</title><body style="margin:0;background:#1C1D21;color:#fff;font:16px/1.5 system-ui,-apple-system,\'Segoe UI\',Roboto,\'Noto Sans Arabic\',Arial,sans-serif;direction:rtl;text-align:center;padding:30vh 20px 0"><div id="trymsg">⚠ نسخة تجريبية<br>عم ناخد نسخة من مشاريعك، قراية بس…</div><plaintext style="display:none">');
  var say=function(t){var m=document.getElementById('trymsg');if(m)m.innerHTML=t};
@@ -560,7 +560,7 @@ function simulate(fz){/* fz={en}: وضع التلامسات مجمّد (بلا �
    if(i.type==='relay'){const e=!!en[i.id];[1,2,3,4].forEach(k=>uni(i.id+':'+(k+8),i.id+':'+(e?k+4:k)))}
    if(isT(i.type)){const e=!!(TMR[i.id]&&TMR[i.id].on);tCts(i).forEach(([c,nc,no])=>uni(i.id+':'+c,i.id+':'+(e?no:nc)))}
    if(isU(i.type)){const ro=role(i.type),ks=uKeys(i),e=!!en[i.id];
-    if(ro==='K'){const NC=DEF[i.type]&&DEF[i.type].fam&&DEF[i.type].fam.nc;/* nc:1 كل الأقطاب مسكّرة، أو nc:['3'] بس الأقطاب اللي بتبلش بهالأطراف */poles.forEach(p=>{const n=Array.isArray(NC)?NC.includes(p[0]):!!NC;if(n?!e:e)uni(i.id+':'+p[0],i.id+':'+p[1])});pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
+    if(ro==='K'){const NC=DEF[i.type]&&DEF[i.type].fam&&DEF[i.type].fam.nc;/* nc:1 كل الأقطاب مسكّرة، أو nc:['3'] بس الأقطاب اللي بتبلش بهالأطراف */poles.forEach(p=>{const n=Array.isArray(NC)?NC.includes(p[0]):!!NC;if(n?!e:e)uni(i.id+':'+p[0],i.id+':'+p[1])});pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)});if(ks.includes("A2'"))uni(i.id+':A2',i.id+":A2'")}
     if(ro==='MCB'&&i.on){poles.forEach(p=>uni(i.id+':'+p[0],i.id+':'+p[1]));ks.forEach(k=>{if(ks.includes(k+"'"))uni(i.id+':'+k,i.id+':'+k+"'")})}
     if(ro==='VP'&&i.on&&e)ks.forEach(k=>{if(ks.includes(k+"'"))uni(i.id+':'+k,i.id+':'+k+"'")});
     if(ro==='R'){if(ks.includes('9')&&ks.includes('13'))[1,2,3,4].forEach(k=>uni(i.id+':'+(k+8),i.id+':'+(e?k+4:k)));else pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)uni(i.id+':'+a,i.id+':'+b)})}
@@ -3687,7 +3687,7 @@ html[lang=en] #fse{direction:ltr}@media print{#fse{display:none!important}}
   if(CAB)r.push({n:1,tags:[],en:`STEEL ENCLOSURE ${CAB.W}x${CAB.H}x${CAB.D} mm`,ar:'خزانة حديد',b:'Rittal',code:'AX '+String(CAB.n).replace(/^AX\s*/,'')});
   r.push({n:1,tags:[],en:`MOUNTING PLATE ${Math.round(PW)}x${Math.round(PH)} mm`,ar:'صاجة التركيب',b:'—',code:'—'});
   return r}
- function tn(t,TG,DT){if(t[0]==='F')return'FREE END';if(t[0]==='D'){const m=/^D(\d+):(.+)$/.exec(t);return m?(DT[+m[1]]||'D'+m[1])+':'+m[2]:t}const i=t.indexOf(':'),it=byId(+t.slice(0,i));return it?(TG[it.id]||'?')+':'+t.slice(i+1):t}
+ function tn(t,TG,DT){if(t[0]==='F')return'FREE END';if(t[0]==='D'){const m=/^D(\d+):(.+)$/.exec(t);return m?(DT[+m[1]]||'D'+m[1])+':'+m[2]:t}const i=t.indexOf(':'),it=byId(+t.slice(0,i));return it?(TG[it.id]||'?')+':'+t.slice(i+1).replace("A2'","A2"):t}
  function wlist(TG){const F=typeof feedDirs==='function'?feedDirs():{},DT={};
   if(window.__door&&__door.list){const DV=__door.devs();__door.list().forEach((x,i)=>{if(DV[i])DT[DV[i].id]='-'+x.tag})}
   return wires.map(w=>{const f=F[w.id]||0,a=f<0?w.b:w.a,b=f<0?w.a:w.b,[ca,ce]=__cname(w.color);return{w,num:w.num??'',a:tn(a,TG,DT),b:tn(b,TG,DT),col:w.color,ca,ce,g:w.g?w.g+' mm²':'—'}})
@@ -3762,7 +3762,7 @@ html[lang=en] #fse{direction:ltr}@media print{#fse{display:none!important}}
    ci=(a,b,r,v=.18,f='none')=>`<circle cx="${q3(a)}" cy="${q3(b)}" r="${q3(r)}" fill="${f}" stroke="${K}" stroke-width="${sw(v)}"/>`,
    tx=(a,b,s,z=2.2,an='middle',b7='normal')=>`<text x="${q3(a)}" y="${q3(b)}" font-size="${z}" fill="${K}" text-anchor="${an}" font-weight="${b7}" font-family="${FE}">${E(s)}</text>`,
    hl=y=>ln(0,y,w,y),name=(x,y,z,mx)=>{const c=BR.b==='—'?lab:BR.code.replace(/\s*·.*$/,'');const f=(s,v)=>Math.min(v,mx/(Math.max(1,s.length)*.68));return(BR.b==='—'?'':tx(x,y,BR.b,q3(f(BR.b,z)),'start','bold'))+tx(x,y+z*.95,c,q3(f(c,z*.75)),'start')};
-  let s=bx(0,0,w,h,.5,.5,'#fff'),tm=[];try{tm=terms(it).map(q=>({k:String(q.k),x:q.x-it.x,y:q.y-it.y}))}catch(e){}
+  let s=bx(0,0,w,h,.5,.5,'#fff'),tm=[];try{tm=terms(it).map(q=>({k:String(q.k).replace("A2'","A2"),x:q.x-it.x,y:q.y-it.y}))}catch(e){}
   /* براغي: القطر على قد المسافة بينهم، والرقم بأول محل فاضي حواليه */
   const near=Math.min(9,...tm.flatMap((a,i)=>tm.slice(i+1).map(b=>Math.hypot(a.x-b.x,a.y-b.y))));tm.forEach(q=>{q.r=Math.max(.5,Math.min(3,near*.36,q.x-.3,w-q.x-.3,q.y-.3,h-q.y-.3))});
   const used=[],z=Math.min(2.3,Math.max(1.1,near*.24)),hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
@@ -3834,7 +3834,7 @@ html[lang=en] #fse{direction:ltr}@media print{#fse{display:none!important}}
    const pr=(a,b,kind,o)=>{used.add(a);used.add(b);add(dev,kind,a,b,o)};
    if(p==='Q'){const tp=tt.filter(q=>q.up).sort((a,b)=>a.x-b.x),bt=tt.filter(q=>!q.up);tp.forEach(q=>{let b=null,bd=1e9;bt.forEach(z=>{const dd=Math.abs(z.x-q.x);if(!used.has(z.k)&&dd<bd){bd=dd;b=z}});if(b)pr(q.k,b.k,'no',{f:'Q',pass:1})})}
    else if(p==='VP'){ks.filter(k=>!/'$/.test(k)&&has(k+"'")).forEach(k=>pr(k,k+"'",'box',{txt:'U',pass:1}))}
-   else if(p==='K'||p==='OF'){if(has('A1')&&has('A2'))pr('A1','A2','coil');ks.filter(k=>/^\d$/.test(k)&&+k%2===1&&has(String(+k+1))).forEach(k=>pr(k,String(+k+1),'no',{f:p==='K'?'K':'',pass:p==='K'?1:0}));
+   else if(p==='K'||p==='OF'){if(has('A1')&&has('A2'))pr('A1','A2','coil');used.add("A2'");ks.filter(k=>/^\d$/.test(k)&&+k%2===1&&has(String(+k+1))).forEach(k=>pr(k,String(+k+1),'no',{f:p==='K'?'K':'',pass:p==='K'?1:0}));
     (it.type==='aux'||/^aux/.test(it.type)||p==='OF'?auxPairs(it):pairsByName(ks.filter(k=>!used.has(k)))).forEach(q=>{if(!used.has(q[0])&&!used.has(q[1])&&has(q[0])&&has(q[1]))pr(q[0],q[1],q[2]==='NC'?'nc':'no')})}
    else if(p==='KT'&&isT(it.type)){pr('A1','A2','coil');tCts(it).forEach(([c,x,y])=>{add(dev,'no',c,y,{f:'T'});add(dev,'nc',c,x,{f:'T'});[c,x,y].forEach(k=>used.add(k))})}
    else if(p==='KA'){if(has('A1'))pr('A1','A2','coil');else if(has('13'))pr('13','14','coil');if(has('9'))for(let i=1;i<=4;i++){add(dev,'no',String(8+i),String(4+i));add(dev,'nc',String(8+i),String(i))}else pairsByName(ks).forEach(q=>add(dev,q[2]==='NC'?'nc':'no',q[0],q[1]));ks.forEach(k=>used.add(k))}
@@ -3851,6 +3851,7 @@ html[lang=en] #fse{direction:ltr}@media print{#fse{display:none!important}}
   /* الشبكات (Nets): كل الأطراف اللي بيجمعها سلك */
   const P={},F=x=>{while(P[x]!==undefined&&P[x]!==x)x=P[x];return x},U=(a,b)=>{a=F(a);b=F(b);if(a!==b)P[a]=b};
   const wireAt={};wires.forEach(w=>{U(w.a,w.b);(wireAt[w.a]=wireAt[w.a]||[]).push(w);(wireAt[w.b]=wireAt[w.b]||[]).push(w)});
+  devs.forEach(d=>{const a=d.id.slice(1)+':A2',b=a+"'";if(wireAt[b]){U(b,a);wireAt[a]=[...(wireAt[a]||[]),...wireAt[b]]}});/* A2 المكرر فوق وتحت = نقطة وحدة */
   const SRC=items.filter(i=>/^src/.test(i.type)),sup={};
   const SG=[],gOf=s=>{const n=s.fd&&s.fd.src;let g=n&&SG.find(q=>q.name===n);if(!g)SG.push(g={name:n||'',src:[],ph:[]});g.src.push(s);return SG.indexOf(g)};
   SRC.forEach(s=>{const gi=gOf(s);let tm=[];try{tm=terms(s)}catch(e){}tm.forEach(q=>{const id=s.id+':'+q.k,k=gi+'|'+q.k;if(sup[k])U(id,sup[k]);else{sup[k]=id;SG[gi].ph.push(q.k)}if(s.fd&&s.fd.map){const m=s.fd.map.find(p=>p[0]===q.k);if(m)U(id,s.fd.m+':'+m[1])}})});
@@ -4580,7 +4581,7 @@ html[lang=en] #fse{direction:ltr}@media print{#fse{display:none!important}}
  const labOf=c=>{const x=labOf.c||(labOf.c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}));x.fillStyle='#010203';x.fillStyle=c;if(x.fillStyle==='#010203')return null;x.fillRect(0,0,1,1);const q=[...x.getImageData(0,0,1,1).data].slice(0,3).map(v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92}),f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116,X=f((q[0]*0.4124+q[1]*0.3576+q[2]*0.1805)/0.9505),Y=f(q[0]*0.2126+q[1]*0.7152+q[2]*0.0722),Z=f((q[0]*0.0193+q[1]*0.1192+q[2]*0.9505)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]};
  const near={};function cname(c){const k=String(c??'').toLowerCase().replace(/\s/g,'');if(!k)return['',''];if(CNM[k])return CNM[k];if(near[k])return near[k];const L=labOf(k);if(!L)return['',''];let b=null,d=1e9;for(const q in CNM){if(q==='pe')continue;const M=labOf(q),e=Math.hypot(L[0]-M[0],L[1]-M[1],L[2]-M[2]);if(e<d){d=e;b=q}}return near[k]=CNM[b]}
  window.__cname=cname;
- function tName(t){if(t[0]==='D'&&typeof doorTermName==='function')return doorTermName(t);const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1);if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (NC)':v<=8?' (NO)':' (COM)'}else if(isT(it.type)){r=/^A/.test(k)?' (التغذية)':k==='S'?' (التصفير)':({5:' (COM)',6:' (NC)',8:' (NO)'})[k[1]]||''}else if(typeof role==='function'&&role(it.type)==='R'){const v=+k;r=/^A/.test(k)||v===13&&d.terms.some(q=>q.k==='9')||v===14&&d.terms.some(q=>q.k==='9')?' (الملف)':d.terms.some(q=>q.k==='9')?(v<=4?' (NC)':v<=8?' (NO)':' (COM)'):({1:' (COM)',2:' (NC)',4:' (NO)'})[k[1]]||''}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
+ function tName(t){if(t[0]==='D'&&typeof doorTermName==='function')return doorTermName(t);const i=t.indexOf(':'),it=byId(+t.slice(0,i)),k=t.slice(i+1).replace("A2'","A2");if(!it)return t;const d=DEF[it.type]||{},same=items.filter(x=>x.type===it.type),n=same.length>1?' '+(same.indexOf(it)+1):'';let r='';if(it.type==='relay'){const v=+k;r=v>=13?' (الملف)':v<=4?' (NC)':v<=8?' (NO)':' (COM)'}else if(isT(it.type)){r=/^A/.test(k)?' (التغذية)':k==='S'?' (التصفير)':({5:' (COM)',6:' (NC)',8:' (NO)'})[k[1]]||''}else if(typeof role==='function'&&role(it.type)==='R'){const v=+k;r=/^A/.test(k)||v===13&&d.terms.some(q=>q.k==='9')||v===14&&d.terms.some(q=>q.k==='9')?' (الملف)':d.terms.some(q=>q.k==='9')?(v<=4?' (NC)':v<=8?' (NO)':' (COM)'):({1:' (COM)',2:' (NC)',4:' (NO)'})[k[1]]||''}return (it.type==='relay'?'الريلي':(it.name||d.sub||d.label||it.type))+n+' طرف '+k+r}
  function wInfo(w){const c=cname(w.color)[0],n=wNet(w.a).length;return `رقم ${w.num!==''&&w.num!=null?w.num:'—'}${c?' · شريط '+c:''} · من ${tName(w.a)} ← لـ ${tName(w.b)}${n>1?' · عنفس النقطة '+n+' أسلاك':''}`}
  window.__wInfo=wInfo;window.__tName=tName;
  function show(){const w=W();if(!w){B.style.display='none';return}B.style.display='block';if(document.activeElement!==N)N.value=w.num??'';S.textContent=(scope==='all'?wSize:(w.ls||100))+'%';B.querySelectorAll('.sc button').forEach(b=>b.classList.toggle('on',b.dataset.sc===scope))}
@@ -5220,7 +5221,7 @@ window.strokeSide=strokeSide;
    Q.forEach(q=>{const d=q.c-q.L[0].c;if(Math.abs(d)>0.005)q.L.forEach(e=>e.c+=d)})});
   wires.forEach(w=>{if(w.br&&typeof w.br==='object'&&wires.some(x=>x.id===w.br.p)&&!par.has(w.id))par.set(w.id,w.br.p)});
   E.forEach(e=>m.set(e.w.id+e.n,e));C.m=m;C.par=par}
- const sync=()=>{if(hold&&C.sig!=null)return;const g=JSON.stringify([wires.map(w=>[w.id,w.a,w.b,w.g,w.path,w.sd,w.br&&[w.br.p,w.br.fwd]]),items.map(i=>[i.id,i.x,i.y,i.w,i.h])]);if(g!==C.sig){C.sig=g;try{computeLanes();build()}catch(e){window.__jogErr=String(e&&e.stack||e);C.m=new Map();C.par=new Map()}}};
+ const sync=()=>{if(hold&&C.sig!=null)return;const g=(window.__ctk||'')+JSON.stringify([wires.map(w=>[w.id,w.a,w.b,w.g,w.path,w.sd,w.br&&[w.br.p,w.br.fwd]]),items.map(i=>[i.id,i.x,i.y,i.w,i.h])]);if(g!==C.sig){C.sig=g;try{computeLanes();build()}catch(e){window.__jogErr=String(e&&e.stack||e);C.m=new Map();C.par=new Map()}}};
  const lat=(p,k,c)=>k?[p[0],c]:[c,p[1]];
  wireRaw=function(w){const q=_wr(w);if(!q)return q;sync();const A=C.m.get(w.id+'a'),B=C.m.get(w.id+'b');if(!A&&!B)return q;let P=q.pts.map(p=>p.slice());
   const n=P.length-1;if(A&&B&&A.i===n-B.i+1){/* خط واحد دغري بين البرغيين */const c=!A.main?A.c:!B.main?B.c:B.sk&&!A.sk?B.c:A.c;P=[lat(P[0],A.k,c),lat(P[n],A.k,c)]}
@@ -5394,7 +5395,7 @@ window.strokeSide=strokeSide;
 (function(){const b=document.getElementById('tec'),D=document.getElementById('ecp'),F=document.getElementById('frame');if(!b||!D)return;
  const L=x=>`<bdi dir="ltr">${String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</bdi>`,C={bad:'#c62828',warn:'#c77700',note:'#546e7a'},IC={bad:'❌',warn:'⚠',note:'ℹ'};
  let R=null,cur=-1,hint=false,sg='',stale=false;
- const it=t=>byId(+t.split(':')[0]),key=t=>t.slice(t.indexOf(':')+1),lbl=i=>{const d=DEF[i.type]||{},s=items.filter(x=>x.type===i.type);return L((d.label||'').split(' · ')[0])+(s.length>1?' رقم '+L(s.indexOf(i)+1):'')};
+ const it=t=>byId(+t.split(':')[0]),key=t=>t.slice(t.indexOf(':')+1).replace("A2'","A2"),lbl=i=>{const d=DEF[i.type]||{},s=items.filter(x=>x.type===i.type);return L((d.label||'').split(' · ')[0])+(s.length>1?' رقم '+L(s.indexOf(i)+1):'')};
  const kind=i=>{const r=role(i.type);return isT(i.type)?'التايمر':r==='K'?'الكونتاكتور':r==='R'?'الريلي':r==='MCB'?'القاطع':''},nm=i=>(kind(i)+' '+lbl(i)).trim(),wn=w=>w.num!==''&&w.num!=null?'سلك '+L(w.num):'سلك بلا رقم';
  const coil=i=>{const ro=role(i.type);if(!(isT(i.type)||ro==='K'||ro==='R'))return null;const k=terms(i).map(t=>t.k),c=k.includes('A1')?['A1','A2']:['13','14'];return c.every(x=>k.includes(x))?c:null};
  /* الحساب وكل القواطع ON بالورقة بس: كل شي بيرجع متل ما كان */
@@ -5409,7 +5410,7 @@ window.strokeSide=strokeSide;
   wires.filter(w=>w.color==='PE').forEach(w=>{const t=[...new Set([...tg(w.a),...E.tags(w.a)])].sort();if(!t.length)return;const n=t.every(x=>x==='N');add('bad','pe',{w:w.id,t:`سلك أصفر/أخضر عليه ${n?'نول':'فاز'}`,s:`${wn(w)} · ${[it(w.a),it(w.b)].map(i=>i?(kind(i)||lbl(i)):String(w.a[0]+w.b[0]).includes('F')?'طرف فاضي':'الباب').join(' ← ')}`,d:`${wn(w)} لونو لون التأريض، وواصل عليه ${t.map(L).join(' و')}.`,h:`الأصفر/أخضر محجوز للتأريض ${L('PE')} بس. مين بيلمسو بيفكّرو آمن.`,f:`إذا هالسلك ${n?'نول':'فاز'}، غيّر لونو. وإذا هو تأريض، شيلو من هالبرغي ووصّلو بالتأريض.`})});
   if(window.__kwElec)__kwElec().forEach(x=>add('warn','loose',x));
   if(window.__vkElec)__vkElec().forEach(x=>add('bad','vkpe',x));
-  items.forEach(i=>{const c=coil(i);if(!c)return;const [A,B]=c.map(k=>i.id+':'+k),h=[A,B].map(t=>on.has(t)||fed.has(t));if(!h[0]&&!h[1])return;const T=isT(i.type),rv=T?0:(isU(i.type)&&coilV(i))||230,part=T?'التايمر':'البوبين',go=T?`طرف عالفاز، والتاني عالنول ${L('N')}`:rv<200?`الطرفين على مصدر ${L(rv+'V')}`:rv>300?'كل طرف على فاز مختلف':`طرف عالفاز عن طريق قاطع التحكّم، والتاني عالنول ${L('N')}`,V=T?'':` ${L(rv+'V')}`;
+  items.forEach(i=>{const c=coil(i);if(!c)return;const [A,B]=c.map(k=>i.id+':'+k),h=[A,B].map(t=>[t,t+"'"].some(q=>on.has(q)||fed.has(q)));if(!h[0]&&!h[1])return;const T=isT(i.type),rv=T?0:(isU(i.type)&&coilV(i))||230,part=T?'التايمر':'البوبين',go=T?`طرف عالفاز، والتاني عالنول ${L('N')}`:rv<200?`الطرفين على مصدر ${L(rv+'V')}`:rv>300?'كل طرف على فاز مختلف':`طرف عالفاز عن طريق قاطع التحكّم، والتاني عالنول ${L('N')}`,V=T?'':` ${L(rv+'V')}`;
    if(h[0]!==h[1]){const k=c[h[0]?1:0],o=c[h[0]?0:1];return add('bad','one',{tm:i.id+':'+k,t:`${T?'تغذية التايمر ناقصها':'بوبين ناقصو'} طرف`,s:`${nm(i)} · الطرف ${L(k)}`,d:`${nm(i)}: في سلك على ${L(o)}، وما في سلك على ${L(k)}.`,h:`${part} متل اللمبة: بدو طريق يفوت منو التيار وطريق يرجع منو.`,f:`${part}${V}: ${go}. الناقص هون هو ${L(k)}.`})}
    const a=tg(A),d=tg(B),bv=v=>v&&(T?v>240:v===400&&rv<300||rv<200||v<300&&rv>300);if(a.length!==1||d.length!==1){if(a.length<2&&d.length<2){const v=E.volts(i).find(bv);if(v)VB(v)}return}
    if(a[0]===d[0])return add('bad','same',{tm:A,t:`${T?'التايمر':'البوبين'} ما بيوصلو فولت`,s:`${nm(i)} · الطرفين عنفس ${a[0]==='N'?'النول':'الفاز'}`,d:`${nm(i)}: ${L(c[0])} و${L(c[1])} التنين واصلين على ${L(a[0])}.`,h:'الفولت هو فرق بين نقطتين. إذا الطرفين عنفس النقطة، الفرق صفر.',f:`${part}${V}: ${go}.`});
@@ -5461,7 +5462,7 @@ window.strokeSide=strokeSide;
  function states(run,D){const K=D.filter(i=>R(i)==='K'),X=D.filter(i=>R(i)!=='K'),CB=X.length<6?[...Array(1<<X.length).keys()].map(m=>X.filter((_,j)=>m>>j&1)):[[],...X.map(x=>[x]),X],mix=(on,c)=>[...new Set([...on,...c])],wired=new Set(),cut=new Set();
   [[],...K.map(k=>[k])].forEach(o=>CB.forEach(c=>{const on=mix(o,c),r=run(on);D.forEach(i=>{if(V(i,r)){wired.add(i);if(!on.includes(i)&&!V(i,run([...on,i])))cut.add(i)}})}));
   const can=(on,all)=>{const w=on.filter(i=>wired.has(i)&&!cut.has(i));if(all&&on.some(i=>!wired.has(i)))return false;return !w.length||CB.some(c=>{const r=run(mix(on,c));return w.every(i=>V(i,r))})};
-  const live=r=>{const M=new Map();D.forEach(i=>{const C=coil(i)||[],o=new Set(),t=new Set();[i,...(R(i)==='K'?auxOf(i):[])].forEach(x=>terms(x).forEach(q=>{if(x===i&&(C.includes(q.k)||q.k==='S'))return;const g=r.tagsOf(x.id+':'+q.k);if(g.size)t.add(x.id+':'+q.k);g.forEach(z=>o.add(z))}));M.set(i,{o,t})});return M};
+  const live=r=>{const M=new Map();D.forEach(i=>{const C=coil(i)||[],o=new Set(),t=new Set();[i,...(R(i)==='K'?auxOf(i):[])].forEach(x=>terms(x).forEach(q=>{if(x===i&&(C.includes(q.k.replace(/'$/,''))||q.k==='S'))return;const g=r.tagsOf(x.id+':'+q.k);if(g.size)t.add(x.id+':'+q.k);g.forEach(z=>o.add(z))}));M.set(i,{o,t})});return M};
   const r0=run([]),O=[{on:[],r:r0,l:live(r0)}],S=new Set();O[0].next=D.filter(i=>O[0].l.get(i).o.size).map(i=>[i,0]);
   for(let k=0;k<O.length&&O.length<300;k++)O[k].next.forEach(([d,all])=>{const on=[...O[k].on,d],key=on.map(i=>i.id).sort().join();if(S.has(key)||O.length>=300)return;S.add(key);if(on.length>1&&!can(on,all))return;const r=run(on),l=live(r),P=O[k].l;
    /* بعدها: قطعة وصلها فاز أو نول جديد (ورا بعض)، أو برغي جديد (بس إذا الكويلات موصّلة) */
@@ -5527,7 +5528,7 @@ window.strokeSide=strokeSide;
    if(i.type==='relay')[1,2,3,4].forEach(k=>u(String(k+8),String(en[i.id]?k+4:k)));
    if(isT(i.type)){const e=!!(TMR[i.id]&&TMR[i.id].on);tCts(i).forEach(([c,nc,no])=>u(c,e?no:nc))}
    if(isU(i.type)){const ro=role(i.type),e=!!en[i.id],pr=()=>pairsByName(ks).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)u(a,b)}),dash=()=>ks.forEach(k=>{if(ks.includes(k+"'"))u(k,k+"'")});
-    if(ro==='K'){const NC=DEF[i.type].fam&&DEF[i.type].fam.nc;PL.forEach(p=>{const n=Array.isArray(NC)?NC.includes(p[0]):!!NC;if(n?!e:e)u(p[0],p[1])});pr()}
+    if(ro==='K'){const NC=DEF[i.type].fam&&DEF[i.type].fam.nc;PL.forEach(p=>{const n=Array.isArray(NC)?NC.includes(p[0]):!!NC;if(n?!e:e)u(p[0],p[1])});pr();dash()}
     if(ro==='MCB'&&i.on){PL.forEach(p=>u(p[0],p[1]));dash()}if(ro==='VP'&&i.on&&e)dash();
     if(ro==='R'){if(ks.includes('9')&&ks.includes('13'))[1,2,3,4].forEach(k=>u(String(k+8),String(e?k+4:k)));else pr()}}
    if(isAux(i)){const c=byId(i.attach),e=c?!!en[c.id]:false;auxPairs(i).forEach(([a,b,ty])=>{if(ty==='NC'?!e:e)u(a,b)})}});return E}
@@ -7874,7 +7875,7 @@ PNG (أو JPG)، صورة ⇒ PNG (or JPG), a
 (function(){const lw=document.getElementById('lwords2');if(lw)lw.textContent+='\n'+document.getElementById('scwords').textContent;
  const I=x=>'\u2066'+x+'\u2069',E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wn=w=>w.num!==''&&w.num!=null?String(w.num):'؟';
  let B=null,moved=false,TG={};
- const own=t=>byId(+String(t).split(':')[0]),key=t=>String(t).slice(String(t).indexOf(':')+1),tg=t=>{const i=own(t);return i?(TG[i.id]||'').replace(/^-/,''):''};
+ const own=t=>byId(+String(t).split(':')[0]),key=t=>String(t).slice(String(t).indexOf(':')+1).replace("A2'","A2"),tg=t=>{const i=own(t);return i?(TG[i.id]||'').replace(/^-/,''):''};
  const kind=i=>{if(!i)return'القطعة';const r=role(i.type);return isT(i.type)?'التايمر':/^src/.test(i.type)?'المصدر':/^u_vk_/.test(i.type)?'طرف التوصيل':r==='MCB'?'القاطع':r==='K'?'الكونتاكتور':r==='R'?'الريلي':r==='VP'?'حماية الجهد':isAux(i)?'التلامس المساعد':'القطعة'};
  const name=t=>`${kind(own(t))} ${I(E(tg(t)))}، الطرف ${I(E(key(t)))}`;
  /* مسار القصر: من فاز بالمصدر لفاز تاني، عبر الأسلاك والتلامسات المسكّرة لحظة القصر. r0 = نفس الحالة بلا ولا سلك، فالمجموعات يلي فيها = وصلات القطع نفسها */
@@ -8098,7 +8099,7 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
 الملف في هذا البرنامج ⇒ Coil used in this simulator
 التلامسات المساعدة ⇒ Auxiliary contacts
 الأطراف ⇒ Terminals
-طرف A2 مكرر فوق وتحت، والبرنامج يستعمل السفلي. ⇒ Terminal A2 is repeated at the top and bottom; the simulator uses the bottom one.
+طرف A2 مكرر فوق وتحت. ⇒ Terminal A2 is repeated at the top and bottom.
 القياس (عرض × ارتفاع × عمق) ⇒ Size (width × height × depth)
 سلك مرن، سلك واحد ⇒ Flexible wire, one wire
 عزم الشد ⇒ Tightening torque
@@ -8125,21 +8126,23 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
  const id=n=>'u_glc1_'+n+'a',N={};
  Object.keys(M).forEach(n=>{const m=M[n],b=n==='80',s={40:.16298,50:.14055,65:.13072,80:.13614}[n],x0=b?1.5:1.2,y0=b?4.23:6.8,T={40:T4,50:T5,65:T6,80:T8}[n];N[id(n)]=n;
   window.__parts.reg({id:id(n),name:'كونتاكتور صناعي، أبيض (الدرجة A) – GEYA GLC1-'+n+'11',nameEn:`Contactor 3P ${m[0]}A AC-3, Grade A white, 85% Ag, coil 220V AC – GEYA GLC1-${n}11`,model:'GEYA GLC1-'+n+'11',section:'كونتاكتور GEYA GLC1',kind:'cind',w:m[3],h:m[4],rail:true,src:'glc1_'+n+'a.webp',builtin:1,
-   terms:Object.keys(T).map(k=>({k,x:+(x0+T[k][0]*s).toFixed(2),y:+(y0+T[k][1]*s).toFixed(2)}))});
+   terms:(()=>{const R=Object.keys(T).map(k=>({k,x:+(x0+T[k][0]*s).toFixed(2),y:+(y0+T[k][1]*s).toFixed(2)})),X=k=>R.find(q=>q.k===k).x,at=(k,x,y)=>{const o=R.find(q=>q.k===k)||(R.push({k}),R[R.length-1]);o.x=+x.toFixed(2);o.y=y};
+   /* البوبين: براغيه ورا الوش، فبرغيه بالبرنامج = المربع 6×6 بالمحل الفاضي جنب أسلاك القدرة (86y3b-coil-tags). A2' = A2 الفوقاني، موصول مع التحتاني. بقرار المهندس أحمد 2026-12-26 */
+   at('A1',(X('1')+X('3'))/2,3);at("A2'",(X('5')+X('21')+2)/2,3);at('A2',(X('6')+X('22')+2)/2,m[4]-3);return R})()});
   DEF[id(n)].sub=`كونتاكتور ${m[0]}A، الدرجة A أبيض، فضة 85%، ملف 220V AC`;DEF[id(n)].glc1=n;DEF[id(n)].ac=[m[1],m[0]]});
  const is=i=>!!(i&&N[i.type]);
  /* الصورة بمقياس الوجه الحقيقي، والقاعدة الورانية (128 mm) أطول منو: السلك بيوقف عند الوجه */
  const FT={40:16.9,50:18.3,65:19.2,80:15.1},FB={40:18.5,50:16.5,65:16.2,80:14.8};/* FB: نفسها من تحت، مقيوسة من الصورة: تحتها فاضي والسلك ظاهر *//* حفّة الوش الأبيض من فوق (mm)، بعد القاعدة السودا، لسلك القدرة بس */
  const _o=outBody;outBody=function(P,B){return _o.call(this,P,B.map(d=>{if(!is(d))return d;const n=N[d.type],T=terms(d),e=[P[0],P[P.length-1]],on=R=>e.some(q=>q&&T.some(z=>R.test(z.k)&&Math.hypot(z.x-q[0],z.y-q[1])<.1)),t=on(/^[135]$/)?FT[n]:n==='80'?5:7.5,u=on(/^[246]$/)?FB[n]:n==='80'?5:10.5;return{x:d.x,w:d.w,y:d.y+t,h:d.h-t-u}}))};
- /* سلك القدرة (1–6) بيفوت من تحت متل القواطع، وما بينرسم على وش القطعة. الخط الناعم لحد البرغي بس لـ A1/A2 و13–22 (براغي فوق بعض). بقرارو 2026-12-25. A1 لازق جنب سلك قطب 3 بفراغ 0.5 mm */
- const _k=window.__stk;window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!is(r.it))return r;const k=r.T.k;if(/^[1-6]$/.test(k))return null;if(k!=='A1')return r;return Object.assign({},r,{x:()=>r.T.x,by:r.it.id+':3'})};
+ /* سلك القدرة (1–6) بيفوت من تحت متل القواطع، وما بينرسم على وش القطعة. الخط الناعم لحد البرغي بس لـ A1/A2 و13–22 (براغي فوق بعض). بقرارو 2026-12-25. سلك البوبين بيخلص على مربعو (2026-12-26) */
+ const _k=window.__stk;window.__stk=function(t){const r=_k.apply(this,arguments);if(!r||!is(r.it))return r;const k=r.T.k;if(/^[1-6]$/.test(k))return null;if(!/^A/.test(k))return r;return Object.assign({},r,{x:()=>r.T.x})};
  let n=null,pg='pick',gr='a',add=true,t0=0;
  const top=(t,back)=>`<div class="g1h">${back?'<button data-g1="back" aria-label="رجوع">›</button>':''}<b>${t}</b><button data-g1="x" aria-label="إغلاق">✕</button></div>`;
  const row=(a,b,c,d)=>`<tr${d?' class="d"':''}><td>${a}</td><td>${b}</td>${c===undefined?'':`<td>${c}</td>`}</tr>`;
  function pick(){const m=M[n],c=(g,t,u,s)=>`<div class="g1c${g==='a'?' on':''}"><img src="ds/glc1_${n}${g}_34.webp" alt=""><div><b>${t}</b><div>${u}</div><div class="g1n"><span>فضة التلامسات</span> ${l(s)}</div>${g==='b'?'<div class="g1n">غير متاح للإضافة بعد</div>':''}</div></div>`;
   return top(l('GEYA GLC1-'+n))+`<div class="g1n">${l('3P · '+m[0]+' A (AC-3) · '+m[2]+' kW / 380 V')}</div>`+c('a','الأبيض – الدرجة A','للتشغيل المتكرر أو تيار الإقلاع العالي','85%')+c('b','الرمادي – الدرجة B','للتشغيل العادي والمشاريع محدودة التكلفة','40%')+`<button class="g1b" data-g1="diff">ما الفرق بينهما؟</button><button class="g1b" data-g1="ds">الداتاشيت</button>${add?'<button class="g1b go" data-g1="add">إضافة الأبيض إلى اللوحة</button>':''}`}
  function diff(){const S='واحد للدرجتين';return top('ما الفرق بين A وB؟',1)+`<table><tr><th></th><th>الأبيض A</th><th>الرمادي B</th></tr>${row('فضة التلامسات',`<b>${l('85%')}</b>`,`<b>${l('40%')}</b>`,1)}${row('حامل التلامس (الأحجام 09–18 فقط)','نحاس','فولاذ',1)}${row('الاستعمال','تشغيل متكرر أو تيار إقلاع أعلى','تشغيل عادي وتكلفة أقل',1)}${[['التيار',S],['فولت الملف',S],['طريقة التثبيت','واحدة للدرجتين']].map(([a,b])=>`<tr><td>${a}</td><td colspan="2">${b}</td></tr>`).join('')}</table><div class="g1x"><b>كيف تختار؟</b><div>اسأل: كم مرة سيعمل ويتوقف في الساعة؟ كلما زاد العدد، كان الأبيض أنسب.</div></div><div class="g1x"><b>انتبه</b><div>لم تنشر GEYA رقم عمر كهربائي مستقلًا لكل درجة.</div></div><p class="g1n">المصدر: صفحة GLC1 في موقع GEYA، بتاريخ 2026-12-25.</p>`}
- function ds(){const m=M[n],A=gr==='a';return top(l('GLC1-'+n+'11'),1)+`<img class="g1p" src="ds/glc1_${n}${gr}_34.webp" alt=""><b>${A?'الأبيض – الدرجة A':'الرمادي – الدرجة B'}</b><table>${row('فضة التلامسات',`<b>${l(A?'85%':'40%')}</b>`)}${row('التيار AC-3 / AC-1',l(m[0]+' A / '+m[1]+' A'))}${row('القدرة عند 380 V',l(m[2]+' kW'))}${row('فولت الملف المتناوب',l('24, 36, 110, 220, 380 V'))}${row('فولت الملف المستمر',l('24, 110, 220 V'))}${A?row('الملف في هذا البرنامج',l('220 V AC')):''}${row('التلامسات المساعدة',l('1NO + 1NC'))}${row('الأطراف',l('1/L1 3/L2 5/L3')+'<br>'+l('2/T1 4/T2 6/T3')+'<br>'+l('13-14 NO · 21-22 NC')+'<br>'+l('A1 · A2')+(A?'<div class="g1n">طرف A2 مكرر فوق وتحت، والبرنامج يستعمل السفلي.</div>':''))}${row('القياس (عرض × ارتفاع × عمق)',l(m[3]+' × '+m[4]+' × '+m[5]+' mm'))}${row('سلك مرن، سلك واحد',l(m[6]+' mm²'))}${row('عزم الشد',l(m[7]+' N·m'))}${row('التثبيت','سكة DIN 35 أو براغي')}</table><div class="g1x"><b>عند الشراء</b><div>اطلب كتابة الدرجة في الفاتورة، ولا تعتمد على اللون وحده.</div></div><p class="g1n">الأرقام من كتالوج GEYA 2026-07، الصفحات 02–08، وهي واحدة للدرجتين. نسبة الفضة من موقع GEYA.</p><button class="g1b" data-g1="sw">${A?'عرض الرمادي B':'عرض الأبيض A'}</button>`}
+ function ds(){const m=M[n],A=gr==='a';return top(l('GLC1-'+n+'11'),1)+`<img class="g1p" src="ds/glc1_${n}${gr}_34.webp" alt=""><b>${A?'الأبيض – الدرجة A':'الرمادي – الدرجة B'}</b><table>${row('فضة التلامسات',`<b>${l(A?'85%':'40%')}</b>`)}${row('التيار AC-3 / AC-1',l(m[0]+' A / '+m[1]+' A'))}${row('القدرة عند 380 V',l(m[2]+' kW'))}${row('فولت الملف المتناوب',l('24, 36, 110, 220, 380 V'))}${row('فولت الملف المستمر',l('24, 110, 220 V'))}${A?row('الملف في هذا البرنامج',l('220 V AC')):''}${row('التلامسات المساعدة',l('1NO + 1NC'))}${row('الأطراف',l('1/L1 3/L2 5/L3')+'<br>'+l('2/T1 4/T2 6/T3')+'<br>'+l('13-14 NO · 21-22 NC')+'<br>'+l('A1 · A2')+(A?'<div class="g1n">طرف A2 مكرر فوق وتحت.</div>':''))}${row('القياس (عرض × ارتفاع × عمق)',l(m[3]+' × '+m[4]+' × '+m[5]+' mm'))}${row('سلك مرن، سلك واحد',l(m[6]+' mm²'))}${row('عزم الشد',l(m[7]+' N·m'))}${row('التثبيت','سكة DIN 35 أو براغي')}</table><div class="g1x"><b>عند الشراء</b><div>اطلب كتابة الدرجة في الفاتورة، ولا تعتمد على اللون وحده.</div></div><p class="g1n">الأرقام من كتالوج GEYA 2026-07، الصفحات 02–08، وهي واحدة للدرجتين. نسبة الفضة من موقع GEYA.</p><button class="g1b" data-g1="sw">${A?'عرض الرمادي B':'عرض الأبيض A'}</button>`}
  const draw=()=>{E.innerHTML={pick,diff,ds}[pg]();E.scrollTop=0};
  const shut=()=>{E.classList.remove('on');n=null};
  function open(t,o){if(!N[t])return;n=N[t];o=o||{};pg=o.pg||'pick';gr='a';add=!o.info;t0=Date.now();draw();E.classList.add('on')}
@@ -8153,34 +8156,45 @@ html[lang=en] #g1s{direction:ltr}html[lang=en] #g1s [data-g1=back]{transform:sca
  const _h=window.hmOpen;window.hmOpen=function(it){_h.apply(this,arguments);if(!is(it))return;const H=document.getElementById('hm'),b=document.createElement('button');b.textContent='الداتاشيت';b.dataset.g1i=it.id;H.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();hmClose();open(it.type,{info:1,pg:'ds'})})};
  window.__glc1={open,shut,ids:Object.keys(N)};render()})();
 </script>
-<!-- COILTAGS: أسماء براغي البوبين (A1/A2) المخفية ورا وش الكونتاكتور الصناعي (موكاب coil_tags_v1، بموافقة المهندس أحمد 2026-12-26). الاسم ظاهر دايماً: محلو على الحفّة، وإذا مرق عليه سلك بينتقل على الوش (السلك ما بينرسم عالوش). لمس الاسم = برغيه، بوضع الرسم والتوصيل بس. ما بيلمس طريق السلك ولا الحفظ.
-     A2 الفوقاني (رسمة GEYA 202607 ص06) مش مضاف: ناطر تأكيد إنو موصول مع التحتاني. كونتاكتور جديد = سطر بـ PL من رسمتو الرسمية. فحص cot.js -->
+<!-- COILTAGS: براغي البوبين (A1/A2) المخفية ورا وش الكونتاكتور الصناعي = مربع صغير مكتوب عليه اسمو، والمربع هو البرغي نفسو: السلك بيوصل عليه وبيخلص عندو (بقرار المهندس أحمد 2026-12-26). بلا خط ولا دائرة. إذا مرق سلك تاني على محلو، بينزاح يمين أو شمال. ممتلئ = عليه سلك (بلونو). إطار ملوّن بس = فاضي، بس موصول من جوّا بـ A2 التاني (الشكل 2، coil_compare_v1).
+     المحل الأساسي بـ terms القطعة (86y3-glc1-grades). كونتاكتور جديد = سطر بـ PL من رسمتو الرسمية. فحص cot.js -->
 <script>
-(function(){const W=7.2,H=5.4,PL={};
- /* محلات كل اسم (mm من زاوية القطعة): الحفّة أول، وبعدها الوش */
- ((window.__glc1||{}).ids||[]).forEach(t=>{const d=DEF[t],q=k=>d.terms.find(z=>z.k===k),m=(q('1').x+q('3').x)/2;PL[t]={A1:[[m-1.75,1.6],[m,q('1').y-3]],A2:[[d.w-7,d.h-1.8],[q('14').x+2,q('14').y-17]]}});
- let TG=[];
+(function(){const S=6,PL={},SH={},key=(i,k)=>i+':'+k;
+ /* كل مربع: بين أي عمودين مسموح ينزاح (null = حفّة القطعة) */
+ ((window.__glc1||{}).ids||[]).forEach(t=>{PL[t]={A1:['1','3'],"A2'":['5',null],A2:['6',null]}});
+ let TG=[],busy=false;
+ const _tm=terms;terms=function(it){const r=_tm.apply(this,arguments);if(!PL[it.type])return r;return r.map(q=>{const d=SH[key(it.id,q.k)];return d?Object.assign({},q,{x:q.x+d}):q})};
  const cx=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),memo={};
  const ink=c=>{if(memo[c])return memo[c];cx.fillStyle='#000';cx.fillStyle=c;cx.fillRect(0,0,1,1);const [r,g,b]=cx.getImageData(0,0,1,1).data;return memo[c]=.299*r+.587*g+.114*b>150?'#111':'#fff'};
- const hit=(p,m)=>{for(const g of TG)if(Math.abs(p.x-g.x)<=W/2+m&&Math.abs(p.y-g.y)<=H/2+m)return g.id;return null};
- /* الأسلاك المرسومة فعلاً */
- const segs=()=>[...svg.querySelectorAll('[data-wbody]')].flatMap(e=>{const P=(e.getAttribute('points')||'').trim().split(/\s+/).map(s=>s.split(',').map(Number)),r=(+e.getAttribute('stroke-width')||3)/2;return P.slice(1).map((b,i)=>[P[i][0],P[i][1],b[0],b[1],r])});
- const clash=(s,x,y)=>{const n=Math.max(1,Math.ceil(Math.hypot(s[2]-s[0],s[3]-s[1])));for(let i=0;i<=n;i++){const dx=Math.max(0,Math.abs(s[0]+(s[2]-s[0])*i/n-x)-W/2),dy=Math.max(0,Math.abs(s[1]+(s[3]-s[1])*i/n-y)-H/2);if(Math.hypot(dx,dy)<s[4]+.05)return true}return false};
- function draw(){TG=[];const o=svg.querySelector('#ctg');if(o)o.remove();if(CAB&&!CAB.open)return;
-  const L=items.filter(i=>PL[i.type]&&!(preview&&preview.it&&preview.it.id===i.id));if(!L.length)return;const S=segs();let h='';
-  L.forEach(it=>{const D=DEF[it.type],kx=it.w/D.w,ky=it.h/D.h,T=terms(it),N=S.filter(s=>Math.max(s[0],s[2])>it.x-9&&Math.min(s[0],s[2])<it.x+it.w+9&&Math.max(s[1],s[3])>it.y-9&&Math.min(s[1],s[3])<it.y+it.h+9);
-   Object.keys(PL[it.type]).forEach(k=>{const t=T.find(z=>z.k===k),id=it.id+':'+k,A=PL[it.type][k].map(([x,y])=>({x:it.x+x*kx,y:it.y+y*ky})),a=A.find(p=>!N.some(s=>clash(s,p.x,p.y)))||A[A.length-1],w=wires.find(w=>w.a===id||w.b===id);TG.push({id,x:a.x,y:a.y});
-    const c=w?w.color==='PE'?'#2e9d57':w.color:'#0b5fce',dx=t.x-a.x,dy=t.y-a.y,f=Math.min(Math.abs(W/2/(dx||1e-9)),Math.abs(H/2/(dy||1e-9)),1),l=Math.hypot(dx,dy)||1;
-    if(!w)h+=`<path d="M${a.x+dx*f} ${a.y+dy*f}L${t.x-dx/l*1.5} ${t.y-dy/l*1.5}" stroke="${c}" stroke-width=".6"/><circle cx="${t.x}" cy="${t.y}" r="1.5" fill="none" stroke="${c}" stroke-width=".6"/>`;
-    h+=`<g data-ct="${id}"><rect x="${a.x-W/2}" y="${a.y-H/2}" width="${W}" height="${H}" rx="1.2" fill="${w?c:'#fff'}" stroke="${w?'#0006':c}" stroke-width="${w?.25:.5}"/><text x="${a.x}" y="${a.y+1.4}" font-size="3.9" font-weight="700" text-anchor="middle" fill="${w?ink(c):c}">${k}</text></g>`;
-    if(wireMode)h+=`<rect data-term="${id}" x="${a.x-W/2-.8}" y="${a.y-H/2-.8}" width="${W+1.6}" height="${H+1.6}" fill="transparent" pointer-events="all" style="cursor:pointer"/>`})});
+ const hit=p=>{for(const g of TG)if(Math.abs(p.x-g.x)<=S/2+.8&&Math.abs(p.y-g.y)<=S/2+.8)return g.id;return null};
+ /* الأسلاك المرسومة فعلاً (والتغذية): رقم السلك، نقاطو، نص عرضو */
+ const lines=()=>[...svg.querySelectorAll('[data-wout],[data-wbody]')].map(e=>({w:+(e.dataset.wout||e.dataset.wbody),P:(e.getAttribute('points')||'').trim().split(/\s+/).map(s=>s.split(',').map(Number)),r:(+e.getAttribute('stroke-width')||3)/2})).concat([...svg.querySelectorAll('[data-fw]')].map(e=>({w:null,P:[[+e.getAttribute('x1'),+e.getAttribute('y1')],[+e.getAttribute('x2'),+e.getAttribute('y2')]],r:(+e.getAttribute('stroke-width')||3)/2})));
+ /* المجالات المشغولة بالعرض بين ارتفاعين */
+ function taken(L,id,t,y0,y1){const O=[],W=wires.filter(w=>w.a===id||w.b===id).map(w=>w.id);
+  L.forEach(({w,P:Q,r})=>{const own=W.includes(w);
+   for(let i=1;i<Q.length;i++){const a=Q[i-1],b=Q[i];/* سلك المربع نفسو: الجزء النازل عليه ما بينحسب، والباقي (جامبر) بينحسب */if(own&&Math.abs(a[0]-t.x)<.6&&Math.abs(b[0]-t.x)<.6)continue;const lo=Math.min(a[1],b[1])-r,hi=Math.max(a[1],b[1])+r;if(hi<=y0||lo>=y1)continue;
+    if(Math.abs(a[1]-b[1])<.05){O.push([Math.min(a[0],b[0]),Math.max(a[0],b[0])]);continue}
+    const X=y=>a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(y-a[1])/(b[1]-a[1]))),p=X(y0-r),q=X(y1+r);O.push([Math.min(p,q)-r,Math.max(p,q)+r])}});return O}
+ const list=()=>items.filter(i=>PL[i.type]&&!(preview&&preview.it&&preview.it.id===i.id));
+ /* بيرجّع true إذا شي مربع انزاح */
+ function settle(){const L=lines(),was=JSON.stringify(SH),ids=new Set();list().forEach(it=>{const T=terms(it);Object.keys(PL[it.type]).forEach(k=>{const id=key(it.id,k),t=T.find(q=>q.k===k),d=SH[id]||0,b=t.x-d,[l,r]=PL[it.type][k],col=q=>T.find(z=>z.k===q).x;ids.add(id);
+   const O=taken(L,id,t,t.y-S/2,t.y+S/2),
+    /* وطريق سلكو برّا القطعة (18 mm): بعرض السلك وفراغ 0.5 */C=t.up?taken(L,id,t,t.y-S/2-18,t.y-S/2):taken(L,id,t,t.y+S/2,t.y+S/2+18),hw=Math.max(1.5,...wires.filter(w=>w.a===id||w.b===id).map(w=>odOf(w)/2))+.45,lo=(l?col(l)+S/2:it.x+S/2)-b,hi=(r?col(r)-S/2:it.x+it.w-S/2)-b,ok=v=>v>=lo&&v<=hi&&!O.some(([p,q])=>q>b+v-S/2-.15&&p<b+v+S/2+.15)&&!C.some(([p,q])=>q>b+v-hw&&p<b+v+hw);
+   let v=0;if(!ok(0)){if(d&&ok(d))v=d;else for(let s=.25;s<=Math.max(-lo,hi);s+=.25){if(ok(s)){v=s;break}if(ok(-s)){v=-s;break}}}
+   if(v)SH[id]=+v.toFixed(2);else delete SH[id]})});Object.keys(SH).forEach(id=>{if(!ids.has(id)&&!byId(parseInt(id)))delete SH[id]});const now=JSON.stringify(SH);window.__ctk=now==='{}'?'':now;return now!==was}
+ function draw(){TG=[];const o=svg.querySelector('#ctg');if(o)o.remove();if(CAB&&!CAB.open)return;const L=list();if(!L.length)return;let h='';
+  L.forEach(it=>{const T=terms(it),on=k=>{const id=key(it.id,k);return wires.find(w=>w.a===id||w.b===id)};
+   Object.keys(PL[it.type]).forEach(k=>{const t=T.find(q=>q.k===k),id=key(it.id,k),own=on(k),w=own||(k==='A2'?on("A2'"):k==="A2'"?on('A2'):null),c=w?w.color==='PE'?'#2e9d57':w.color:'#0b5fce';TG.push({id,x:t.x,y:t.y});
+    /* لون فاتح: خط غامق رفيع برّا الإطار ليبيّن عالأبيض */if(w&&!own&&ink(c)==='#111')h+=`<rect data-cto="1" x="${t.x-S/2-.55}" y="${t.y-S/2-.55}" width="${S+1.1}" height="${S+1.1}" rx="1.1" fill="#0009"/>`;
+    h+=`<g data-ct="${id}"><rect x="${t.x-S/2}" y="${t.y-S/2}" width="${S}" height="${S}" rx=".7" fill="${own?c:'#fff'}" stroke="${own?'#0008':c}" stroke-width="${own?.3:w?.9:.55}"/><text x="${t.x}" y="${t.y+1.3}" font-size="3.7" font-weight="700" text-anchor="middle" fill="${own?ink(c):w&&ink(c)==='#111'?'#111':c}">${k.slice(0,2)}</text></g>`;
+    if(wireMode)h+=`<rect data-term="${id}" x="${t.x-S/2-.8}" y="${t.y-S/2-.8}" width="${S+1.6}" height="${S+1.6}" fill="transparent" pointer-events="all" style="cursor:pointer"/>`})});
   svg.insertAdjacentHTML('beforeend','<g id="ctg" pointer-events="none">'+h+'</g>')}
- const _r=render;render=function(){const r=_r.apply(this,arguments);draw();return r};
- const _t=termAt;termAt=function(p){return hit(p,.8)||_t.apply(this,arguments)};
- const _n=nearTerm;nearTerm=function(p){return hit(p,.8)||_n.apply(this,arguments)};
- /* الرسمة يلي بلّشت أو خلصت عالاسم: كإنها عالبرغي، لحتى ما تنحسب المسافة بين الاسم والبرغي جهة للسلك */
- const _w=wireFrom;wireFrom=function(m,a,b){const fix=(i,s,id)=>{const p=m[i];if(!p||hit(p,.8)!==id)return;const T=termPos(id),x=p.x,d=T.x-x;for(let j=i;m[j]&&Math.abs(m[j].x-x)<=6;j+=s)m[j]=Object.assign({},m[j],{x:m[j].x+d})};if(m&&m.length){fix(0,1,a);fix(m.length-1,-1,b)}return _w.apply(this,arguments)};
- window.__ctg={list:()=>TG.map(g=>Object.assign({},g)),W,H,draw};render()})();
+ const _r=render;render=function(){let r=_r.apply(this,arguments);if(!busy&&(window.__ctk||items.some(i=>PL[i.type]))){busy=true;try{for(let n=0;n<2&&settle();n++)r=_r.apply(this,arguments)}finally{busy=false}}draw();return r};
+ const _t=termAt;termAt=function(p){return hit(p)||_t.apply(this,arguments)};
+ const _n=nearTerm;nearTerm=function(p){return hit(p)||_n.apply(this,arguments)};
+ /* لمسة بأي محل على المربع = نصو: المسافة الزغيرة ما بتنحسب جهة للسلك */
+ const _w=wireFrom;wireFrom=function(m,a,b){const fix=(i,s,id)=>{const p=m[i];if(!p||hit(p)!==id)return;const T=termPos(id),x=p.x,d=T.x-x;for(let j=i;m[j]&&Math.abs(m[j].x-x)<=3;j+=s)m[j]=Object.assign({},m[j],{x:m[j].x+d})};if(m&&m.length){fix(0,1,a);fix(m.length-1,-1,b)}return _w.apply(this,arguments)};
+ window.__ctg={list:()=>TG.map(g=>Object.assign({},g)),W:S,H:S,draw,shift:()=>Object.assign({},SH)};render()})();
 </script>
 <!-- BARLANG: زر عربي/EN بالشريط الفوقاني بدل تحت، وزر «حجم الأسلاك: ظاهر/مخفي» (شارات تعبئة الكشكبل). الشارة الحمرا (فوق الحد) بتضل ظاهرة دايماً. موكاب ui_quick_v1، بموافقة المهندس أحمد 2026-12-25 -->
 <style>
@@ -8628,7 +8642,7 @@ body.mfl #tcard,body.mfl #scard{border-top:0;margin-top:0;padding-top:0;padding-
  const V=window.__vw,ST=document.querySelector('#vwd .vs');if(!V||!V.act||!ST)return;
  const K=document.createElement('div');K.className='vbc';K.hidden=true;ST.append(K);let id=null,end='a',mk=null;
  const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e},ltr=s=>{const b=el('bdi','',s);b.dir='ltr';return b},mm=v=>Math.round(v)+' mm',btn=(k,s,l)=>{const b=el('button','',s);b.type='button';b.dataset.vw=k;if(l)b.setAttribute('aria-label',l);return b};
- const nm=o=>{const d=DEF[o.type]||{},l=String(d.label||o.type).split(' · ')[0].replace(/[\u0600-\u06ff].*$/,'').trim()||o.type;return l+' : '+o.t.slice(o.t.indexOf(':')+1)};
+ const nm=o=>{const d=DEF[o.type]||{},l=String(d.label||o.type).split(' · ')[0].replace(/[\u0600-\u06ff].*$/,'').trim()||o.type;return l+' : '+o.t.slice(o.t.indexOf(':')+1).replace("A2'","A2")};
  /* منظر من الجانب، بنفس القياسات وبمقياس واحد */
  function fig(o,od){const k=Math.min(2.3,190/(o.run+46),215/Math.max(60,o.za+14)),x=z=>26+z*k,y0=26,y=v=>y0+v*k,W=340,yd=y(o.run),H=yd+34,xa=x(o.za),xd=x(o.zd),y1=y(o.F),y2=y(o.run-o.B),n=v=>v.toFixed(1),R=Math.max(xa,xd)+od*k/2+16,mark=(a,b,c,t)=>`<path d="M${n(c-5)} ${n(a)}h10M${n(c-5)} ${n(b)}h10M${n(c)} ${n(a)}V${n(b)}" stroke="currentColor" stroke-width="1.5"/>`+`<text x="${n(c+9)}" y="${n((a+b)/2+4.5)}" fill="currentColor">${t}</text>`,
   d=`M${n(xa)} 6V${n(y1)}L${n(xd)} ${n(y2)}V${n(H-4)}`,dot=(a,b,t)=>`<circle cx="${n(a)}" cy="${n(b)}" r="8.5" fill="#1b7a3d" stroke="#fff" stroke-width="1.5"/><text x="${n(a)}" y="${n(b+4.5)}" text-anchor="middle" fill="#fff">${t}</text>`;
